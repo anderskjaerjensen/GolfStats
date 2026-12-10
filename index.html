@@ -2428,7 +2428,7 @@ function finish(count){
 
 /* Statistik */
 const BD=[[0,50,'Under 50 m'],[50,70,'50-70 m'],[70,90,'70-90 m'],[90,110,'90-110 m'],[110,130,'110-130 m'],[130,150,'130-150 m'],[150,180,'150-180 m'],[180,220,'180-220 m'],[220,9999,'Over 220 m']];
-function distCards(R){
+function distCards(R,part){
   const fx=v=>v.toFixed(1).replace('.',','),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const isF=z=>z.f===true||z.f==='F',isM=z=>z.f==='L'||z.f==='R'||z.f===false;
   const ad=[],ph=[];
@@ -2437,7 +2437,7 @@ function distCards(R){
     if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp});
   }));
   if(!ad.length&&!ph.length)return '';
-  let out='';
+  let out='',ap='';
   if(ad.length){
     const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const g=a.filter(z=>z.g!=null),gh=a.filter(z=>z.g===true),fq=gh.filter(z=>z.fp!=null);return {l:b[2],n:a.length,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null,fp:fq.length>=5?Math.round(av(fq.map(z=>z.fp))):null,vp:a.length>=5?av(a.map(z=>z.vp)):null}}).filter(Boolean);
     const ok=rows.filter(r=>r.n>=5&&r.gir!=null);
@@ -2445,7 +2445,7 @@ function distCards(R){
     if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
     else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
     const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td class="${r.vp==null?'':cl(r.vp)}">${r.vp==null?'–':(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(r.vp)}</td></tr>`).join('')}</tbody></table>`;
-    out+=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
+    ap=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
     const p4=ad.filter(z=>z.par==4&&z.st>=1),fh=p4.filter(isF),fm=p4.filter(isM);
     const line=(l,a)=>a.length?`<tr><td>${l}</td><td>${a.length}</td><td>${Math.round(av(a.map(z=>z.d)))} m</td><td>${fx(av(a.map(z=>z.st)))}</td></tr>`:'';
     if(fh.length||fm.length)out+=`<div class="card"><h2>Efter dit drive</h2><table><thead><tr><th style="text-align:left"></th><th>Antal</th><th>Snit til flag</th><th>Slag til hul</th></tr></thead><tbody>${line('Fairway ramt',fh)}${line('Fairway misset',fm)}</tbody></table><p class="hint" style="margin:10px 0 0">Kun par 4. Viser, om det betaler sig at slå længe, selv om du af og til misser fairway.</p></div>`;
@@ -2464,7 +2464,7 @@ function distCards(R){
     const tb=BK.map(k=>brow(k[0],k[1],k[2])).join('');
     out+=`<div class="card"><h2>Putting</h2><div class="kpis">${kp('putts pr. green i reg.',gir.length?fx(av(gir.map(z=>z.p))):'–')}${kp('3-putts',ph.length?Math.round(three.length/ph.length*100)+'%':'–')}${kp('snit første putt',fpa.length?Math.round(av(fpa.map(z=>z.fp)))+' ft':'–')}${kp('længste putt i hul',ho.length?Math.max(...ho.map(z=>z.fp))+' ft':'–')}</div>${tb?`<table style="margin-top:14px"><thead><tr><th style="text-align:left">1. putt</th><th>Antal</th><th>1-putt</th><th>3-putt</th></tr></thead><tbody>${tb}</tbody></table><p class="hint" style="margin:10px 0 0">Viser, om du taber slag på korte putts eller på lange. Hver række vises først ved 5 putts.</p>`:`<p class="hint" style="margin:14px 0 0">Tast længden på dit første putt på hullet, så får du 1-putt og 3-putt efter længde her.</p>`}</div>`;
   }
-  return out;
+  return part==='a'?ap:out;
 }
 const tc=r=>!r.fmt&&r.nc!==true&&r.holes.every(x=>x.s!=null);
 const CR=()=>S.rounds.filter(tc);
@@ -2511,8 +2511,9 @@ function stats(){
    <div class="sct" role="list">${[['b','Birdie+','var(--blue)'],['p','Par','var(--green)'],['g','Bogey','#C9A23A'],['d','Dobbelt+','var(--red)']].map(([k,l,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${pc(k)}%</b><span>${l}</span></div>`).join('')}</div>
    ${pa?`<table style="margin-top:14px"><thead><tr><th></th><th>Snit slag</th><th>Mod par</th></tr></thead><tbody>${pa}</tbody></table>`:''}</div>
   ${fw.length?`<div class="card"><h2>Fairways</h2><div class="sct fw3" role="list"><div role="listitem" style="border-top-color:var(--blue)"><b>${fp(fL)}%</b><span>Venstre (${fL})</span></div><div role="listitem" style="border-top-color:var(--green)"><b>${fp(fF)}%</b><span>Fairway (${fF})</span></div><div role="listitem" style="border-top-color:#C9A23A"><b>${fp(fR)}%</b><span>Højre (${fR})</span></div></div></div>`:''}
+  ${distCards(R,'a')}
   ${gr.length?`<div class="card"><h2>Når du misser green</h2><div class="kpis"><div class="kpi"><b>${gm.length?Math.round(ud.length/gm.length*100)+'%':'\u2013'}</b><span>up and down, ${ud.length} af ${gm.length}</span></div><div class="kpi"><b>${gm.length}</b><span>greens misset</span></div><div class="kpi"><b>${av(gm)}</b><span>snit mod par efter misset green</span></div><div class="kpi"><b>${av(gh)}</b><span>snit mod par når green er ramt</span></div></div>${gn?`<p class="hint" style="margin:14px 0 0">Retning på missede greens (${gn} af ${gm.length} registreret)</p><div class="sct mg" role="list">${[['Kort',gK,'#C9A23A'],['Lang',gL,'var(--red)'],['Venstre',gV,'var(--blue)'],['Højre',gH,'var(--mute)']].map(([l,n,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${gp(n)}%</b><span>${l} (${n})</span></div>`).join('')}</div>`:''}</div>`:''}
-  ${distCards(R)}
+  ${distCards(R,'r')}
   ${trend?`<div class="card"><h2>Udvikling</h2>${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p></div>`:''}
   <div class="card"><h2>Dine runder</h2>${R.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`).join('')}</div>${ncCard()}`;
 }
