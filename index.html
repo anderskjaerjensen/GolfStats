@@ -368,6 +368,7 @@ button.xc{font:inherit}
 @keyframes artWig{0%{transform:rotate(0)}25%{transform:rotate(-4deg)}55%{transform:rotate(2.5deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.art.go .abx,.art.go .aby,.art.go .ab,.art.go .aline,.art.go .aflag{animation:none}.art.go .ab,.art.go .aline{display:none}}
 .nhc{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:12px 0;text-align:center}.nhc>div{padding:5px 0;border-radius:8px}.nhc>div.cur{background:var(--chip,rgba(0,0,0,.07));outline:2px solid var(--green)}.nhc small{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.nhs{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;margin:6px 0 14px}.nhs .btn{margin:0;height:64px;font-size:30px;padding:0}.nhs div{text-align:center}.nhs b{display:block;font-size:56px;line-height:1}.nhs small{color:var(--mute);font-size:13px}
+.trr[role=button]{cursor:pointer}
 .ov{margin-bottom:14px;padding-top:12px;padding-bottom:12px}.ov h2{margin-bottom:8px}.hov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;text-align:center}.ovl{margin:12px 0 0;text-align:center;font-size:13px}.ovl b{color:var(--ink)}.hov b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.hov span{font-size:12px;color:var(--mute)}.twks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:64px;margin:14px 0 0}.twk{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.twk i{display:block;width:100%;min-height:3px;background:var(--line,#C9D6C5);border-radius:4px 4px 0 0}.twk i.ok{background:var(--green)}.twk small{font-size:10px;color:var(--mute);height:12px;margin-top:2px}.trr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));font-size:15px}.trr span:last-child{color:var(--mute);text-align:right}.trr b{color:var(--fg,inherit)}.trr em{font-style:normal;opacity:.7}
 .fvd i{width:34px;height:34px;border-width:3px}
 .fvd{gap:10px;margin:8px 0}
@@ -692,7 +693,7 @@ function dbInit(){
       DB=db.collection('data/users/'+id);connect();
     }).catch(()=>setSt('na'));
     claude.use('sample').then(sm=>{SMP=sm||null;if(SMP)SMP.limits().then(l=>{IML=(l&&l.images)||null;if(S.view==='import')render()}).catch(()=>{});if(S.view==='import')render()}).catch(()=>{SMP=null});
-    claude.use('downloads').then(d=>{DLC=d||null;if(DLC&&S.view==='season')render()}).catch(()=>{});
+    claude.use('downloads').then(d=>{DLC=d||null;if(DLC&&S.view==='profil')render()}).catch(()=>{});
   }catch(e){setSt('na')}
 }
 addEventListener('online',()=>{if(DB){synced?push():connect()}});
@@ -2141,9 +2142,9 @@ function go(v,id){D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
-  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='season'?'season':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
+  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='trstat'?'tr':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='season'}" onclick="go('season')">${I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}Sæson</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil</button>`;}
+  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='tr'}" onclick="go('trstat')">${I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>')}Træning</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
@@ -2156,7 +2157,7 @@ function render(){
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?bHead(S.cur):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||S.view=='card')?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
-  $('#app').innerHTML=({home,play,card,stats,show,season,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
+  $('#app').innerHTML=({home,play,card,stats,show,trstat,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   fitHome();
 }
@@ -2212,7 +2213,7 @@ function trSummary(){
   for(let i=0;i<8;i++){wks.unshift(k);const [y,m,d]=k.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()-7);k=ymd(x)}
   const mx=Math.max(GOALW,...wks.map(k=>cnt[k]||0));
   const bars=wks.map((k,i)=>{const n=cnt[k]||0;return `<div class="twk"><i class="${n>=GOALW?'ok':''}" style="height:${Math.round(n/mx*100)}%"></i><small>${i===7?'nu':i===0?(k.slice(8)+'/'+k.slice(5,7)).replace(/^0/,''):''}</small></div>`}).join('');
-  const rows=TRAREAS.map(([a,ds])=>`<div class="avg" style="margin-top:12px">${a}</div>${ds.map(([id,nm])=>{const ss=all.filter(t=>t.drill===id),last=ss.map(t=>t.date).sort().pop(),n=last?daysSince(last):null;return `<div class="trr"><span>${nm}</span><span>${ss.length?`<b>${ss.length}</b> · ${agoTxt(n)}`:'<em>ikke prøvet</em>'}</span></div>`}).join('')}`).join('');
+  const rows=TRAREAS.map(([a,ds])=>`<div class="avg" style="margin-top:12px">${a}</div>${ds.map(([id,nm])=>{const ss=all.filter(t=>t.drill===id),last=ss.map(t=>t.date).sort().pop(),n=last?daysSince(last):null;return `<div class="trr" role="button" tabindex="0" onclick="go('drill','${id}')" onkeydown="if(event.key==='Enter')go('drill','${id}')"><span>${nm}</span><span>${ss.length?`<b>${ss.length}</b> · ${agoTxt(n)}`:'<em>ikke prøvet</em>'}</span></div>`}).join('')}`).join('');
   if(!all.length)return `<div class="card"><h2>Træning</h2><p class="hint" style="margin:0">Når du har trænet, kan du følge dine sessioner her.</p></div>`;
   return `<div class="card"><h2 style="margin-bottom:4px">Træning</h2>
   <div class="fsk" style="margin-top:6px"><span>${all.length}<small>${all.length==1?'session':'sessioner'}</small></span><span>${w.n}/${GOALW}<small>denne uge</small></span><span>${w.st}<small>${w.st==1?'uge':'uger'} i træk</small></span></div>
@@ -2459,13 +2460,19 @@ function distCards(R,part){
 }
 const tc=r=>!r.fmt&&r.nc!==true&&r.holes.every(x=>x.s!=null);
 const CR=()=>S.rounds.filter(tc);
-function courseList(){const m={};CR().forEach(r=>{const n=r.course||'';m[n]=(m[n]||0)+1});return Object.keys(m).sort((a,b)=>a.localeCompare(b,'da')).map(n=>({n,c:m[n]}))}
-function fr(){if(S.flt!=null&&!courseList().some(o=>o.n===S.flt))S.flt=null;return S.flt==null?CR():CR().filter(r=>(r.course||'')===S.flt)}
+const seasonsAll=()=>[...new Set(CR().map(r=>seasonOf(r.date)))].sort();
+function sy(){const L=seasonsAll();if(S.sy==='all')return 'all';if(S.sy&&L.includes(S.sy))return S.sy;const c=curSeason();return L.includes(c)?c:(L[L.length-1]||'all')}
+function crS(){const y=sy();return y==='all'?CR():CR().filter(r=>seasonOf(r.date)===y)}
+function setSy(v){S.sy=v;render()}
+function courseList(){const m={};crS().forEach(r=>{const n=r.course||'';m[n]=(m[n]||0)+1});return Object.keys(m).sort((a,b)=>a.localeCompare(b,'da')).map(n=>({n,c:m[n]}))}
+function fr(){if(S.flt!=null&&!courseList().some(o=>o.n===S.flt))S.flt=null;return S.flt==null?crS():crS().filter(r=>(r.course||'')===S.flt)}
 function setFlt(v){const L=courseList();S.flt=v===''?null:L[+v].n;render()}
 function fltUI(){
   const L=courseList();fr();
-  if(L.length<2)return '';
-  return `<div class="card" style="padding:12px 16px"><label style="margin:0">Vis statistik for<select onchange="setFlt(this.value)"><option value="">Alle baner (${CR().length} ${CR().length==1?'runde':'runder'})</option>${L.map((o,i)=>`<option value="${i}"${S.flt===o.n?' selected':''}>${esc(o.n||'Uden banenavn')} (${o.c} ${o.c==1?'runde':'runder'})</option>`).join('')}</select></label></div>`;
+  const Y=seasonsAll(),y=sy(),C=crS();
+  const sg=Y.length>1?`<div class="seg" role="group" aria-label="Sæson" style="margin-bottom:10px">${Y.map(a=>`<button aria-pressed="${a===y}" onclick="setSy('${a}')">${a}</button>`).join('')}<button aria-pressed="${y==='all'}" onclick="setSy('all')">Alle</button></div>`:'';
+  if(L.length<2)return sg;
+  return `${sg}<div class="card" style="padding:12px 16px"><label style="margin:0">Vis statistik for<select onchange="setFlt(this.value)"><option value="">Alle baner (${C.length} ${C.length==1?'runde':'runder'})</option>${L.map((o,i)=>`<option value="${i}"${S.flt===o.n?' selected':''}>${esc(o.n||'Uden banenavn')} (${o.c} ${o.c==1?'runde':'runder'})</option>`).join('')}</select></label></div>`;
 }
 function stats(){
   const R=fr().slice().sort((a,b)=>b.id-a.id);
@@ -2548,30 +2555,7 @@ function trend(v,tol,lb){
   if(Math.abs(d)<tol)return['Stabil','var(--mute)'];
   return (lb?d<0:d>0)?['Går fremad','var(--green)']:['Går tilbage','var(--red)'];
 }
-function season(){
-  const yrs=[...new Set(fr().map(r=>seasonOf(r.date)))].sort().reverse();
-  if(!yrs.length)return `<div class="card"><h2>Ingen sæson endnu</h2><p>Når du har afsluttet nogle runder, kan du følge din udvikling her.</p></div>${trSummary()}${bk()}`;
-  const y=yrs.includes(S.yr)?S.yr:yrs[0];
-  const R=fr().filter(r=>seasonOf(r.date)==y).sort((a,b)=>a.id-b.id);
-  const hf=(r,f)=>r.holes.map((x,i)=>({...x,par:r.pars[i]})).filter(f);
-  const M=[
-   {t:'Score mod par, omregnet til 18 huller',lb:1,zero:1,tol:.5,f:r=>r.holes.every(x=>x.s!=null)?rvs(r)*18/r.pars.length:null,fmt:v=>vs(+v.toFixed(1)).replace('.',',')},
-   {t:'Stableford-point',tol:2,f:r=>r.sph&&r.holes.every(x=>x.s!=null)?rpts(r):null,fmt:v=>String(Math.round(v))},
-   {t:'Putts pr. runde',lb:1,tol:1,f:r=>r.holes.every(x=>x.p!=null)?r.holes.reduce((a,x)=>a+x.p,0)*18/r.holes.length:null,fmt:v=>v.toFixed(1).replace('.',',')},
-   {t:'Fairways ramt',tol:3,f:r=>{const a=hf(r,x=>x.par>3&&x.f!=null);return a.length>=3?a.filter(x=>x.f===true||x.f==='F').length/a.length*100:null},fmt:pf},
-   {t:'Greens i regulation',tol:3,f:r=>{const a=hf(r,x=>x.g!=null);return a.length>=3?a.filter(x=>x.g).length/a.length*100:null},fmt:pf},
-   {t:'Up and down efter misset green',tol:5,f:r=>{const a=hf(r,x=>x.g===false&&x.s!=null);return a.length>=2?a.filter(x=>x.s<=x.par).length/a.length*100:null},fmt:pf}
-  ];
-  const cards=M.map(m=>{
-    const pts=R.map(r=>({r,v:m.f(r)})).filter(p=>p.v!=null);
-    if(!pts.length)return `<div class="card"><h2 style="margin:0">${m.t}</h2><p class="hint" style="margin:6px 0 0">Ikke nok data endnu.</p></div>`;
-    const v=pts.map(p=>p.v),t=trend(v,m.tol,m.lb);
-    return `<div class="card"><div class="ch"><div><h2 style="margin:0">${m.t}</h2><span class="hint">Sæsonsnit ${m.fmt(avg(v))}${t?`, <b style="color:${t[1]}">${t[0]}</b>`:''}</span></div><div class="v">${m.fmt(v[v.length-1])}</div></div>${mini(v,m.zero,m.lb)}<div class="dts"><span>${dts(pts[0].r.date)}</span><span>${pts.length} ${pts.length==1?'runde':'runder'}</span><span>${dts(pts[pts.length-1].r.date)}</span></div></div>`;
-  }).join('');
-  return `${demoBanner()}${fltUI()}${yrs.length>1?`<div class="seg">${yrs.map(a=>`<button aria-pressed="${a==y}" onclick="S.yr='${a}';render()">${a}</button>`).join('')}</div>`:''}
-  <div class="card"><h2>Sæson ${y}</h2><div class="kpis"><div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'}</span></div><div class="kpi"><b>${R.reduce((a,r)=>a+r.holes.filter(x=>x.s!=null).length,0)}</b><span>huller spillet</span></div></div><p class="hint" style="margin:10px 0 0">Højere i kurverne er bedre. Trenden sammenligner dine seneste 3 runder med runderne før.</p></div>
-  ${cards}${trSummary()}`;
-}
+function trstat(){return `${demoBanner()}${trSummary()}`}
 
 
 /* Demodata: fiktive runder og træning til at afprøve statistikken. Mærket demo:true, gemmes kun lokalt (ikke sync, ikke sikkerhedskopi) og kan fjernes igen. */
