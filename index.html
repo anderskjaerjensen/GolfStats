@@ -2505,7 +2505,7 @@ function stats(){
   ${distCards(R,'a')}
   ${gr.length?`<div class="card"><h2>Scrambling</h2><div class="kpis"><div class="kpi"><b>${gm.length?Math.round(ud.length/gm.length*100)+'%':'\u2013'}</b><span>up and down, ${ud.length} af ${gm.length}</span></div><div class="kpi"><b>${gm.length}</b><span>greens misset</span></div><div class="kpi"><b>${av(gm)}</b><span>snit mod par efter misset green</span></div><div class="kpi"><b>${av(gh)}</b><span>snit mod par når green er ramt</span></div></div>${gn?`<p class="hint" style="margin:14px 0 0">Retning på missede greens (${gn} af ${gm.length} registreret)</p><div class="sct mg" role="list">${[['Kort',gK,'#C9A23A'],['Lang',gL,'var(--red)'],['Venstre',gV,'var(--blue)'],['Højre',gH,'var(--mute)']].map(([l,n,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${gp(n)}%</b><span>${l} (${n})</span></div>`).join('')}</div>`:''}</div>`:''}
   ${distCards(R,'r')}
-  ${trend?`<div class="card"><h2>Udvikling</h2>${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p></div>`:''}
+  ${trend?`<div class="card"><h2>Development</h2>${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p></div>`:''}
   <div class="card"><h2>Dine runder</h2>${R.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`).join('')}</div>${ncCard()}`;
 }
 function ncCard(){
@@ -2515,9 +2515,10 @@ function ncCard(){
   const n=r.holes.filter(x=>x.s!=null).length;return `<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${n==r.holes.length?'fravalgt':n+' af '+r.holes.length+' huller spillet'}</small></span><span><b>${tot(r)}</b></span></button>`}).join('')}</div>`;
 }
 function spark(a){
-  const W=300,H=90,mn=Math.min(...a,0),mx=Math.max(...a,0),r=(mx-mn)||1;
-  const x=i=>10+i*(W-20)/(a.length-1),y=v=>10+(mx-v)/r*(H-20);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Udvikling i score mod par"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--green)"/>`).join('')}</svg>`;
+  const W=340,H=130,P=22,mn=Math.min(...a,0),mx=Math.max(...a,0),r=(mx-mn)||1;
+  const x=i=>12+i*(W-24)/(a.length-1),y=v=>P+(mx-v)/r*(H-2*P);
+  const lab=a.map((v,i)=>{const nb=[a[i-1],a[i+1]].filter(z=>z!=null),av=nb.reduce((q,z)=>q+z,0)/nb.length,up=v>=av,ty=up?y(v)-8:y(v)+16;return `<text x="${x(i)}" y="${ty}" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing="-.2" fill="var(--mute)">(${vs(v)})</text>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Development i score mod par"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--green)"/>`).join('')}${lab}</svg>`;
 }
 function show(){
   const r=S.rounds.find(r=>r.id==S.show);if(!r){S.view='stats';return stats()}
