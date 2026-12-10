@@ -501,6 +501,14 @@ body.hd #syn{display:none}
 .rl .row>span:first-child small{overflow:hidden;text-overflow:ellipsis}
 body.hd.fit{overflow:hidden;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 body.hd.fit main{padding-bottom:0}
+.nrc{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;margin-bottom:16px}
+body.hd .nrc{margin-bottom:12px}
+body.hd.ft1 .nrc{margin-bottom:10px;padding:8px}
+body.hd.ft2 .nrc{padding:6px;margin-bottom:8px}
+body.hd.ft2 .dsel,body.hd.ft2 .dgo{height:46px}
+body.hd.ft3 .nrc{padding:5px;margin-bottom:6px}
+body.hd.ft3 .dsel,body.hd.ft3 .dgo{height:42px}
+body.hd main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -2043,7 +2051,7 @@ function render(){
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='season'}" onclick="go('season')">${I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}Sæson</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
-  $('#dock').innerHTML=dockOn?dockHtml():'';
+  $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
   $('#hc').innerHTML=S.view=='home'&&HI!=null&&!isNaN(+HI)?`<span class="chip">HCP ${String(HI).replace('.',',')}</span>`:'';
@@ -2119,7 +2127,7 @@ function homeOv(){
 function home(){
   if(S.cur){return `<div class="card"><h2>Runde i gang</h2><p>${isT(S.cur.fmt)?fnm(S.cur.fmt)+', ':''}${esc(S.cur.course||'Runde uden banenavn')}, hul ${S.cur.h+1} af ${S.cur.pars.length}</p><button class="btn" onclick="go('play')">Fortsæt runden</button>${S.confirm?`<button class="btn warn" onclick="drop()">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}</div>`}
 
-  return `${heroHtml()}${trainSec()}${recentSec()}${D.sheet?sheetHtml():''}`;
+  return `${heroHtml()}${newSec()}${trainSec()}${recentSec()}${D.sheet?sheetHtml():''}`;
 }
 function newRoundCard(){
   return `<div class="card home">
@@ -2138,6 +2146,10 @@ const dockChev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 function dockHtml(){
   const b=builtOf(D.course),f=FMT.find(x=>x[0]===D.fmt),c=D.course.trim(),ready=!!f&&!!c;
   return `<button class="dsel" onclick="openSheet()" aria-label="Vælg bane og format"><span><b>${esc(c||'Vælg bane')}</b><small>${f?f[1]:'Vælg format'}${b&&D.tee?' · Tee '+esc(String(D.tee)):''}</small></span>${dockChev}</button><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+}
+function newSec(){
+  const ready=!!FMT.find(x=>x[0]===D.fmt)&&!!D.course.trim();
+  return `<div class="sh"><h2>Ny runde</h2>${ready?'':'<span>Vælg bane og format</span>'}</div><div class="nrc">${dockHtml()}</div>`;
 }
 function openSheet(){D.sheet=true;render()}
 function closeSheet(){D.sheet=false;render()}
@@ -2181,7 +2193,7 @@ function trainSec(){
 function recentSec(){
   const L=CR().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).slice(0,3);
   const when=ds=>{const n=daysSince(ds);if(n>14)return dt(ds);const t=agoTxt(n);return t.charAt(0).toUpperCase()+t.slice(1)};
-  return `<div class="sh"><h2>Seneste runder</h2>${S.rounds.length?`<button onclick="go('stats')">Se alle</button>`:''}</div><div class="rl">${L.length?L.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${when(r.date)} · Slagspil</small></span><span class="rs"><b>${tot(r)}</b><b class="${cl(rvs(r))}">${vs(rvs(r))}</b></span></button>`).join(''):`<div class="em">Ingen runder endnu. Vælg bane og format nederst, og tryk Start.</div>`}</div>`;
+  return `<div class="sh"><h2>Seneste runder</h2>${S.rounds.length?`<button onclick="go('stats')">Se alle</button>`:''}</div><div class="rl">${L.length?L.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${when(r.date)} · Slagspil</small></span><span class="rs"><b>${tot(r)}</b><b class="${cl(rvs(r))}">${vs(rvs(r))}</b></span></button>`).join(''):`<div class="em">Ingen runder endnu. Spil din første under Ny runde.</div>`}</div>`;
 }
 function setN(n){D.n=n;D.pars=mk(n);render()}
 function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
