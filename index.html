@@ -586,11 +586,6 @@ body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px;--rs:116px;--xf:38px}
 .p8tm strong{color:var(--ink);font-weight:700}
 .p8tm.t0{--tc:var(--green)}
 .p8tm.t1{--tc:var(--blue)}
-.mmr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;margin:2px 0 0}
-.mmr span{color:var(--mute);font-size:12px;font-weight:600;padding-left:4px;white-space:nowrap}
-.mmr .seg{grid-column:2/5;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;height:42px}
-.mmr .seg button{min-height:0;height:100%;padding:0;border-radius:14px;background:var(--s2);font-size:14px;font-weight:600;color:var(--ink)}
-.mmr .seg button[aria-pressed=true]{background:var(--green);color:var(--ong);border-color:var(--green);font-weight:700}
 .p8prog.mm i.w0{background:var(--green)}
 .p8prog.mm i.w1{background:var(--blue)}
 .p8prog.mm i.wh{background:#5b6b60}
@@ -836,7 +831,7 @@ function favSel(){return isHB(D.course)||S.courses.some(c=>c.name===D.course)}
 function undo(){D.course='';D.n=18;D.pars=mk(18);D.tee=null;D.err=false;render();window.scrollTo(0,0)}
 function backTee(b){const L=t=>b.tees[t].reduce((a,x)=>a+x,0);return b.order.slice().sort((x,y)=>L(y)-L(x))[0]||null}
 function pickb(b){D.course=b.name;D.n=18;D.pars=b.pars.slice();D.tee=backTee(b);D.err=false;render()}
-let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'',mm:'s',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:''};
+let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:''};
 try{const a=JSON.parse(localStorage.getItem('golfstats-p5')||'null');if(Array.isArray(a))D.p5=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 try{const a=JSON.parse(localStorage.getItem('golfstats-pl')||'null');if(Array.isArray(a))D.pl=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 let ARTP=false;
@@ -858,7 +853,7 @@ ${go?'<g class="abx"><g class="aby"><circle class="ab" cx="64" cy="128.6" r="3.3
 </svg></div>`};
 const FMT=[['slag','Slagspil'],['best','Bestball'],['four','Foursome'],['b50','Breaking 50']];
 const FI=(()=>{const f=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{slag:f('<path d="M7 21V4"/><path d="M7 4l9 3.5L7 11"/><path d="M4 21h8"/>'),best:f('<path d="M12 2.5c3.2 2.2 4.6 5.4 4.6 9.2l-2.1 3.3H9.5l-2.1-3.3c0-3.8 1.4-7 4.6-9.2z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M9.5 15l-3 3.5V13.5M14.5 15l3 3.5V13.5"/><path d="M12 17.5v4"/>'),four:f('<path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/>'),b50:f('<path d="M3.5 18.5l-1-10 5.2 4.2L12 5l4.3 7.7 5.2-4.2-1 10z"/><path d="M5 21.5h14"/>')}})();
-const isT=f=>f==='best'||f==='four'||f==='b50',fnm=f=>f==='four'?'Foursome':f==='b50'?'Breaking 50':'Bestball',fnmr=r=>fnm(r.fmt)+(r.mm==='m'?' (hulspil)':'');
+const isT=f=>f==='best'||f==='four'||f==='b50',fnm=f=>f==='four'?'Foursome':f==='b50'?'Breaking 50':'Bestball',fnmr=r=>fnm(r.fmt);
 function setFmt(k){D.fmt=k;render()}
 const DR=[['fair','Hitting fairways','Driver','10 drives mod fairway efter eget valg. Kend dine typiske miss side og få flere fairway træf.'],['len','Distance & speed','Driver','10 drives med launch monitor. Træn længdekontrol og bliv mere konsistent med driveren.'],['kald','Call your shot','Alle jern','10 slag med jern men kald kurven først. Træn din evne til at slå draw, fade, højt og lavt kontrolleret.'],['rr','Quick holes','5 huller','Spil 5 tilfældige huller med udslag og approach. Træn banespil på driving range.']];
 /* Træning: sessioner gemmes i S.tr og synkroniseres som egne dokumenter (t<id>) */
@@ -2214,7 +2209,7 @@ function fitPlay(){
   const b=document.body;b.classList.remove('p1','p2','p3');
   if(!b.classList.contains('ph8'))return;
   const stl=document.querySelector('.p8still');
-  const key=innerWidth+'x'+innerHeight+'|'+(S.cur?S.cur.fmt+(S.cur.mm||''):'')+(stl?'s':'');
+  const key=innerWidth+'x'+innerHeight+'|'+(S.cur?S.cur.fmt:'')+(stl?'s':'');
   if(PLT&&PLT.k===key){PLT.t.forEach(x=>b.classList.add(x));if(stl&&PLT.h)stl.style.display='none';return}
   const r=document.querySelector('.p8end'),bar=document.querySelector('#bar');
   if(!r||!bar)return;
@@ -2306,7 +2301,6 @@ function newSec(){
   const tee=b?`<div class="teer" role="group" aria-label="Vælg tee">${b.order.map(t=>`<button aria-pressed="${D.tee===t}" onclick="D.tee='${t}';D.err=false;render()">${esc(String(t))}</button>`).join('')}</div>`:'';
   return `<div class="sh"><h2>Ny runde</h2>${hint?`<span class="wr">${hint}</span>`:''}</div><div class="nrc2">
   <div class="fmr" role="group" aria-label="Vælg format">${FMT.map(f=>`<button aria-pressed="${D.fmt===f[0]}" onclick="D.nrErr=false;setFmt('${f[0]}')">${FI[f[0]]||''}<span>${f[1]}</span></button>`).join('')}</div>
-  ${D.fmt==='best'||D.fmt==='four'?`<div class="mmr" role="group" aria-label="Spilleform"><span>Spilleform</span><div class="seg"><button aria-pressed="${D.mm!=='m'}" onclick="D.mm='s';render()">Slagspil</button><button aria-pressed="${D.mm==='m'}" onclick="D.mm='m';render()">Hulspil</button></div></div>`:''}
   <div class="crow"><select class="csel" aria-label="Vælg bane" onchange="selBane(this.value)"><option value="">Vælg bane</option>${bList()}${CANIMP?'<option value="__new">+ Ny bane</option>':''}</select><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>${tee}</div>`;
 }
 function openSheet(m){D.sheet=m||'opts';render()}
@@ -2377,7 +2371,7 @@ function start(){if(D.fmt!=='slag'&&!isT(D.fmt))return;const b=builtOf(D.course)
   }else if(isT(D.fmt)){
     const dn=['Navn 1','Navn 2','Navn 3','Navn 4'],nm=D.pl.map((x,i)=>String(x||'').replace(/[<>"`\\]/g,'').trim().slice(0,14)||dn[i]);
     try{localStorage.setItem('golfstats-pl',JSON.stringify(D.pl.map(x=>String(x||'').replace(/[<>"`\\]/g,'').trim().slice(0,14))))}catch(e){}
-    S.cur={id:Date.now(),date:new Date().toISOString().slice(0,10),course:D.course.trim(),pars:D.pars.slice(),tee:hb?D.tee:null,lens:hb?b.tees[D.tee].slice():null,fmt:D.fmt,...(D.fmt==='four'?{st:D.ts.slice()}:{}),...(D.mm==='m'&&(D.fmt==='best'||D.fmt==='four')?{mm:'m'}:{}),nc:true,pl:nm.map((n,i)=>({n,t:i<2?0:1})),h:0,holes:D.pars.map(()=>({b:D.fmt==='four'?[null,null]:[null,null,null,null]}))};
+    S.cur={id:Date.now(),date:new Date().toISOString().slice(0,10),course:D.course.trim(),pars:D.pars.slice(),tee:hb?D.tee:null,lens:hb?b.tees[D.tee].slice():null,fmt:D.fmt,...(D.fmt==='four'?{st:D.ts.slice()}:{}),nc:true,pl:nm.map((n,i)=>({n,t:i<2?0:1})),h:0,holes:D.pars.map(()=>({b:D.fmt==='four'?[null,null]:[null,null,null,null]}))};
   }else
   S.cur={id:Date.now(),date:new Date().toISOString().slice(0,10),course:D.course.trim(),pars:D.pars.slice(),tee:hb?D.tee:null,lens:hb?b.tees[D.tee].slice():null,idx:hb?b.idx.slice():null,ph:st?calcPH(b,HI,SX,D.tee):null,sph:st?sphOf(calcPH(b,HI,SX,D.tee),b.idx):null,hi:hb?HI:null,sx:hb?SX:null,h:0,holes:D.pars.map(()=>({s:null,p:null,f:null,g:null}))};
   const cn=S.cur.course;if(cn){S.cdel=S.cdel.filter(n=>n!==cn);const c=S.courses.find(c=>c.name.toLowerCase()==cn.toLowerCase());if(c){c.name=cn;c.pars=S.cur.pars.slice()}else S.courses.push({name:cn,pars:S.cur.pars.slice()})}
@@ -2971,31 +2965,23 @@ function mSum(c,play){
 const mLeader=m=>m.dec?m.dec.t:m.lead>0?0:m.lead<0?1:-1;
 const mTxt=m=>m.dec?m.dec.txt:m.lead===0?'All square':Math.abs(m.lead)+' op';
 function p8still(c){
-  const m=mSum(c,true);
-  if(c.mm==='m'){
-    const t=mLeader(m);
-    const lab=t<0?`<div class="p8tm" style="justify-content:center;margin:0"><b style="color:var(--mute)">Stilling</b></div>`:`<div class="p8tm t${t}" style="justify-content:center;margin:0"><b>Hold ${t+1}</b></div>`;
-    const sub=`${m.dec?'Afgjort · ':''}${m.left} ${m.left==1?'hul':'huller'} tilbage${m.dormie?' · Dormie':''}${m.played?` · <b style="color:var(--green)">${m.w[0]}</b> – <b style="color:var(--ink)">${m.w[2]}</b> – <b style="color:var(--blue)">${m.w[1]}</b>`:''}`;
-    return `<div class="card p8still"><div style="text-align:center">${lab}<div class="p8sb">${mTxt(m)}</div><p class="p8ss">${sub}</p></div></div>`;
-  }
-  const dd=m.d,df=dd[0]-dd[1];
-  const col=t=>`<div><div class="p8tm t${t}" style="justify-content:center;margin:0"><b>Hold ${t+1}</b></div><div class="p8sb ${m.played?cl(dd[t]):''}">${m.played?vs(dd[t]):'–'}</div></div>`;
-  const sub=!m.played?'Ingen huller spillet endnu':df===0?`Lige efter ${m.played} huller`:`Hold ${df<0?1:2} fører med <b style="color:var(--ink)">${Math.abs(df)} ${Math.abs(df)==1?'slag':'slag'}</b> efter ${m.played} huller`;
-  return `<div class="card p8still"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center">${col(0)}${col(1)}</div><p class="p8ss">${sub}</p></div>`;
+  const m=mSum(c,true),t=mLeader(m);
+  const lab=t<0?`<div class="p8tm" style="justify-content:center;margin:0"><b style="color:var(--mute)">Stilling</b></div>`:`<div class="p8tm t${t}" style="justify-content:center;margin:0"><b>Hold ${t+1}</b></div>`;
+  const sub=`${m.dec?'Afgjort · ':''}${m.left} ${m.left==1?'hul':'huller'} tilbage${m.dormie?' · Dormie':''}${m.played?` · <b style="color:var(--green)">${m.w[0]}</b> – <b style="color:var(--ink)">${m.w[2]}</b> – <b style="color:var(--blue)">${m.w[1]}</b>`:''}`;
+  const sl=m.played?`<span style="color:var(--green);font-weight:700">Hold 1</span> ${vs(m.d[0])} \u00b7 <span style="color:var(--blue);font-weight:700">Hold 2</span> ${vs(m.d[1])} i slag`:'';
+  return `<div class="card p8still"><div style="text-align:center">${lab}<div class="p8sb">${mTxt(m)}</div><p class="p8ss">${sub}</p><p class="p8ss">${sl||'&nbsp;'}</p></div></div>`;
 }
 function bHeadP(c){
   if(c.fmt==='b50')return '';
   const m=mSum(c,true);
-  if(c.mm==='m'){const t=mLeader(m);return t<0?`<span class="hd2"><b>All square</b></span>`:`<span class="hd2 t${t}"><i></i><b>${mTxt(m)}</b></span>`}
-  return [0,1].map(t=>`<span class="hd2 t${t}"><i></i><b class="${m.played?cl(m.d[t]):''}">${m.played?vs(m.d[t]):'–'}</b></span>`).join('');
+  const t=mLeader(m);return t<0?`<span class="hd2"><b>All square</b></span>`:`<span class="hd2 t${t}"><i></i><b>${mTxt(m)}</b></span>`;
 }
 function mCells(r){
-  if(r.mm!=='m')return null;
   const m=mSum(r,false),o=r.holes.map(()=>'<td></td>');
   m.L.forEach(x=>{const col=x.x==0?'var(--green)':x.x==1?'var(--blue)':'#5b6b60';o[x.i]=`<td class="ms"><i style="background:${col}"></i>${x.lead===0?'AS':Math.abs(x.lead)+' op'}</td>`});
   return o;
 }
-function bHead(c){if(c.fmt==='b50')return xHead(c);if(c.mm==='m'){const m=mSum(c,false),t=mLeader(m);return `<span class="hs2">${t<0?'All square':'Hold '+(t+1)+' \u00b7 '+mTxt(m)}</span>`}const q=bSum(c);return q.t.map((x,i)=>`<span class="hs2">Hold ${i+1} <b class="${cl(x.d)}">${vs(x.d)}</b></span>`).join('')}
+function bHead(c){if(c.fmt==='b50')return xHead(c);{const m=mSum(c,false),t=mLeader(m);return `<span class="hs2">${t<0?'All square':'Hold '+(t+1)+' \u00b7 '+mTxt(m)}</span>`}const q=bSum(c);return q.t.map((x,i)=>`<span class="hs2">Hold ${i+1} <b class="${cl(x.d)}">${vs(x.d)}</b></span>`).join('')}
 function plUI(){
   if(D.fmt==='b50')return p5UI();
   const ph=['Navn','Navn','Navn','Navn'];
@@ -3005,7 +2991,7 @@ function plUI(){
 }
 function tl(){for(let i=0;i<4;i++){const e=document.getElementById('tl'+i);if(e)e.textContent=String(D.pl[i]||'').trim()||'-'}}
 /* Holdformater bruger samme hulskærm som slagspil: statuslinje, Hul n med ‹ ›, rækker med − tal + */
-function p8bar(c){const n=c.pars.length,mm=c.mm==='m',W={};if(mm)mSum(c,true).L.forEach(x=>{W[x.i]=x.x==0?'w0':x.x==1?'w1':'wh'});return `<div class="p8prog${mm?' mm':''}" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${c.holes.map((x,i)=>`<i class="${i==c.h?'c':mm?(W[i]||''):x.b.every(v=>v!=null)?'d':''}"></i>`).join('')}</div>`}
+function p8bar(c){const n=c.pars.length,mm=true,W={};if(mm)mSum(c,true).L.forEach(x=>{W[x.i]=x.x==0?'w0':x.x==1?'w1':'wh'});return `<div class="p8prog${mm?' mm':''}" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${c.holes.map((x,i)=>`<i class="${i==c.h?'c':mm?(W[i]||''):x.b.every(v=>v!=null)?'d':''}"></i>`).join('')}</div>`}
 function p8top(c){const n=c.pars.length,last=c.h>=n-1;return `<div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${c.pars[c.h]}${c.lens&&c.lens[c.h]?` · ${c.lens[c.h]} m`:''}</div></div><div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocardB()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxtB()" aria-label="Næste hul">›</button>`}</div></div>`}
 function p8sc(c,k,label,end,aria){const h=c.holes[c.h],par=c.pars[c.h],v=h.b[k],e=v==null?par:v;return `<div class="p8r nm${end?' p8end':''}"><span class="p8l">${esc(label)}</span><div class="p8st"><button onclick="adjB(${k},-1)" aria-label="${esc(aria)} færre slag">−</button><div class="p8v${v==null?' gh':''}">${e===0?'–':mark(e,par)}</div><button onclick="adjB(${k},1)" aria-label="${esc(aria)} flere slag">+</button></div></div>`}
 function playB(){
@@ -3043,9 +3029,9 @@ function bSummary(r){
   const diff=q.t[0].s-q.t[1].s;
   const verdict=miss?'':diff<0?`Hold 1 vinder med ${-diff} ${-diff==1?'slag':'slag'}.`:diff>0?`Hold 2 vinder med ${diff} slag.`:'Uafgjort.';
   let mh='';
-  if(r.mm==='m'){const m=mSum(r,false),t=mLeader(m),fin=m.left===0;mh=`<div style="margin:6px 0 10px"><b style="font-size:20px">${t<0?'All square':'Hold '+(t+1)+' \u00b7 '+mTxt(m)}</b><span style="color:var(--mute);font-size:13px"> ${m.dec?(fin?'Afgjort':'Afgjort med '+m.left+' tilbage'):fin?'efter '+m.played+' huller':'efter '+m.played+' huller'}</span></div>`}
+  {const m=mSum(r,false),t=mLeader(m),fin=m.left===0;mh=`<div style="margin:6px 0 10px"><b style="font-size:20px">${t<0?'All square':'Hold '+(t+1)+' \u00b7 '+mTxt(m)}</b><span style="color:var(--mute);font-size:13px"> ${m.dec?(fin?'Afgjort':'Afgjort med '+m.left+' tilbage'):fin?'efter '+m.played+' huller':'efter '+m.played+' huller'}</span></div>`}
   return `${mh}<div class="kpis">${k(0)}${k(1)}</div>
-  <p class="hint" style="margin:12px 0 0">Huller: Hold 1 ${q.w[0]}, Hold 2 ${q.w[1]}, delt ${q.w[2]}.${verdict&&r.mm!=='m'?' '+verdict:''}</p>
+  <p class="hint" style="margin:12px 0 0">Huller: Hold 1 ${q.w[0]}, Hold 2 ${q.w[1]}, delt ${q.w[2]}.${verdict?' '+verdict:''}</p>
   ${miss?`<p class="hint" style="margin:6px 0 0">${miss==1?'Et hul':miss+' huller'} uden holdscore er ikke talt med i summerne.</p>`:''}`;
 }
 function cardB(){
@@ -3060,7 +3046,7 @@ function cardB(){
 function finishB(){
   const c=S.cur;
   if(!c.holes.some(h=>h.b.some(v=>v!=null))){drop();return}
-  const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,fmt:c.fmt,...(c.mm?{mm:c.mm}:{}),...(c.st?{st:c.st}:{}),nc:true,pl:c.pl,holes:c.holes};
+  const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,fmt:c.fmt,...(c.st?{st:c.st}:{}),nc:true,pl:c.pl,holes:c.holes};
   S.rounds.push(r);S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('show',r.id);
 }
 function showB(r){
