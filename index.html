@@ -2432,18 +2432,18 @@ function distCards(R){
   const isF=z=>z.f===true||z.f==='F',isM=z=>z.f==='L'||z.f==='R'||z.f===false;
   const ad=[],ph=[];
   R.forEach(r=>r.holes.forEach((x,i)=>{
-    if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,pn:x.pn,p:x.p,fp:x.fp});
+    if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,pn:x.pn,p:x.p,fp:x.fp,vp:x.s-r.pars[i]});
     if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp});
   }));
   if(!ad.length&&!ph.length)return '';
   let out='';
   if(ad.length){
-    const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const g=a.filter(z=>z.g!=null),gh=a.filter(z=>z.g===true),fq=gh.filter(z=>z.fp!=null);return {l:b[2],n:a.length,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null,fp:fq.length>=5?Math.round(av(fq.map(z=>z.fp))):null}}).filter(Boolean);
+    const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const g=a.filter(z=>z.g!=null),gh=a.filter(z=>z.g===true),fq=gh.filter(z=>z.fp!=null);return {l:b[2],n:a.length,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null,fp:fq.length>=5?Math.round(av(fq.map(z=>z.fp))):null,vp:a.length>=5?av(a.map(z=>z.vp)):null}}).filter(Boolean);
     const ok=rows.filter(r=>r.n>=5&&r.gir!=null);
     let ins;
     if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
     else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
-    const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td></tr>`).join('')}</tbody></table>`;
+    const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td class="${r.vp==null?'':cl(r.vp)}">${r.vp==null?'–':(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(r.vp)}</td></tr>`).join('')}</tbody></table>`;
     out+=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
     const p4=ad.filter(z=>z.par==4&&z.st>=1),fh=p4.filter(isF),fm=p4.filter(isM);
     const line=(l,a)=>a.length?`<tr><td>${l}</td><td>${a.length}</td><td>${Math.round(av(a.map(z=>z.d)))} m</td><td>${fx(av(a.map(z=>z.st)))}</td></tr>`:'';
