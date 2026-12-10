@@ -598,6 +598,7 @@ table.sc td.mk::after{content:"";position:absolute;top:50%;left:3px;width:6px;he
 .sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .sct>div{border-top:3px solid var(--line);padding-top:8px;min-width:0}
 .sct b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.apt th,.apt td{padding-left:4px;padding-right:4px}.apt td:first-child,.apt th:first-child{white-space:nowrap;padding-left:8px}.apt td{white-space:nowrap}.apt th{font-size:12px;line-height:1.25}
 .sct.fw3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sct span{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
 </style>
@@ -2431,19 +2432,19 @@ function distCards(R){
   const isF=z=>z.f===true||z.f==='F',isM=z=>z.f==='L'||z.f==='R'||z.f===false;
   const ad=[],ph=[];
   R.forEach(r=>r.holes.forEach((x,i)=>{
-    if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,pn:x.pn});
+    if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,pn:x.pn,p:x.p,fp:x.fp});
     if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp});
   }));
   if(!ad.length&&!ph.length)return '';
   let out='';
   if(ad.length){
-    const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const a4=a.filter(z=>z.par==4&&z.st>=1),g=a.filter(z=>z.g!=null);return {l:b[2],n:a.length,n4:a4.length,st:a4.length?av(a4.map(z=>z.st)):null,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null}}).filter(Boolean);
-    const ok=rows.filter(r=>r.n4>=5);
+    const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const g=a.filter(z=>z.g!=null),gh=a.filter(z=>z.g===true),fq=gh.filter(z=>z.fp!=null),op=gh.filter(z=>z.p!=null);return {l:b[2],n:a.length,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null,fp:fq.length>=5?Math.round(av(fq.map(z=>z.fp))):null,one:op.length>=5?Math.round(op.filter(z=>z.p===1).length/op.length*100):null}}).filter(Boolean);
+    const ok=rows.filter(r=>r.n>=5&&r.gir!=null);
     let ins;
-    if(ok.length>=2){const s=ok.slice().sort((a,b)=>a.st-b.st),b=s[0],w=s[s.length-1];ins=`Bedst fra ${b.l} (${fx(b.st)} slag), dårligst fra ${w.l} (${fx(w.st)} slag).`}
-    else ins='Der skal være mindst 5 par 4-indspil i to afstandsbånd, før jeg sammenligner dem.';
-    const tb=`<table><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Slag til hul</th><th>Green i reg.</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n4<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.st==null?'–':fx(r.st)}</td><td>${r.gir==null?'':r.gir+'%'}</td></tr>`).join('')}</tbody></table>`;
-    out+=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p><p class="hint" style="margin:6px 0 0">Slag til hul regnes kun for par 4 som din score minus 1, fordi appen ikke ved, hvor mange slag du brugte før indspillet på par 5. Par 3 og par 5 tæller med i antal og green i regulation. Grå linjer har under 5 par 4-indspil og er usikre. Strafslag kan trække tallet op.</p></div>`;
+    if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
+    else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
+    const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Snit 1.&nbsp;putt</th><th>1&#8209;putt</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td>${r.one==null?'–':r.one+'%'}</td></tr>`).join('')}</tbody></table>`;
+    out+=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
     const p4=ad.filter(z=>z.par==4&&z.st>=1),fh=p4.filter(isF),fm=p4.filter(isM);
     const line=(l,a)=>a.length?`<tr><td>${l}</td><td>${a.length}</td><td>${Math.round(av(a.map(z=>z.d)))} m</td><td>${fx(av(a.map(z=>z.st)))}</td></tr>`:'';
     if(fh.length||fm.length)out+=`<div class="card"><h2>Efter dit drive</h2><table><thead><tr><th style="text-align:left"></th><th>Antal</th><th>Snit til flag</th><th>Slag til hul</th></tr></thead><tbody>${line('Fairway ramt',fh)}${line('Fairway misset',fm)}</tbody></table><p class="hint" style="margin:10px 0 0">Kun par 4. Viser, om det betaler sig at slå længe, selv om du af og til misser fairway.</p></div>`;
