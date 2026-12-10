@@ -2492,11 +2492,12 @@ function stats(){
   const pa=[3,4,5].map(p=>{const a=sc.filter(x=>x.par==p);return a.length?`<tr><td>Par ${p}</td><td>${mean(a.map(x=>x.s)).toFixed(2).replace('.',',')}</td><td class="${cl(mean(a.map(x=>x.s-p)))}">${vs(+(mean(a.map(x=>x.s-p))).toFixed(2)).replace('.',',')}</td></tr>`:''}).join('');
   const trend=full.length>1?spark(full.slice().sort((a,b)=>a.id-b.id).slice(-12).map(rvs)):'';
   const f1=v=>v.toFixed(1).replace('.',',');
+  const pr=R.filter(r=>r.holes.length&&r.holes.every(x=>x.p!=null));
   return `${demoBanner()}${fltUI()}<div class="card"><div class="kpis">
    <div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'} spillet</span></div>
    <div class="kpi"><b>${best?`${tot(best)}`:'\u2013'}</b><span>${best?`bedste runde (${vs(rvs(best))})`:'bedste runde, kræver en færdig runde'}</span></div>
    <div class="kpi"><b>${full.length?vs(+mean(full.map(rvs)).toFixed(1)).replace('.',','):'\u2013'}</b><span>snit mod par pr. runde</span></div>
-   <div class="kpi"><b>${pt.length?f1(mean(pt.map(x=>x.p))):'\u2013'}</b><span>putts pr. hul</span></div>
+   <div class="kpi"><b>${pr.length?f1(mean(pr.map(r=>r.holes.reduce((a,x)=>a+x.p,0)))):'\u2013'}</b><span>putts pr. runde</span></div>
    <div class="kpi"><b>${fw.length?Math.round(fF/fw.length*100)+'%':'\u2013'}</b><span>fairways ramt</span></div>
    <div class="kpi"><b>${gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100)+'%':'\u2013'}</b><span>green i regulation</span></div></div></div>
   <div class="card"><h2>Scoring på hullerne</h2>
@@ -2557,7 +2558,7 @@ function season(){
   const M=[
    {t:'Score mod par, omregnet til 18 huller',lb:1,zero:1,tol:.5,f:r=>r.holes.every(x=>x.s!=null)?rvs(r)*18/r.pars.length:null,fmt:v=>vs(+v.toFixed(1)).replace('.',',')},
    {t:'Stableford-point',tol:2,f:r=>r.sph&&r.holes.every(x=>x.s!=null)?rpts(r):null,fmt:v=>String(Math.round(v))},
-   {t:'Putts pr. hul',lb:1,tol:.05,f:r=>{const a=r.holes.filter(x=>x.p!=null);return a.length>=3?avg(a.map(x=>x.p)):null},fmt:v=>v.toFixed(2).replace('.',',')},
+   {t:'Putts pr. runde',lb:1,tol:1,f:r=>r.holes.every(x=>x.p!=null)?r.holes.reduce((a,x)=>a+x.p,0)*18/r.holes.length:null,fmt:v=>v.toFixed(1).replace('.',',')},
    {t:'Fairways ramt',tol:3,f:r=>{const a=hf(r,x=>x.par>3&&x.f!=null);return a.length>=3?a.filter(x=>x.f===true||x.f==='F').length/a.length*100:null},fmt:pf},
    {t:'Greens i regulation',tol:3,f:r=>{const a=hf(r,x=>x.g!=null);return a.length>=3?a.filter(x=>x.g).length/a.length*100:null},fmt:pf},
    {t:'Up and down efter misset green',tol:5,f:r=>{const a=hf(r,x=>x.g===false&&x.s!=null);return a.length>=2?a.filter(x=>x.s<=x.par).length/a.length*100:null},fmt:pf}
