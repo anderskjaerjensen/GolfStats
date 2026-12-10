@@ -2445,7 +2445,7 @@ function distCards(R,part){
     if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
     else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
     const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td class="${r.vp==null?'':cl(r.vp)}">${r.vp==null?'–':(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(r.vp)}</td></tr>`).join('')}</tbody></table>`;
-    ap=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
+    ap=`<div class="card"><h2>Approach conversion</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
   }
   const bar8=(l,v,n,w)=>`<div class="pbr"><b>${l}</b><div class="tr"><i class="${w?'w':''}" style="width:${v}%"></i></div><span>${v}% (${n})</span></div>`;
   {const pg=ad.filter(z=>z.pn&&z.g!=null);
