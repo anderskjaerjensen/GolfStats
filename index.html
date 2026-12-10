@@ -533,10 +533,10 @@ body.hd.ft3 .csel,body.hd.ft3 .crow .dgo{height:40px}
 body.hd.ft3 .teer button{height:30px}
 body.hd.ft3 .fmr button{padding:7px 2px}
 /* Hulskærm */
-body.pl{--rh:54px;--rg:20px;--bt:54px;--vf:34px}
-body.pl.p1{--rh:50px;--rg:15px;--bt:50px;--vf:30px}
-body.pl.p2{--rh:46px;--rg:11px;--bt:46px;--vf:28px}
-body.pl.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px}
+body.ph8{--rh:54px;--rg:20px;--bt:54px;--vf:34px}
+body.ph8.p1{--rh:50px;--rg:15px;--bt:50px;--vf:30px}
+body.ph8.p2{--rh:46px;--rg:11px;--bt:46px;--vf:28px}
+body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px}
 .p8prog{display:grid;grid-template-columns:repeat(var(--n,18),minmax(0,1fr));gap:3px;margin:6px 0 18px}
 .p8prog i{height:4px;border-radius:2px;background:var(--line)}
 .p8prog i.d{background:var(--green);opacity:.45}
@@ -573,12 +573,14 @@ body.pl.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px}
 .p8fd input::placeholder{color:var(--mute);opacity:.5;font-weight:700}
 .p8fd span{color:var(--mute);font-size:14px;font-weight:600}
 .p8gap{height:calc(var(--rg) - 8px)}
-body.pl header{flex-wrap:nowrap}
-body.pl .brand{min-width:0;flex:1 1 auto}
-body.pl #sc{white-space:nowrap;min-width:0}
-body.pl #hc{flex:none}
+/* Indhold har altid samme sidemargen og bredde som den svævende menu */
+main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));max-width:520px}
+body.ph8 header{flex-wrap:nowrap}
+body.ph8 .brand{min-width:0;flex:1 1 auto}
+body.ph8 #sc{white-space:nowrap;min-width:0}
+body.ph8 #hc{flex:none}
 .p8v .m{min-width:1.3em;height:1.3em}
-body.pl #syn{display:none}
+body.ph8 #syn{display:none}
 /* Scorekort som genvej til hul */
 table.sc tr.jr{cursor:pointer}
 table.sc tr.jr:active td{background:var(--s2)}
@@ -2138,7 +2140,7 @@ function render(){
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
-  document.body.classList.toggle('pl',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
+  document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   $('#hc').innerHTML=S.view=='play'&&S.cur&&!isT(S.cur.fmt)?`<button class="chip" onclick="go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="openSheet('opts')" aria-label="Handicap og baner">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||S.view=='card')&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
@@ -2153,7 +2155,7 @@ function render(){
 let PLT=null;
 function fitPlay(){
   const b=document.body;b.classList.remove('p1','p2','p3');
-  if(!b.classList.contains('pl'))return;
+  if(!b.classList.contains('ph8'))return;
   const key=innerWidth+'x'+innerHeight;
   if(PLT&&PLT.k===key){PLT.t.forEach(x=>b.classList.add(x));return}
   const r=document.querySelector('.p8end'),bar=document.querySelector('#bar');
