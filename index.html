@@ -615,7 +615,7 @@ function save(){persist();queueSync()}
 const SY={st:'off'};let DB=null,DLC=null,synced=false,SYN={},syT=null,syBusy=false,syAgain=false,connecting=false;
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
 const clean=v=>JSON.parse(JSON.stringify(v));
-function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Hent en kopi under Sæson.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden. Hent en kopi under Sæson.'})[SY.st]||''}
+function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Hent en kopi under Profil.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden. Hent en kopi under Profil.'})[SY.st]||''}
 function setSt(st){SY.st=st;const e=$('#syn');if(e){e.textContent=synText();e.className='syn'+(st=='err'||st=='stop'||st=='na'?' bad':'')}}
 function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,hc:HC,hct:HCT}}
 function queueSync(){if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
