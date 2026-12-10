@@ -617,7 +617,7 @@ const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)
 const clean=v=>JSON.parse(JSON.stringify(v));
 function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Hent en kopi under Sæson.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden. Hent en kopi under Sæson.'})[SY.st]||''}
 function setSt(st){SY.st=st;const e=$('#syn');if(e){e.textContent=synText();e.className='syn'+(st=='err'||st=='stop'||st=='na'?' bad':'')}}
-function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT}}
+function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,hc:HC,hct:HCT}}
 function queueSync(){if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
 async function push(){
   if(!DB||!synced)return;
@@ -664,6 +664,7 @@ function mergeRemote(snap){
     if((HI==null&&meta.hi!=null)||(meta.hat||0)>HAT){HI=meta.hi;SX=meta.sx||SX;HAT=meta.hat||HAT;try{localStorage.setItem('golfstats-hcp',JSON.stringify({hi:HI,sx:SX,at:HAT}))}catch(e){}changed=true}
     if((meta.bat||0)>BAT&&Array.isArray(meta.bag)){BAG=CLUBS.filter(c=>meta.bag.map(ncl).includes(c));BAT=meta.bat;try{localStorage.setItem('golfstats-bag',JSON.stringify({bag:BAG,at:BAT}))}catch(e){}changed=true}
     if((meta.rbt||0)>RBT&&typeof meta.rb==='number'&&meta.rb>=0&&meta.rb<=15){RB=Math.round(meta.rb);RBT=meta.rbt;try{localStorage.setItem('golfstats-rb',JSON.stringify({p:RB,at:RBT}))}catch(e){}changed=true}
+    if((meta.hct||0)>HCT&&typeof meta.hc==='string'){HC=meta.hc;HCT=meta.hct;try{localStorage.setItem('golfstats-homec',JSON.stringify({n:HC,at:HCT}))}catch(e){}changed=true}
     if(meta.tees)for(const k in meta.tees)if(!LT[k]){LT[k]=meta.tees[k];try{localStorage.setItem('golfstats-tees',JSON.stringify(LT))}catch(e){}}
     SYN.meta=canon(clean(meta));
   }
@@ -785,6 +786,12 @@ function teeUI(){
   const b=builtOf(D.course);
   return `<p class="hint" style="margin-top:12px">Vælg tee</p><div class="seg" style="margin-top:0">${b.order.map(t=>`<button aria-pressed="${D.tee===t}" onclick="D.tee='${t}';D.err=false;render()">${t}</button>`).join('')}</div>${D.tee?`<p class="hint">${b.tees[D.tee].reduce((a,x)=>a+x,0)} m \u00b7 par ${par0(b)}</p>`:D.err?'<p class="hint" style="color:var(--red)">Vælg et tee for at få afstande med.</p>':''}${D.fmt==='slag'?hcpUI():''}`;
 }
+/* Hjemmebane: vælges under Profil og er forvalgt på Forside. Gemmes lokalt og i meta (hc, hct) */
+let HC='',HCT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-homec')||'null');if(o&&typeof o.n==='string'){HC=o.n;HCT=o.at||0}}catch(e){}
+function svHC(){HCT=Date.now();try{localStorage.setItem('golfstats-homec',JSON.stringify({n:HC,at:HCT}))}catch(e){}queueSync()}
+function homeObj(){if(!HC)return null;const b=builtOf(HC);if(b)return {b};const c=S.courses.find(x=>x.name===HC);return c?{c}:null}
+function applyHome(){const h=homeObj();if(!h)return;if(h.b){D.course=h.b.name;D.n=18;D.pars=h.b.pars.slice();D.tee=backTee(h.b)}else{D.course=h.c.name;D.n=h.c.pars.length;D.pars=h.c.pars.slice();D.tee=null}D.err=false}
+function setHome(v){if(v===''){HC=''}else{const b=allB().find(x=>x.key==v);if(b)HC=b.name;else{const c=S.courses[+v];if(c)HC=c.name}}svHC();if(HC&&!S.cur)applyHome();render()}
 function favPick(v){const b=allB().find(x=>x.key==v);if(v==='')undo();else if(b)pickb(b);else pickc(+v)}
 function favSel(){return isHB(D.course)||S.courses.some(c=>c.name===D.course)}
 function undo(){D.course='';D.n=18;D.pars=mk(18);D.tee=null;D.err=false;render();window.scrollTo(0,0)}
@@ -840,7 +847,7 @@ const sideTxt=(l,r)=>{const m=l+r;if(!m)return 'ingen miss';const pl=Math.round(
 function trainV(){
   if(S.show==='indspil')return indV();if(S.show==='putting')return putV();
   const sel=DR.find(d=>d[0]===D.dr),w=wkInfo(),any=S.tr.length>0,fa=fAll();
-  return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Driving range</h2><p class="hint" style="margin:0">10 bolde pr. øvelse.${any?'':' Dit tal vises, når du har trænet.'}</p></span><span class="rbw" title="Tillæg til carry, så længderne svarer til almindelige bolde"><small>Rangeball converter</small><span class="rbs"><button onclick="svRB(-1)" aria-label="Mindre rangebold-tillæg" ${RB<=0?'disabled':''}>−</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Større rangebold-tillæg" ${RB>=15?'disabled':''}>+</button></span></span></div>
+  return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Driving range</h2><p class="hint" style="margin:0">10 bolde pr. øvelse.${any?'':' Dit tal vises, når du har trænet.'}</p></span>
   <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
   ${DR.map((d,i)=>{const live=LIVE.includes(d[0]);return `<button class="dr${D.dr===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.dr='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[3]}</small></span></button>`}).join('')}
   ${sel&&!LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
@@ -883,7 +890,7 @@ const lnChips=a=>`<div class="lnc">${a.map((p,i)=>`<span><small>${i+1}</small>${
 /* Rangebold: fast tillæg i % til carry-længder (rangebolde flyver kortere). RB=0 slår omregning fra. Gemmes lokalt og i meta (rb, rbt) */
 let RB=5,RBT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-rb')||'null');if(o&&typeof o.p==='number'&&o.p>=0&&o.p<=15){RB=Math.round(o.p);RBT=o.at||0}}catch(e){}
 const cv=m=>m*(1+RB/100);
-const rbNote=l=>RB>0?`<p class="hint" style="margin:${l?'4px':'8px'} 0 0;text-align:${l?'left':'center'}">Omregnet til almindelig bold (+${RB} %), kan justeres på forsiden</p>`:'';
+const rbNote=l=>RB>0?`<p class="hint" style="margin:${l?'4px':'8px'} 0 0;text-align:${l?'left':'center'}">Omregnet til almindelig bold (+${RB} %), kan justeres under Profil</p>`:'';
 function svRB(d){RB=Math.max(0,Math.min(15,RB+d));RBT=Date.now();try{localStorage.setItem('golfstats-rb',JSON.stringify({p:RB,at:RBT}))}catch(e){}queueSync();render()}
 /* Mine afstande: vælg køller i bag, 10 slag pr. køl, carry (m). Session: S.tr {drill:'avst', club:'7-jern', res:'152,150,...'}. Bag gemmes som BAG (synkroniseret via meta) */
 const CMAP={'3-træ':'3W','5-træ':'5W','Hybrid':'3H'},ncl=c=>CMAP[c]||c;
@@ -2129,26 +2136,26 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
-  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='season'?'season':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
+  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='season'?'season':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='season'}" onclick="go('season')">${I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}Sæson</button>`;}
+  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='season'}" onclick="go('season')">${I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}Sæson</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
-  $('#hc').innerHTML=S.view=='play'&&S.cur&&!isT(S.cur.fmt)?`<button class="chip" onclick="go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="openSheet('opts')" aria-label="Handicap og baner">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
+  $('#hc').innerHTML=S.view=='play'&&S.cur&&!isT(S.cur.fmt)?`<button class="chip" onclick="go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||S.view=='card')&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?bHead(S.cur):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||S.view=='card')?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
-  $('#app').innerHTML=({home,play,card,stats,show,season,'import':imView,train:trainV,drill:drillV})[S.view]();
+  $('#app').innerHTML=({home,play,card,stats,show,season,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   fitHome();
 }
@@ -2409,7 +2416,7 @@ function card(){
 function finish(count){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
   if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(nc)r.nc=true;S.rounds.push(r)}
-  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();save();go('stats');
+  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('stats');
 }
 
 /* Statistik */
@@ -2563,7 +2570,21 @@ function season(){
   }).join('');
   return `${fltUI()}${yrs.length>1?`<div class="seg">${yrs.map(a=>`<button aria-pressed="${a==y}" onclick="S.yr='${a}';render()">${a}</button>`).join('')}</div>`:''}
   <div class="card"><h2>Sæson ${y}</h2><div class="kpis"><div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'}</span></div><div class="kpi"><b>${R.reduce((a,r)=>a+r.holes.filter(x=>x.s!=null).length,0)}</b><span>huller spillet</span></div></div><p class="hint" style="margin:10px 0 0">Højere i kurverne er bedre. Trenden sammenligner dine seneste 3 runder med runderne før.</p></div>
-  ${cards}${trSummary()}${bk()}`;
+  ${cards}${trSummary()}`;
+}
+
+/* Profil: faste valg samlet ét sted */
+function rmcName(n){if(D.rm!==n){D.rm=n;render();return}D.rm=null;S.courses=S.courses.filter(c=>c.name!==n);if(!S.cdel.includes(n))S.cdel.push(n);if(HC===n){HC='';svHC()}save();render()}
+function rmcusP(k){if(D.rm!==k){D.rm=k;render();return}D.rm=null;const b=S.cus.find(c=>c.key===k);if(b&&HC===b.name){HC='';svHC()}rmcus(k)}
+function profilV(){
+  const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
+  const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
+  const rl=mine.map(o=>`<div class="trr"><span>${esc(o.n)}</span><button class="link" style="margin:0" onclick="${o.u?`rmcusP('${o.k}')`:`rmcName('${String(o.k).replace(/'/g,"\\'")}')`}">${D.rm===o.k?'Ja, fjern':'Fjern'}</button></div>`).join('');
+  return `<div class="card"><h2>Hjemmebane</h2><p class="hint" style="margin:0">Valgt fra start på Forside med det længste tee. Du kan stadig vælge en anden bane, når du spiller et andet sted.</p><select aria-label="Hjemmebane" onchange="setHome(this.value)"><option value="">Ingen hjemmebane</option>${opts}</select></div>
+  <div class="card"><h2>Handicap</h2><p class="hint" style="margin:0 0 8px">Dit handicapindeks bruges til Stableford-point i slagspil.</p>${hcpUI()}</div>
+  <div class="card"><h2>Rangeball converter</h2><p class="hint" style="margin:0">Tillæg til længder fra range, så de svarer til almindelige bolde.</p><div class="rbs" style="margin-top:12px;justify-content:space-between"><button onclick="svRB(-1)" aria-label="Mindre rangebold-tillæg" ${RB<=0?'disabled':''}>−</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Større rangebold-tillæg" ${RB>=15?'disabled':''}>+</button></div></div>
+  ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
+  ${bk()}`;
 }
 function bk(){
   const st=synText();
@@ -2584,6 +2605,7 @@ function addData(o){
   LASTT=0;(o.tr||[]).forEach(t=>{if(t&&t.id&&t.drill&&typeof t.res==='string'&&!S.tr.some(x=>x.id==t.id)){S.tr.push(t);S.tdel=S.tdel.filter(x=>x!==String(t.id));LASTT++}});
   if(typeof o.rb==='number'&&o.rb>=0&&o.rb<=15&&!RBT){RB=Math.round(o.rb);RBT=Date.now();try{localStorage.setItem('golfstats-rb',JSON.stringify({p:RB,at:RBT}))}catch(e){}}
   if(Array.isArray(o.bag)&&!BAG.length){const b=o.bag.map(ncl).filter(c=>CLUBS.includes(c));if(b.length){BAG=CLUBS.filter(c=>b.includes(c));BAT=Date.now();try{localStorage.setItem('golfstats-bag',JSON.stringify({bag:BAG,at:BAT}))}catch(e){}}}
+  if(typeof o.hc==='string'&&o.hc&&!HC){HC=o.hc;svHC()}
   S.rounds.sort((a,b)=>a.id-b.id);
   save();return n;
 }
@@ -2616,7 +2638,7 @@ async function exp(kind){
   const d=new Date().toISOString().slice(0,10);
   try{
     if(kind=='csv')await DLC.save({filename:'GolfStats hul for hul '+d+'.csv',data:csvOf()});
-    else await DLC.save({filename:'GolfStats sikkerhedskopi '+d+'.json',data:JSON.stringify({app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds,courses:S.courses,cus:S.cus,tr:S.tr,bag:BAG,rb:RB,hi:HI,sx:SX,tees:LT})});
+    else await DLC.save({filename:'GolfStats sikkerhedskopi '+d+'.json',data:JSON.stringify({app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds,courses:S.courses,cus:S.cus,tr:S.tr,bag:BAG,rb:RB,hi:HI,sx:SX,hc:HC,tees:LT})});
     S.msg='Filen er gemt.';
   }catch(e){
     const c=e&&e.code;
@@ -2842,7 +2864,7 @@ function finishB(){
   const c=S.cur;
   if(!c.holes.some(h=>h.b.some(v=>v!=null))){drop();return}
   const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,fmt:c.fmt,nc:true,pl:c.pl,holes:c.holes};
-  S.rounds.push(r);S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();save();go('show',r.id);
+  S.rounds.push(r);S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('show',r.id);
 }
 function showB(r){
   if(r.fmt==='b50')return showX(r);
@@ -2965,6 +2987,7 @@ function showX(r){
   ${S.confirm?`<button class="btn warn" onclick="del(${r.id})">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}`;
 }
 
+if(!S.cur&&!D.course&&HC)applyHome();
 dbInit();
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
