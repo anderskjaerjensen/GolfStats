@@ -595,6 +595,10 @@ table.sc td.mk::after{content:"";position:absolute;top:50%;left:3px;width:6px;he
 .pbr .tr i{display:block;height:100%;border-radius:4px;background:var(--green)}
 .pbr .tr i.w{background:var(--red)}
 .pbr span{font-size:14px;color:var(--mute);min-width:62px;text-align:right}
+.sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sct>div{border-top:3px solid var(--line);padding-top:8px;min-width:0}
+.sct b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sct span{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
 </style>
 </head>
 <body>
@@ -2489,7 +2493,7 @@ function stats(){
   const cnt={b:0,p:0,g:0,d:0};
   sc.forEach(x=>{const d=x.s-x.par;if(d<0)cnt.b++;else if(d==0)cnt.p++;else if(d==1)cnt.g++;else cnt.d++});
   const pc=k=>sc.length?Math.round(cnt[k]/sc.length*100):0;
-  const pa=[3,4,5].map(p=>{const a=sc.filter(x=>x.par==p);return a.length?`<tr><td>Par ${p}</td><td>${mean(a.map(x=>x.s)).toFixed(2).replace('.',',')}</td><td class="${cl(mean(a.map(x=>x.s-p)))}">${vs(+(mean(a.map(x=>x.s-p))).toFixed(2)).replace('.',',')}</td></tr>`:''}).join('');
+  const pa=[3,4,5].map(p=>{const a=sc.filter(x=>x.par==p);return a.length?`<tr><td>Par ${p}</td><td>${mean(a.map(x=>x.s)).toFixed(2).replace('.',',')}</td><td class="${cl(mean(a.map(x=>x.s-p)))}">${(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(mean(a.map(x=>x.s-p)))}</td></tr>`:''}).join('');
   const trend=full.length>1?spark(full.slice().sort((a,b)=>a.id-b.id).slice(-12).map(rvs)):'';
   const f1=v=>v.toFixed(1).replace('.',',');
   const pr=R.filter(r=>r.holes.length&&r.holes.every(x=>x.p!=null));
@@ -2500,10 +2504,9 @@ function stats(){
    <div class="kpi"><b>${pr.length?f1(mean(pr.map(r=>r.holes.reduce((a,x)=>a+x.p,0)))):'\u2013'}</b><span>putts pr. runde</span></div>
    <div class="kpi"><b>${fw.length?Math.round(fF/fw.length*100)+'%':'\u2013'}</b><span>fairways ramt</span></div>
    <div class="kpi"><b>${gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100)+'%':'\u2013'}</b><span>green i regulation</span></div></div></div>
-  <div class="card"><h2>Scoring på hullerne</h2>
-   <div class="bar" role="img" aria-label="Fordeling af birdie, par, bogey og dobbeltbogey eller værre"><i style="width:${pc('b')}%;background:var(--blue)"></i><i style="width:${pc('p')}%;background:var(--green)"></i><i style="width:${pc('g')}%;background:#C9A23A"></i><i style="width:${pc('d')}%;background:var(--red)"></i></div>
-   <div class="legend"><span>Birdie eller bedre ${pc('b')}%</span><span>Par ${pc('p')}%</span><span>Bogey ${pc('g')}%</span><span>Dobbelt+ ${pc('d')}%</span></div>
-   ${pa?`<table style="margin-top:12px"><thead><tr><th></th><th>Snit slag</th><th>Mod par</th></tr></thead><tbody>${pa}</tbody></table>`:''}</div>
+  <div class="card"><h2>Scoring</h2>
+   <div class="sct" role="list">${[['b','Birdie+','var(--blue)'],['p','Par','var(--green)'],['g','Bogey','#C9A23A'],['d','Dobbelt+','var(--red)']].map(([k,l,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${pc(k)}%</b><span>${l}</span></div>`).join('')}</div>
+   ${pa?`<table style="margin-top:14px"><thead><tr><th></th><th>Snit slag</th><th>Mod par</th></tr></thead><tbody>${pa}</tbody></table>`:''}</div>
   ${fw.length?`<div class="card"><h2>Fairways</h2><div class="bar" role="img" aria-label="Fordeling af drives: venstre, fairway, højre"><i style="width:${fp(fL)}%;background:var(--blue)"></i><i style="width:${fp(fF)}%;background:var(--green)"></i><i style="width:${fp(fR)}%;background:#C9A23A"></i></div><div class="legend"><span>Venstre ${fp(fL)}% (${fL})</span><span>Fairway ${fp(fF)}% (${fF})</span><span>Højre ${fp(fR)}% (${fR})</span></div><p class="hint" style="margin:8px 0 0">${fL+fR==0?'Ingen registrerede misser til siden endnu.':fL>fR?'Du misser oftest til venstre.':fR>fL?'Du misser oftest til højre.':'Du misser lige meget til begge sider.'}</p></div>`:''}
   ${gr.length?`<div class="card"><h2>Når du misser green</h2><div class="kpis"><div class="kpi"><b>${gm.length?Math.round(ud.length/gm.length*100)+'%':'\u2013'}</b><span>up and down, ${ud.length} af ${gm.length}</span></div><div class="kpi"><b>${gm.length}</b><span>greens misset</span></div><div class="kpi"><b>${av(gm)}</b><span>snit mod par efter misset green</span></div><div class="kpi"><b>${av(gh)}</b><span>snit mod par når green er ramt</span></div></div>${gn?`<p class="hint" style="margin:14px 0 0">Retning på missede greens (${gn} af ${gm.length} registreret)</p><div class="bar" role="img" aria-label="Fordeling af missede greens: kort, lang, venstre, højre"><i style="width:${gp(gK)}%;background:#C9A23A"></i><i style="width:${gp(gL)}%;background:var(--red)"></i><i style="width:${gp(gV)}%;background:var(--blue)"></i><i style="width:${gp(gH)}%;background:var(--mute)"></i></div><div class="legend"><span>Kort ${gp(gK)}% (${gK})</span><span>Lang ${gp(gL)}% (${gL})</span><span>Venstre ${gp(gV)}% (${gV})</span><span>Højre ${gp(gH)}% (${gH})</span></div><p class="hint" style="margin:8px 0 0">Du misser oftest ${gtop.length>1?'lige meget '+gtop.join(' og '):gtop[0]}.</p>`:''}</div>`:''}
   ${distCards(R)}
