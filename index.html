@@ -509,6 +509,29 @@ body.hd.ft2 .dsel,body.hd.ft2 .dgo{height:46px}
 body.hd.ft3 .nrc{padding:5px;margin-bottom:6px}
 body.hd.ft3 .dsel,body.hd.ft3 .dgo{height:42px}
 body.hd main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.nrc2{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;margin-bottom:16px}
+.fmr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fmr button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 2px 8px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-size:11.5px;font-weight:600;min-width:0;line-height:1.1;white-space:nowrap;color:var(--ink)}
+.fmr svg{width:20px;height:20px;max-width:none;flex:none}
+.crow{display:flex;gap:8px}
+.csel{flex:1;min-width:0;height:48px;margin:0;border-radius:14px;background-color:var(--s2);font-size:15px;font-weight:600;padding:0 36px 0 12px;text-align:left}
+.crow .dgo{height:48px;padding:0 18px;border-radius:14px}
+.teer{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.teer::-webkit-scrollbar{display:none}
+.teer button{flex:1 0 auto;min-width:54px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:13px;font-weight:600;padding:0 10px;white-space:nowrap;color:var(--ink)}
+.sh span.wr{color:var(--red)}
+button.chip{cursor:pointer}
+body.hd .nrc2{margin-bottom:12px}
+body.hd.ft1 .nrc2{padding:8px;gap:6px;margin-bottom:10px}
+body.hd.ft1 .fmr button{padding:6px 2px 5px;gap:3px}
+body.hd.ft1 .teer button{height:34px}
+body.hd.ft1 .csel,body.hd.ft1 .crow .dgo{height:44px}
+body.hd.ft2 .fmr svg{display:none}
+body.hd.ft2 .fmr button{padding:10px 2px}
+body.hd.ft3 .nrc2{padding:6px;gap:5px;margin-bottom:6px}
+body.hd.ft3 .csel,body.hd.ft3 .crow .dgo{height:40px}
+body.hd.ft3 .teer button{height:30px}
+body.hd.ft3 .fmr button{padding:7px 2px}
 </style>
 </head>
 <body>
@@ -2043,7 +2066,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.rq=null;D.sheet=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
@@ -2054,7 +2077,7 @@ function render(){
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
-  $('#hc').innerHTML=S.view=='home'&&HI!=null&&!isNaN(+HI)?`<span class="chip">HCP ${String(HI).replace('.',',')}</span>`:'';
+  $('#hc').innerHTML=S.view=='home'&&!S.cur?`<button class="chip" onclick="openSheet('opts')" aria-label="Handicap og baner">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||S.view=='card')&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
@@ -2068,7 +2091,7 @@ function render(){
 function fitHome(){
   const b=document.body;b.classList.remove('fit','ft1','ft2','ft3');
   if(!b.classList.contains('hd'))return;
-  const r=document.querySelector('.rl'),bar=document.querySelector('#bar');
+  const r=document.querySelector('.t3'),bar=document.querySelector('#bar');
   if(!r||!bar)return;
   const ok=()=>r.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1;
   const tiers=[[],['ft1'],['ft1','ft2'],['ft1','ft2','ft3']];
@@ -2127,38 +2150,47 @@ function homeOv(){
 function home(){
   if(S.cur){return `<div class="card"><h2>Runde i gang</h2><p>${isT(S.cur.fmt)?fnm(S.cur.fmt)+', ':''}${esc(S.cur.course||'Runde uden banenavn')}, hul ${S.cur.h+1} af ${S.cur.pars.length}</p><button class="btn" onclick="go('play')">Fortsæt runden</button>${S.confirm?`<button class="btn warn" onclick="drop()">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}</div>`}
 
-  return `${heroHtml()}${newSec()}${trainSec()}${recentSec()}${D.sheet?sheetHtml():''}`;
-}
-function newRoundCard(){
-  return `<div class="card home">
-  <div class="fmt" role="group" aria-label="Vælg format">${FMT.map(f=>`<button aria-pressed="${D.fmt===f[0]}" onclick="setFmt('${f[0]}')">${FI[f[0]]||''}<span>${f[1]}</span></button>`).join('')}</div>
-  <div class="selrow"><select aria-label="Gemte baner" onchange="favPick(this.value)"><option value="">Gemte baner</option>${allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${builtOf(D.course)===b?' selected':''}>${esc(b.name)}</option>`).join('')}${S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${D.course===o.c.name?' selected':''}>${esc(o.c.name)}</option>`).join('')}</select>${favSel()||STANDALONE?'':`<button class="addb" onclick="go('import')" aria-label="Tilføj ny bane">+ Ny bane</button>`}</div>
-  
-  ${isHB(D.course)?teeUI():!D.course.trim()?'':`<p class="hint tap">Tryk på et hul for at skifte par mellem 3, 4 og 5.</p>
-  <div class="pars">${D.pars.map((p,i)=>`<button onclick="cyc(${i})" aria-label="Hul ${i+1}, par ${p}"><small>${i+1}</small>${p}</button>`).join('')}</div>`}
-  ${isT(D.fmt)?plUI():''}
-  ${S.courses.some(c=>c.name===D.course.trim())&&!isHB(D.course)?`<button class="link" onclick="rmc()">Fjern ${esc(D.course.trim())} fra gemte baner</button>`:''}${(()=>{const b=builtOf(D.course);return b&&S.cus.some(c=>c.key===b.key)?`<button class="link" onclick="rmcus('${b.key}')">Fjern ${esc(b.name)} fra baner</button>`:''})()}<button class="btn" onclick="start()"${(D.fmt!='slag'&&!isT(D.fmt))||!D.course.trim()?' disabled':''}>Start runden</button>${D.course.trim()?`<button class="btn alt" onclick="undo()">Fortryd</button>`:''}</div>`;
+  return `${heroHtml()}${newSec()}${trainSec()}${D.sheet?sheetHtml():''}`;
 }
 
 /* Forside (design B, Caddie) */
 const f1c=v=>v.toFixed(1).replace('.',',');
-const dockChev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
-function dockHtml(){
-  const b=builtOf(D.course),f=FMT.find(x=>x[0]===D.fmt),c=D.course.trim(),ready=!!f&&!!c;
-  return `<button class="dsel" onclick="openSheet()" aria-label="Vælg bane og format"><span><b>${esc(c||'Vælg bane')}</b><small>${f?f[1]:'Vælg format'}${b&&D.tee?' · Tee '+esc(String(D.tee)):''}</small></span>${dockChev}</button><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+const CANIMP=!!(window.claude&&window.claude.use);
+function bList(){
+  return allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${builtOf(D.course)===b?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${D.course===o.c.name?' selected':''}>${esc(o.c.name)}</option>`).join('');
 }
+function selBane(v){if(v==='__new'){go('import');return}D.nrErr=false;favPick(v)}
 function newSec(){
-  const ready=!!FMT.find(x=>x[0]===D.fmt)&&!!D.course.trim();
-  return `<div class="sh"><h2>Ny runde</h2>${ready?'':'<span>Vælg bane og format</span>'}</div><div class="nrc">${dockHtml()}</div>`;
+  const b=builtOf(D.course),c=D.course.trim(),f=FMT.find(x=>x[0]===D.fmt);
+  const ready=!!f&&!!c&&(!b||!!D.tee);
+  const hint=D.nrErr&&!ready?(!f&&!c?'Vælg format og bane':!f?'Vælg format':'Vælg bane'):'';
+  const tee=b?`<div class="teer" role="group" aria-label="Vælg tee">${b.order.map(t=>`<button aria-pressed="${D.tee===t}" onclick="D.tee='${t}';D.err=false;render()">${esc(String(t))}</button>`).join('')}</div>`:'';
+  return `<div class="sh"><h2>Ny runde</h2>${hint?`<span class="wr">${hint}</span>`:''}</div><div class="nrc2">
+  <div class="fmr" role="group" aria-label="Vælg format">${FMT.map(f=>`<button aria-pressed="${D.fmt===f[0]}" onclick="D.nrErr=false;setFmt('${f[0]}')">${FI[f[0]]||''}<span>${f[1]}</span></button>`).join('')}</div>
+  <div class="crow"><select class="csel" aria-label="Vælg bane" onchange="selBane(this.value)"><option value="">Vælg bane</option>${bList()}${CANIMP?'<option value="__new">+ Ny bane</option>':''}</select><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>${tee}</div>`;
 }
-function openSheet(){D.sheet=true;render()}
+function openSheet(m){D.sheet=m||'opts';render()}
 function closeSheet(){D.sheet=false;render()}
 function dockGo(){
-  const ok=(D.fmt==='slag'||isT(D.fmt))&&D.course.trim()&&(!builtOf(D.course)||D.tee);
-  if(ok)start();else openSheet();
+  const b=builtOf(D.course),f=D.fmt;
+  const ok=(f==='slag'||isT(f))&&D.course.trim()&&(!b||D.tee);
+  if(!ok){D.nrErr=true;render();return}
+  if(isT(f))openSheet('hold');else start();
 }
 function sheetHtml(){
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Ny runde"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="sh2"><h2>Ny runde</h2><button class="x" onclick="closeSheet()" aria-label="Luk">×</button></div>${newRoundCard()}</div></div></div>`;
+  const hold=D.sheet==='hold',b=builtOf(D.course);
+  const ttl=hold?(D.fmt==='b50'?'Spillere':'Hold'):'Handicap og baner';
+  let body;
+  if(hold){
+    body=`${plUI()}<button class="btn" onclick="start()">Start runden</button>`;
+  }else{
+    const legacy=D.course.trim()&&!b;
+    body=`<p class="hint">Dit handicapindeks bruges til Stableford-point i slagspil.</p>${hcpUI()}
+    ${legacy?`<p class="hint tap">Tryk på et hul for at skifte par mellem 3, 4 og 5.</p><div class="pars">${D.pars.map((p,i)=>`<button onclick="cyc(${i})" aria-label="Hul ${i+1}, par ${p}"><small>${i+1}</small>${p}</button>`).join('')}</div>`:''}
+    ${S.courses.some(c=>c.name===D.course.trim())&&!b?`<button class="link" onclick="rmc()">Fjern ${esc(D.course.trim())} fra gemte baner</button>`:''}${b&&S.cus.some(c=>c.key===b.key)?`<button class="link" onclick="rmcus('${b.key}')">Fjern ${esc(b.name)} fra baner</button>`:''}
+    <button class="btn" onclick="closeSheet()">Færdig</button>`;
+  }
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="sh2"><h2>${ttl}</h2><button class="x" onclick="closeSheet()" aria-label="Luk">×</button></div><div class="card home">${body}</div></div></div></div>`;
 }
 function heroHtml(){
   const y=curSeason(),R=CR().filter(r=>seasonOf(r.date)===y).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
@@ -2189,11 +2221,6 @@ function heroHtml(){
 function trainSec(){
   const w=wkInfo();
   return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>4 øvelser</small></span></button>`).join('')}</div>`;
-}
-function recentSec(){
-  const L=CR().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).slice(0,3);
-  const when=ds=>{const n=daysSince(ds);if(n>14)return dt(ds);const t=agoTxt(n);return t.charAt(0).toUpperCase()+t.slice(1)};
-  return `<div class="sh"><h2>Seneste runder</h2>${S.rounds.length?`<button onclick="go('stats')">Se alle</button>`:''}</div><div class="rl">${L.length?L.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${when(r.date)} · Slagspil</small></span><span class="rs"><b>${tot(r)}</b><b class="${cl(rvs(r))}">${vs(rvs(r))}</b></span></button>`).join(''):`<div class="em">Ingen runder endnu. Spil din første under Ny runde.</div>`}</div>`;
 }
 function setN(n){D.n=n;D.pars=mk(n);render()}
 function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
