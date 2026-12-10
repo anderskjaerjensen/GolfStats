@@ -573,6 +573,10 @@ body.pl.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px}
 .p8fd input::placeholder{color:var(--mute);opacity:.5;font-weight:700}
 .p8fd span{color:var(--mute);font-size:14px;font-weight:600}
 .p8gap{height:calc(var(--rg) - 8px)}
+body.pl header{flex-wrap:nowrap}
+body.pl .brand{min-width:0;flex:1 1 auto}
+body.pl #sc{white-space:nowrap;min-width:0}
+body.pl #hc{flex:none}
 .p8v .m{min-width:1.3em;height:1.3em}
 body.pl #syn{display:none}
 /* Scorekort som genvej til hul */
@@ -2140,7 +2144,7 @@ function render(){
   const sv=S.cur&&(S.view=='play'||S.view=='card')&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
-  $('#sc').innerHTML=bb?bHead(S.cur):sv==null?'':`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`;
+  $('#sc').innerHTML=bb?bHead(S.cur):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||S.view=='card')?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
   $('#app').innerHTML=({home,play,card,stats,show,season,'import':imView,train:trainV,drill:drillV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
