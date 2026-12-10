@@ -621,6 +621,34 @@ table.sc td.mk::after{content:"";position:absolute;top:50%;left:3px;width:6px;he
 .mis{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .mis button.chip{background:var(--s2);color:var(--red);border:1px solid var(--red)}
 /* Stats: bjælkerækker */
+
+/* Runde afsluttet */
+.dnh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+.dnh .ok{display:flex;align-items:center;gap:7px;color:var(--green);font-weight:700;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.dnh .ok svg{width:17px;height:17px;flex:none}
+.dnh .cs{color:var(--mute);font-size:13px;display:flex;gap:4px;min-width:0;white-space:nowrap}.dnh .cs .n{overflow:hidden;text-overflow:ellipsis;min-width:0}.dnh .cs em{flex:none}
+.dnh .cs em{font-style:normal;color:var(--gold);font-weight:700}
+.dn .card{padding:12px 14px;margin:0 0 8px}
+.dns{display:flex;align-items:flex-end;gap:12px}
+.dns .bg1{font-size:56px;font-weight:800;line-height:.9;letter-spacing:-.03em}
+.dns .sm{padding-bottom:2px}.dns .sm b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.dns .sm span{color:var(--mute);font-size:12px}
+.dns .pt{margin-left:auto;text-align:right}
+.dnk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dnk>div{background:var(--s2);border-radius:14px;padding:10px 12px;min-width:0}
+.dnk .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.dnk .t span{color:var(--mute);font-size:12.5px;font-weight:600}
+.dnk .t em{font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}
+.dnk .t em.g{color:var(--green)}.dnk .t em.r{color:var(--red)}
+.dnk .v{margin-top:2px;font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.dnk .v small{font-size:13px;color:var(--mute);font-weight:600;margin-left:6px;letter-spacing:0}
+.dn .cap{margin:8px 2px 0;font-size:12px;color:var(--mute)}
+.dnf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dnf p{margin:0;font-size:14px;line-height:1.35}
+.dnf .chip{height:auto;padding:7px 10px;flex:none;white-space:nowrap;font-size:12.5px}
+.dn .nav2{margin-top:2px}
+@media (max-height:860px){.dns .bg1{font-size:48px}.dnk .v{font-size:30px}.dnk>div{padding:8px 11px}.dn .card{padding:10px 13px;margin-bottom:7px}.dn .sct{margin-top:8px}.dn .sct b{font-size:21px}.dn .cap.nc{display:none}}
+@media (max-height:700px){.dns .bg1{font-size:40px}.dns .sm b{font-size:17px}.dnk{gap:6px}.dnk>div{padding:7px 10px}.dnk .v{font-size:26px}.dn .cap{display:none}.dn .card{padding:8px 12px;margin-bottom:5px}.dnh .ok svg{width:15px;height:15px}.dnk .t span,.dnk .t em{font-size:11.5px}.dnk .v small{font-size:12px}.dn .sct span{font-size:11px;margin-top:1px}.dn .card h2{font-size:15px;margin-bottom:4px!important}.dn .sct{margin-top:8px}.dn .sct b{font-size:20px}.dnh{margin-bottom:6px}.dnf p{font-size:13px}}
 .sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .sct>div{border-top:3px solid var(--line);padding-top:8px;min-width:0}
 .sct b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
@@ -2185,7 +2213,7 @@ function go(v,id){D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
-  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='coach'?'coach':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
+  const tab=S.view=='stats'||S.view=='show'||S.view=='done'?'stats':S.view=='coach'?'coach':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil${bkOverdue()?'<i class="nd" aria-label="Sikkerhedskopi mangler"></i>':''}</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
@@ -2200,7 +2228,7 @@ function render(){
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?(S.view=='play'?bHeadP(S.cur):bHead(S.cur)):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||S.view=='card')?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
-  $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
+  $('#app').innerHTML=({home,play,card,stats,show,done:doneV,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   fitHome();
 }
@@ -2459,8 +2487,57 @@ function card(){
 }
 function finish(count){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
-  if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(nc)r.nc=true;S.rounds.push(r)}
-  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('stats');
+  let nid=null;
+  if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(nc)r.nc=true;S.rounds.push(r);nid=r.id}
+  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();if(nid!=null)go('done',nid);else go('stats');
+}
+
+/* Runde afsluttet */
+function rdm(r){
+  const hs=r.holes.map((x,i)=>({...x,par:r.pars[i],vp:x.s!=null?x.s-r.pars[i]:null}));
+  const fw=hs.filter(z=>z.par>3&&z.f!=null),gr=hs.filter(z=>z.g!=null),pu=hs.filter(z=>z.p!=null),gm=hs.filter(z=>z.g===false&&z.s!=null);
+  const isF=z=>z.f===true||z.f==='F';
+  const o={fwN:fw.length,fwH:fw.filter(isF).length,grN:gr.length,grH:gr.filter(z=>z.g).length,udN:gm.length,udH:gm.filter(z=>z.vp<=0).length,pN:pu.length,pT:pu.reduce((a,z)=>a+z.p,0),three:pu.filter(z=>z.p>=3),fwMiss:fw.filter(z=>!isF(z))};
+  o.fwP=o.fwN?o.fwH/o.fwN*100:null;o.grP=o.grN?o.grH/o.grN*100:null;o.udP=o.udN?o.udH/o.udN*100:null;
+  o.pRound=o.pN>=r.pars.length-2?o.pT/o.pN*r.pars.length:null;
+  return o;
+}
+function doneFocus(r,m){
+  const c=[],k=v=>Math.round(v);
+  if(m.three.length>=1){const n=m.three.length,far=m.three.filter(z=>z.fp!=null&&z.fp>12).length;c.push({sev:n>=2?n*.9:.6,id:'lp',t:`<b>Putting:</b> ${n} 3-putt${n>1?'s':''}${far>=1?(far==n?(n==1?', fra over 12 fod':n==2?', begge fra over 12 fod':', alle fra over 12 fod'):`, ${far} fra over 12 fod`):''}.`})}
+  if(m.fwN>=5&&m.fwP<GL.fw){const l=m.fwMiss.filter(z=>z.f==='L').length,rr=m.fwMiss.filter(z=>z.f==='R').length;c.push({sev:(GL.fw-m.fwP)/10,id:'fair',t:`<b>Driving:</b> ${m.fwH} af ${m.fwN} fairways${l+rr>=3?`, flest miss til ${l>=rr?'venstre':'højre'}`:''}.`})}
+  if(m.grN>=9&&m.grP<GL.gir)c.push({sev:(GL.gir-m.grP)/10,id:'kald',t:`<b>Approach:</b> ${m.grH} af ${m.grN} greens i regulation.`});
+  if(m.udN>=3&&m.udP<GL.ud)c.push({sev:(GL.ud-m.udP)/10,id:'game',t:`<b>Scrambling:</b> par reddet ${m.udH} af ${m.udN} gange.`});
+  c.sort((a,b)=>b.sev-a.sev);return c[0]||null;
+}
+function doneV(){
+  const r=S.rounds.find(x=>x.id==S.show);if(!r){S.view='stats';return stats()}
+  const m=rdm(r),cnt=tc(r),d=rvs(r),f1=v=>v.toFixed(1).replace('.',','),pc=v=>Math.round(v)+'%';
+  const bk=[0,0,0,0];r.holes.forEach((x,i)=>{if(x.s==null)return;const v=x.s-r.pars[i];bk[v<=-1?0:v==0?1:v==1?2:3]++});
+  const pp=r.sph?r.holes.reduce((a,x,i)=>a+(x.s!=null?pts(x.s,r.pars[i],r.sph[i]):0),0):null;
+  /* snit i sæsonen (uden denne runde) */
+  const O=cnt?crS().filter(o=>o.id!=r.id&&seasonOf(o.date)===seasonOf(r.date)&&tc(o)):[];
+  const mo=O.map(rdm);
+  const avgP=(n,h,min)=>{const a=mo.filter(x=>x[n]>0);const N=a.reduce((t,x)=>t+x[n],0);return N>=min?a.reduce((t,x)=>t+x[h],0)/N*100:null};
+  const aF=avgP('fwN','fwH',20),aG=avgP('grN','grH',30),aU=avgP('udN','udH',8);
+  const pr=mo.map(x=>x.pRound).filter(v=>v!=null),aP=pr.length>=3?pr.reduce((a,b)=>a+b,0)/pr.length:null;
+  const tag=(v,a,low)=>{if(v==null||a==null)return '';const x=v-a;if(Math.abs(x)<(low?.05:.5))return '';const good=low?x<0:x>0;return `<em class="${good?'g':'r'}">${x>0?'▲':'▼'} ${low?f1(Math.abs(x)):Math.round(Math.abs(x))}</em>`};
+  const kc=(l,v,sub,tg)=>`<div><div class="t"><span>${l}</span>${tg}</div><div class="v">${v}${sub?`<small>${sub}</small>`:''}</div></div>`;
+  const tg=[tag(m.fwP,aF),tag(m.grP,aG),tag(m.pRound,aP,true),tag(m.udP,aU)];
+  const anyTag=tg.some(Boolean);
+  const dash='<span style="color:var(--mute)">–</span>';
+  const tl=(c,n,l)=>`<div style="border-top-color:${c}"><b>${n}</b><span>${l}</span></div>`;
+  const fo=doneFocus(r,m);
+  const chk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>';
+  const full=r.holes.every(x=>x.s!=null);
+  const why=cnt?'':full?'tæller ikke':'ikke færdig';
+  const cap=cnt?(anyTag?'Forskel til dit snit i sæsonen, procentpoint og slag.':''):(full?'Tæller ikke i dit snit, så ingen sammenligning.':'Runden er ikke færdig, så den tæller ikke med.');
+  return `<div class="dn"><div class="dnh"><div class="ok">${chk}Runde afsluttet</div><div class="cs"><span class="n">${esc(r.course||'')}${r.tee?' · tee '+esc(String(r.tee)):''}</span>${why?`<em>· ${why}</em>`:''}</div></div>
+  <div class="card"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b class="${cl(d)}">${vs(d)}</b><span>mod par</span></div>${pp!=null?`<div class="sm pt"><b>${pp}</b><span>point</span></div>`:''}</div>
+  <div class="sct">${tl('var(--green)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('var(--gold)',bk[2],'Bogey')}${tl('var(--red)',bk[3],'Dobbelt+')}</div></div>
+  <div class="card"><div class="dnk">${kc('Fairways',m.fwN?pc(m.fwP):dash,m.fwN?m.fwH+'/'+m.fwN:'',tg[0])}${kc('Greens',m.grN?pc(m.grP):dash,m.grN?m.grH+'/'+m.grN:'',tg[1])}${kc('Putts',m.pN?(m.pRound!=null?Math.round(m.pRound):m.pT):dash,'',tg[2])}${kc('Scrambling',m.udN?pc(m.udP):dash,m.udN?m.udH+'/'+m.udN:'',tg[3])}</div>${cap?`<p class="cap${cnt?'':' nc'}">${cap}</p>`:''}</div>
+  <div class="card"><h2 style="margin:0 0 6px">Næste fokus</h2>${fo?`<div class="dnf"><p>${fo.t}</p><button class="chip" onclick="go('drill','${fo.id}')">${esc(DRN[fo.id]||'Træn')} →</button></div>`:`<p style="margin:0;font-size:14px;line-height:1.35;color:var(--mute)">${m.fwN+m.grN+m.pN?'Ingen tydelige svage punkter i denne runde.':'Tast udslag, green og putts på hullerne for at få et fokus efter runden.'}</p>`}</div>
+  <div class="nav2"><button class="btn alt" style="flex:1" onclick="go('show',${r.id})">Scorekort</button><button class="btn" style="flex:1.4" onclick="go('stats')">Færdig</button></div></div>`;
 }
 
 /* Statistik */
