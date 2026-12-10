@@ -2438,12 +2438,12 @@ function distCards(R){
   if(!ad.length&&!ph.length)return '';
   let out='';
   if(ad.length){
-    const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const g=a.filter(z=>z.g!=null),gh=a.filter(z=>z.g===true),fq=gh.filter(z=>z.fp!=null),op=gh.filter(z=>z.p!=null);return {l:b[2],n:a.length,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null,fp:fq.length>=5?Math.round(av(fq.map(z=>z.fp))):null,one:op.length>=5?Math.round(op.filter(z=>z.p===1).length/op.length*100):null}}).filter(Boolean);
+    const rows=BD.map(b=>{const a=ad.filter(z=>z.d>=b[0]&&z.d<b[1]);if(!a.length)return null;const g=a.filter(z=>z.g!=null),gh=a.filter(z=>z.g===true),fq=gh.filter(z=>z.fp!=null);return {l:b[2],n:a.length,gir:g.length?Math.round(g.filter(z=>z.g).length/g.length*100):null,fp:fq.length>=5?Math.round(av(fq.map(z=>z.fp))):null}}).filter(Boolean);
     const ok=rows.filter(r=>r.n>=5&&r.gir!=null);
     let ins;
     if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
     else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
-    const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Snit 1.&nbsp;putt</th><th>1&#8209;putt</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td>${r.one==null?'–':r.one+'%'}</td></tr>`).join('')}</tbody></table>`;
+    const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td></tr>`).join('')}</tbody></table>`;
     out+=`<div class="card"><h2>Approach distance</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
     const p4=ad.filter(z=>z.par==4&&z.st>=1),fh=p4.filter(isF),fm=p4.filter(isM);
     const line=(l,a)=>a.length?`<tr><td>${l}</td><td>${a.length}</td><td>${Math.round(av(a.map(z=>z.d)))} m</td><td>${fx(av(a.map(z=>z.st)))}</td></tr>`:'';
