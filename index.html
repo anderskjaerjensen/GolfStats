@@ -387,17 +387,17 @@ button.xc{font:inherit}
 .ldp.no{color:var(--red);border-color:var(--red)}
 /* ===== B: Caddie, altid mørk ===== */
 body{overscroll-behavior-y:none}
-main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 body.hd main{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 header{padding:6px 0 14px}
 .logo{width:36px!important;height:36px!important;border-radius:11px}
 h1{font-size:20px}
 #hc:empty{display:none}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:13px;font-weight:600;border:0}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -12px 28px -16px rgba(0,0,0,.8)}
+#bar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--card);border:1px solid var(--line);border-radius:26px;padding-bottom:0;box-shadow:0 14px 34px -10px rgba(0,0,0,.85)}
 #dock{max-width:520px;margin:0 auto;padding:14px 16px 4px;display:flex;gap:10px}
 #dock:empty{display:none}
-#nav{max-width:520px;margin:0 auto;display:flex;gap:0;background:none;padding:4px 8px 6px;border-radius:0}
+#nav{display:flex;gap:0;background:none;padding:6px 8px;border-radius:0}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 5px;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:600;border-radius:12px}
 #nav button svg{width:22px;height:22px}
 #nav button[aria-current="true"]{background:none;color:var(--green)}
@@ -508,7 +508,7 @@ body.hd.ft2 .nrc{padding:6px;margin-bottom:8px}
 body.hd.ft2 .dsel,body.hd.ft2 .dgo{height:46px}
 body.hd.ft3 .nrc{padding:5px;margin-bottom:6px}
 body.hd.ft3 .dsel,body.hd.ft3 .dgo{height:42px}
-body.hd main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .nrc2{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;margin-bottom:16px}
 .fmr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .fmr button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 2px 8px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-size:11.5px;font-weight:600;min-width:0;line-height:1.1;white-space:nowrap;color:var(--ink)}
@@ -2093,7 +2093,7 @@ function fitHome(){
   if(!b.classList.contains('hd'))return;
   const r=document.querySelector('.t3'),bar=document.querySelector('#bar');
   if(!r||!bar)return;
-  const ok=()=>r.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1;
+  const ok=()=>r.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-4;
   const tiers=[[],['ft1'],['ft1','ft2'],['ft1','ft2','ft3']];
   for(const t of tiers){
     b.classList.remove('ft1','ft2','ft3');t.forEach(c=>b.classList.add(c));
