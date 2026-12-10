@@ -6,17 +6,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#2F6B4A">
+<meta name="theme-color" content="#0F1612">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GolfStats">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#E8EEE6;--card:#F7F9F5;--ink:#1B2A22;--mute:#5E6E64;--line:#C9D4C8;--green:#2F6B4A;--ong:#fff;--red:#B83A2E;--blue:#2B5C8A;--gold:#B07C12;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141C17;--card:#1D2822;--ink:#E6EEE5;--mute:#93A398;--line:#33443A;--green:#6FBF8E;--ong:#102016;--red:#E0786B;--blue:#7FB0DE;--gold:#E3B84A;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#141C17;--card:#1D2822;--ink:#E6EEE5;--mute:#93A398;--line:#33443A;--green:#6FBF8E;--ong:#102016;--red:#E0786B;--blue:#7FB0DE;--gold:#E3B84A;color-scheme:dark}
+:root{--bg:#0F1612;--card:#18231C;--s2:#1F2D24;--ink:#EAF2EC;--mute:#9DB3A5;--line:#243329;--green:#7DD3A0;--ong:#0F1612;--red:#E0786B;--blue:#7FB0DE;--gold:#E3B84A;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -25,9 +23,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .brand{display:flex;align-items:baseline;gap:10px}
 .logo+h1{align-self:center}
 .brand #sc{align-self:center}
-.logo{width:46px;height:46px;max-width:none;align-self:center;flex:none;--lg-bg:#2F6B4A;--lg-g1:#245238;--lg-g2:#1B3F2B;--lg-ring:#E7BE55;--lg-fg:#F7F9F5;--lg-hole:#0F2217}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{--lg-bg:#6FBF8E;--lg-g1:#5BAA7A;--lg-g2:#4A9367;--lg-ring:#141C17;--lg-fg:#141C17;--lg-hole:#141C17}}
-:root[data-theme="dark"] .logo{--lg-bg:#6FBF8E;--lg-g1:#5BAA7A;--lg-g2:#4A9367;--lg-ring:#141C17;--lg-fg:#141C17;--lg-hole:#141C17}
+.logo{width:46px;height:46px;max-width:none;align-self:center;flex:none;--lg-bg:#7DD3A0;--lg-g1:#5BAA7A;--lg-g2:#4A9367;--lg-ring:#0F1612;--lg-fg:#0F1612;--lg-hole:#0F1612}
 #sc{font-size:14px;color:var(--mute)}
 #sc b{font-size:22px;font-weight:800}
 #sc .hs2{display:inline-block;margin-left:18px}
@@ -54,7 +50,7 @@ input,select{width:100%;font:inherit;font-size:17px;padding:10px 12px;margin-top
 select{-webkit-appearance:none;appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237A8A80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px 8px}
 .btn{width:100%;border:0;background:var(--green);color:var(--ong);font-weight:600;font-size:17px;padding:14px;border-radius:12px;margin-top:10px}
 .btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
-.btn.warn{background:var(--red);color:#fff}
+.btn.warn{background:var(--red);color:var(--ong)}
 .seg{display:flex;gap:6px;margin:12px 0}
 .seg button,.chips button{flex:1;border:1px solid var(--line);background:var(--bg);padding:10px;border-radius:10px}
 [aria-pressed="true"]{background:var(--green)!important;color:var(--ong)!important;border-color:var(--green)!important;font-weight:600}
@@ -335,7 +331,7 @@ button.xc{font:inherit}
 .lnc em{display:block;font-style:normal;font-size:11px;font-weight:400;color:var(--mute)}
 
 /* Forside: lidt mere finish */
-.card.home{border-radius:18px;box-shadow:0 1px 2px rgba(20,50,35,.05),0 10px 26px -12px rgba(20,60,40,.22)}
+.card.home{border-radius:18px;box-shadow:0 10px 26px -14px rgba(0,0,0,.7)}
 .home h2{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
 .home h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--green)}
 .fmt button{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding-left:max(14px,calc(50% - 58px));text-align:left}
@@ -343,20 +339,14 @@ button.xc{font:inherit}
 .selrow select{text-align:center;text-align-last:center;padding-left:38px}
 .tg button svg{width:34px;height:34px;padding:6px;box-sizing:border-box;border-radius:50%;background:color-mix(in srgb,var(--green) 13%,transparent)}
 .tg button[aria-pressed="true"] svg{background:rgba(255,255,255,.22)}
-.home .btn:not(.alt):not(.red):not(.warn):not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--green) 90%,#fff),var(--green));box-shadow:0 1px 2px rgba(15,45,30,.28),0 10px 18px -8px rgba(30,90,60,.55)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .home .btn:not(.alt):not(.red):not(.warn):not(:disabled){box-shadow:0 1px 2px rgba(0,0,0,.5),0 10px 18px -8px rgba(0,0,0,.75)}}
-:root[data-theme="dark"] .home .btn:not(.alt):not(.red):not(.warn):not(:disabled){box-shadow:0 1px 2px rgba(0,0,0,.5),0 10px 18px -8px rgba(0,0,0,.75)}
+.home .btn:not(.alt):not(.red):not(.warn):not(:disabled){background:linear-gradient(180deg,color-mix(in srgb,var(--green) 90%,#fff),var(--green));box-shadow:0 1px 2px rgba(0,0,0,.5),0 10px 18px -8px rgba(0,0,0,.75)}
 @media (prefers-reduced-motion:reduce){.art.go .arms,.art.go .putter{animation:none}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card.home{box-shadow:0 10px 26px -14px rgba(0,0,0,.7)}}
-:root[data-theme="dark"] .card.home{box-shadow:0 10px 26px -14px rgba(0,0,0,.7)}
 
-.art{height:112px;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,50,35,.05),0 10px 26px -12px rgba(20,60,40,.22)}
+.art{height:112px;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 26px -14px rgba(0,0,0,.7)}
 .art svg{display:block;width:100%;height:100%}
 .art{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .art:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-:root{--sky1:#DDEBE0;--sky2:#F3F6EE;--sun:#E7C768;--hill1:#B9D1BE;--hill2:#8FB99B;--hill3:#4F8A66;--hill4:#5E9B76;--tree:#3F7656;--hole:#16301F;--pole:#F7F9F5;--flag:#C9A13A;--arc:#2F6B4A;--ball:#fff;--skin:#F2C8A0;--shirt:#FFFFFF;--pants:#2E4A63}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#18281F;--sky2:#22372B;--sun:#CFC58A;--hill1:#2A4636;--hill2:#2F5640;--hill3:#3D7552;--hill4:#4A8761;--tree:#244535;--hole:#0F1A13;--pole:#E6EEE5;--flag:#E3B84A;--arc:#9FD3B2;--ball:#F1F6EE;--shirt:#F4F8F2;--pants:#5C86B0}}
-:root[data-theme="dark"]{--sky1:#18281F;--sky2:#22372B;--sun:#CFC58A;--hill1:#2A4636;--hill2:#2F5640;--hill3:#3D7552;--hill4:#4A8761;--tree:#244535;--hole:#0F1A13;--pole:#E6EEE5;--flag:#E3B84A;--arc:#9FD3B2;--ball:#F1F6EE;--shirt:#F4F8F2;--pants:#5C86B0}
+:root{--sky1:#18281F;--sky2:#22372B;--sun:#CFC58A;--hill1:#2A4636;--hill2:#2F5640;--hill3:#3D7552;--hill4:#4A8761;--tree:#244535;--hole:#0F1A13;--pole:#E6EEE5;--flag:#E3B84A;--arc:#9FD3B2;--ball:#F1F6EE;--skin:#F2C8A0;--shirt:#F4F8F2;--pants:#5C86B0}
 
 .cheer{opacity:0}
 .art.go .arms{transform-origin:49px 104px;animation:artSwing 1s linear 0s both,artArmsOut .1s linear 3.65s both}
@@ -395,12 +385,75 @@ button.xc{font:inherit}
 .ldp{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line)}
 .ldp.ok{background:var(--green);color:var(--ong);border-color:var(--green)}
 .ldp.no{color:var(--red);border-color:var(--red)}
+/* ===== B: Caddie, altid mørk ===== */
+body{overscroll-behavior-y:none}
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body.hd main{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+header{padding:6px 0 14px}
+.logo{width:36px!important;height:36px!important;border-radius:11px}
+h1{font-size:20px}
+#hc:empty{display:none}
+.chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:13px;font-weight:600;border:0}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -12px 28px -16px rgba(0,0,0,.8)}
+#dock{max-width:520px;margin:0 auto;padding:14px 16px 4px;display:flex;gap:10px}
+#dock:empty{display:none}
+#nav{max-width:520px;margin:0 auto;display:flex;gap:0;background:none;padding:4px 8px 6px;border-radius:0}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 5px;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:600;border-radius:12px}
+#nav button svg{width:22px;height:22px}
+#nav button[aria-current="true"]{background:none;color:var(--green)}
+.dsel{flex:1;min-width:0;height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--s2);color:var(--ink);text-align:left}
+.dsel span{min-width:0;display:block}
+.dsel b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsel small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsel svg{flex:none;color:var(--mute);width:18px;height:18px}
+.dgo svg{width:18px;height:18px;flex:none}
+.dgo{flex:none;height:52px;padding:0 22px;border-radius:16px;border:0;background:var(--green);color:var(--ong);font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}
+.dgo.nr{opacity:.55}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin-bottom:18px}
+.hl{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--mute);text-transform:uppercase}
+.hl .chip{height:22px;padding:0 8px;font-size:11px;letter-spacing:0;background:#1F3A2B;color:var(--green);text-transform:none}
+.hmid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}
+.hbig{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.hsub{font-size:13px;color:var(--mute);margin-top:6px}
+.hspark{flex:none;width:130px;height:60px}
+.h3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.h3 b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.h3 i{display:block;height:5px;border-radius:3px;background:var(--s2);margin:6px 0 5px;overflow:hidden}
+.h3 i u{display:block;height:100%;border-radius:3px;background:var(--green)}
+.h3 span{font-size:12px;color:var(--mute);display:block}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
+.sh h2{margin:0;font-size:17px;font-weight:800}
+.sh span,.sh button{font-size:13px;color:var(--mute);border:0;background:none;padding:0}
+.sh button{color:var(--green);font-weight:600}
+.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.t3 button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:122px;padding:14px;border-radius:22px;border:1px solid var(--line);background:var(--card);text-align:left}
+.t3 .ic{width:40px;height:40px;border-radius:13px;background:#1F3A2B;color:var(--green);display:grid;place-items:center}
+.t3 .ic svg{width:24px;height:24px}
+.t3 b{display:block;font-size:15px;font-weight:700;line-height:1.15}
+.t3 small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.rl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:2px 16px;margin-bottom:6px}
+.rl .row{padding:13px 0;border-top:1px solid var(--line);min-height:56px}
+.rl .row:first-child{border-top:0}
+.rl .row b{font-size:18px}
+.rl .row>span:first-child{font-weight:600;min-width:0}
+.rl .rs{display:flex;align-items:baseline;gap:8px;flex:none}
+.rl .em{padding:18px 0;color:var(--mute);font-size:14px}
+.sheet{position:fixed;inset:0;z-index:40}
+.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet .shp{position:absolute;left:0;right:0;bottom:0;max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet .shp-in{max-width:520px;margin:0 auto}
+.sheet .sh2{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sheet .sh2 h2{margin:0;font-size:20px;font-weight:800}
+.sheet .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:20px;line-height:1}
+.sheet .card.home{border:0;background:none;padding:0;box-shadow:none;margin:0}
+.card{border-radius:22px}
 </style>
 </head>
 <body>
 <main>
-<header><div><div class="brand"><svg id="lg" class="logo" viewBox="0 0 120 120" width="34" height="34" role="img" aria-label="GolfStats"><defs><clipPath id="lgc"><circle cx="60" cy="60" r="56"/></clipPath></defs><circle cx="60" cy="60" r="56" fill="var(--lg-bg)"/><g clip-path="url(#lgc)"><ellipse cx="60" cy="112" rx="70" ry="34" fill="var(--lg-g1)"/><ellipse cx="60" cy="116" rx="70" ry="26" fill="var(--lg-g2)"/></g><circle cx="60" cy="60" r="48" fill="none" stroke="var(--lg-ring)" stroke-width="3"/><text x="60" y="70" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="44" font-weight="800" letter-spacing="-2" fill="var(--lg-fg)">GS</text><ellipse cx="60" cy="93" rx="9" ry="3.2" fill="var(--lg-hole)"/><line x1="60" y1="93" x2="60" y2="76" stroke="var(--lg-fg)" stroke-width="2.5" stroke-linecap="round"/><path d="M60 76 L72 80 L60 84 Z" fill="var(--lg-ring)"/><path d="M26 40 Q40 20 56 32" fill="none" stroke="var(--lg-ring)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.5 7"/></svg><h1>GolfStats</h1><span id="sc"></span></div><div id="cn"></div></div><nav id="nav"></nav></header>
+<header><div><div class="brand"><svg id="lg" class="logo" viewBox="0 0 120 120" width="34" height="34" role="img" aria-label="GolfStats"><defs><clipPath id="lgc"><circle cx="60" cy="60" r="56"/></clipPath></defs><circle cx="60" cy="60" r="56" fill="var(--lg-bg)"/><g clip-path="url(#lgc)"><ellipse cx="60" cy="112" rx="70" ry="34" fill="var(--lg-g1)"/><ellipse cx="60" cy="116" rx="70" ry="26" fill="var(--lg-g2)"/></g><circle cx="60" cy="60" r="48" fill="none" stroke="var(--lg-ring)" stroke-width="3"/><text x="60" y="70" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="44" font-weight="800" letter-spacing="-2" fill="var(--lg-fg)">GS</text><ellipse cx="60" cy="93" rx="9" ry="3.2" fill="var(--lg-hole)"/><line x1="60" y1="93" x2="60" y2="76" stroke="var(--lg-fg)" stroke-width="2.5" stroke-linecap="round"/><path d="M60 76 L72 80 L60 84 Z" fill="var(--lg-ring)"/><path d="M26 40 Q40 20 56 32" fill="none" stroke="var(--lg-ring)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.5 7"/></svg><h1>GolfStats</h1><span id="sc"></span></div><div id="cn"></div></div><span id="hc"></span></header>
 <div id="app"></div>
+<div id="bar"><div id="dock"></div><nav id="nav"></nav></div>
 <p id="syn" class="syn" role="status" aria-live="polite"></p>
 </main>
 <script>
@@ -1928,18 +1981,26 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.rq=null;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.rq=null;D.sheet=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
   const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='season'?'season':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
-  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">Statistik</button><button aria-current="${tab=='season'}" onclick="go('season')">Sæson</button>`;
+  {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='season'}" onclick="go('season')">${I('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>')}Sæson</button>`;}
+  const dockOn=S.view=='home'&&!S.cur;
+  $('#dock').innerHTML=dockOn?dockHtml():'';
+  document.body.classList.toggle('hd',dockOn);
+  document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
+  $('#hc').innerHTML=S.view=='home'&&HI!=null&&!isNaN(+HI)?`<span class="chip">HCP ${String(HI).replace('.',',')}</span>`:'';
+  const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||S.view=='card')&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?bHead(S.cur):sv==null?'':`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`;
   $('#cn').textContent=S.cur&&(S.view=='play'||S.view=='card')?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
   $('#app').innerHTML=({home,play,card,stats,show,season,'import':imView,train:trainV,drill:drillV})[S.view]();
+  if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
 }
 
 /* Ny runde */
@@ -1987,17 +2048,69 @@ function homeOv(){
 function home(){
   if(S.cur){return `<div class="card"><h2>Runde i gang</h2><p>${isT(S.cur.fmt)?fnm(S.cur.fmt)+', ':''}${esc(S.cur.course||'Runde uden banenavn')}, hul ${S.cur.h+1} af ${S.cur.pars.length}</p><button class="btn" onclick="go('play')">Fortsæt runden</button>${S.confirm?`<button class="btn warn" onclick="drop()">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}</div>`}
 
-  return `${homeOv()}<div class="card home"><h2>Ny runde</h2>
+  return `${heroHtml()}${trainSec()}${recentSec()}${artHtml()}${D.sheet?sheetHtml():''}`;
+}
+function newRoundCard(){
+  return `<div class="card home">
   <div class="fmt" role="group" aria-label="Vælg format">${FMT.map(f=>`<button aria-pressed="${D.fmt===f[0]}" onclick="setFmt('${f[0]}')">${FI[f[0]]||''}<span>${f[1]}</span></button>`).join('')}</div>
   <div class="selrow"><select aria-label="Gemte baner" onchange="favPick(this.value)"><option value="">Gemte baner</option>${allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${builtOf(D.course)===b?' selected':''}>${esc(b.name)}</option>`).join('')}${S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${D.course===o.c.name?' selected':''}>${esc(o.c.name)}</option>`).join('')}</select>${favSel()||STANDALONE?'':`<button class="addb" onclick="go('import')" aria-label="Tilføj ny bane">+ Ny bane</button>`}</div>
   
   ${isHB(D.course)?teeUI():!D.course.trim()?'':`<p class="hint tap">Tryk på et hul for at skifte par mellem 3, 4 og 5.</p>
   <div class="pars">${D.pars.map((p,i)=>`<button onclick="cyc(${i})" aria-label="Hul ${i+1}, par ${p}"><small>${i+1}</small>${p}</button>`).join('')}</div>`}
   ${isT(D.fmt)?plUI():''}
-  ${S.courses.some(c=>c.name===D.course.trim())&&!isHB(D.course)?`<button class="link" onclick="rmc()">Fjern ${esc(D.course.trim())} fra gemte baner</button>`:''}${(()=>{const b=builtOf(D.course);return b&&S.cus.some(c=>c.key===b.key)?`<button class="link" onclick="rmcus('${b.key}')">Fjern ${esc(b.name)} fra baner</button>`:''})()}<button class="btn" onclick="start()"${(D.fmt!='slag'&&!isT(D.fmt))||!D.course.trim()?' disabled':''}>Start runden</button>${D.course.trim()?`<button class="btn alt" onclick="undo()">Fortryd</button>`:''}</div>
-  <div class="card home tr"><h2>Træning</h2><div class="tg" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button aria-pressed="${D.tr===t[0]}" onclick="${t[0]==='range'?`go('train','range')`:t[0]==='app'?`go('train','indspil')`:t[0]==='putt'?`go('train','putting')`:`D.tr='${t[0]}';render()`}">${t[2]}<span>${t[1]}</span></button>`).join('')}</div>${D.tr?`<p class="hint fnote">${TR.find(t=>t[0]===D.tr)[1]} er ikke klar endnu.</p>`:''}</div>
-  ${S.rounds.length?`<button class="btn alt" onclick="go('stats')">${CR().length?`Se statistik for ${CR().length} ${CR().length==1?'runde':'runder'}`:'Se dine runder'}</button>`:''}
-  ${artHtml()}`;
+  ${S.courses.some(c=>c.name===D.course.trim())&&!isHB(D.course)?`<button class="link" onclick="rmc()">Fjern ${esc(D.course.trim())} fra gemte baner</button>`:''}${(()=>{const b=builtOf(D.course);return b&&S.cus.some(c=>c.key===b.key)?`<button class="link" onclick="rmcus('${b.key}')">Fjern ${esc(b.name)} fra baner</button>`:''})()}<button class="btn" onclick="start()"${(D.fmt!='slag'&&!isT(D.fmt))||!D.course.trim()?' disabled':''}>Start runden</button>${D.course.trim()?`<button class="btn alt" onclick="undo()">Fortryd</button>`:''}</div>`;
+}
+
+/* Forside (design B, Caddie) */
+const f1c=v=>v.toFixed(1).replace('.',',');
+const dockChev='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+function dockHtml(){
+  const b=builtOf(D.course),f=FMT.find(x=>x[0]===D.fmt),c=D.course.trim(),ready=!!f&&!!c;
+  return `<button class="dsel" onclick="openSheet()" aria-label="Vælg bane og format"><span><b>${esc(c||'Vælg bane')}</b><small>${f?f[1]:'Vælg format'}${b&&D.tee?' · Tee '+esc(String(D.tee)):''}</small></span>${dockChev}</button><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
+}
+function openSheet(){D.sheet=true;render()}
+function closeSheet(){D.sheet=false;render()}
+function dockGo(){
+  const ok=(D.fmt==='slag'||isT(D.fmt))&&D.course.trim()&&(!builtOf(D.course)||D.tee);
+  if(ok)start();else openSheet();
+}
+function sheetHtml(){
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Ny runde"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="sh2"><h2>Ny runde</h2><button class="x" onclick="closeSheet()" aria-label="Luk">×</button></div>${newRoundCard()}</div></div></div>`;
+}
+function heroHtml(){
+  const y=curSeason(),R=CR().filter(r=>seasonOf(r.date)===y).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
+  const full=R.filter(r=>r.holes.every(x=>x.s!=null));
+  const hs=[];R.forEach(r=>r.holes.forEach((x,i)=>hs.push({...x,par:r.pars[i]})));
+  const fw=hs.filter(x=>x.par>3&&x.f!=null),gr=hs.filter(x=>x.g!=null);
+  const pr=R.map(r=>{const a=r.holes.filter(x=>x.p!=null);return a.length>=3?a.reduce((t,x)=>t+x.p,0)/a.length*18:null}).filter(v=>v!=null);
+  const best=full.length?Math.min(...full.map(tot)):null;
+  const avg=full.length?full.reduce((t,r)=>t+tot(r),0)/full.length:null;
+  const vp=full.length?full.reduce((t,r)=>t+rvs(r),0)/full.length:null;
+  const fwp=fw.length?Math.round(fw.filter(x=>x.f===true||x.f==='F').length/fw.length*100):null;
+  const grp=gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100):null;
+  const pp=pr.length?pr.reduce((t,v)=>t+v,0)/pr.length:null;
+  const chip=vp==null?'':`<span class="chip">${(vp>0.05?'+':vp<-0.05?'−':'±')+f1c(Math.abs(vp))} mod par</span>`;
+  let spark='';
+  const last=full.slice(-10).map(tot);
+  if(last.length>=2){
+    const mn=Math.min(...last),mx=Math.max(...last),sp=mx-mn||1;
+    const pts=last.map((v,i)=>[+(4+i*(122/(last.length-1))).toFixed(1),+(5+(v-mn)/sp*48).toFixed(1)]);
+    const l=pts[pts.length-1];
+    spark=`<svg class="hspark" viewBox="0 0 130 60" role="img" aria-label="Score i de seneste ${last.length} runder"><polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${l[0]}" cy="${l[1]}" r="4" fill="var(--green)"/></svg>`;
+  }
+  const col=(v,txt,w,lab)=>`<div><b>${v==null?'–':txt}</b><i><u style="width:${v==null?0:Math.max(0,Math.min(100,w))}%"></u></i><span>${lab}</span></div>`;
+  return `<div class="hero"><div class="hl"><span>Gns. score · sæson ${y}</span>${chip}</div>
+  <div class="hmid"><div><div class="hbig">${avg==null?'–':f1c(avg)}</div><div class="hsub">${R.length} ${R.length==1?'runde':'runder'} · laveste ${best==null?'–':best}</div></div>${spark}</div>
+  <div class="h3">${col(fwp,fwp+' %',fwp,'Fairways')}${col(grp,grp+' %',grp,'Greens i reg.')}${col(pp,pp==null?'':f1c(pp),(40-pp)/16*100,'Putts pr. runde')}</div></div>`;
+}
+function trainSec(){
+  const w=wkInfo();
+  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>4 øvelser</small></span></button>`).join('')}</div>`;
+}
+function recentSec(){
+  const L=CR().slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id-a.id).slice(0,3);
+  const when=ds=>{const n=daysSince(ds);if(n>14)return dt(ds);const t=agoTxt(n);return t.charAt(0).toUpperCase()+t.slice(1)};
+  return `<div class="sh"><h2>Seneste runder</h2>${S.rounds.length?`<button onclick="go('stats')">Se alle</button>`:''}</div><div class="rl">${L.length?L.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${when(r.date)} · Slagspil</small></span><span class="rs"><b>${tot(r)}</b><b class="${cl(rvs(r))}">${vs(rvs(r))}</b></span></button>`).join(''):`<div class="em">Ingen runder endnu. Vælg bane og format nederst, og tryk Start.</div>`}</div>`;
 }
 function setN(n){D.n=n;D.pars=mk(n);render()}
 function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
