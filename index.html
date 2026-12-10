@@ -782,7 +782,7 @@ function stbl(c,h){const sp=c.sph[c.h];return `<p class="hint" style="margin:4px
 function hcpUI(){
   let pv='';
   const b=builtOf(D.course);
-  if(HI!=null&&D.tee&&b){const r=rating(b,SX,D.tee);if(r){const ph=calcPH(b,HI,SX,D.tee);pv=`<p class="hint">Spillehandicap ${ph>0?ph:ph<0?'+'+(-ph):0}, slope ${r[1]}, CR ${String(r[0]).replace('.',',')}.</p>`}else pv=`<p class="hint">Der er ingen Course Rating og Slope for ${SX=='H'?'herrer':'damer'} fra dette tee, så Stableford-point regnes ikke.</p>`}
+  if(HI!=null&&D.tee&&b){const r=rating(b,SX,D.tee);if(r){const ph=calcPH(b,HI,SX,D.tee);pv=`<p class="hint" style="margin:12px 0 0">Spillehandicap ${ph>0?ph:ph<0?'+'+(-ph):0}, slope ${r[1]}, CR ${String(r[0]).replace('.',',')}.</p>`}else pv=`<p class="hint" style="margin:12px 0 0">Der er ingen Course Rating og Slope for ${SX=='H'?'herrer':'damer'} fra dette tee, så Stableford-point regnes ikke.</p>`}
   return `<div class="hrow"><div class="seg" role="group" aria-label="K\u00f8n, bruges til Course Rating og Slope"><button aria-pressed="${SX=='H'}" onclick="setSX('H')">Herre</button><button aria-pressed="${SX=='D'}" onclick="setSX('D')">Dame</button></div><input id="hcp" inputmode="decimal" aria-label="Handicapindeks (HCP), fx 18,4 eller +1,2" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="HCP, fx 18,4" onchange="setHI(this.value)" autocomplete="off"></div>${pv}`;
 }
 const isHB=n=>!!builtOf(n);
