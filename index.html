@@ -142,9 +142,9 @@ button.xc{font:inherit}
 .xv{display:grid;place-items:center;height:28px;font-size:16px;font-weight:700}
 .xv .m{min-width:1.45em;height:1.45em;font-size:15px}
 .xring{display:grid;place-items:center;position:relative;margin:4px 0 6px}
-.xring svg{width:min(230px,70vw);height:auto}
+.xring svg{width:min(var(--rs,230px),70vw);height:auto}
 .xring .xc2{position:absolute;text-align:center}
-.xring b{font-size:72px;line-height:1;font-weight:800;display:block}
+.xring b{font-size:var(--xf,72px);line-height:1;font-weight:800;display:block}
 .xring span{font-size:14px;color:var(--mute)}
 .xp{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
 .xchip{border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
@@ -536,10 +536,10 @@ body.hd.ft3 .csel,body.hd.ft3 .crow .dgo{height:40px}
 body.hd.ft3 .teer button{height:30px}
 body.hd.ft3 .fmr button{padding:7px 2px}
 /* Hulskærm */
-body.ph8{--rh:54px;--rg:20px;--bt:54px;--vf:34px}
-body.ph8.p1{--rh:50px;--rg:15px;--bt:50px;--vf:30px}
-body.ph8.p2{--rh:46px;--rg:11px;--bt:46px;--vf:28px}
-body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px}
+body.ph8{--rh:54px;--rg:20px;--bt:54px;--vf:34px;--rs:230px;--xf:72px}
+body.ph8.p1{--rh:50px;--rg:15px;--bt:50px;--vf:30px;--rs:200px;--xf:64px}
+body.ph8.p2{--rh:46px;--rg:11px;--bt:46px;--vf:28px;--rs:170px;--xf:54px}
+body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px;--rs:116px;--xf:38px}
 .p8prog{display:grid;grid-template-columns:repeat(var(--n,18),minmax(0,1fr));gap:3px;margin:6px 0 18px}
 .p8prog i{height:4px;border-radius:2px;background:var(--line)}
 .p8prog i.d{background:var(--green);opacity:.45}
@@ -576,6 +576,24 @@ body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px}
 .p8fd input::placeholder{color:var(--mute);opacity:.5;font-weight:700}
 .p8fd span{color:var(--mute);font-size:14px;font-weight:600}
 .p8gap{height:calc(var(--rg) - 8px)}
+.p8r.nm{grid-template-columns:96px minmax(0,1fr)}
+.p8r.nm .p8l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:var(--ink)}
+.p8tg{margin:0 0 calc(var(--rg) + 2px)}
+.p8tm{display:flex;align-items:baseline;gap:10px;font-size:13px;color:var(--mute);margin:0 0 6px;min-width:0}
+.p8tm b{flex:none;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.p8tm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p8tm em{flex:none;font-style:normal;margin-left:auto}
+.p8tm strong{color:var(--ink);font-weight:700}
+.p8tm.t0{--tc:var(--green)}
+.p8tm.t1{--tc:var(--blue)}
+.hd2{display:inline-flex;align-items:center;gap:5px;margin-right:10px;font-size:18px}
+.hd2 i{width:8px;height:8px;border-radius:50%;flex:none}
+.hd2.t0 i{background:var(--green)}
+.hd2.t1 i{background:var(--blue)}
+body.ph8.p2 .names,body.ph8.p3 .names{display:none}
+body.ph8.p3 .xp{margin:4px 0 8px}
+body.ph8.p3 .xc{padding:2px 0 3px}
+body.ph8.p3 .xv{height:22px}
 /* Indhold har altid samme sidemargen og bredde som den svævende menu */
 main{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));max-width:520px}
 body.ph8 header{flex-wrap:nowrap}
@@ -2163,13 +2181,13 @@ function render(){
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
-  document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
-  $('#hc').innerHTML=S.view=='play'&&S.cur&&!isT(S.cur.fmt)?`<button class="chip" onclick="go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
+  document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur);
+  $('#hc').innerHTML=S.view=='play'&&S.cur?`<button class="chip" onclick="go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||S.view=='card')&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
-  $('#sc').innerHTML=bb?bHead(S.cur):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
+  $('#sc').innerHTML=bb?(S.view=='play'?bHeadP(S.cur):bHead(S.cur)):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||S.view=='card')?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
@@ -2918,6 +2936,7 @@ function bSum(c){
   return{t,w};
 }
 function bHead(c){if(c.fmt==='b50')return xHead(c);const q=bSum(c);return q.t.map((x,i)=>`<span class="hs2">Hold ${i+1} <b class="${cl(x.d)}">${vs(x.d)}</b></span>`).join('')}
+function bHeadP(c){if(c.fmt==='b50')return '';const q=bSum(c);return q.t.map((x,i)=>`<span class="hd2 t${i}"><i></i><b class="${cl(x.d)}">${vs(x.d)}</b></span>`).join('')}
 function plUI(){
   if(D.fmt==='b50')return p5UI();
   const ph=['Navn','Navn','Navn','Navn'];
@@ -2926,24 +2945,16 @@ function plUI(){
   return `<p class="fl2">Hold 1</p><div class="two pls">${inp(0)}${inp(1)}</div>${tee(0)}<p class="fl2">Hold 2</p><div class="two pls">${inp(2)}${inp(3)}</div>${tee(1)}`;
 }
 function tl(){for(let i=0;i<4;i++){const e=document.getElementById('tl'+i);if(e)e.textContent=String(D.pl[i]||'').trim()||'-'}}
+/* Holdformater bruger samme hulskærm som slagspil: statuslinje, Hul n med ‹ ›, rækker med − tal + */
+function p8bar(c){const n=c.pars.length;return `<div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${c.holes.map((x,i)=>`<i class="${i==c.h?'c':x.b.every(v=>v!=null)?'d':''}"></i>`).join('')}</div>`}
+function p8top(c){const n=c.pars.length,last=c.h>=n-1;return `<div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${c.pars[c.h]}${c.lens&&c.lens[c.h]?` · ${c.lens[c.h]} m`:''}</div></div><div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocardB()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxtB()" aria-label="Næste hul">›</button>`}</div></div>`}
+function p8sc(c,k,label,end,aria){const h=c.holes[c.h],par=c.pars[c.h],v=h.b[k],e=v==null?par:v;return `<div class="p8r nm${end?' p8end':''}"><span class="p8l">${esc(label)}</span><div class="p8st"><button onclick="adjB(${k},-1)" aria-label="${esc(aria)} færre slag">−</button><div class="p8v${v==null?' gh':''}">${e===0?'–':mark(e,par)}</div><button onclick="adjB(${k},1)" aria-label="${esc(aria)} flere slag">+</button></div></div>`}
 function playB(){
   if(S.cur.fmt==='b50')return playX();
   if(S.cur.fmt==='four')return playF();
-  const c=S.cur,h=c.holes[c.h],par=c.pars[c.h],n=c.pars.length;
-  const eff=h.b.map(v=>v==null?par:v);
-  const best=t=>{const v=bIn(c,t).map(k=>eff[k]).filter(x=>x>0);return v.length?Math.min(...v):null};
-  const row=k=>{
-    const v=h.b[k],e=eff[k],t=c.pl[k].t,cn=e>0&&e===best(t);
-    return `<div class="pl"><span class="pn">${esc(c.pl[k].n)}</span><button onclick="adjB(${k},-1)" aria-label="${esc(c.pl[k].n)} færre slag">−</button><span class="pv${v==null?' gh':''}">${e===0?'–':mark(e,par)}</span><button onclick="adjB(${k},1)" aria-label="${esc(c.pl[k].n)} flere slag">+</button></div>`;
-  };
-  const blk=t=>{const b=best(t);return `<div class="tb t${t}"><div class="th">Hold ${t+1}</div>${bIn(c,t).map(row).join('')}</div>`};
-  return `<div class="strip">${c.holes.map((x,i)=>`<button class="hs ${i==c.h?'on':''} ${x.b.every(v=>v!=null)?'dn':''}" onclick="jump(${i})" aria-label="Hul ${i+1}">${i+1}</button>`).join('')}</div>
-  <div class="card">
-   <div class="hole"><span class="hn">Hul ${c.h+1}</span><span class="par">Par ${par}</span>${c.lens?`<span class="par">${c.lens[c.h]} m</span>`:''}</div>
-   ${blk(0)}${blk(1)}
-  </div>
-  <div class="nav2"><button class="btn alt" onclick="jump(${c.h-1})" ${c.h==0?'disabled':''}>Forrige hul</button>${c.h<n-1?`<button class="btn" onclick="nxtB()">Næste hul</button>`:`<button class="btn" onclick="tocardB()">Se scorekort</button>`}</div>
-  ${c.h<n-1?`<button class="btn alt" onclick="go('card')">Scorekort</button>`:''}`;
+  const c=S.cur;
+  const blk=t=>{const pk=bIn(c,t);return `<div class="p8tg"><div class="p8tm t${t}"><b>Hold ${t+1}</b></div>${pk.map((k,i)=>p8sc(c,k,c.pl[k].n,t==1&&i==pk.length-1,c.pl[k].n)).join('')}</div>`};
+  return `${p8bar(c)}${p8top(c)}${blk(0)}${blk(1)}`;
 }
 function adjB(k,dl){const c=S.cur,h=c.holes[c.h],par=c.pars[c.h];let v=h.b[k];if(v==null)v=par;h.b[k]=Math.max(1,v+dl);save();render()}
 function ensB(c){const h=c.holes[c.h],par=c.pars[c.h];h.b=h.b.map(v=>v==null?par:v)}
@@ -3002,17 +3013,11 @@ function showB(r){
 /* Foursome: to hold med to spillere, én bold pr. hold, skiftevis slag. Ét score pr. hold pr. hul. */
 const tn=(c,t)=>bIn(c,t).map(k=>c.pl[k].n).join(' & ');
 function playF(){
-  const c=S.cur,h=c.holes[c.h],par=c.pars[c.h],n=c.pars.length;
+  const c=S.cur;
   const blk=t=>{
-    const v=h.b[t],e=v==null?par:v,pk=bIn(c,t),tee=c.pl[pk[(c.h+((c.st&&c.st[t])||0))%2]].n;
-    return `<div class="tb t${t}"><div class="th">Hold ${t+1}</div><div class="pl"><span class="pn">${esc(tn(c,t))}</span><button onclick="adjB(${t},-1)" aria-label="Hold ${t+1} færre slag">−</button><span class="pv${v==null?' gh':''}">${mark(e,par)}</span><button onclick="adjB(${t},1)" aria-label="Hold ${t+1} flere slag">+</button></div><p class="hint" style="margin:2px 0 6px">Teeoff: <b>${esc(tee)}</b></p></div>`};
-  return `<div class="strip">${c.holes.map((x,i)=>`<button class="hs ${i==c.h?'on':''} ${x.b.every(v=>v!=null)?'dn':''}" onclick="jump(${i})" aria-label="Hul ${i+1}">${i+1}</button>`).join('')}</div>
-  <div class="card">
-   <div class="hole"><span class="hn">Hul ${c.h+1}</span><span class="par">Par ${par}</span>${c.lens?`<span class="par">${c.lens[c.h]} m</span>`:''}</div>
-   ${blk(0)}${blk(1)}
-  </div>
-  <div class="nav2"><button class="btn alt" onclick="jump(${c.h-1})" ${c.h==0?'disabled':''}>Forrige hul</button>${c.h<n-1?`<button class="btn" onclick="nxtB()">Næste hul</button>`:`<button class="btn" onclick="tocardB()">Se scorekort</button>`}</div>
-  ${c.h<n-1?`<button class="btn alt" onclick="go('card')">Scorekort</button>`:''}`;
+    const pk=bIn(c,t),tee=c.pl[pk[(c.h+((c.st&&c.st[t])||0))%2]].n;
+    return `<div class="p8tg"><div class="p8tm t${t}"><b>Hold ${t+1}</b><span>${esc(tn(c,t))}</span><em>Teeoff <strong>${esc(tee)}</strong></em></div>${p8sc(c,t,'Slag',t==1,'Hold '+(t+1))}</div>`};
+  return `${p8bar(c)}${p8top(c)}${blk(0)}${blk(1)}`;
 }
 function tblF(r){
   const n=r.pars.length;
@@ -3063,20 +3068,14 @@ function playX(){
   if(x.played){const df=Math.round(x.allowed-x.total);pace=df>0?`<span class="xchip g">${df} ${df==1?'slag':'slag'} foran</span>`:df<0?`<span class="xchip r">${-df} ${-df==1?'slag':'slag'} bagud</span>`:`<span class="xchip">Lige på</span>`}
   else pace=`<span class="xchip">Mål: ${GOAL} slag eller færre</span>`;
   const per=left>0?(rem>0?`<span class="xchip">${left} huller · ${(rem/left).toFixed(1).replace('.',',')} pr. hul</span>`:`<span class="xchip">${left} huller tilbage</span>`):'';
-  return `<div class="names" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px">${c.pl.map(p=>`<span class="xchip" style="font-weight:600">${esc(p.n)}</span>`).join('')}</div>
+  return `${p8top(c)}<div class="names" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px">${c.pl.map(p=>`<span class="xchip" style="font-weight:600">${esc(p.n)}</span>`).join('')}</div>
   <div class="card">
    <div class="xring"><svg viewBox="0 0 230 230" aria-hidden="true"><circle cx="115" cy="115" r="100" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="115" cy="115" r="100" fill="none" stroke="${over?'var(--red)':'var(--green)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(frac*circ).toFixed(1)} ${circ}" transform="rotate(-90 115 115)"/></svg>
     <div class="xc2"><b class="${over?'pos':''}">${over?-rem:rem}</b><span>${over?'slag over målet':'slag tilbage'}</span></div></div>
    <div class="xp">${pace}</div>
    ${xGrid(c,true)}
-   ${lg}
   </div>
-  <div class="card">
-   <div class="hole"><span class="hn">Hul ${c.h+1}</span><span class="par">Par ${par}</span>${c.lens?`<span class="par">${c.lens[c.h]} m</span>`:''}</div>
-   <div class="pl" style="margin-top:12px"><span class="pn">Holdets score</span><button onclick="adjB(0,-1)" aria-label="Færre slag">−</button><span class="pv${v==null?' gh':''}">${mark(e,par)}</span><button onclick="adjB(0,1)" aria-label="Flere slag">+</button></div>
-  </div>
-  <div class="nav2"><button class="btn alt" onclick="jump(${c.h-1})" ${c.h==0?'disabled':''}>Forrige hul</button>${c.h<n-1?`<button class="btn" onclick="nxtB()">Næste hul</button>`:`<button class="btn" onclick="tocardB()">Se scorekort</button>`}</div>
-  ${c.h<n-1?`<button class="btn alt" onclick="go('card')">Scorekort</button>`:''}`;
+  ${p8sc(c,0,'Slag',true,'Holdets score')}`;
 }
 function xBody(r){
   const x=xSum(r),win=x.done&&x.total<=GOAL,diff=GOAL-x.total;
