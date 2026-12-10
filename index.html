@@ -369,6 +369,7 @@ button.xc{font:inherit}
 @media (prefers-reduced-motion:reduce){.art.go .abx,.art.go .aby,.art.go .ab,.art.go .aline,.art.go .aflag{animation:none}.art.go .ab,.art.go .aline{display:none}}
 .nhc{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:12px 0;text-align:center}.nhc>div{padding:5px 0;border-radius:8px}.nhc>div.cur{background:var(--chip,rgba(0,0,0,.07));outline:2px solid var(--green)}.nhc small{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.nhs{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;margin:6px 0 14px}.nhs .btn{margin:0;height:64px;font-size:30px;padding:0}.nhs div{text-align:center}.nhs b{display:block;font-size:56px;line-height:1}.nhs small{color:var(--mute);font-size:13px}
 .trr[role=button]{cursor:pointer}
+.glr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.glr>span{flex:1;min-width:0;font-size:16px}.bkst.od{color:var(--red)}#nav button{position:relative}.nd{position:absolute;top:5px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
 .cf .cfh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.cf .cfh h2{margin:0}.cfn{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--green);color:var(--ong);font-weight:800;font-size:14px;flex:none}.cfp{margin:0;font-size:16px;line-height:1.4}.cfb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cfb button{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:42px;padding:0 14px;border:0;border-radius:14px;background:var(--s2);color:var(--green);font:700 14px inherit;font-family:inherit;cursor:pointer}.cfg{margin:6px 0 0;font-size:15px}.cfg::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:10px}
 .ov{margin-bottom:14px;padding-top:12px;padding-bottom:12px}.ov h2{margin-bottom:8px}.hov{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;text-align:center}.ovl{margin:12px 0 0;text-align:center;font-size:13px}.ovl b{color:var(--ink)}.hov b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.hov span{font-size:12px;color:var(--mute)}.twks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:64px;margin:14px 0 0}.twk{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.twk i{display:block;width:100%;min-height:3px;background:var(--line,#C9D6C5);border-radius:4px 4px 0 0}.twk i.ok{background:var(--green)}.twk small{font-size:10px;color:var(--mute);height:12px;margin-top:2px}.trr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));font-size:15px}.trr span:last-child{color:var(--mute);text-align:right}.trr b{color:var(--fg,inherit)}.trr em{font-style:normal;opacity:.7}
 .fvd i{width:34px;height:34px;border-width:3px}
@@ -620,7 +621,7 @@ const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)
 const clean=v=>JSON.parse(JSON.stringify(v));
 function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Hent en kopi under Profil.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden. Hent en kopi under Profil.'})[SY.st]||''}
 function setSt(st){SY.st=st;const e=$('#syn');if(e){e.textContent=synText();e.className='syn'+(st=='err'||st=='stop'||st=='na'?' bad':'')}}
-function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,hc:HC,hct:HCT}}
+function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,gl:GL,glt:GLT,hc:HC,hct:HCT}}
 function queueSync(){if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
 async function push(){
   if(!DB||!synced)return;
@@ -667,6 +668,7 @@ function mergeRemote(snap){
     if((HI==null&&meta.hi!=null)||(meta.hat||0)>HAT){HI=meta.hi;SX=meta.sx||SX;HAT=meta.hat||HAT;try{localStorage.setItem('golfstats-hcp',JSON.stringify({hi:HI,sx:SX,at:HAT}))}catch(e){}changed=true}
     if((meta.bat||0)>BAT&&Array.isArray(meta.bag)){BAG=CLUBS.filter(c=>meta.bag.map(ncl).includes(c));BAT=meta.bat;try{localStorage.setItem('golfstats-bag',JSON.stringify({bag:BAG,at:BAT}))}catch(e){}changed=true}
     if((meta.rbt||0)>RBT&&typeof meta.rb==='number'&&meta.rb>=0&&meta.rb<=15){RB=Math.round(meta.rb);RBT=meta.rbt;try{localStorage.setItem('golfstats-rb',JSON.stringify({p:RB,at:RBT}))}catch(e){}changed=true}
+    if((meta.glt||0)>GLT&&meta.gl&&typeof meta.gl==='object'){for(const k in GLD)if(typeof meta.gl[k]==='number'&&meta.gl[k]>=GLR[k][0]&&meta.gl[k]<=GLR[k][1])GL[k]=Math.round(meta.gl[k]);GLT=meta.glt;GOALW=GL.wk;try{localStorage.setItem('golfstats-goals',JSON.stringify({g:GL,at:GLT}))}catch(e){}changed=true}
     if((meta.hct||0)>HCT&&typeof meta.hc==='string'){HC=meta.hc;HCT=meta.hct;try{localStorage.setItem('golfstats-homec',JSON.stringify({n:HC,at:HCT}))}catch(e){}changed=true}
     if(meta.tees)for(const k in meta.tees)if(!LT[k]){LT[k]=meta.tees[k];try{localStorage.setItem('golfstats-tees',JSON.stringify(LT))}catch(e){}}
     SYN.meta=canon(clean(meta));
@@ -826,7 +828,7 @@ const isT=f=>f==='best'||f==='four'||f==='b50',fnm=f=>f==='four'?'Foursome':f===
 function setFmt(k){D.fmt=k;render()}
 const DR=[['fair','Hitting fairways','Driver','10 drives mod fairway efter eget valg. Kend dine typiske miss side og få flere fairway træf.'],['len','Distance & speed','Driver','10 drives med launch monitor. Træn længdekontrol og bliv mere konsistent med driveren.'],['kald','Call your shot','Alle jern','10 slag med jern men kald kurven først. Træn din evne til at slå draw, fade, højt og lavt kontrolleret.'],['rr','Quick holes','5 huller','Spil 5 tilfældige huller med udslag og approach. Træn banespil på driving range.']];
 /* Træning: sessioner gemmes i S.tr og synkroniseres som egne dokumenter (t<id>) */
-const GOALW=2;
+let GOALW=2;
 try{const f=JSON.parse(localStorage.getItem('golfstats-fs')||'null');if(f&&typeof f.res==='string'&&f.res.length<10&&/^[LFR]*$/.test(f.res))D.fs={res:f.res}}catch(e){}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function wkOf(ds){const [y,m,d]=ds.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(x)}
@@ -892,6 +894,17 @@ const lnChips=a=>`<div class="lnc">${a.map((p,i)=>`<span><small>${i+1}</small>${
 
 /* Rangebold: fast tillæg i % til carry-længder (rangebolde flyver kortere). RB=0 slår omregning fra. Gemmes lokalt og i meta (rb, rbt) */
 let RB=5,RBT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-rb')||'null');if(o&&typeof o.p==='number'&&o.p>=0&&o.p<=15){RB=Math.round(o.p);RBT=o.at||0}}catch(e){}
+/* Mål: GL (fw, gir, ud, p3 i % og wk = træninger pr. uge). Gemmes lokalt og i meta (gl, glt). */
+const GLD={fw:55,gir:62,ud:55,p3:3,wk:2},GLR={fw:[30,80],gir:[30,90],ud:[20,80],p3:[0,10],wk:[1,5]};
+let GL={...GLD},GLT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-goals')||'null');if(o&&o.g){for(const k in GLD)if(typeof o.g[k]==='number'&&o.g[k]>=GLR[k][0]&&o.g[k]<=GLR[k][1])GL[k]=Math.round(o.g[k]);GLT=o.at||0}}catch(e){}
+GOALW=GL.wk;
+function svGL(k,d){GL[k]=Math.max(GLR[k][0],Math.min(GLR[k][1],GL[k]+d));GLT=Date.now();GOALW=GL.wk;try{localStorage.setItem('golfstats-goals',JSON.stringify({g:GL,at:GLT}))}catch(e){}queueSync();render()}
+function rsGL(){GL={...GLD};GLT=Date.now();GOALW=GL.wk;try{localStorage.setItem('golfstats-goals',JSON.stringify({g:GL,at:GLT}))}catch(e){}queueSync();render()}
+/* Sikkerhedskopi: dato for seneste kopi (JSON-fil eller kopieret tekst) */
+const LBK='golfstats-lastbk';
+function lastBk(){try{return localStorage.getItem(LBK)||''}catch(e){return ''}}
+function markBk(){try{localStorage.setItem(LBK,ymd(new Date()))}catch(e){}}
+const bkOverdue=()=>S.rounds.some(r=>!r.demo)&&(()=>{const d=lastBk();return !d||daysSince(d)>30})();
 const cv=m=>m*(1+RB/100);
 const rbNote=l=>RB>0?`<p class="hint" style="margin:${l?'4px':'8px'} 0 0;text-align:${l?'left':'center'}">Omregnet til almindelig bold (+${RB} %), kan justeres under Profil</p>`:'';
 function svRB(d){RB=Math.max(0,Math.min(15,RB+d));RBT=Date.now();try{localStorage.setItem('golfstats-rb',JSON.stringify({p:RB,at:RBT}))}catch(e){}queueSync();render()}
@@ -2145,7 +2158,7 @@ function render(){
   renameOld();
   const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='coach'?'coach':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil</button>`;}
+  $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil${bkOverdue()?'<i class="nd" aria-label="Sikkerhedskopi mangler"></i>':''}</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
@@ -2572,8 +2585,8 @@ function coachData(){
     const lL=mis.filter(z=>z.f==='L').length,lR=mis.filter(z=>z.f==='R').length;
     const side=lL+lR>=8?(lL>=lR?['venstre','højre',lL,lL/(lL+lR)*100]:['højre','venstre',lR,lR/(lL+lR)*100]):null;
     const cost=hit.length&&mis.length?av(mis.map(z=>z.vp))-av(hit.map(z=>z.vp)):null;
-    if(pf<55)foc.push({sev:(55-pf)/10,t:'Driving',head:`Du rammer ${pc(pf)}% af fairways. ${cost!=null&&cost>0.05?`Et misset fairway koster dig cirka ${k2(cost)} slag mod par på hullet.`:''}${side?` Dine miss går oftest til ${side[0]} (${pc(side[3])}%).`:''}`,tip:side?`Prøv at sigte lidt mod ${side[1]}, så dit typiske miss ender på fairway eller i semi.`:'Vælg et mål og en klub, hvor du føler, du kan ramme fairway, også hvis det koster lidt længde.',dr:['fair']});
-    else if(pf>=58)good.push(`Du rammer ${pc(pf)}% af fairways.`);
+    if(pf<GL.fw)foc.push({sev:(GL.fw-pf)/10,t:'Driving',head:`Du rammer ${pc(pf)}% af fairways. ${cost!=null&&cost>0.05?`Et misset fairway koster dig cirka ${k2(cost)} slag mod par på hullet.`:''}${side?` Dine miss går oftest til ${side[0]} (${pc(side[3])}%).`:''}`,tip:side?`Prøv at sigte lidt mod ${side[1]}, så dit typiske miss ender på fairway eller i semi.`:'Vælg et mål og en klub, hvor du føler, du kan ramme fairway, også hvis det koster lidt længde.',dr:['fair']});
+    else if(pf>=GL.fw+3)good.push(`Du rammer ${pc(pf)}% af fairways.`);
   }
   /* Approach og greens */
   const gr=H.filter(z=>z.g!=null);
@@ -2581,15 +2594,15 @@ function coachData(){
     const pg=gr.filter(z=>z.g).length/gr.length*100,gm=gr.filter(z=>z.g===false);
     const K=gm.filter(z=>z.gm==='K').length,Lg=gm.filter(z=>z.gm==='L').length,V=gm.filter(z=>z.gm==='V').length,Hh=gm.filter(z=>z.gm==='H').length,sm=K+Lg+V+Hh;
     let weak=null;BD.forEach(b=>{const a=H.filter(z=>z.d!=null&&z.g!=null&&z.d>=b[0]&&z.d<b[1]);if(a.length>=8){const g=a.filter(z=>z.g).length/a.length*100;if(!weak||g<weak.g)weak={l:b[2],g,n:a.length}}});
-    if(pg<62){
+    if(pg<GL.gir){
       const shortSh=sm>=10?K/sm*100:null;
-      foc.push({sev:(62-pg)/10,t:'Approach',head:`Du rammer ${pc(pg)}% af greens.${weak&&weak.g<pg-4?` Svagest fra ${weak.l} (${pc(weak.g)}%).`:''}${shortSh!=null&&shortSh>=40?` ${pc(shortSh)}% af dine missede greens er for korte.`:''}`,tip:shortSh!=null&&shortSh>=40?'Tag en klub mere, når pinden er svær at nå. Det er billigere at være lidt lang end kort.':'Træn kontrol med dine jern og brug den kaldte kurve, når du sigter.',dr:['kald']});
-    }else if(pg>=66)good.push(`Du rammer ${pc(pg)}% af greens.`);
+      foc.push({sev:(GL.gir-pg)/10,t:'Approach',head:`Du rammer ${pc(pg)}% af greens.${weak&&weak.g<pg-4?` Svagest fra ${weak.l} (${pc(weak.g)}%).`:''}${shortSh!=null&&shortSh>=40?` ${pc(shortSh)}% af dine missede greens er for korte.`:''}`,tip:shortSh!=null&&shortSh>=40?'Tag en klub mere, når pinden er svær at nå. Det er billigere at være lidt lang end kort.':'Træn kontrol med dine jern og brug den kaldte kurve, når du sigter.',dr:['kald']});
+    }else if(pg>=GL.gir+4)good.push(`Du rammer ${pc(pg)}% af greens.`);
     const ud=gm.filter(z=>z.s!=null);
     if(ud.length>=10){
       const pu=ud.filter(z=>z.vp<=0).length/ud.length*100;
-      if(pu<55)foc.push({sev:(55-pu)/10,t:'Scrambling',head:`Du redder par i ${pc(pu)}% af tilfældene, når du misser greenen.`,tip:'Øv de afstande, hvor du oftest ender, og prøv at lande bolden et bestemt sted i stedet for at sigte på flaget.',dr:['gim','game']});
-      else if(pu>=60)good.push(`Du redder par i ${pc(pu)}% efter et misset green.`);
+      if(pu<GL.ud)foc.push({sev:(GL.ud-pu)/10,t:'Scrambling',head:`Du redder par i ${pc(pu)}% af tilfældene, når du misser greenen.`,tip:'Øv de afstande, hvor du oftest ender, og prøv at lande bolden et bestemt sted i stedet for at sigte på flaget.',dr:['gim','game']});
+      else if(pu>=GL.ud+5)good.push(`Du redder par i ${pc(pu)}% efter et misset green.`);
     }
   }
   /* Putting */
@@ -2598,10 +2611,10 @@ function coachData(){
     const three=ph.filter(z=>z.p>=3).length,r3=three/ph.length*100,fpa=ph.filter(z=>z.fp!=null);
     const lg=fpa.filter(z=>z.fp>15),sh=fpa.filter(z=>z.fp<=6);
     const l3=lg.length>=8?lg.filter(z=>z.p>=3).length/lg.length*100:null,m06=sh.length>=10?sh.filter(z=>z.p===1).length/sh.length*100:null;
-    const sevS=m06!=null&&m06<60?(60-m06)/10:0,sevT=r3>3?(r3-3)/2:0;
+    const sevS=m06!=null&&m06<60?(60-m06)/10:0,sevT=r3>GL.p3?(r3-GL.p3)/2:0;
     if(sevT>=sevS&&sevT>0)foc.push({sev:sevT,t:'Putting',head:`Du har 3-putted ${three} gange på ${nR} runder (${pc(r3)}% af hullerne).${l3!=null&&l3>=10?` Fra over 15 fod ender ${pc(l3)}% i 3 putts.`:''}`,tip:'Mere afstandskontrol på lange putts: ram en zone på en meter bag hullet, ikke selve hullet.',dr:['lp','ps']});
     else if(sevS>0)foc.push({sev:sevS,t:'Putting',head:`Du holer ${pc(m06)}% af putts fra under 6 fod.`,tip:'Gentag den samme korte putt med fast rutine, til linjen og tempoet sidder.',dr:['hp','ps']});
-    else if(r3<=2)good.push(`Kun ${pc(r3)}% 3-putts.`);
+    else if(r3<=GL.p3-1)good.push(`Kun ${pc(r3)}% 3-putts.`);
   }
   /* Store tal */
   const dbl=H.filter(z=>z.vp>=2).length/nR;
@@ -2615,7 +2628,7 @@ function coachV(){
   if(c.n<3)return `${demoBanner()}<div class="card"><h2>Coach</h2><p class="hint" style="margin:0">Coachen har brug for mindst 3 færdige runder, der tæller med i statistikken. Du har ${c.n}. Husk at registrere fairway, green og putts på hullerne.</p></div>${trSummary()}`;
   const dn=id=>DRN[id]||id;
   const f=c.foc.map((x,i)=>`<div class="card cf"><div class="cfh"><span class="cfn">${i+1}</span><h2>${x.t}</h2></div><p class="cfp">${x.head}</p><p class="hint" style="margin:8px 0 0">${x.tip}</p><div class="cfb">${x.dr.map(d=>`<button onclick="go('drill','${d}')">${dn(d)}<span aria-hidden="true">›</span></button>`).join('')}</div></div>`).join('');
-  return `${demoBanner()}<div class="card"><h2>Fokus nu</h2><p class="hint" style="margin:0">Ud fra dine seneste ${c.n} runder. Rådene regnes ud fra dine tal og sammenlignes med mål for et HCP 1-niveau.</p></div>${f||`<div class="card"><p class="hint" style="margin:0">Intet skiller sig negativt ud i dine tal. Hold niveauet, og brug træningen til at gøre dine styrker mere stabile.</p></div>`}${c.good.length?`<div class="card"><h2>Det går godt</h2>${c.good.map(g=>`<p class="cfg">${g}</p>`).join('')}</div>`:''}${trSummary()}`;
+  return `${demoBanner()}<div class="card"><h2>Fokus nu</h2><p class="hint" style="margin:0">Ud fra dine seneste ${c.n} runder. Rådene regnes ud fra dine tal og sammenlignes med dine mål under Profil.</p></div>${f||`<div class="card"><p class="hint" style="margin:0">Intet skiller sig negativt ud i dine tal. Hold niveauet, og brug træningen til at gøre dine styrker mere stabile.</p></div>`}${c.good.length?`<div class="card"><h2>Det går godt</h2>${c.good.map(g=>`<p class="cfg">${g}</p>`).join('')}</div>`:''}${trSummary()}`;
 }
 
 
@@ -2690,6 +2703,8 @@ function profilV(){
   return `<div class="card"><h2>Hjemmebane</h2><p class="hint" style="margin:0">Valgt fra start på Forside med det længste tee. Du kan stadig vælge en anden bane, når du spiller et andet sted.</p><select aria-label="Hjemmebane" onchange="setHome(this.value)"><option value="">Ingen hjemmebane</option>${opts}</select></div>
   <div class="card"><h2>Handicap</h2><p class="hint" style="margin:0 0 8px">Dit handicapindeks bruges til Stableford-point i slagspil.</p>${hcpUI()}</div>
   <div class="card"><h2>Rangeball converter</h2><p class="hint" style="margin:0">Tillæg til længder fra range, så de svarer til almindelige bolde.</p><div class="rbs" style="margin-top:12px;justify-content:space-between"><button onclick="svRB(-1)" aria-label="Mindre rangebold-tillæg" ${RB<=0?'disabled':''}>−</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Større rangebold-tillæg" ${RB>=15?'disabled':''}>+</button></div></div>
+  <div class="card"><h2>Mål til Coach</h2><p class="hint" style="margin:0">Coach sammenligner dine tal med disse mål, og kortet Det går godt viser, hvad du er over.</p>${[['fw','Fairways ramt',' %'],['gir','Greens i regulation',' %'],['ud','Scrambling',' %'],['p3','3-putts højst',' %']].map(([k,l,u])=>`<div class="glr"><span>${l}</span><div class="rbs"><button onclick="svGL('${k}',-1)" aria-label="${l} lavere" ${GL[k]<=GLR[k][0]?'disabled':''}>−</button><b>${GL[k]}${u}</b><button onclick="svGL('${k}',1)" aria-label="${l} højere" ${GL[k]>=GLR[k][1]?'disabled':''}>+</button></div></div>`).join('')}${['fw','gir','ud','p3'].some(k=>GL[k]!==GLD[k])?`<button class="link" style="margin:10px 0 0" onclick="rsGL()">Nulstil til standard</button>`:''}</div>
+  <div class="card"><h2>Træningsmål</h2><p class="hint" style="margin:0">Hvor mange sessioner du vil træne pr. uge. Bruges på Coach og i øvelserne.</p><div class="glr"><span>Sessioner pr. uge</span><div class="rbs"><button onclick="svGL('wk',-1)" aria-label="Færre sessioner pr. uge" ${GL.wk<=GLR.wk[0]?'disabled':''}>−</button><b>${GL.wk}</b><button onclick="svGL('wk',1)" aria-label="Flere sessioner pr. uge" ${GL.wk>=GLR.wk[1]?'disabled':''}>+</button></div></div></div>
   ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
   ${demoCard()}
   ${bk()}`;
@@ -2697,11 +2712,11 @@ function profilV(){
 function bk(){
   const st=synText();
   return `<div class="card"><h2>Sikkerhedskopi</h2><p class="hint" style="margin:0">${esc(st||'Runderne gemmes i denne browser.')}</p>
-  <p class="hint" style="margin:10px 0 0">Tag en kopi efter hver 10. runde og ved sæsonens slutning, og gem den et sted, du selv ejer.</p>
+  ${(()=>{const d=lastBk(),n=d?daysSince(d):null,od=bkOverdue();return `<p class="hint bkst${od?' od':''}" style="margin:10px 0 0">${d?`Sidste kopi: ${dt(d)} (${agoTxt(n)}).${od?' Det er over 30 dage siden, så tag en ny.':''}`:S.rounds.some(r=>!r.demo)?'Du har ikke taget en kopi endnu.':'Ingen kopi endnu.'}</p>`})()}<p class="hint" style="margin:10px 0 0">Tag en kopi efter hver 10. runde og ved sæsonens slutning, og gem den et sted, du selv ejer.</p>
   ${DLC?`<button class="btn" onclick="exp('json')">Hent alle data (JSON)</button><button class="btn alt" onclick="exp('csv')">Hent hul for hul (CSV til regneark)</button>`:''}
   <label class="btn alt filebtn">Gendan fra fil<input type="file" accept=".json,application/json" onchange="impFile(this)"></label>
   ${S.msg?`<p class="hint" style="margin:10px 0 0" role="status">${esc(S.msg)}</p>`:''}
-  <details style="margin-top:14px"><summary>Kopiér som tekst</summary><p class="hint" style="margin-top:10px">Kopiér teksten og gem den fx i en note.</p><textarea readonly onfocus="this.select()" aria-label="Sikkerhedskopi">${esc(JSON.stringify({rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB}))}</textarea><p class="hint" style="margin-top:12px">Indsæt en kopi her for at gendanne. Runder, du allerede har, bliver ikke overskrevet.</p><textarea id="imp" aria-label="Indsæt sikkerhedskopi"></textarea><button class="btn alt" onclick="imp()">Gendan fra tekst</button></details></div>`;
+  <details style="margin-top:14px"><summary>Kopiér som tekst</summary><p class="hint" style="margin-top:10px">Kopiér teksten og gem den fx i en note.</p><textarea readonly onfocus="this.select()" oncopy="markBk()" aria-label="Sikkerhedskopi">${esc(JSON.stringify({rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,gl:GL}))}</textarea><p class="hint" style="margin-top:12px">Indsæt en kopi her for at gendanne. Runder, du allerede har, bliver ikke overskrevet.</p><textarea id="imp" aria-label="Indsæt sikkerhedskopi"></textarea><button class="btn alt" onclick="imp()">Gendan fra tekst</button></details></div>`;
 }
 let LASTT=0;
 const impMsg=n=>n+(n==1?' runde':' runder')+(LASTT?' og '+LASTT+(LASTT==1?' træningssession':' træningssessioner'):'')+' lagt til';
@@ -2713,6 +2728,7 @@ function addData(o){
   LASTT=0;(o.tr||[]).forEach(t=>{if(t&&t.id&&t.drill&&typeof t.res==='string'&&!S.tr.some(x=>x.id==t.id)){S.tr.push(t);S.tdel=S.tdel.filter(x=>x!==String(t.id));LASTT++}});
   if(typeof o.rb==='number'&&o.rb>=0&&o.rb<=15&&!RBT){RB=Math.round(o.rb);RBT=Date.now();try{localStorage.setItem('golfstats-rb',JSON.stringify({p:RB,at:RBT}))}catch(e){}}
   if(Array.isArray(o.bag)&&!BAG.length){const b=o.bag.map(ncl).filter(c=>CLUBS.includes(c));if(b.length){BAG=CLUBS.filter(c=>b.includes(c));BAT=Date.now();try{localStorage.setItem('golfstats-bag',JSON.stringify({bag:BAG,at:BAT}))}catch(e){}}}
+  if(o.gl&&typeof o.gl==='object'&&!GLT){for(const k in GLD)if(typeof o.gl[k]==='number'&&o.gl[k]>=GLR[k][0]&&o.gl[k]<=GLR[k][1])GL[k]=Math.round(o.gl[k]);GLT=Date.now();GOALW=GL.wk;try{localStorage.setItem('golfstats-goals',JSON.stringify({g:GL,at:GLT}))}catch(e){}}
   if(typeof o.hc==='string'&&o.hc&&!HC){HC=o.hc;svHC()}
   S.rounds.sort((a,b)=>a.id-b.id);
   save();return n;
@@ -2746,7 +2762,8 @@ async function exp(kind){
   const d=new Date().toISOString().slice(0,10);
   try{
     if(kind=='csv')await DLC.save({filename:'GolfStats hul for hul '+d+'.csv',data:csvOf()});
-    else await DLC.save({filename:'GolfStats sikkerhedskopi '+d+'.json',data:JSON.stringify({app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,cus:S.cus,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,hi:HI,sx:SX,hc:HC,tees:LT})});
+    else await DLC.save({filename:'GolfStats sikkerhedskopi '+d+'.json',data:JSON.stringify({app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,cus:S.cus,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,gl:GL,hi:HI,sx:SX,hc:HC,tees:LT})});
+    if(kind!='csv')markBk();
     S.msg='Filen er gemt.';
   }catch(e){
     const c=e&&e.code;
