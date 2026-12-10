@@ -586,10 +586,11 @@ body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px;--rs:116px;--xf:38px}
 .p8tm strong{color:var(--ink);font-weight:700}
 .p8tm.t0{--tc:var(--green)}
 .p8tm.t1{--tc:var(--blue)}
-.mmr{display:flex;align-items:center;gap:10px;margin:10px 0 0}
-.mmr span{color:var(--mute);font-size:14px;font-weight:600;flex:none}
-.mmr .seg{flex:1;margin:0;height:42px}
-.mmr .seg button{min-height:0;height:100%}
+.mmr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;margin:2px 0 0}
+.mmr span{color:var(--mute);font-size:12px;font-weight:600;padding-left:4px;white-space:nowrap}
+.mmr .seg{grid-column:2/5;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;height:42px}
+.mmr .seg button{min-height:0;height:100%;padding:0;border-radius:14px;background:var(--s2);font-size:14px;font-weight:600;color:var(--ink)}
+.mmr .seg button[aria-pressed=true]{background:var(--green);color:var(--ong);border-color:var(--green);font-weight:700}
 .p8prog.mm i.w0{background:var(--green)}
 .p8prog.mm i.w1{background:var(--blue)}
 .p8prog.mm i.wh{background:#5b6b60}
