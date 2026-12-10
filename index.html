@@ -466,33 +466,40 @@ body.hd .t3 .ic svg{width:21px;height:21px}
 body.hd .rl{margin-bottom:0;padding:0 16px}
 body.hd .rl .row{padding:8px 0;min-height:52px}
 body.hd .rl .row b{font-size:17px}
-@media (max-height:790px){
-  body.hd .hero{padding:12px 16px;margin-bottom:10px}
-  body.hd .hbig{font-size:42px}
-  body.hd .hsub{display:none}
-  body.hd .hspark{height:40px}
-  body.hd .h3{margin-top:8px}
-  body.hd .t3 button{min-height:80px;padding:10px}
-  body.hd .t3{margin-bottom:10px}
-  body.hd .rl .row{padding:6px 0;min-height:42px}
-  body.hd .sh{margin-bottom:6px}
-}
-@media (max-height:700px){
-  body.hd .hbig{font-size:34px}
-  body.hd .hl{font-size:10px}
-  body.hd .h3 i{display:none}
-  body.hd .h3 b{font-size:16px}
-  body.hd .t3 button{min-height:62px;padding:8px 10px;flex-direction:row;align-items:center;gap:8px}
-  body.hd .t3 button>span:last-child small{display:none}
-  body.hd .t3 b{font-size:13px}
-  body.hd .rl .row{padding:4px 0;min-height:36px}
-  body.hd .rl .row small{display:none}
-  #dock{padding-top:10px}
-}
+body.hd.ft1 .hero,body.hd.ft2 .hero,body.hd.ft3 .hero{padding:12px 16px;margin-bottom:10px}
+body.hd.ft1 .hbig,body.hd.ft2 .hbig{font-size:42px}
+body.hd.ft1 .hsub,body.hd.ft2 .hsub{display:none}
+body.hd.ft1 .hspark,body.hd.ft2 .hspark{height:40px}
+body.hd.ft1 .h3,body.hd.ft2 .h3{margin-top:8px}
+body.hd.ft1 .t3 button,body.hd.ft2 .t3 button{min-height:80px;padding:10px}
+body.hd.ft1 .t3,body.hd.ft2 .t3{margin-bottom:10px}
+body.hd.ft1 .rl .row,body.hd.ft2 .rl .row{padding:6px 0;min-height:42px}
+body.hd.ft1 .sh,body.hd.ft2 .sh{margin-bottom:6px}
+body.hd.ft2 .hbig{font-size:34px}
+body.hd.ft2 .hl{font-size:10px}
+body.hd.ft2 .h3 i{display:none}
+body.hd.ft2 .h3 b{font-size:16px}
+body.hd.ft2 .t3 button{min-height:62px;padding:8px 10px;flex-direction:row;align-items:center;gap:8px}
+body.hd.ft2 .t3 button>span:last-child small{display:none}
+body.hd.ft2 .t3 b{font-size:13px}
+body.hd.ft2 .rl .row{padding:4px 0;min-height:36px}
+body.hd.ft2 .rl .row small{display:none}
+body.hd.ft2 #dock{padding-top:10px}
+body.hd.ft3 .hbig{font-size:30px}
+body.hd.ft3 .hspark{display:none}
+body.hd.ft3 .hero{padding:10px 14px;margin-bottom:8px}
+body.hd.ft3 .h3{margin-top:6px}
+body.hd.ft3 .t3 button{min-height:50px;padding:6px 8px}
+body.hd.ft3 .t3{margin-bottom:8px}
+body.hd.ft3 .rl .row{padding:2px 0;min-height:32px}
+body.hd.ft3 .sh{margin-bottom:4px}
+body.hd.ft3 header{padding-bottom:6px}
+body.hd.ft3 #nav button{padding:3px 4px 2px}
+body.hd.ft3 #nav button svg{width:20px;height:20px}
 body.hd #syn{display:none}
 .rl .row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
 .rl .row>span:first-child small{overflow:hidden;text-overflow:ellipsis}
-body.hd.fit{overflow:hidden;height:100dvh}
+body.hd.fit{overflow:hidden;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 body.hd.fit main{padding-bottom:0}
 </style>
 </head>
@@ -2051,12 +2058,21 @@ function render(){
   fitHome();
 }
 function fitHome(){
-  const b=document.body;b.classList.remove('fit');
+  const b=document.body;b.classList.remove('fit','ft1','ft2','ft3');
   if(!b.classList.contains('hd'))return;
   const r=document.querySelector('.rl'),bar=document.querySelector('#bar');
-  if(r&&bar&&r.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1)b.classList.add('fit');
+  if(!r||!bar)return;
+  const ok=()=>r.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top+1;
+  const tiers=[[],['ft1'],['ft1','ft2'],['ft1','ft2','ft3']];
+  for(const t of tiers){
+    b.classList.remove('ft1','ft2','ft3');t.forEach(c=>b.classList.add(c));
+    if(ok()){b.classList.add('fit');return}
+  }
 }
 addEventListener('resize',()=>{if(typeof S!=='undefined')fitHome()});
+addEventListener('orientationchange',()=>setTimeout(()=>{if(typeof S!=='undefined')fitHome()},250));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(typeof S!=='undefined')fitHome()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(typeof S!=='undefined')fitHome()});
 
 /* Ny runde */
 /* Træningsoverblik (Sæson) og sæsonoverblik (forside). Fjernede øvelser (REMOVED) tæller ikke med i uge/streak/oversigter, men data slettes ikke. */
