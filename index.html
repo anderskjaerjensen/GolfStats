@@ -625,10 +625,10 @@ async function push(){
   syBusy=true;clearTimeout(syT);
   try{
     const have=new Set(S.rounds.map(r=>'r'+r.id)),ops=[];
-    S.rounds.forEach(r=>{const k='r'+r.id;if(SYN[k]!==canon(r))ops.push(()=>DB.doc(k).set(clean(r)).then(()=>{SYN[k]=canon(r)}))});
+    S.rounds.filter(r=>!r.demo).forEach(r=>{const k='r'+r.id;if(SYN[k]!==canon(r))ops.push(()=>DB.doc(k).set(clean(r)).then(()=>{SYN[k]=canon(r)}))});
     S.del.forEach(id=>{const k='r'+id;if(SYN[k]!==undefined&&!have.has(k))ops.push(()=>DB.doc(k).delete().then(()=>{delete SYN[k]}))});
     const hv=new Set(S.tr.map(t=>'t'+t.id));
-    S.tr.forEach(t=>{const k='t'+t.id;if(SYN[k]!==canon(t))ops.push(()=>DB.doc(k).set(clean(t)).then(()=>{SYN[k]=canon(t)}))});
+    S.tr.filter(t=>!t.demo).forEach(t=>{const k='t'+t.id;if(SYN[k]!==canon(t))ops.push(()=>DB.doc(k).set(clean(t)).then(()=>{SYN[k]=canon(t)}))});
     S.tdel.forEach(id=>{const k='t'+id;if(SYN[k]!==undefined&&!hv.has(k))ops.push(()=>DB.doc(k).delete().then(()=>{delete SYN[k]}))});
     const mc=canon(clean(metaDoc()));if(SYN.meta!==mc)ops.push(()=>DB.doc('meta').set(clean(metaDoc())).then(()=>{SYN.meta=mc}));
     const cc=canon(clean({round:S.cur||null}));if(SYN.cur!==cc)ops.push(()=>DB.doc('cur').set(clean({round:S.cur||null})).then(()=>{SYN.cur=cc}));
@@ -2136,7 +2136,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
@@ -2492,7 +2492,7 @@ function stats(){
   const pa=[3,4,5].map(p=>{const a=sc.filter(x=>x.par==p);return a.length?`<tr><td>Par ${p}</td><td>${mean(a.map(x=>x.s)).toFixed(2).replace('.',',')}</td><td class="${cl(mean(a.map(x=>x.s-p)))}">${vs(+(mean(a.map(x=>x.s-p))).toFixed(2)).replace('.',',')}</td></tr>`:''}).join('');
   const trend=full.length>1?spark(full.slice().sort((a,b)=>a.id-b.id).slice(-12).map(rvs)):'';
   const f1=v=>v.toFixed(1).replace('.',',');
-  return `${fltUI()}<div class="card"><div class="kpis">
+  return `${demoBanner()}${fltUI()}<div class="card"><div class="kpis">
    <div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'} spillet</span></div>
    <div class="kpi"><b>${best?`${tot(best)}`:'\u2013'}</b><span>${best?`bedste runde (${vs(rvs(best))})`:'bedste runde, kræver en færdig runde'}</span></div>
    <div class="kpi"><b>${full.length?vs(+mean(full.map(rvs)).toFixed(1)).replace('.',','):'\u2013'}</b><span>snit mod par pr. runde</span></div>
@@ -2568,11 +2568,74 @@ function season(){
     const v=pts.map(p=>p.v),t=trend(v,m.tol,m.lb);
     return `<div class="card"><div class="ch"><div><h2 style="margin:0">${m.t}</h2><span class="hint">Sæsonsnit ${m.fmt(avg(v))}${t?`, <b style="color:${t[1]}">${t[0]}</b>`:''}</span></div><div class="v">${m.fmt(v[v.length-1])}</div></div>${mini(v,m.zero,m.lb)}<div class="dts"><span>${dts(pts[0].r.date)}</span><span>${pts.length} ${pts.length==1?'runde':'runder'}</span><span>${dts(pts[pts.length-1].r.date)}</span></div></div>`;
   }).join('');
-  return `${fltUI()}${yrs.length>1?`<div class="seg">${yrs.map(a=>`<button aria-pressed="${a==y}" onclick="S.yr='${a}';render()">${a}</button>`).join('')}</div>`:''}
+  return `${demoBanner()}${fltUI()}${yrs.length>1?`<div class="seg">${yrs.map(a=>`<button aria-pressed="${a==y}" onclick="S.yr='${a}';render()">${a}</button>`).join('')}</div>`:''}
   <div class="card"><h2>Sæson ${y}</h2><div class="kpis"><div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'}</span></div><div class="kpi"><b>${R.reduce((a,r)=>a+r.holes.filter(x=>x.s!=null).length,0)}</b><span>huller spillet</span></div></div><p class="hint" style="margin:10px 0 0">Højere i kurverne er bedre. Trenden sammenligner dine seneste 3 runder med runderne før.</p></div>
   ${cards}${trSummary()}`;
 }
 
+
+/* Demodata: fiktive runder og træning til at afprøve statistikken. Mærket demo:true, gemmes kun lokalt (ikke sync, ikke sikkerhedskopi) og kan fjernes igen. */
+const hasDemo=()=>S.rounds.some(r=>r.demo)||S.tr.some(t=>t.demo);
+function demoBanner(){return hasDemo()?`<div class="card" style="padding:12px 16px"><p class="hint" style="margin:0">Statistikken indeholder fiktive demodata. <button class="link" style="margin:0;display:inline" onclick="go('profil')">Fjern under Profil</button></p></div>`:''}
+function demoLoad(){
+  if(hasDemo())return;
+  let sd=20261210;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pk=(a,w)=>{let r=rnd()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){r-=w[i];if(r<0)return a[i]}return a[a.length-1]};
+  const nrm=(m,sdv)=>m+sdv*((rnd()+rnd()+rnd()+rnd()-2)*1.7);
+  const FPLd=[3,5,8,12,15,20,25,30,40],FPW=[10,16,18,18,14,10,6,4,2],FPS=[2,3,4,5,6,8,10,12],FSW=[8,14,18,18,14,12,8,4];
+  const pr1=f=>f<=4?.74:f<=6?.54:f<=8?.4:f<=12?.24:f<=15?.15:f<=20?.08:f<=30?.04:.02;
+  const pr3=f=>f<=8?.01:f<=15?.04:f<=25?.12:.22;
+  const hole=(par,len,t)=>{
+    const h={s:0,p:0,f:null,g:false};
+    if(par>3){const pf=.50+.12*t;h.f=rnd()<pf?'F':(rnd()<.58?'L':'R')}
+    const pg=.53+.14*t+(par>3?(h.f==='F'?.07:-.09):-.03);h.g=rnd()<pg;
+    h.d=par==3?len:par==4?Math.round(70+rnd()*95):Math.round(50+rnd()*110);
+    h.pn=pk(['F','M','B'],[30,45,25]);
+    let pre,fp;
+    if(h.g){pre=par-2;fp=pk(FPLd,FPW)}else{h.gm=pk(['K','L','V','H'],[38,12,27,23]);pre=rnd()<.2?par:par-1;fp=pk(FPS,FSW)}
+    let p;if(rnd()<.02){p=0}else{const r=rnd();p=r<pr1(fp)?1:r<1-pr3(fp)?2:3}
+    h.p=p;if(p>0)h.fp=fp;
+    h.s=pre+p+(rnd()<.07?1:0);if(h.s<1)h.s=1;
+    return h;
+  };
+  const noon=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d,12,0,0).getTime()};
+  const dts=[];
+  for(let i=0;i<18;i++){const d=new Date(2026,3,4+Math.round(i*10.6));dts.push(ymd(d))}
+  ['2026-11-04','2026-11-14','2026-11-28','2026-12-06'].forEach(x=>dts.push(x));
+  const hb=builtOf('Hornbæk Golfklub'),others=[builtOf('Kokkedal Golfklub'),builtOf('Fredensborg Golfklub')].filter(Boolean);
+  const hiv=HI!=null?HI:1.0,sx=SX||'H';
+  let nR=0;
+  dts.forEach((ds,i)=>{
+    const t=Math.min(1,i/(dts.length-1));
+    const b=(i%5==4&&others.length)?others[(i/5|0)%others.length]:(hb||others[0]);if(!b)return;
+    const tee=backTee(b),rt=rating(b,sx,tee);
+    const ph=rt?calcPH(b,hiv,sx,tee):null;
+    const holes=b.pars.map((par,j)=>hole(par,b.tees[tee][j],t));
+    S.rounds.push({id:noon(ds)+i,date:ds,course:b.name,pars:b.pars.slice(),tee,lens:b.tees[tee].slice(),idx:b.idx.slice(),ph,sph:rt?sphOf(ph,b.idx):null,hi:hiv,sx,holes,demo:true});nR++;
+  });
+  let nT=0;const tr=(ds,o)=>{S.tr.push({id:noon(ds)+500+nT,date:ds,demo:true,...o});nT++};
+  for(let i=0;i<22;i++){
+    const d=new Date(2026,9,1+Math.round(i*69/21)),ds=ymd(d),t=i/21,k=i%4;
+    if(k==0)tr(ds,{drill:'fair',res:Array.from({length:10},()=>rnd()<.52+.12*t?'F':(rnd()<.58?'L':'R')).join('')});
+    else if(k==1)tr(ds,{drill:'len',res:Array.from({length:10},()=>Math.round(nrm(252+6*t,9))+'/'+(Math.round(nrm(111+1.5*t,2.2)*10)/10)).join(',')});
+    else if(k==2)tr(ds,{drill:'hp',ft:pk([6,8,10,12],[3,4,3,2]),res:Array.from({length:10},()=>rnd()<.5+.1*t?'I':(rnd()<.6?'K':'L')).join('')});
+    else tr(ds,{drill:'gim',dist:pk([10,15,20,25],[3,4,3,2]),lie:pk(['F','R','B'],[5,3,2]),ft:3,res:Array.from({length:10},()=>rnd()<.38+.12*t?'I':(rnd()<.6?'K':'L')).join('')});
+  }
+  S.rounds.sort((a,b)=>a.id-b.id);
+  D.demoMsg=nR+' fiktive runder og '+nT+' træningssessioner er indlæst.';
+  save();render();
+}
+function demoClear(){
+  if(!D.demoQ){D.demoQ=true;render();return}
+  D.demoQ=false;const n=S.rounds.filter(r=>r.demo).length,m=S.tr.filter(t=>t.demo).length;
+  S.rounds=S.rounds.filter(r=>!r.demo);S.tr=S.tr.filter(t=>!t.demo);
+  D.demoMsg='Demodata er fjernet ('+n+' runder og '+m+' træningssessioner). Dine egne data er urørte.';
+  save();render();
+}
+function demoCard(){
+  const on=hasDemo(),n=S.rounds.filter(r=>r.demo).length,m=S.tr.filter(t=>t.demo).length;
+  return `<div class="card"><h2>Demodata</h2>${on?`<p class="hint" style="margin:0">${n} fiktive runder og ${m} træningssessioner er indlæst og tæller med i statistikken. De er kun gemt på denne enhed og kommer ikke med i sikkerhedskopier.</p>${D.demoQ?`<button class="btn warn" onclick="demoClear()">Ja, fjern demodata</button><button class="btn alt" onclick="D.demoQ=false;render()">Behold</button>`:`<button class="btn alt" onclick="demoClear()">Fjern demodata</button>`}`:`<p class="hint" style="margin:0">Indlæs fiktive runder og træning for en spiller med handicap 1, så du kan se statistikken udfyldt. Dine egne runder bliver ikke ændret, og demodata kan fjernes igen med ét tryk.</p><button class="btn alt" onclick="demoLoad()">Indlæs demodata</button>`}${D.demoMsg?`<p class="hint" style="margin:10px 0 0" role="status">${esc(D.demoMsg)}</p>`:''}</div>`;
+}
 /* Profil: faste valg samlet ét sted */
 function rmcName(n){if(D.rm!==n){D.rm=n;render();return}D.rm=null;S.courses=S.courses.filter(c=>c.name!==n);if(!S.cdel.includes(n))S.cdel.push(n);if(HC===n){HC='';svHC()}save();render()}
 function rmcusP(k){if(D.rm!==k){D.rm=k;render();return}D.rm=null;const b=S.cus.find(c=>c.key===k);if(b&&HC===b.name){HC='';svHC()}rmcus(k)}
@@ -2584,6 +2647,7 @@ function profilV(){
   <div class="card"><h2>Handicap</h2><p class="hint" style="margin:0 0 8px">Dit handicapindeks bruges til Stableford-point i slagspil.</p>${hcpUI()}</div>
   <div class="card"><h2>Rangeball converter</h2><p class="hint" style="margin:0">Tillæg til længder fra range, så de svarer til almindelige bolde.</p><div class="rbs" style="margin-top:12px;justify-content:space-between"><button onclick="svRB(-1)" aria-label="Mindre rangebold-tillæg" ${RB<=0?'disabled':''}>−</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Større rangebold-tillæg" ${RB>=15?'disabled':''}>+</button></div></div>
   ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
+  ${demoCard()}
   ${bk()}`;
 }
 function bk(){
@@ -2593,7 +2657,7 @@ function bk(){
   ${DLC?`<button class="btn" onclick="exp('json')">Hent alle data (JSON)</button><button class="btn alt" onclick="exp('csv')">Hent hul for hul (CSV til regneark)</button>`:''}
   <label class="btn alt filebtn">Gendan fra fil<input type="file" accept=".json,application/json" onchange="impFile(this)"></label>
   ${S.msg?`<p class="hint" style="margin:10px 0 0" role="status">${esc(S.msg)}</p>`:''}
-  <details style="margin-top:14px"><summary>Kopiér som tekst</summary><p class="hint" style="margin-top:10px">Kopiér teksten og gem den fx i en note.</p><textarea readonly onfocus="this.select()" aria-label="Sikkerhedskopi">${esc(JSON.stringify({rounds:S.rounds,courses:S.courses,tr:S.tr,bag:BAG,rb:RB}))}</textarea><p class="hint" style="margin-top:12px">Indsæt en kopi her for at gendanne. Runder, du allerede har, bliver ikke overskrevet.</p><textarea id="imp" aria-label="Indsæt sikkerhedskopi"></textarea><button class="btn alt" onclick="imp()">Gendan fra tekst</button></details></div>`;
+  <details style="margin-top:14px"><summary>Kopiér som tekst</summary><p class="hint" style="margin-top:10px">Kopiér teksten og gem den fx i en note.</p><textarea readonly onfocus="this.select()" aria-label="Sikkerhedskopi">${esc(JSON.stringify({rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB}))}</textarea><p class="hint" style="margin-top:12px">Indsæt en kopi her for at gendanne. Runder, du allerede har, bliver ikke overskrevet.</p><textarea id="imp" aria-label="Indsæt sikkerhedskopi"></textarea><button class="btn alt" onclick="imp()">Gendan fra tekst</button></details></div>`;
 }
 let LASTT=0;
 const impMsg=n=>n+(n==1?' runde':' runder')+(LASTT?' og '+LASTT+(LASTT==1?' træningssession':' træningssessioner'):'')+' lagt til';
@@ -2626,7 +2690,7 @@ function csvOf(){
   const q=v=>{if(v==null)return '';v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const head=['Dato','Bane','Tee','Hul','Par','Meter','Slag','Mod par','Putts','Fairway','Green i regulation','Miss green','Driving distance (m)','Approach distance (m)','Pin','Første putt (ft)','Point','Tæller med'];
   const rows=[head];
-  S.rounds.slice().sort((a,b)=>a.id-b.id).forEach(r=>r.holes.forEach((x,i)=>{
+  S.rounds.filter(r=>!r.demo).sort((a,b)=>a.id-b.id).forEach(r=>r.holes.forEach((x,i)=>{
     if(r.fmt||x.s==null)return;
     const f=x.f===true?'Fairway':x.f===false?'Misset':(FW[x.f]||'');
     rows.push([r.date,r.course,r.tee,i+1,r.pars[i],r.lens?r.lens[i]:'',x.s,x.s-r.pars[i],x.p,f,x.g===true?'Ja':x.g===false?'Nej':'',x.g===false?(GM[x.gm]||''):'',x.dr,x.d,({F:'For',M:'Midt',B:'Bag'})[x.pn]||'',x.fp==null?'':x.fp,r.sph?pts(x.s,r.pars[i],r.sph[i]):'',tc(r)?'Ja':'Nej']);
@@ -2638,7 +2702,7 @@ async function exp(kind){
   const d=new Date().toISOString().slice(0,10);
   try{
     if(kind=='csv')await DLC.save({filename:'GolfStats hul for hul '+d+'.csv',data:csvOf()});
-    else await DLC.save({filename:'GolfStats sikkerhedskopi '+d+'.json',data:JSON.stringify({app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds,courses:S.courses,cus:S.cus,tr:S.tr,bag:BAG,rb:RB,hi:HI,sx:SX,hc:HC,tees:LT})});
+    else await DLC.save({filename:'GolfStats sikkerhedskopi '+d+'.json',data:JSON.stringify({app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,cus:S.cus,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,hi:HI,sx:SX,hc:HC,tees:LT})});
     S.msg='Filen er gemt.';
   }catch(e){
     const c=e&&e.code;
