@@ -810,6 +810,49 @@ body.cdn main{padding-bottom:0}
 .sct.mg{gap:6px}.sct.mg span{white-space:nowrap;font-size:11.5px;letter-spacing:-.1px}
 .sct.fw3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sct span{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
+
+/* ===== Ny rundeside (slagspil) ===== */
+body.ph8{--cb:46px}body.ph8.p1{--cb:46px}body.ph8.p2{--cb:44px}body.ph8.p3{--cb:40px}body.ph8.p4{--cb:36px}
+body.sp8 main{padding-bottom:calc(var(--bh,70px) + 86px)}
+.p8res{flex:none;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--green);line-height:1;text-align:right}
+.p8res.r1{color:var(--blue)}.p8res.r2{color:#F59E0B}
+.p8card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin:0 0 var(--rg)}
+.p8ct{font-size:16px;font-weight:700;margin:0 0 6px}
+.p8c2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.p8c2 small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:0 0 3px}
+.p8cs{display:grid;grid-template-columns:var(--cb) minmax(0,1fr) var(--cb);align-items:center}
+.p8cs button{width:var(--cb);height:var(--cb);border-radius:14px;border:0;background:var(--s2);color:var(--ink);font-size:22px;padding:0}
+.p8cv{text-align:center;font-size:calc(var(--vf) - 2px);font-weight:800;line-height:1;color:var(--ink)}
+.p8cv.gh{color:var(--mute);opacity:.5}.p8cv small{display:inline;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 0 3px}
+.p8cv .m{min-width:1.3em;height:1.3em}
+.p8cd{height:1px;background:var(--line);margin:calc(var(--rg) * .7) 0}
+.p8c1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);align-items:center;gap:10px}
+.p8c1.off{opacity:.4;pointer-events:none}
+.p8cl{font-size:14px;font-weight:600;color:var(--mute);line-height:1.2}.p8cl small{display:block;font-size:12px;font-weight:500;margin-top:1px;opacity:.85}
+.p8gt{font-size:15px;font-weight:700;margin:0 0 6px}
+.p8g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.p8g5 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:calc(var(--rh) + 8px);border:0;border-radius:14px;background:var(--s2);color:var(--ink);font-size:12px;font-weight:600;padding:0 2px}
+.p8g5 button svg{width:20px;height:20px}
+.p8g5 button[aria-pressed=true]{background:var(--green);color:var(--ong);font-weight:700}
+body.ph8.p4 .p8g5 button span{display:none}
+.p8nav{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(var(--bh,70px) + 10px);z-index:15}
+.p8nb{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:stretch;height:48px}
+.p8nb button{border-radius:14px;font-size:15px;font-weight:700;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.p8nb .p8nbk{width:48px;padding:0;font-size:22px;background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.p8nb .p8nbk:disabled{opacity:.35}
+.p8nb .p8nnx{background:var(--green);color:var(--ong);border:0}.p8nb .p8nnx svg{width:18px;height:18px}
+.p8nb .p8nsp{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.p8sq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
+.p8sq span{font-size:13px;color:var(--mute);line-height:1.35}
+.p8sq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p8sq button{height:46px;border-radius:14px;border:0;font-size:15px;font-weight:700;background:var(--s2);color:var(--ink)}
+.p8sq button.warn{background:var(--red);color:var(--ong)}
+body.sp8 .tp9{bottom:calc(var(--bh,70px) + 4px)}
+body.ph8.p2 .p8ct,body.ph8.p3 .p8ct,body.ph8.p4 .p8ct{display:none}
+body.ph8.p3 .p8card,body.ph8.p4 .p8card{padding:10px 14px}
+/* Flad menu i bunden */
+#bar{left:0!important;right:0!important;max-width:none!important;bottom:0!important;border-radius:0!important;border-width:1px 0 0 0!important;box-shadow:none!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+#nav{max-width:520px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -2798,7 +2841,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.stq=false;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
@@ -2810,6 +2853,7 @@ function render(){
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur);
+  document.body.classList.toggle('sp8',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt));
   $('#hc').innerHTML=S.view=='play'&&S.cur?`${TIPS&&!isT(S.cur.fmt)?'<button class="chip cdc" onclick="openTip()" aria-label="Caddie: tips til hullet">Caddie</button>':''}<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
@@ -2817,7 +2861,7 @@ function render(){
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?(S.view=='play'?bHeadP(S.cur):bHead(S.cur)):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
-  $('#cn').textContent=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
+  $('#cn').textContent=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))?(S.cur.course||'')+(S.cur.tee?' \u00b7 Tee '+S.cur.tee:''):'';
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV,guide:guideV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   fitHome();
@@ -2832,7 +2876,9 @@ function fitPlay(){
   if(PLT&&PLT.k===key){PLT.t.forEach(x=>b.classList.add(x));if(stl&&PLT.h)stl.style.display='none';return}
   const r=document.querySelector('.p8end'),bar=document.querySelector('#bar');
   if(!r||!bar)return;
-  const okEl=e=>e.getBoundingClientRect().bottom+window.scrollY<=bar.getBoundingClientRect().top-6;
+  document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
+  const nv=document.querySelector('.p8nav'),lim=()=>(nv?nv.getBoundingClientRect().top:bar.getBoundingClientRect().top)-(nv?10:6);
+  const okEl=e=>e.getBoundingClientRect().bottom<=lim();
   const run=el=>{let pick=null;for(const t of [[],['p1'],['p2'],['p3'],['p3','p4']]){b.classList.remove('p1','p2','p3','p4');t.forEach(x=>b.classList.add(x));if(okEl(el)){pick=t;break}}return pick};
   let pick=null,hid=false;
   if(stl){pick=run(stl);if(!pick){stl.style.display='none';hid=true}}
@@ -3000,6 +3046,7 @@ function drop(){if(S.cur)S.del.push(String(S.cur.id));S.cur=null;save();go('home
 
 /* Spil */
 const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICK=IC('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
 const ICL=IC('<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>'),ICR=IC('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),ICU=IC('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>'),ICD=IC('<path d="M12 5v14"/><path d="m18 13-6 6-6-6"/>'),ICP=IC('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>');
 function play(){
   if(isT(S.cur.fmt))return playB();
@@ -3010,16 +3057,24 @@ function play(){
   const prog=c.holes.map((x,i)=>`<i class="${i==c.h?'c':holeMissing(c,i)?'r':(i<=(c.mx||0)||x.s!=null)?'d':''}"></i>`).join('');
   const fpv=h.fp==null?'–<small>ft</small>':`${h.fp}<small>ft · ${(Math.round(h.fp*0.3048*10)/10).toString().replace('.',',')} m</small>`;
   const ph=(par==3&&dv&&h.d==null)?dv:'';
+  const hd=h.s==null?null:h.s-par,hres=d=>d<=-3?'Albatross':d==-2?'Eagle':d==-1?'Birdie':d==0?'Par':d==1?'Bogey':d==2?'Dobbelt bogey':d==3?'Triple bogey':'+'+d;
+  const sx=c.sph?`${' · Index '+(c.idx||HB.idx)[c.h]}${c.sph[c.h]>0?' · '+c.sph[c.h]+' ekstra slag':c.sph[c.h]<0?' · giver '+(-c.sph[c.h])+' slag':''}`:'';
+  const sv=h.s==null?par:h.s,pv=h.p==null?2:h.p;
+  const cs=(k,body,gh,aria)=>`<div class="p8cs"><button onclick="adj('${k}',-1)" aria-label="${aria} lavere">−</button><div class="p8cv${gh?' gh':''}">${body}</div><button onclick="adj('${k}',1)" aria-label="${aria} højere">+</button></div>`;
+  const fpm=h.fp==null?'':(Math.round(h.fp*0.3048*10)/10).toString().replace('.',',')+' m';
+  const g5=[['ok','Ramt',ICK,`tog('g',true)`,h.g===true]].concat([['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>[v,l,ic,`gmiss('${v}')`,h.g===false&&h.gm===v]));
+  const nav=D.stq?`<div class="p8sq" role="alert"><b>Stop runden?</b><span>Du kan gemme eller slette den på næste side. Med færre end 18 huller tæller den ikke med i statistikken.</span><div><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`:`<div class="p8nb"><button class="p8nbk" onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="p8nnx" onclick="tocard()">Se scorekort</button>`:`<button class="p8nnx" onclick="nxt()">Næste hul <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>`}<button class="p8nsp" onclick="D.stq=true;render()">Stop runde</button></div>`;
   return `<div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div>
-  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${par}${dv?` · ${dv} m`:''}</div>${c.sph?stbl8(c,h):''}</div>
-   <div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocard()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxt()" aria-label="Næste hul">›</button>`}</div></div>
-  ${stp8('s','Slag','',mark(h.s==null?par:h.s,par),h.s==null,'Slag')}
-  ${stp8('p','Putts','',h.p==null?2:h.p,h.p==null,'Putts')}
-  ${stp8('fp','1. putt','',fpv,h.fp==null,'Første putt',h.p===0)}
-  <div class="p8gap"></div>
+  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">Par ${par}${dv?` · ${dv} m`:''}${sx}</div></div>${hd==null?'':`<div class="p8res ${hd>=2?'r2':hd==1?'r1':'r0'}" aria-live="polite">${hres(hd)}</div>`}</div>
+  <div class="p8card"><div class="p8ct">Score</div>
+   <div class="p8c2"><div><small>Slag</small>${cs('s',mark(sv,par),h.s==null,'Slag')}</div><div><small>Putts</small>${cs('p',pv,h.p==null,'Putts')}</div></div>
+   <div class="p8cd"></div>
+   <div class="p8c1${h.p===0?' off':''}"><span class="p8cl">Længde på første putt${fpm?`<small>${fpm}</small>`:''}</span><div class="p8cs"><button onclick="adjFp(-1)" aria-label="Første putt kortere">−</button><div class="p8cv${h.fp==null?' gh':''}">${h.fp==null?'–':h.fp}<small>ft</small></div><button onclick="adjFp(1)" aria-label="Første putt længere">+</button></div></div>
+  </div>
   <div class="p8r"><span class="p8l">Teeslag</span>${(()=>{const dis=par<4,mv=gv(c.course,c.h+1),on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v),b=(v,l,ic)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`} ${ic?`aria-label="${l}"`:''}>${ic||l}</button>`;return `<div class="p8fx${mv!=null?' p8fp':''}"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre',ICL)}${b('R','Højre',ICR)}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div>${mv!=null?`<div class="p8fg"><small>Kort</small><button class="p8pin${h.tp&&h.tp.v===mv?' on':''}" onclick="openMap('t')" aria-label="Markér teeslag på kort">${ICP}</button></div>`:''}</div>`})()}</div>
   <div class="p8r"><span class="p8l">Approach</span><div class="p8st${gv(c.course,c.h+1)!=null?' p8sp':''}"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button>${(()=>{const mv=gv(c.course,c.h+1);return mv!=null?`<button class="p8pin${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:''})()}</div></div>
-  <div class="p8r p8end"><span class="p8l">Green</span><div class="p8fx p8gx"><div class="p8fg"><small>Ramt</small><div class="p8sg"><button aria-pressed="${h.g===true}" onclick="tog('g',true)">Ja</button></div></div><div class="p8fg"><small>Missede green</small><div class="p8sg p8s4">${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>`<button aria-pressed="${h.g===false&&h.gm===v}" onclick="gmiss('${v}')" aria-label="${l}">${ic}</button>`).join('')}</div></div></div></div>`;
+  <div class="p8end p8gr"><div class="p8gt">Green i regulation</div><div class="p8g5">${g5.map(([v,l,ic,fn,on])=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${v=='ok'?'Green ramt':'Green misset '+l.toLowerCase()}">${ic}<span>${l}</span></button>`).join('')}</div></div>
+  <div class="p8nav">${nav}</div>`;
 }
 function stbl8(c,h){const sp=c.sph[c.h];return `<div class="p8hs">${sp>0?'Du får '+sp+' slag':sp<0?'Du giver '+(-sp)+' slag':'Ingen slag'} (index ${(c.idx||HB.idx)[c.h]})${h.s!=null?', '+pts(h.s,c.pars[c.h],sp)+' point':''}</div>`}
 /* Hul der er gået forbi uden udslag (par 4/5) eller green er rødt. Approach, pin og 1. putt kan aldrig gøre et hul rødt. */
@@ -3046,6 +3101,7 @@ function adj(k,dl){
   save();render();
 }
 function nxt(){const c=S.cur;ens(c,c.holes[c.h]);c.h++;seen(c);save();render();window.scrollTo(0,0)}
+function stopGo(){D.stq=false;save();D.ct='res';go('card')}
 function tocard(){const c=S.cur;ens(c,c.holes[c.h]);save();D.ct='res';go('card')}
 function adjD(dl){
   const c=S.cur,h=c.holes[c.h];
