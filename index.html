@@ -496,6 +496,50 @@ body.hd.ft3 .hero{padding:10px 14px;margin-bottom:8px}
 body.hd.ft3 .h3{margin-top:6px}
 body.hd.ft3 .t3 button{min-height:50px;padding:6px 8px}
 body.hd.ft3 .t3{margin-bottom:8px}
+/* Træningsområder i 2×2 */
+.t3{grid-template-columns:1fr 1fr;gap:8px}
+.t3 button{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:62px;padding:10px;border-radius:18px}
+.t3 button>span:last-child{min-width:0;text-align:left}
+.t3 .ic{flex:none;width:34px;height:34px;border-radius:11px}
+.t3 .ic svg{width:22px;height:22px}
+.t3 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3 small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hd .t3{margin-bottom:12px;gap:8px}
+body.hd .t3 button{min-height:58px;padding:9px 10px;border-radius:16px}
+body.hd .t3 .ic{width:32px;height:32px}
+body.hd.ft1 .t3 button{min-height:52px;padding:8px}
+body.hd.ft2 .t3 button{min-height:46px;padding:6px 8px}
+body.hd.ft3 .t3 button{min-height:40px;padding:5px 8px}
+body.hd.ft3 .t3 .ic{display:none}
+@media(max-width:380px){.t3 b{font-size:12.5px}.t3 .ic{width:30px;height:30px}.t3 button{gap:6px;padding:9px 8px}}
+/* Launch monitor */
+.lmok{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#1F3A2B;color:var(--green);font-size:13.5px;font-weight:600}
+.lmerr{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#3A1F1C;color:var(--red);font-size:13.5px}
+.lmb{display:flex;align-items:center;justify-content:center;gap:8px}
+.lmb svg{width:20px;height:20px;flex:none}
+.lmh{font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
+.lmr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lmr:first-of-type{border-top:0}
+.lmr .a{flex:1;min-width:0}.lmr .a small{display:block;color:var(--mute);font-size:12px}
+.lmr button{border:1px solid var(--line);background:var(--bg);color:var(--mute);padding:6px 10px;border-radius:10px;font-size:12.5px}
+.lmr button.red{color:var(--red);border-color:var(--red)}
+.lmc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lmc span,.lmc button{background:var(--s2);border:0;border-radius:999px;padding:6px 11px;font-size:12.5px;color:var(--mute)}
+.lmc .g{color:var(--green)}
+.lmk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lmk button{flex:1 1 auto;min-width:56px;padding:10px 6px;border-radius:12px;border:0;background:var(--s2);color:var(--ink);font-weight:600;font-size:14px}
+.lmk button[aria-pressed=true]{background:var(--green);color:var(--ong)}
+.lmt{width:100%;border-collapse:collapse;font-size:14px}
+.lmt th{color:var(--mute);font-weight:500;font-size:11.5px;text-align:right;padding:4px 0}
+.lmt th:first-child,.lmt td:first-child{text-align:left}
+.lmt td{padding:3.5px 0;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.lmt button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+.lmt .ck{width:18px;height:18px;border-radius:6px;background:var(--green);position:relative;flex:none}
+.lmt .ck:after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid var(--ong);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lmt tr.off .ck{background:transparent;border:1.5px solid #4a6354}.lmt tr.off .ck:after{display:none}
+.lmt tr.off td{color:#5f7568;text-decoration:line-through}.lmt tr.off td:first-child{text-decoration:none}
+.lms{display:flex;gap:8px;margin-top:12px}.lms div{flex:1;background:var(--s2);border-radius:14px;padding:10px 6px;text-align:center}.lms b{display:block;font-size:18px}.lms small{color:var(--mute);font-size:11px}
+
 body.hd.ft3 .rl .row{padding:2px 0;min-height:32px}
 body.hd.ft3 .sh{margin-bottom:4px}
 body.hd.ft3 header{padding-bottom:6px}
@@ -940,7 +984,7 @@ function fBest(){const a=fSess();return a.length?a.slice().sort((x,y)=>fHits(y)-
 const fsKeep=()=>{try{if(D.fs&&!D.fs.sid)localStorage.setItem('golfstats-fs',JSON.stringify({res:D.fs.res}));else localStorage.removeItem('golfstats-fs')}catch(e){}};
 const sideTxt=(l,r)=>{const m=l+r;if(!m)return 'ingen miss';const pl=Math.round(l/m*100);return pl+' % venstre · '+(100-pl)+' % højre'};
 function trainV(){
-  if(S.show==='indspil')return indV();if(S.show==='putting')return putV();
+  if(S.show==='indspil')return indV();if(S.show==='putting')return putV();if(S.show==='lm')return lmV();
   const sel=DR.find(d=>d[0]===D.dr),w=wkInfo(),any=S.tr.length>0,fa=fAll();
   return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Driving range</h2><p class="hint" style="margin:0">10 bolde pr. øvelse.${any?'':' Dit tal vises, når du har trænet.'}</p></span>
   <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
@@ -1038,7 +1082,7 @@ function avHome(){
   <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
   ${rows}
   <button class="btn alt" onclick="D.avEdit=true;D.avSel=BAG.slice();render()">Rediger bag</button>
-  <button class="btn alt" onclick="go('train','range')">Tilbage</button>
+  <button class="btn alt" onclick="go('train',D.lmFrom?'lm':'range')">Tilbage</button>
   ${rsBlock('avst')}`;
 }
 function avStart(c){D.av={club:c,res:[]};D.fq=false;D.lerr='';avKeep();render();window.scrollTo(0,0);const e=$('#lni');if(e&&e.focus)e.focus()}
@@ -2099,7 +2143,7 @@ function lnSetup(){
   ${sp.length>1?`<div class="sp" aria-label="Snit længde pr. session">${sp.map(v=>`<i style="height:${Math.round((v-lo)/(hi-lo)*70+6)}px" title="${Math.round(v)} m"></i>`).join('')}</div><p class="hint" style="margin:6px 0 0;text-align:center">Snit længde, seneste ${sp.length} sessioner</p>`:''}`:''}
   <button class="btn" onclick="lnStart()">Start 10 drives</button></div>
   ${pgaLen(al)}
-  <button class="btn alt" onclick="go('train','range')">Tilbage</button>
+  <button class="btn alt" onclick="go('train',D.lmFrom?'lm':'range')">Tilbage</button>
   ${rsBlock('len')}`;
 }
 function lnPlay(){
@@ -2134,6 +2178,131 @@ function lnResult(){
   <button class="btn" onclick="lnAgain()">Spil igen</button>
   <button class="btn alt" onclick="lnAgain();go('train','range')">Tilbage til Driving range</button>
   ${D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Slet denne session?</b></p><p class="hint" style="margin:0">Den tæller så ikke med i dine tal for alle sessioner eller ugens mål.</p><button class="btn red" onclick="lnDel(false)">Ja, slet</button><button class="btn alt" onclick="D.fq=false;render()">Behold</button></div>`:`<button class="linkb" onclick="lnDel(true)">Slet denne session</button>`}`;
+}
+
+/* Launch monitor: CSV-import. Driver → S.tr {drill:'len', imp:1, res:'carry/speed,...'}, andre køller → S.tr {drill:'avst', club, imp:1, res:'carry,...'}. Selve filen gemmes ikke, kun tallene. Carry gemmes i meter som målt (omregning til almindelig bold sker ved visning). */
+const lmDate=ds=>{const [y,m,d]=String(ds).split('-');return (+d)+'. '+['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][(+m||1)-1]};
+function lmClub(s){
+  s=String(s||'').trim().toLowerCase();if(!s)return null;
+  if(/^(driver|dr|1[ -]?w(ood)?|1[ -]?træ)$/.test(s))return'Driver';
+  let m=s.match(/^(\d)[ -]?(w|wood|træ)$/)||s.match(/^(?:fairway )?wood[ -]?(\d)$/);if(m){const c=m[1]+'W';return CLUBS.includes(c)?c:null}
+  m=s.match(/^(\d)[ -]?(h|hybrid|hyb)$/)||s.match(/^(?:hybrid|hyb)[ -]?(\d)$/);if(m){const c=m[1]+'H';return CLUBS.includes(c)?c:null}
+  m=s.match(/^(\d)[ -]?(i|iron|jern)$/)||s.match(/^iron[ -]?(\d)$/);if(m){const c=m[1]+'-jern';return CLUBS.includes(c)?c:null}
+  if(/^(pw|pitching wedge|pitch)$/.test(s))return'PW';
+  if(/^(gw|aw|gap wedge|approach wedge)$/.test(s))return'50°';
+  if(/^(sw|sand wedge)$/.test(s))return'56°';
+  if(/^(lw|lob wedge)$/.test(s))return'60°';
+  m=s.match(/^(\d{2})\s*(°|º|deg|degree|degrees)?\s*(wedge)?$/);if(m){const c=m[1]+'°';return CLUBS.includes(c)?c:null}
+  return null;
+}
+function lmCsv(txt){
+  txt=String(txt).replace(/^﻿/,'');
+  const first=txt.split(/\r?\n/).find(l=>l.trim())||'';
+  const d=[';',',','\t'].map(c=>[c,first.split(c).length-1]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],cur='',q=false;
+  const end=()=>{row.push(cur);cur='';if(row.some(x=>String(x).trim()!==''))rows.push(row);row=[]};
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(q){if(ch==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===d){row.push(cur);cur=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;end()}
+    else cur+=ch;
+    if(rows.length>3000)break}
+  if(cur!==''||row.length)end();
+  return rows;
+}
+function lmParse(txt){
+  const rows=lmCsv(txt),num=x=>{const n=parseFloat(String(x==null?'':x).trim().replace(/[^\d,.\-]/g,'').replace(',','.'));return isFinite(n)?n:NaN};
+  let hi=-1;for(let i=0;i<Math.min(rows.length,20);i++){if(rows[i].some(h=>/carry/i.test(h))){hi=i;break}}
+  if(hi<0)return{err:'Fandt ingen kolonne med carry i filen. Tjek, at det er en eksport fra din launch monitor.'};
+  const H=rows[hi].map(h=>String(h).trim().toLowerCase());
+  const find=fn=>H.findIndex(fn);
+  let ic=find(h=>/^carry( distance| length)?\s*(\(.*\)|\[.*\])?$/.test(h));
+  if(ic<0)ic=find(h=>/carry/.test(h)&&!/side|dev|flat|height|lat|angle|ang|curve/.test(h));
+  if(ic<0)return{err:'Fandt ingen kolonne med carry i filen.'};
+  const is=find(h=>/club\s*(head\s*)?speed|clubspeed|club spd|clubhead/.test(h));
+  const icl=find(h=>/^club(\s*(type|name))?\s*(\(.*\))?$/.test(h));
+  const uc=/yd|yard/.test(H[ic])?'yd':'m';
+  const us=is<0?'mph':/m\/s|\bms\b/.test(H[is])?'ms':/km\/h|kph|kmh/.test(H[is])?'kmh':'mph';
+  const out=[];let skipped=0;
+  rows.slice(hi+1).forEach(r=>{
+    const c0=num(r[ic]);if(!(c0>0)){if(String(r[ic]||'').trim()!==''&&isNaN(c0))skipped++;else if(c0<=0)skipped++;return}
+    const s0=is>=0?num(r[is]):NaN;
+    out.push({c0,s0:isFinite(s0)&&s0>0?s0:null,cl:icl>=0?String(r[icl]||'').trim():'',club:icl>=0?lmClub(r[icl]):null});
+  });
+  out.forEach((r,i)=>r.i=i);
+  if(!out.length)return{err:'Fandt ingen slag med carry i filen.'};
+  const hasClub=icl>=0&&out.some(r=>r.club);
+  const cnt={};out.forEach(r=>{if(r.club)cnt[r.club]=(cnt[r.club]||0)+1});
+  const clubs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const unknown=hasClub?out.filter(r=>!r.club).length:0;
+  return{rows:out.slice(0,300),uc,us,hasSpeed:out.some(r=>r.s0!=null),hasClub,clubs,club:hasClub?clubs[0]:'7-jern',unknown,skipped,off:{}};
+}
+const lmC=(r,f)=>r.c0*(f.uc==='yd'?0.9144:1);
+const lmS=(r,f)=>r.s0==null?null:r.s0*(f.us==='kmh'?0.621371:f.us==='ms'?2.23694:1);
+const lmVis=f=>f.rows.filter(r=>(!f.hasClub||r.club===f.club)&&lmC(r,f)>=20&&lmC(r,f)<=400);
+function lmFile(inp){
+  const file=inp.files&&inp.files[0];if(!file)return;
+  D.lmErr='';D.lmMsg='';
+  if(file.size>3e6){D.lmErr='Filen er for stor. Vælg en CSV-fil under 3 MB.';inp.value='';render();return}
+  const rd=new FileReader();
+  rd.onload=()=>{const r=lmParse(rd.result);if(r.err){D.lmErr=r.err;D.imp=null}else{r.name=file.name;D.imp=r}render();window.scrollTo(0,0)};
+  rd.onerror=()=>{D.lmErr='Kunne ikke læse filen.';render()};
+  rd.readAsText(file);inp.value='';
+}
+function lmClubSet(c){if(!D.imp)return;D.imp.club=c;D.imp.off={};render()}
+function lmTog(i){if(!D.imp)return;D.imp.off[i]=!D.imp.off[i];render()}
+function lmUnit(k){const f=D.imp;if(!f)return;if(k==='c')f.uc=f.uc==='m'?'yd':'m';else f.us=f.us==='mph'?'kmh':f.us==='kmh'?'ms':'mph';render()}
+function lmCancel(){D.imp=null;render();window.scrollTo(0,0)}
+function lmSave(){
+  const f=D.imp;if(!f)return;
+  const rs=lmVis(f).filter(r=>!f.off[r.i]);if(!rs.length)return;
+  const r1=v=>Math.round(v*10)/10,id=Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1);
+  let t;
+  if(f.club==='Driver')t={id,drill:'len',date:ymd(new Date()),imp:1,res:rs.map(r=>{const sp=lmS(r,f);return r1(lmC(r,f))+'/'+(sp==null?'':r1(sp))}).join(',')};
+  else{t={id,drill:'avst',club:f.club,date:ymd(new Date()),imp:1,res:rs.map(r=>r1(lmC(r,f))).join(',')};if(!BAG.includes(f.club)){BAG=CLUBS.filter(c=>BAG.includes(c)||c===f.club);svBag()}}
+  S.tr.push(t);save();
+  D.lmMsg='Gemte '+rs.length+(rs.length==1?' slag':' slag')+' · '+f.club;D.lmErr='';D.imp=null;render();window.scrollTo(0,0);
+}
+function lmDel(id){
+  if(D.lmDel!==String(id)){D.lmDel=String(id);render();return}
+  D.lmDel=null;S.tr=S.tr.filter(t=>String(t.id)!==String(id));if(!S.tdel.includes(String(id)))S.tdel.push(String(id));save();render();
+}
+function lmV(){
+  if(D.imp)return lmImp();
+  const imps=S.tr.filter(t=>t.imp&&t.date).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.id-+a.id)).slice(0,5);
+  const al=lnAll(lnSess()),nCl=CLUBS.filter(c=>avSess(c).length).length;
+  const nOf=t=>t.drill==='len'?lnPairs(t).length:avShots(t).length;
+  const row=(n,t,sm,rt,go_)=>`<button class="dr" onclick="${go_}"><span class="no">${n}</span><span class="tx"><b>${t}</b><small>${sm}</small></span>${rt?`<span class="rt"><i style="font-size:15px;color:var(--ink);font-weight:700">${rt}</i></span>`:''}</button>`;
+  return `<div class="card"><h2 style="margin-bottom:4px">Launch monitor</h2>
+  <p class="hint" style="margin:0">Importér data fra Trackman, Shot Scope m.fl.</p>
+  ${D.lmMsg?`<p class="lmok" role="status">${esc(D.lmMsg)}</p>`:''}${D.lmErr?`<p class="lmerr" role="alert">${esc(D.lmErr)}</p>`:''}
+  <button class="btn lmb" style="margin:12px 0 8px" onclick="$('#lmf').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importér data</button>
+  <input type="file" id="lmf" accept=".csv,.txt,text/csv,text/plain" hidden onchange="lmFile(this)">
+  ${row(1,'Mine afstande','Snit carry pr. jern, alle sessioner',nCl?nCl+(nCl==1?' køl':' køller'):'',"D.lmFrom=true;go('drill','avst')")}
+  ${row(2,'Driver','Længde, clubspeed og spredning',al.k?Math.round(cv(al.avg))+' m':'',"D.lmFrom=true;go('drill','len')")}
+  ${imps.length?`<div class="lmh">Seneste importer</div>${imps.map(t=>`<div class="lmr"><span class="a">${lmDate(t.date)} · ${t.drill==='len'?'Driver':esc(ncl(t.club))}<small>${nOf(t)} slag</small></span>${D.lmDel===String(t.id)?`<button class="red" onclick="lmDel('${t.id}')">Slet nu</button><button onclick="D.lmDel=null;render()">Annuller</button>`:`<button onclick="lmDel('${t.id}')">Slet</button>`}</div>`).join('')}`:''}
+  <button class="btn alt" onclick="D.lmMsg='';D.lmErr='';go('home')">Tilbage til forsiden</button></div>`;
+}
+function lmImp(){
+  const f=D.imp,vs=lmVis(f),on=vs.filter(r=>!f.off[r.i]),cs=on.map(r=>lmC(r,f)),n=on.length;
+  const av=n?avgOf(cs):0,dev=n?Math.round(avgOf(cs.map(x=>Math.abs(x-av)))):0;
+  const ss=on.map(r=>lmS(r,f)).filter(x=>x!=null),avS=ss.length?avgOf(ss):0,showS=f.hasSpeed&&vs.some(r=>lmS(r,f)!=null);
+  const sel=f.hasClub?`<div class="lmk" role="group" aria-label="Køl">${f.clubs.map(c=>`<button aria-pressed="${f.club===c}" onclick="lmClubSet('${c}')">${esc(c)}</button>`).join('')}</div>`
+   :`<select aria-label="Vælg køl" onchange="lmClubSet(this.value)">${CGROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(c=>`<option value="${c}"${c===f.club?' selected':''}>${c}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const note=[f.unknown?f.unknown+' slag med ukendt køl springes over.':'',f.skipped?f.skipped+' rækker uden carry springes over.':''].filter(Boolean).join(' ');
+  return `<div class="card"><h2 style="margin-bottom:4px">Tjek dine slag</h2>
+  <p class="hint" style="margin:0">${esc(f.name||'')}</p>
+  <div class="lmc"><button class="g" onclick="lmUnit('c')" aria-label="Skift enhed for carry">Carry (${f.uc}) ⇄</button>${f.hasSpeed?`<button class="g" onclick="lmUnit('s')" aria-label="Skift enhed for clubspeed">Clubspeed (${f.us==='ms'?'m/s':f.us==='kmh'?'km/t':'mph'}) ⇄</button>`:''}<span>${f.rows.length} slag</span></div>
+  <div style="font-size:12.5px;color:var(--mute);margin:12px 0 0">${f.hasClub?'Køl i filen':'Køl til alle slag'}</div>
+  ${sel}
+  ${note?`<p class="hint" style="margin:8px 0 0">${esc(note)}</p>`:''}
+  <div class="lms"><div><b>${n}</b><small>slag med</small></div><div><b>${n?Math.round(av)+' '+f.uc:'–'}</b><small>snit carry</small></div><div><b>${n?'±'+dev+' '+f.uc:'–'}</b><small>spredning</small></div></div>
+  ${showS&&n&&ss.length?`<p class="hint" style="margin:8px 0 0;text-align:center">Snit clubspeed ${Math.round(avS)} mph</p>`:''}
+  <button class="btn" style="margin-top:12px" ${n?'':'disabled'} onclick="lmSave()">Gem ${n} ${n==1?'slag':'slag'}</button>
+  ${RB?`<p class="hint" style="margin:8px 0 0">Carry gemmes som målt. Rangeball converter (+${RB} %) regnes med, når du ser tallene.</p>`:''}</div>
+  <div class="card" style="padding:6px 16px 4px"><table class="lmt"><thead><tr><th>Slag</th><th>Carry ${f.uc}</th>${showS?'<th>Speed</th>':''}</tr></thead><tbody>${vs.map((r,k)=>`<tr class="${f.off[r.i]?'off':''}"><td><button onclick="lmTog(${r.i})" aria-label="Slag ${k+1}, ${f.off[r.i]?'fravalgt':'valgt'}"><span class="ck"></span>${k+1}</button></td><td>${Math.round(lmC(r,f)*10)/10}</td>${showS?`<td>${lmS(r,f)==null?'–':Math.round(lmS(r,f))}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  <button class="btn alt" onclick="lmCancel()">Annuller</button>`;
 }
 function drillV(){if(S.show==='len')return lnV();if(S.show==='avst')return avV();if(S.show==='kald')return ksV();if(S.show==='rr')return rrV();if(S.show==='gim')return gmV();if(S.show==='typ')return tyV();if(S.show==='lad')return ldV();if(S.show==='hp')return hpV();if(S.show==='ps')return pgV();if(S.show==='lp')return lqV();if(S.show==='pr')return nhV();if(S.show==='game')return rpV();if(S.show==='five')return fvV();const f=D.fs;if(!f)return fsSetup();if(f.sid)return fsResult();return fsPlay()}
 function fsStart(){D.fs={res:''};D.fq=false;fsKeep();render();window.scrollTo(0,0)}
@@ -2232,7 +2401,7 @@ function fsResult(){
   ${D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Slet denne session?</b></p><p class="hint" style="margin:0">Den tæller så ikke med i dit tal for alle sessioner eller ugens mål.</p><button class="btn red" onclick="fsDel(false)">Ja, slet</button><button class="btn alt" onclick="D.fq=false;render()">Behold</button></div>`:`<button class="linkb" onclick="fsDel(true)">Slet denne session</button>`}`;
 }
 const TRI=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const TR=[['range','Driving range',TRI('<path d="M3 20h18"/><path d="M4 16Q9 3 19 7" stroke-dasharray="0.1 3.3"/><circle cx="20" cy="8" r="1.7" fill="currentColor"/>')],['app','Indspil',TRI('<path d="M9 21h13"/><path d="M17 21V5"/><path d="M17 5l5 2.2-5 2.2z" fill="currentColor"/><path d="M2 17Q6 5 14 17" stroke-dasharray="0.1 3.3"/>')],['putt','Putting',TRI('<ellipse cx="19" cy="16" rx="3.4" ry="1.3"/><circle cx="5" cy="15" r="2.2"/><path d="M9 15.6h6" stroke-dasharray="0.1 3.2"/>')]];
+const TR=[['range','Driving range',TRI('<path d="M3 20h18"/><path d="M4 16Q9 3 19 7" stroke-dasharray="0.1 3.3"/><circle cx="20" cy="8" r="1.7" fill="currentColor"/>')],['app','Indspil',TRI('<path d="M9 21h13"/><path d="M17 21V5"/><path d="M17 5l5 2.2-5 2.2z" fill="currentColor"/><path d="M2 17Q6 5 14 17" stroke-dasharray="0.1 3.3"/>')],['putt','Putting',TRI('<ellipse cx="19" cy="16" rx="3.4" ry="1.3"/><circle cx="5" cy="15" r="2.2"/><path d="M9 15.6h6" stroke-dasharray="0.1 3.2"/>')],['lm','Launch monitor',TRI('<rect x="4" y="14" width="16" height="6.5" rx="2"/><circle cx="12" cy="17.2" r="1.3" fill="currentColor"/><path d="M8.6 10.6a4.9 4.9 0 0 1 6.8 0"/><path d="M6 7.9a8.6 8.6 0 0 1 12 0"/>')]];
 const vs=d=>d>0?'+'+d:d<0?'\u2212'+(-d):'\u00B10';
 const cl=d=>d>0?'pos':d<0?'neg':'';
 function cls(s,p){const d=s-p;return d<=-2?'eagle':d==-1?'birdie':d==0?'even':d==1?'bogey':'dbl'}
@@ -2242,7 +2411,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
@@ -2308,7 +2477,7 @@ const REMOVED=['avst','five','dist'];
 /* Sæsonen skifter 1. november: runder fra 1. nov tæller med i næste års sæson */
 const seasonOf=ds=>{const y=+String(ds||'').slice(0,4),m=+String(ds||'').slice(5,7);return String(m>=11?y+1:y)};
 const curSeason=()=>seasonOf(ymd(new Date()));
-const trLive=()=>S.tr.filter(t=>t&&t.date&&!REMOVED.includes(t.drill));
+const trLive=()=>S.tr.filter(t=>t&&t.date&&!t.imp&&!REMOVED.includes(t.drill));
 const TRAREAS=[['Driving range',[['fair','Hitting fairways'],['len','Distance & speed'],['kald','Call your shot'],['rr','Quick holes']]],['Indspil',[['gim','The gimme zone'],['typ','Different shots'],['lad','Wedge challenge'],['game','Saving par']]],['Putting',[['hp','Get in the hole'],['ps','Putting ladder'],['lp','Lag putting'],['pr','9 holes of putting']]]];
 const daysSince=ds=>{const [y,m,d]=ds.split('-').map(Number),n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5)};
 const agoTxt=n=>n<=0?'i dag':n===1?'i går':'for '+n+' dage siden';
@@ -2417,7 +2586,7 @@ function heroHtml(){
 }
 function trainSec(){
   const w=wkInfo();
-  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>4 øvelser</small></span></button>`).join('')}</div>`;
+  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':t[0]==='lm'?'lm':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>${t[0]==='lm'?'Import og afstande':'4 øvelser'}</small></span></button>`).join('')}</div>`;
 }
 function setN(n){D.n=n;D.pars=mk(n);render()}
 function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
