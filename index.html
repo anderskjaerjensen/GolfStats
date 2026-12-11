@@ -776,10 +776,6 @@ body.cdn #bar,body.cdn #syn{display:none}
 body.cdn main{padding-bottom:0}
 @media (max-height:700px){.dna{gap:6px;padding-top:10px}.dna .btn{padding:11px;font-size:16px}.dn.f{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.dnt button{padding:5px}.dnt{margin-bottom:5px}.dns .bg1{font-size:38px}.dnk .v{font-size:25px}.dn .card h2{margin-bottom:3px!important}.dnf p{font-size:12.5px}}
 .tpi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--green);color:var(--green);font:italic 700 13px/1 Georgia,serif;margin-left:8px;vertical-align:middle;background:none}
-.tp9{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:30;min-height:76px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:var(--s2);border:1px solid var(--green);border-radius:22px;padding:8px 14px 9px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.tp9 .h{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--green)}
-.tp9 .x{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:0 2px;margin:-4px -2px -4px 0}
-.tp9 p{margin:2px 0 0;font-size:13.5px;line-height:1.3}.tp9 p b{font-weight:700}
 .sh9{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end}
 .sh9 .p{width:100%;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .sh9 .g{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
@@ -847,7 +843,6 @@ body.ph8.p4 .p8g5 button span{display:none}
 .p8sq div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .p8sq button{height:46px;border-radius:14px;border:0;font-size:15px;font-weight:700;background:var(--s2);color:var(--ink)}
 .p8sq button.warn{background:var(--red);color:var(--ong)}
-body.sp8 .tp9{bottom:calc(var(--bh,70px) + 4px)}
 body.ph8.p2 .p8ct,body.ph8.p3 .p8ct,body.ph8.p4 .p8ct{display:none}
 body.ph8.p3 .p8card,body.ph8.p4 .p8card{padding:10px 14px}
 /* Flad menu i bunden */
@@ -3179,19 +3174,8 @@ function tipSync(){
   const el=document.getElementById('tip'),c=S.cur,ok=S.view==='play'&&c&&!isT(c.fmt)&&TIPS;
   if(!ok){if(el)el.remove();closeTip();D.tipOn=null;return}
   const key=c.id+':'+c.h;
-  if(D.tipOn&&D.tipOn!==key){if(el)el.remove();D.tipOn=null;closeTip()}
-  if(!D.tipSeen){D.tipSeen={};try{(JSON.parse(localStorage.getItem('golfstats-tipseen')||'[]')).forEach(k=>D.tipSeen[k]=1)}catch(e){}}
-  if(D.tipSeen[key])return;
-  D.tipSeen[key]=1;
-  try{localStorage.setItem('golfstats-tipseen',JSON.stringify(Object.keys(D.tipSeen).slice(-60)))}catch(e){}
-  const t=holeTips(c,c.h);if(t.snit==null)return;
-  const l2=t.best?`Bedste approach: <b>${esc(t.best.l)} m</b> (green ${t.best.g}%)`:t.pAvg!=null?`Putts <b>${tk1(t.pAvg)}</b> i snit · 3-putt ${t.p3}%`:'';
-  const l1=[t.fw!=null?`<b>Fairway ${t.fw}%</b>`:'',t.gr!=null?`<b>Green ${t.gr}%</b>`:'',`Snit <b class="${cl(Math.round(t.snit*10))}">${tsg(t.snit)}</b>`].filter(Boolean).join(' · ');
-  const d=document.createElement('div');d.id='tip';d.className='tp9';d.setAttribute('role','status');
-  d.innerHTML=`<div class="h"><span>Hul ${c.h+1} · par ${t.par} · dine ${t.n} runder</span><button class="x" aria-label="Luk" onclick="event.stopPropagation();hideTip()">×</button></div><p>${l1}</p>${l2?`<p>${l2}</p>`:''}`;
-  d.onclick=()=>{hideTip();openTip()};
-  document.body.appendChild(d);D.tipOn=key;
-  clearTimeout(D.tipT);D.tipT=setTimeout(hideTip,8000);
+  if(D.tipOn&&D.tipOn!==key){D.tipOn=null;closeTip()}
+  D.tipOn=key;
 }
 function hideTip(){const e=document.getElementById('tip');if(e)e.remove();clearTimeout(D.tipT)}
 function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove()}
