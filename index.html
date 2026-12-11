@@ -775,14 +775,15 @@ body.cdn #bar,body.cdn #syn{display:none}
 body.cdn main{padding-bottom:0}
 @media (max-height:700px){.dna{gap:6px;padding-top:10px}.dna .btn{padding:11px;font-size:16px}.dn.f{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.dnt button{padding:5px}.dnt{margin-bottom:5px}.dns .bg1{font-size:38px}.dnk .v{font-size:25px}.dn .card h2{margin-bottom:3px!important}.dnf p{font-size:12.5px}}
 .tpi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--green);color:var(--green);font:italic 700 13px/1 Georgia,serif;margin-left:8px;vertical-align:middle;background:none}
-.sh9{position:fixed;left:0;right:0;top:0;bottom:var(--bh,70px);background:rgba(0,0,0,.55);z-index:19;display:flex;align-items:flex-end}
-.sh9 .p{width:100%;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px 16px}
+.sh9{position:fixed;left:0;right:0;top:0;bottom:var(--bh,70px);background:var(--bg);z-index:19;display:flex;align-items:stretch}
+.sh9 .p{width:100%;max-width:520px;margin:0 auto;background:transparent;border:0;border-radius:0;padding:0 max(12px,env(safe-area-inset-left,0px)) 16px}
+body.tipo #hc,body.tipo #cn{display:none}
 .sh9 .g{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .sh9 h3{margin:0;font-size:19px}.sh9 .s{color:var(--mute);font-size:13px;margin:2px 0 8px}
 .sh9 .r{padding:10px 0;border-top:1px solid var(--line)}
 .sh9 .r small{display:block;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .sh9 .r div{font-size:14.5px;line-height:1.35;margin-top:2px}.sh9 .r b{font-weight:700}
-.sh9 .p{max-height:100%;overflow-y:auto}
+.sh9 .p{max-height:100%;overflow-y:auto}.sh9 .dnh{margin:0 2px 8px}
 .sh9 .tpw{display:flex;gap:10px;margin:8px 0 6px}.sh9 .tpw>div{flex:1;min-width:0}
 .sh9 .tth{display:flex;text-transform:none;letter-spacing:0;justify-content:space-between;align-items:baseline;margin:0 2px 5px}.sh9 .tth b{font-size:14px}.sh9 .tth span{font-size:11.5px;color:var(--mute)}
 .sh9 .tpim{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B120E}.sh9 .tpim svg{display:block;width:100%;height:auto}
@@ -808,7 +809,7 @@ body.cdn main{padding-bottom:0}
 
 /* ===== Ny rundeside (slagspil) ===== */
 body.ph8{--cb:46px}body.ph8.p1{--cb:46px}body.ph8.p2{--cb:44px}body.ph8.p3{--cb:40px}body.ph8.p4{--cb:36px}
-body.sp8 main{padding-bottom:calc(var(--bh,70px) + 86px)}
+body.sp8 main{padding-bottom:calc(var(--bh,70px) + 64px)}
 .p8res{flex:none;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--green);line-height:1;text-align:right}
 .p8res.r1{color:var(--blue)}.p8res.r2{color:#F59E0B}
 .p8card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin:0 0 var(--rg)}
@@ -3103,12 +3104,12 @@ function play(){
   const fpm=h.fp==null?'':(Math.round(h.fp*0.3048*10)/10).toString().replace('.',',')+' m';
   const g5=[['ok','Ramt',ICK,`tog('g',true)`,h.g===true]].concat([['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>[v,l,ic,`gmiss('${v}')`,h.g===false&&h.gm===v]));
   const nav=D.stq?`<div class="p8sq" role="alert"><b>Stop runden?</b><span>Du kan gemme eller slette den på næste side. Med færre end 18 huller tæller den ikke med i statistikken.</span><div><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`:`<div class="p8nb"><button class="p8nbk" onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="p8nnx" onclick="tocard()">Se scorekort</button>`:`<button class="p8nnx" onclick="nxt()">Næste hul <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>`}<button class="p8nsp" onclick="D.stq=true;render()">Stop runde</button></div>`;
-  const mv=gv(c.course,c.h+1),dis=par<4;
+  const mv=gv(c.course,c.h+1),dis=par<4,rtp=rvs(c);
   const on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v);
   const fb=(v,l,ic)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`} ${ic?`aria-label="${l}"`:''}>${ic||l}</button>`;
   const pinT=mv!=null?`<button class="p8pin${h.tp&&h.tp.v===mv?' on':''}" onclick="openMap('t')" aria-label="Markér teeslag på kort">${ICP}</button>`:'';
   const pinA=mv!=null?`<button class="p8pin${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:'';
-  return `<div class="v9"><div class="hero v9hero"><div class="v9r"><div class="hbig">Hul ${c.h+1}</div>${hd==null?'':`<div class="p8res ${hd>=2?'r2':hd==1?'r1':'r0'}" aria-live="polite">${hres(hd)}</div>`}</div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}${sx}</div><div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div></div>
+  return `<div class="v9"><div class="hero v9hero"><div class="v9r"><div class="hbig">Hul ${c.h+1}</div><div class="p8res ${rtp>0?'r1':'r0'}" aria-live="polite" aria-label="Runden står på ${rtp===0?'par':vs(rtp)} mod par">${rtp===0?'Par':vs(rtp)}</div></div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}${sx}</div><div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div></div>
   <div class="sh"><h2>Score</h2></div>
   <div class="nrc2 v9c">
    <div class="v9two"><div><small class="v9lb">Slag</small>${cs('s',mark(sv,par),h.s==null,'Slag')}</div><div><small class="v9lb">Putts</small>${cs('p',pv,h.p==null,'Putts')}</div></div>
@@ -3232,7 +3233,7 @@ function tipSync(){
   D.tipOn=key;
 }
 function hideTip(){const e=document.getElementById('tip');if(e)e.remove();clearTimeout(D.tipT)}
-function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove()}
+function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove();document.body.classList.remove('tipo')}
 function pastApp(c,i,v){
   const out=[];
   S.rounds.forEach(r=>{
@@ -3301,8 +3302,8 @@ function openTip(){
   }
   const body=rows.map(r=>typeof r==='string'?r:`<div class="r"><small>${r[0]}</small><div>${r[1]}</div></div>`).join('');
   const d=document.createElement('div');d.id='tipsh';d.className='sh9';d.onclick=e=>{if(e.target===d)closeTip()};
-  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="g"></div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${t.snit!=null?`Dine ${t.n} runder på hullet · snit ${tsg(t.snit)} mod par`:'For få runder endnu'}</div>${body}<button class="btn alt" onclick="closeTip()">Luk</button></div>`;
-  document.body.appendChild(d);
+  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="dnh"><button class="chip" onclick="closeTip()">‹ Tilbage til runden</button><div class="cs"><span class="n">${esc(c.course||'')}${c.tee?' · tee '+esc(String(c.tee)):''}</span></div></div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${t.snit!=null?`Dine ${t.n} runder på hullet · snit ${tsg(t.snit)} mod par`:'For få runder endnu'}</div>${body}</div>`;
+  document.body.appendChild(d);document.body.classList.add('tipo');d.style.top=Math.round(document.querySelector('header').getBoundingClientRect().bottom+2)+'px';
   if(t.snit!=null&&v!=null){D.tipTok=Date.now();tipFill(D.tipTok,c,v)}
 }
 
