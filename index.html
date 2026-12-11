@@ -1062,6 +1062,29 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 .r9 .lgo .k-bi{background:#E5484D}.r9 .lgo .k-bo{background:#3B82F6}.r9 .lgo .k-db{background:#F59E0B}
 .r9 .lgo .k-pa{background:#000;border-color:#E6E6E6}
 .r9 .lgo .k-cur{width:13px;height:13px;background:#fff;border:3px solid #0F1612;box-shadow:0 0 0 1px #888}
+
+/* Approach: greenkort med afstand til venstre */
+.r9 .pn.ap .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.r9 .pn.ap .mhd>div{min-width:0;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.r9 .pn.ap .mhd b{font-size:16px;font-weight:800}
+.r9 .pn.ap .mhd span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.r9 .pn.ap .xb{width:32px;height:32px}
+.r9 .pn.ap .arow{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px}
+.r9 .pn.ap .al{display:flex;flex-direction:column;gap:8px;min-width:0}
+.r9 .pn.ap .al p{white-space:normal;font-size:12.5px;color:var(--mute);line-height:1.3;margin:2px 0 auto}
+.r9 .pn.ap .wb{height:40px;width:100%;border-radius:14px;border:0;background:var(--s2);color:#9aa6a0;font-size:26px;font-weight:600;padding:0;line-height:1}
+.r9 .pn.ap .dv{height:54px;border-radius:14px;padding:0 10px;gap:4px}
+.r9 .pn.ap .dv{justify-content:center}
+.r9 .pn.ap .dv input{font-size:30px;letter-spacing:-.5px;width:3.3ch;flex:none}
+.r9 .pn.ap .dv span{font-size:14px;font-weight:700;margin-top:6px}
+.r9 .pn.ap .mpz{position:relative;width:100%;height:auto;min-height:0}
+.r9 .lgo{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;padding:5px 8px;background:rgba(10,18,14,.72);font-size:11px;color:#fff;white-space:nowrap;pointer-events:none}
+.r9 .pn.ap .lgo{font-size:10.5px}
+body.sp9.q3 .r9 .pn.ap .al p{display:none}
+body.sp9.q3 .r9 .pn.ap .wb{height:34px}
+body.sp9.q3 .r9 .pn.ap .dv{height:42px}
+body.sp9.q3 .r9 .pn.ap .dv input{font-size:26px;width:3.3ch}
+body.sp9.q3 .r9 .pn.ap .arow{gap:8px}
 </style>
 </head>
 <body>
@@ -3353,10 +3376,14 @@ function pTee9(c){
 function pApp9(c){
   const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h],mv=gv(c.course,c.h+1);
   const ph=(par==3&&dv&&h.d==null)?dv:'';
-  const pin=mv!=null?`<button class="pinb${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:'';
+  const x=`<button class="xb" onclick="mnTog('a')" aria-label="Luk">×</button>`;
+  if(mv!=null){
+    const lg=[['bi','Birdie+'],['pa','Par'],['bo','Bogey'],['db','Dobbelt+']].map(([k,t])=>`<span><i class="k-${k}"></i>${t}</span>`).join('')+'<span><i class="k-cur"></i>Dit slag</span>';
+    return `<div class="pn ap"><div class="mhd"><div><b>Approach</b><span>Marker hvor bolden landede</span></div>${x}</div><div class="arow"><div class="al"><p>Angiv længde på approach slaget til greenen</p><button class="wb" onclick="adjD(1)" aria-label="Approach længere">+</button><label class="dv fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button class="wb" onclick="adjD(-1)" aria-label="Approach kortere">−</button></div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div></div>`;
+  }
   const gb=(on,fn,lab,inner)=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${lab}">${inner}</button>`;
-  return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Afstand til flaget og green</span></div><button class="xb" onclick="mnTog('a')" aria-label="Luk">×</button></div>
-  <div class="apr${mv==null?' np':''}"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button>${pin}</div>
+  return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Afstand til flaget og green</span></div>${x}</div>
+  <div class="apr np"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button></div>
   <div class="g9">${gb(h.g===true,`tog('g',true)`,'Green i regulation','<b>GIR</b>')}${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>gb(h.g===false&&h.gm===v,`gmiss('${v}')`,'Green misset '+l.toLowerCase(),ic)).join('')}</div></div>`;
 }
 function pScr9(c){
@@ -3387,7 +3414,7 @@ function play9(){
   return `<div class="r9"><div id="r9h">${hero9(c)}</div><div id="r9c">${card9(c)}</div><div id="r9p">${pn}</div></div>`;
 }
 function ref9(){const c=S.cur;if(!c)return;const a=document.getElementById('r9h'),b=document.getElementById('r9c');if(!a||!b)return;a.innerHTML=hero9(c);b.innerHTML=card9(c)}
-function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t')D.m9=null;render()}
+function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t'&&D.mn!=='a')D.m9=null;render()}
 function adjS(dl){const c=S.cur,h=c.holes[c.h];if(h.s==null)h.s=c.pars[c.h];else h.s=Math.max(1,h.s+dl);save();if(D.mn==='s')render();else ref9()}
 function adjP(dl){const c=S.cur,h=c.holes[c.h];if(h.p==null)h.p=2;else h.p=Math.max(0,h.p+dl);if(h.p===0)delete h.fp;save();render()}
 function tee9(v){const c=S.cur,h=c.holes[c.h];if(c.pars[c.h]<4)return;delete h.fs;delete h.fz;const on=v==='F'?(h.f===true||h.f==='F'):h.f===v;h.f=on?null:v;save();m9Ref()}
@@ -3397,22 +3424,24 @@ const M9={win:.2,max:3};
 function m9Init(){
   const el=document.getElementById('m9s'),c=S.cur;if(!el||!c)return;
   const i=c.h,mv=gv(c.course,i+1);if(mv==null)return;
-  const h=c.holes[i];let P=D.m9;
-  if(!P||P.i!==i||P.v!==mv){
-    const past=pastTee(c,i,mv),ck=gk(c.course);let cx=.5,cy=.5;
-    if(past.length){const md=a=>{const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};cx=md(past.map(t=>t.x));cy=md(past.map(t=>t.y))}
+  const h=c.holes[i];let P=D.m9;const kd=D.mn==='a'?'g':'t';
+  if(!P||P.i!==i||P.v!==mv||P.kd!==kd){
+    const past=kd==='g'?pastApp(c,i,mv):pastTee(c,i,mv),ck=gk(c.course);let cx=.5,cy=.5,s0=1;
+    if(kd==='g'){const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,G=cl&&cl.length?cl[cl.length-1]:[.5,.15];cx=G[0];cy=G[1];s0=1.5}
+    else if(past.length){const md=a=>{const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};cx=md(past.map(t=>t.x));cy=md(past.map(t=>t.y))}
     else if(h.tp&&h.tp.v===mv){cx=h.tp.x;cy=h.tp.y}
     else{const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl;if(cl&&cl.length){const dv=c.lens&&c.lens[i],fr=c.pars[i]<4?1:dv?Math.min(.8,Math.max(.3,230/dv)):.55;const q=cl[Math.min(cl.length-1,Math.round((cl.length-1)*fr))];cx=q[0];cy=q[1]}}
-    P=D.m9={i,v:mv,ck,past,s:1,cx,cy,r:1.5};
+    P=D.m9={i,v:mv,ck,past,s:s0,cx,cy,r:1.5,kd:kd};
   }
-  if(h.tp&&h.tp.v===mv){P.x=h.tp.x;P.y=h.tp.y}else{P.x=null;P.y=null}
+  const sv=P.kd==='g'?h.ap:h.tp;
+  if(sv&&sv.v===mv){P.x=sv.x;P.y=sv.y}else{P.x=null;P.y=null}
   P.el=el;P.ptr=new Map();P.g=null;
   const im=document.getElementById('m9i');
   im.style.visibility='hidden';
   im.onload=()=>{if(D.m9!==P)return;P.r=im.naturalHeight/im.naturalWidth||1.5;m9Lay();im.style.visibility='visible'};
   gUrl(P.ck,P.v,i+1).then(u=>{if(D.m9===P)im.src=u}).catch(()=>{});
   const n=document.getElementById('m9n');if(n)n.textContent=P.past.length?P.past.length+' tidligere':'Ingen tidligere';
-  m9Bind(el,P);m9Dots();m9Lay();zLoad(P.ck,i+1);
+  m9Bind(el,P);m9Dots();m9Lay();if(P.kd==='g')gzLoad(P.ck,i+1);else zLoad(P.ck,i+1);
 }
 function m9Lay(){
   const P=D.m9;if(!P||!P.el||!P.el.isConnected)return;
@@ -3439,7 +3468,16 @@ function m9Dots(){
 async function m9Tap(nx,ny){
   const P=D.m9,c=S.cur;if(!P||!c)return;
   const h=c.holes[P.i],par=c.pars[P.i];
-  P.x=nx;P.y=ny;h.tp={x:Math.round(nx*10000)/10000,y:Math.round(ny*10000)/10000,v:P.v,at:Date.now()};
+  const pt={x:Math.round(nx*10000)/10000,y:Math.round(ny*10000)/10000,v:P.v,at:Date.now()};
+  P.x=nx;P.y=ny;
+  if(P.kd==='g'){
+    h.ap=pt;m9Dots();save();m9Ref();
+    const gz=await gzLoad(P.ck,P.i+1);
+    if(!gz||D.m9!==P||P.x!==nx||P.y!==ny)return;
+    if(h.g==null||h.gs){const sg=gAt(gz,nx,ny);h.g=sg.g;if(sg.g)delete h.gm;else h.gm=sg.m;h.gs=1;save();m9Ref()}
+    return;
+  }
+  h.tp=pt;
   m9Dots();save();m9Ref();
   if(par<4)return;
   const z=await zLoad(P.ck,P.i+1);
@@ -3488,7 +3526,8 @@ function fit9(){
   const r=document.querySelector('.r9'),bar=document.querySelector('#bar');if(!r||!bar)return;
   document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
   const last=document.getElementById('r9p');if(!last)return;
-  const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-6;
+  const gap=document.querySelector('.pn.ap')?16:6;
+  const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-gap;
   const big=!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc');
   for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']].slice(big?1:0)){
     b.classList.remove('q1','q2','q3');t.forEach(x=>b.classList.add(x));
