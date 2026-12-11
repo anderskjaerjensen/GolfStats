@@ -1048,6 +1048,20 @@ body.sp9.q3 .r9 .pnh span{display:none}
 body.sp9.q3 .r9 .pnh{margin-bottom:6px}
 body.sp9.q3 .r9 .pn{padding:8px 10px}
 body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
+
+/* Angiv placering: stort kort uden knapper */
+.r9 .pn.mc .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.r9 .pn.mc .mhd>div{min-width:0;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.r9 .pn.mc .mhd b{font-size:16px;font-weight:800}
+.r9 .pn.mc .mhd span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.r9 .pn.mc .xb{width:32px;height:32px}
+.r9 .pn.mc .mpz{width:100%}
+.r9 .lgo{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:4px;padding:5px 8px;background:rgba(10,18,14,.72);font-size:11px;color:#fff;white-space:nowrap;pointer-events:none}
+.r9 .lgo span{display:flex;align-items:center;gap:4px}
+.r9 .lgo i{display:inline-block;width:10px;height:10px;border-radius:50%;box-sizing:border-box;border:1.5px solid #fff;flex:none}
+.r9 .lgo .k-bi{background:#E5484D}.r9 .lgo .k-bo{background:#3B82F6}.r9 .lgo .k-db{background:#F59E0B}
+.r9 .lgo .k-pa{background:#000;border-color:#E6E6E6}
+.r9 .lgo .k-cur{width:13px;height:13px;background:#fff;border:3px solid #0F1612;box-shadow:0 0 0 1px #888}
 </style>
 </head>
 <body>
@@ -3333,7 +3347,8 @@ function pTee9(c){
   const par=c.pars[c.h],mv=gv(c.course,c.h+1);
   const x=`<button class="xb" onclick="mnTog('t')" aria-label="Luk">×</button>`;
   if(mv==null)return `<div class="pn"><div class="pnh"><div><b>Teeslag</b><span>Hvor endte teeslaget?</span></div>${x}</div><div class="u3" id="m9b" style="margin-top:0">${m9Btns(c)}</div></div>`;
-  return `<div class="pn mc"><div class="mrow"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span></div><div class="mtx"><div class="mth"><b>Angiv placering</b>${x}</div><p>Tryk på kortet for at placere slaget, og knib for at zoome.${par>3?' Eller brug knapperne herunder.':''}</p><div class="lg"><i></i>Dit teeslag</div></div></div><div class="u3" id="m9b">${m9Btns(c)}</div></div>`;
+  const lg=[['bi','Birdie+'],['pa','Par'],['bo','Bogey'],['db','Dobbelt+']].map(([k,t])=>`<span><i class="k-${k}"></i>${t}</span>`).join('')+'<span><i class="k-cur"></i>Dit teeslag</span>';
+  return `<div class="pn mc"><div class="mhd"><div><b>Angiv placering</b><span>Tryk for at placere slaget</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
 }
 function pApp9(c){
   const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h],mv=gv(c.course,c.h+1);
@@ -3474,9 +3489,16 @@ function fit9(){
   document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
   const last=document.getElementById('r9p');if(!last)return;
   const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-6;
-  for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']]){
+  const big=!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc');
+  for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']].slice(big?1:0)){
     b.classList.remove('q1','q2','q3');t.forEach(x=>b.classList.add(x));
     if(ok()){b.classList.add('fit9');break}
+  }
+  r.style.removeProperty('--mh');
+  const mp=document.getElementById('m9s');
+  if(mp&&mp.closest('.pn.mc')){
+    const free=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;
+    if(free>4)r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+Math.floor(free))+'px');
   }
   m9Lay();
 }
