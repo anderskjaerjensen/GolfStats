@@ -512,6 +512,55 @@ body.hd.ft2 .t3 button{min-height:46px;padding:6px 8px}
 body.hd.ft3 .t3 button{min-height:40px;padding:5px 8px}
 body.hd.ft3 .t3 .ic{display:none}
 @media(max-width:380px){.t3 b{font-size:12.5px}.t3 .ic{width:30px;height:30px}.t3 button{gap:6px;padding:9px 8px}}
+
+/* Baneguide og teeslag på kort */
+.p8mk{min-height:0;margin:calc(-1 * var(--rg) + 6px) 0 var(--rg)}
+.p8mk .mkb{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--mh,36px);border:1px dashed #3a5545;background:transparent;color:var(--green);border-radius:12px;font-size:14px;font-weight:600;padding:0 10px}
+.p8mk .mkb svg{width:16px;height:16px;flex:none}
+.p8mk .mkb.on{border-style:solid;background:#1F3A2B}
+body.ph8.p2 .p8mk{--mh:32px}body.ph8.p3 .p8mk{--mh:28px}body.ph8.p4 .p8mk{--mh:24px}
+.gst{display:flex;align-items:center;gap:10px}.gst b{min-width:34px;text-align:center;font-size:18px}
+.gst button{width:38px;height:38px;border-radius:12px;border:0;background:var(--s2);color:var(--ink);font-size:20px}
+.gr2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.gr2>span{font-size:14px;color:var(--mute)}
+.gth{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.gt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 5px;border:1px solid var(--line);background:var(--bg);border-radius:10px;color:var(--ink);font-size:12px;min-width:0}
+.gt img{width:100%;height:78px;object-fit:contain;background:#fff;border-radius:4px;display:block}
+.gt .ph{width:100%;height:78px;background:var(--s2);border-radius:4px;display:block}
+.gt.s{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.gt i{position:absolute;top:3px;right:3px;font-style:normal;background:var(--green);color:var(--ong);border-radius:6px;padding:1px 5px;font-size:11px;font-weight:700}
+.ghr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.ghr:first-of-type{border-top:0}
+.ghr>b{width:52px;font-size:14px}.ghr img,.ghr .ph{width:38px;height:50px;object-fit:contain;background:#fff;border-radius:4px;flex:none}
+.ghr .ph{background:var(--s2)}
+.ghr .gst{margin-left:auto;gap:6px}.ghr .gst button{width:34px;height:34px;font-size:18px}.ghr .gst b{min-width:28px;font-size:15px}
+.ghr.bad .gst b{color:var(--red)}
+.mv9{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px)}
+.mvh{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px}
+.mvt{font-size:17px}.mvt b{font-size:20px}
+.mvx{width:40px;height:40px;border-radius:999px;border:0;background:var(--s2);color:var(--ink);font-size:22px;line-height:1}
+.mvm{position:relative;flex:1;min-height:0;background:#0b100d}
+.mvs{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.mvw{position:absolute;transform-origin:0 0;will-change:transform}
+.mvw img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.mvw .d{position:absolute;transform:translate(-50%,-50%) scale(calc(1 / var(--z,1)));pointer-events:none;border-radius:50%;box-sizing:border-box}
+.d.k-bi,.d.k-pa,.d.k-bo,.d.k-db{width:13px;height:13px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.d.k-bi{background:#E5484D}.d.k-bo{background:#3B82F6}.d.k-db{background:#F59E0B}
+.d.k-pa{background:#000;border-color:#E6E6E6}
+.d.cur{width:22px;height:22px;background:#fff;border:3px solid #0F1612;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.55)}
+.mvz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mvz button{width:40px;height:40px;border-radius:12px;border:0;background:rgba(15,22,18,.88);color:var(--ink);font-size:20px}
+.mvf{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.mvp{margin:0 0 8px;font-size:14px;color:var(--ink);font-weight:600}
+.mvr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mvc{border:1px solid var(--line);background:var(--s2);color:var(--mute);border-radius:999px;padding:6px 12px;font-size:12.5px}
+.mvc[aria-pressed=true]{color:var(--green);border-color:#2f5a43}
+.mvl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px;font-size:11.5px;color:var(--mute)}
+.mvl span{display:inline-flex;align-items:center;gap:5px}
+.mvl i{display:inline-block;width:11px;height:11px;border-radius:50%;box-sizing:border-box}
+.mvl .k-cur{background:#fff;border:2.5px solid #0F1612;box-shadow:0 0 0 1px #888}.mvl .k-bi{background:#E5484D}.mvl .k-pa{background:#000;border:1.5px solid #E6E6E6}.mvl .k-bo{background:#3B82F6}.mvl .k-db{background:#F59E0B}
+.mvb{display:flex;gap:8px}.mvb .btn{margin:0;flex:1}
+.mvrm{border:0;background:transparent;color:var(--mute);font-size:12.5px;text-decoration:underline;padding:6px 0}
+body.mvo{overflow:hidden}
 /* Launch monitor */
 .lmok{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#1F3A2B;color:var(--green);font-size:13.5px;font-weight:600}
 .lmerr{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#3A1F1C;color:var(--red);font-size:13.5px}
@@ -586,6 +635,7 @@ body.ph8{--rh:54px;--rg:20px;--bt:54px;--vf:34px;--rs:230px;--xf:72px}
 body.ph8.p1{--rh:50px;--rg:15px;--bt:50px;--vf:30px;--rs:200px;--xf:64px}
 body.ph8.p2{--rh:46px;--rg:11px;--bt:46px;--vf:28px;--rs:170px;--xf:54px}
 body.ph8.p3{--rh:42px;--rg:7px;--bt:42px;--vf:25px;--rs:116px;--xf:38px}
+body.ph8.p4{--rh:38px;--rg:5px;--bt:38px;--vf:23px;--rs:96px;--xf:34px}
 .p8prog{display:grid;grid-template-columns:repeat(var(--n,18),minmax(0,1fr));gap:3px;margin:6px 0 18px}
 .p8prog i{height:4px;border-radius:2px;background:var(--line)}
 .p8prog i.d{background:var(--green);opacity:.45}
@@ -2304,6 +2354,257 @@ function lmImp(){
   <div class="card" style="padding:6px 16px 4px"><table class="lmt"><thead><tr><th>Slag</th><th>Carry ${f.uc}</th>${showS?'<th>Speed</th>':''}</tr></thead><tbody>${vs.map((r,k)=>`<tr class="${f.off[r.i]?'off':''}"><td><button onclick="lmTog(${r.i})" aria-label="Slag ${k+1}, ${f.off[r.i]?'fravalgt':'valgt'}"><span class="ck"></span>${k+1}</button></td><td>${Math.round(lmC(r,f)*10)/10}</td>${showS?`<td>${lmS(r,f)==null?'–':Math.round(lmS(r,f))}</td>`:''}</tr>`).join('')}</tbody></table></div>
   <button class="btn alt" onclick="lmCancel()">Annuller</button>`;
 }
+
+/* Baneguide: PDF-sider gemmes som billeder pr. hul (IndexedDB), version og hul-liste i localStorage. Teeslag gemmes på selve hullet: holes[i].tp={x,y,v} (x,y 0-1 relativt til billedet, v=kortversion) */
+const GKEY='golfstats-guides';
+let GDM={};try{GDM=JSON.parse(localStorage.getItem(GKEY)||'{}')||{}}catch(e){GDM={}}
+const gk=n=>String(n||'').trim().toLowerCase();
+const gmeta=n=>{const m=GDM[gk(n)];return m&&m.v>0&&Array.isArray(m.h)?m:null};
+const gsaveMeta=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GDM));const b=JSON.parse(localStorage.getItem(GKEY)||'{}');return JSON.stringify(b)===JSON.stringify(GDM)}catch(e){return false}};
+let GDBP=null;
+const gdb=()=>GDBP||(GDBP=new Promise((res,rej)=>{try{const q=indexedDB.open('golfstats-guides',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>res(q.result);q.onerror=()=>{GDBP=null;rej(q.error||new Error('Lagring ikke tilgængelig'))};q.onblocked=()=>{GDBP=null;rej(new Error('Lagring blokeret'))}}catch(e){GDBP=null;rej(e)}}));
+const gId=(ck,v,h)=>ck+'|'+v+'|'+h;
+async function gCommit(ck,v,items){
+  const db=await gdb();
+  await new Promise((res,rej)=>{const tx=db.transaction('img','readwrite'),st=tx.objectStore('img');
+    items.forEach(it=>st.put({buf:it.buf,type:it.type},gId(ck,v,it.h)));
+    tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error||new Error('Kunne ikke gemme billeder'));tx.onabort=()=>rej(tx.error||new Error('Kunne ikke gemme billeder'))});
+}
+async function gDel(ck,v,hs){
+  try{const db=await gdb();await new Promise(res=>{const tx=db.transaction('img','readwrite'),st=tx.objectStore('img');(hs||[]).forEach(h=>{st.delete(gId(ck,v,h));const k=gId(ck,v,h);if(D.gu&&D.gu[k]){try{URL.revokeObjectURL(D.gu[k])}catch(e){}delete D.gu[k]}});tx.oncomplete=()=>res();tx.onerror=()=>res();tx.onabort=()=>res()})}catch(e){}
+}
+async function gUrl(ck,v,h){
+  const k=gId(ck,v,h);D.gu=D.gu||{};if(D.gu[k])return D.gu[k];
+  const db=await gdb();
+  const rec=await new Promise((res,rej)=>{const q=db.transaction('img').objectStore('img').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+  if(!rec)throw new Error('Hulkortet mangler');
+  return D.gu[k]=URL.createObjectURL(new Blob([rec.buf],{type:rec.type||'image/jpeg'}));
+}
+let PDFM=null;
+async function pdfLib(){if(PDFM)return PDFM;const m=await import('./pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=new URL('./pdf.worker.min.mjs',location.href).href;return PDFM=m}
+const gCourses=()=>{const seen={},o=[];allB().concat(S.courses).forEach(c=>{if(!c||!c.name||!c.pars)return;const k=gk(c.name);if(seen[k])return;seen[k]=1;o.push({name:c.name,n:c.pars.length})});return o.sort((a,b)=>a.name.localeCompare(b.name,'da'))};
+function guideCard(){
+  const cs=gCourses();if(!cs.length)return'';
+  const cur=D.gsel&&cs.some(c=>c.name===D.gsel)?D.gsel:(HC&&cs.some(c=>c.name===HC)?HC:cs[0].name);D.gsel=cur;
+  const m=gmeta(cur);
+  return `<div class="card"><h2>Baneguide</h2><p class="hint" style="margin:0 0 8px">Importér en PDF-baneguide til en bane, så du kan markere teeslag på hulkortet.</p>${D.gmsg?`<p class="lmok" role="status">${esc(D.gmsg)}</p>`:''}
+  <select aria-label="Vælg bane" onchange="D.gsel=this.value;D.gmsg='';D.grm=false;render()">${cs.map(c=>`<option value="${esc(c.name)}"${c.name===cur?' selected':''}>${esc(c.name)} (${c.n} huller)</option>`).join('')}</select>
+  <p class="hint" style="margin:8px 0 0">${m?`Version ${m.v} · ${m.h.length} hulkort · ${lmDate(m.at)}`:'Ingen baneguide endnu'}</p>
+  <button class="btn" style="margin-top:10px" onclick="guideStart()">Importér baneguide</button>${m?`<button class="btn alt" onclick="guideRm()">${D.grm?'Ja, fjern baneguiden':'Fjern baneguide'}</button>`:''}</div>`;
+}
+function guideStart(){
+  const cs=gCourses(),c=cs.find(x=>x.name===D.gsel);if(!c)return;
+  D.gmsg='';D.grm=false;D.gi={name:c.name,n:c.n,start:1,step:2,pg:[],np:0,th:{},busy:false,err:'',prog:'',doc:null,fname:''};go('guide');
+}
+async function guideRm(){
+  if(!D.grm){D.grm=true;render();return}
+  D.grm=false;const ck=gk(D.gsel),m=GDM[ck];if(!m)return;
+  delete GDM[ck];gsaveMeta();await gDel(ck,m.v,m.h);D.gmsg='Baneguiden er fjernet. Dine gemte teeslag ligger stadig i rundernes data.';render();
+}
+function gRecalc(g){g.pg=[];for(let h=0;h<g.n;h++)g.pg.push(g.start+h*g.step)}
+const gBad=g=>g.pg.some(p=>!(p>=1&&p<=g.np));
+function guideFile(inp){
+  const g=D.gi,file=inp.files&&inp.files[0];if(!g||!file)return;
+  g.err='';
+  if(file.size>80e6){g.err='PDF-filen er for stor (over 80 MB).';inp.value='';render();return}
+  g.fname=file.name;g.busy=true;g.prog='Åbner PDF…';render();
+  const rd=new FileReader();
+  rd.onerror=()=>{g.busy=false;g.err='Kunne ikke læse filen.';render()};
+  rd.onload=async()=>{
+    try{
+      const lib=await pdfLib();
+      const doc=await lib.getDocument({data:new Uint8Array(rd.result)}).promise;
+      if(D.gi!==g){try{doc.destroy()}catch(e){}return}
+      g.doc=doc;g.np=doc.numPages;g.start=Math.min(Math.max(1,g.start),g.np);gRecalc(g);g.busy=false;g.prog='';render();gThumbs(g);
+    }catch(e){g.busy=false;g.doc=null;g.err=(e&&e.message&&/import|fetch|module|load/i.test(e.message)&&!/Invalid PDF|password/i.test(e.message))?'PDF-læseren kunne ikke hentes. Tjek din forbindelse og prøv igen.':'Filen kunne ikke åbnes som PDF.';render()}
+  };
+  rd.readAsArrayBuffer(file);inp.value='';
+}
+async function gThumbs(g){
+  for(let p=1;p<=g.np;p++){
+    if(D.gi!==g||!g.doc)return;
+    try{
+      const pg=await g.doc.getPage(p),vp0=pg.getViewport({scale:1}),sc=170/Math.max(vp0.width,vp0.height),vp=pg.getViewport({scale:sc});
+      const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(vp.width));cv.height=Math.max(1,Math.round(vp.height));
+      const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:cx,viewport:vp}).promise;
+      g.th[p]=cv.toDataURL('image/jpeg',.6);cv.width=cv.height=0;pg.cleanup();
+      document.querySelectorAll('[data-pg="'+p+'"]').forEach(e=>{e.outerHTML=`<img src="${g.th[p]}" alt="" data-pg="${p}">`});
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,0));
+  }
+}
+function gSet(d){const g=D.gi;if(!g)return;g.start=Math.max(1,Math.min(g.np,g.start+d));gRecalc(g);render()}
+function gStep(v){const g=D.gi;if(!g)return;g.step=v;gRecalc(g);render()}
+function gStartPg(p){const g=D.gi;if(!g)return;g.start=p;gRecalc(g);render()}
+function gHole(h,d){const g=D.gi;if(!g)return;g.pg[h]=Math.max(1,g.pg[h]+d);render()}
+function gProg(){const e=document.getElementById('gprog');if(e&&D.gi)e.textContent=D.gi.prog}
+const gTh=p=>D.gi&&D.gi.th[p]?`<img src="${D.gi.th[p]}" alt="" data-pg="${p}">`:`<span class="ph" data-pg="${p}"></span>`;
+function guideV(){
+  const g=D.gi;
+  if(!g)return `<div class="card"><h2>Baneguide</h2><button class="btn alt" onclick="go('profil')">Tilbage</button></div>`;
+  if(!g.doc)return `<div class="card"><h2 style="margin-bottom:4px">Importér baneguide</h2><p class="hint" style="margin:0">${esc(g.name)} · ${g.n} huller</p>
+  <p class="hint" style="margin:10px 0 0">Vælg PDF-filen med baneguiden. Du vælger bagefter, hvilken side der hører til hvert hul. Filen bliver på din enhed.</p>
+  ${g.err?`<p class="lmerr" role="alert">${esc(g.err)}</p>`:''}${g.busy?`<p class="hint" style="margin:10px 0 0" role="status">${esc(g.prog)}</p>`:''}
+  <button class="btn" style="margin-top:12px" ${g.busy?'disabled':''} onclick="$('#gpf').click()">Vælg PDF</button>
+  <input type="file" id="gpf" accept="application/pdf,.pdf" hidden onchange="guideFile(this)">
+  <button class="btn alt" onclick="guideCancel()">Annuller</button></div>`;
+  const bad=gBad(g),first=g.pg[0],last=g.pg[g.n-1],mapped={};g.pg.forEach((p,h)=>{(mapped[p]=mapped[p]||[]).push(h+1)});
+  const badH=g.pg.map((p,h)=>[p,h+1]).filter(x=>!(x[0]>=1&&x[0]<=g.np));
+  return `<div class="card"><h2 style="margin-bottom:4px">Importér baneguide</h2><p class="hint" style="margin:0">${esc(g.name)} · ${g.np} sider · ${g.n} huller</p>
+  <div class="gr2"><span>Side for hul 1</span><div class="gst"><button onclick="gSet(-1)" aria-label="Side for hul 1 lavere">−</button><b>${g.start}</b><button onclick="gSet(1)" aria-label="Side for hul 1 højere">+</button></div></div>
+  <div class="gr2"><span>Interval</span><div class="lmk" style="margin:0;flex:none" role="group" aria-label="Interval">${[1,2,3].map(v=>`<button aria-pressed="${g.step===v}" onclick="gStep(${v})" style="min-width:46px">${v}</button>`).join('')}</div></div>
+  <p class="hint" style="margin:10px 0 0">Forslag: hul 1 → side ${first}, hul 2 → side ${g.pg[1]}${g.n>2?`, … hul ${g.n} → side ${last}`:''}.</p>
+  ${badH.length?`<p class="lmerr" role="alert">Hul ${badH.map(x=>x[1]).join(', ')} ligger uden for PDF’en, som har ${g.np} sider. Ret siden eller intervallet.</p>`:''}</div>
+  <div class="card"><h2 style="margin-bottom:2px">Sider</h2><p class="hint" style="margin:0">Tryk på siden, hvor hul 1 ligger.</p><div class="gth">${Array.from({length:g.np},(_,i)=>i+1).map(p=>`<button class="gt${p===g.start?' s':''}" onclick="gStartPg(${p})" aria-label="Side ${p}${mapped[p]?', hul '+mapped[p].join(', '):''}">${gTh(p)}<span>Side ${p}</span>${mapped[p]?`<i>H${mapped[p][0]}</i>`:''}</button>`).join('')}</div></div>
+  <div class="card"><h2 style="margin-bottom:2px">Hul og side</h2><p class="hint" style="margin:0 0 6px">Ret hvert hul, hvis siden er forkert.</p>${g.pg.map((p,h)=>`<div class="ghr${p>=1&&p<=g.np?'':' bad'}"><b>Hul ${h+1}</b>${p>=1&&p<=g.np?gTh(p):'<span class="ph"></span>'}<span style="font-size:13px;color:var(--mute)">Side</span><div class="gst"><button onclick="gHole(${h},-1)" aria-label="Hul ${h+1} lavere side">−</button><b>${p}</b><button onclick="gHole(${h},1)" aria-label="Hul ${h+1} højere side">+</button></div></div>`).join('')}</div>
+  ${g.err?`<p class="lmerr" role="alert" style="margin:0 0 10px">${esc(g.err)}</p>`:''}
+  <button class="btn" ${bad||g.busy?'disabled':''} onclick="guideRun()">${g.busy?'Importerer…':`Godkend og importér ${g.n} huller`}</button>
+  ${g.busy?`<p class="hint" id="gprog" style="margin:8px 0 0;text-align:center" role="status">${esc(g.prog)}</p>`:''}
+  <button class="btn alt" ${g.busy?'disabled':''} onclick="guideCancel()">Annuller</button>`;
+}
+function guideCancel(){const g=D.gi;if(g&&g.busy)return;if(g&&g.doc){try{g.doc.destroy()}catch(e){}}D.gi=null;go('profil')}
+async function guideRun(){
+  const g=D.gi;if(!g||g.busy||!g.doc||gBad(g))return;
+  g.busy=true;g.err='';render();
+  const ck=gk(g.name),old=GDM[ck]?JSON.parse(JSON.stringify(GDM[ck])):null,oldV=old&&old.v?old.v:0,newV=oldV+1,items=[];
+  try{
+    for(let h=0;h<g.n;h++){
+      g.prog='Importerer hul '+(h+1)+' af '+g.n+'…';gProg();
+      const pg=await g.doc.getPage(g.pg[h]),vp0=pg.getViewport({scale:1}),sc=Math.min(3,1800/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc});
+      const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+      const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:cx,viewport:vp}).promise;
+      const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('Kunne ikke lave billede')),'image/jpeg',.82));
+      items.push({h:h+1,buf:await blob.arrayBuffer(),type:'image/jpeg'});
+      cv.width=cv.height=0;pg.cleanup();
+    }
+    g.prog='Gemmer…';gProg();
+    await gCommit(ck,newV,items);
+    GDM[ck]={v:newV,at:ymd(new Date()),h:items.map(i=>i.h),name:g.name,pg:g.pg.slice()};
+    if(!gsaveMeta()){if(old)GDM[ck]=old;else delete GDM[ck];gsaveMeta();await gDel(ck,newV,items.map(i=>i.h));throw new Error('Kunne ikke gemme versionen')}
+    if(oldV)gDel(ck,oldV,old.h);
+    try{g.doc.destroy()}catch(e){}
+    D.gi=null;D.gmsg='Baneguide importeret · version '+newV+' · '+items.length+' hulkort';go('profil');
+  }catch(e){
+    if(old)GDM[ck]=old;
+    g.busy=false;g.err='Importen mislykkedes'+(e&&e.message?' ('+e.message+')':'')+'. '+(oldV?'Din tidligere baneguide bruges stadig.':'Prøv igen.');render();
+  }
+}
+function mkRow(c,h,par){
+  if(par<4)return'';
+  const m=gmeta(c.course);if(!m||!m.h.includes(c.h+1))return'';
+  const has=h.tp&&h.tp.v===m.v;
+  return `<div class="p8r p8mk"><span class="p8l"></span><button class="mkb${has?' on':''}" onclick="openMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>${has?'Placering gemt · ret':'Markér på kort'}</button></div>`;
+}
+const sCls=d=>d<=-1?'bi':d===0?'pa':d===1?'bo':'db';
+function pastTee(c,i,v){
+  const out=[];
+  S.rounds.forEach(r=>{
+    if(!r||r.id===c.id||isT(r.fmt)||r.fmt==='b50')return;
+    if(gk(r.course)!==gk(c.course)||String(r.tee||'')!==String(c.tee||''))return;
+    const x=r.holes&&r.holes[i];if(!x||!x.tp||x.tp.v!==v||x.s==null||r.pars[i]==null)return;
+    out.push({x:x.tp.x,y:x.tp.y,k:sCls(x.s-r.pars[i])});
+  });
+  return out;
+}
+function openMap(){
+  const c=S.cur;if(!c||isT(c.fmt)||document.getElementById('mapv'))return;
+  const m=gmeta(c.course);if(!m||!m.h.includes(c.h+1))return;
+  const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h];
+  const P=D.mp={i:c.h,v:m.v,ck:gk(c.course),x:null,y:null,past:true,s:1,tx:0,ty:0,ptr:new Map(),g:null,pastN:pastTee(c,c.h,m.v)};
+  if(h.tp&&h.tp.v===m.v){P.x=h.tp.x;P.y=h.tp.y;P.saved=true}
+  const d=document.createElement('div');d.id='mapv';d.className='mv9';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Hulkort, hul '+(c.h+1));
+  d.innerHTML=`<div class="mvh"><div class="mvt"><b>Hul ${c.h+1}</b> · Par ${par}${dv?' · '+dv+' m':''}</div><button class="mvx" onclick="closeMap()" aria-label="Luk">×</button></div>
+  <div class="mvm"><div class="mvs" id="mvs"><div class="mvw" id="mvw"><img id="mvi" alt="Hulkort" draggable="false"><div id="mvd"></div></div></div>
+   <div class="mvz"><button onclick="mapZ(1.5)" aria-label="Zoom ind">+</button><button onclick="mapZ(1/1.5)" aria-label="Zoom ud">−</button></div></div>
+  <div class="mvf"><div class="mvr"><p class="mvp" id="mvp" style="margin:0">Tryk dér, hvor bolden ligger</p>${P.pastN.length?`<button class="mvc" id="mvc" aria-pressed="true" onclick="mapPast()">Tidligere teeslag (${P.pastN.length})</button>`:''}</div>
+   <div class="mvl" aria-label="Farveforklaring"><span><i class="k-cur"></i>Nu</span><span><i class="k-bi"></i>Birdie eller bedre</span><span><i class="k-pa"></i>Par</span><span><i class="k-bo"></i>Bogey</span><span><i class="k-db"></i>Dobbelt bogey eller værre</span></div>
+   <div class="mvb"><button class="btn" id="mvg" onclick="mapSave()" ${P.x==null?'disabled':''}>Gem placering</button><button class="btn alt" onclick="closeMap()">Annuller</button></div>
+   ${P.saved?`<div style="text-align:center"><button class="mvrm" onclick="mapClear()">Fjern placering</button></div>`:''}</div>`;
+  document.body.appendChild(d);document.body.classList.add('mvo');
+  const im=$('#mvi');
+  im.onload=()=>{mapLay();mapDots()};
+  im.onerror=()=>{$('#mvp').textContent='Hulkortet kunne ikke hentes. Importér baneguiden igen under Profil.'};
+  gUrl(P.ck,P.v,c.h+1).then(u=>{if(D.mp===P)im.src=u}).catch(()=>im.onerror());
+  mapBind();
+  P.rs=()=>{mapLay();mapDots()};addEventListener('resize',P.rs);
+}
+function closeMap(){const e=document.getElementById('mapv');if(D.mp&&D.mp.rs)removeEventListener('resize',D.mp.rs);if(e)e.remove();document.body.classList.remove('mvo');D.mp=null}
+function mapLay(){
+  const P=D.mp,sc=$('#mvs'),w=$('#mvw'),im=$('#mvi');if(!P||!sc||!im||!im.naturalWidth)return;
+  const cw=sc.clientWidth,ch=sc.clientHeight,b=Math.min(cw/im.naturalWidth,ch/im.naturalHeight);
+  P.cw=cw;P.ch=ch;P.w=im.naturalWidth*b;P.h=im.naturalHeight*b;P.l=(cw-P.w)/2;P.t=(ch-P.h)/2;
+  w.style.left=P.l+'px';w.style.top=P.t+'px';w.style.width=P.w+'px';w.style.height=P.h+'px';
+  P.s=1;P.tx=0;P.ty=0;mapApply();
+}
+function mapApply(){
+  const P=D.mp,w=$('#mvw');if(!P||!w)return;
+  const sw=P.w*P.s,sh=P.h*P.s;
+  P.tx=sw<=P.cw?(P.cw-sw)/2-P.l:Math.min(-P.l,Math.max(P.cw-sw-P.l,P.tx));
+  P.ty=sh<=P.ch?(P.ch-sh)/2-P.t:Math.min(-P.t,Math.max(P.ch-sh-P.t,P.ty));
+  w.style.transform=`translate(${P.tx}px,${P.ty}px) scale(${P.s})`;w.style.setProperty('--z',P.s);
+}
+function mapZoomAt(px,py,f){
+  const P=D.mp;if(!P||!P.w)return;
+  const ns=Math.max(1,Math.min(8,P.s*f)),wx=(px-P.l-P.tx)/P.s,wy=(py-P.t-P.ty)/P.s;
+  P.tx=px-P.l-wx*ns;P.ty=py-P.t-wy*ns;P.s=ns;mapApply();
+}
+function mapZ(f){const P=D.mp;if(!P||!P.w)return;mapZoomAt(P.cw/2,P.ch/2,f)}
+function mapPast(){const P=D.mp;if(!P)return;P.past=!P.past;const b=$('#mvc');if(b)b.setAttribute('aria-pressed',P.past);mapDots()}
+function mapDots(){
+  const P=D.mp,e=$('#mvd');if(!P||!e)return;
+  const f=n=>Math.round(n*10000)/100;
+  e.innerHTML=(P.past?P.pastN.map(t=>`<i class="d k-${t.k}" style="left:${f(t.x)}%;top:${f(t.y)}%"></i>`).join(''):'')+(P.x!=null?`<i class="d cur" style="left:${f(P.x)}%;top:${f(P.y)}%"></i>`:'');
+  const g=$('#mvg');if(g)g.disabled=P.x==null;
+}
+function mapBind(){
+  const sc=$('#mvs'),P=D.mp;
+  const pt=e=>{const r=sc.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  sc.addEventListener('pointerdown',e=>{
+    if(!P.w)return;try{sc.setPointerCapture(e.pointerId)}catch(_){}
+    P.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
+    if(P.ptr.size===1)P.g={t:Date.now(),moved:false,multi:false};
+    else if(P.g){P.g.multi=true;const [a,b]=[...P.ptr.values()];P.g.d=Math.hypot(a.x-b.x,a.y-b.y)||1}
+  });
+  sc.addEventListener('pointermove',e=>{
+    const p=P.ptr.get(e.pointerId);if(!p||!P.g)return;
+    if(P.ptr.size===1){
+      const dx=e.clientX-p.x,dy=e.clientY-p.y;
+      if(!P.g.moved&&Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8)P.g.moved=true;
+      if(P.g.moved){P.tx+=dx;P.ty+=dy;mapApply()}
+      p.x=e.clientX;p.y=e.clientY;
+    }else if(P.ptr.size>=2){
+      const old=[...P.ptr.values()].slice(0,2),o0=old[0].x,o1=old[1].x,oy0=old[0].y,oy1=old[1].y;
+      p.x=e.clientX;p.y=e.clientY;
+      const [a,b]=[...P.ptr.values()].slice(0,2),d=Math.hypot(a.x-b.x,a.y-b.y)||1,od=Math.hypot(o0-o1,oy0-oy1)||1;
+      const r=sc.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top,omx=(o0+o1)/2-r.left,omy=(oy0+oy1)/2-r.top;
+      P.g.moved=true;P.g.multi=true;
+      P.tx+=mx-omx;P.ty+=my-omy;mapZoomAt(mx,my,d/od);
+    }
+  });
+  const up=e=>{
+    const p=P.ptr.get(e.pointerId);if(!p)return;
+    P.ptr.delete(e.pointerId);
+    if(P.ptr.size===0&&P.g){
+      const tap=!P.g.moved&&!P.g.multi&&Date.now()-P.g.t<700&&e.type==='pointerup';
+      P.g=null;
+      if(tap){
+        const r=$('#mvw').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        if(x>=0&&x<=1&&y>=0&&y<=1){P.x=x;P.y=y;P.dirty=true;mapDots();const m=$('#mvp');if(m)m.textContent='Tryk igen for at flytte prikken'}
+      }
+    }
+  };
+  sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+  sc.addEventListener('wheel',e=>{e.preventDefault();const r=sc.getBoundingClientRect();mapZoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.2:1/1.2)},{passive:false});
+}
+function mapSave(){
+  const P=D.mp,c=S.cur;if(!P||!c||P.x==null)return;
+  const h=c.holes[P.i];if(!h)return;
+  h.tp={x:Math.round(P.x*10000)/10000,y:Math.round(P.y*10000)/10000,v:P.v,at:Date.now()};
+  save();closeMap();render();
+}
+function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];if(h)delete h.tp;save();closeMap();render()}
 function drillV(){if(S.show==='len')return lnV();if(S.show==='avst')return avV();if(S.show==='kald')return ksV();if(S.show==='rr')return rrV();if(S.show==='gim')return gmV();if(S.show==='typ')return tyV();if(S.show==='lad')return ldV();if(S.show==='hp')return hpV();if(S.show==='ps')return pgV();if(S.show==='lp')return lqV();if(S.show==='pr')return nhV();if(S.show==='game')return rpV();if(S.show==='five')return fvV();const f=D.fs;if(!f)return fsSetup();if(f.sid)return fsResult();return fsPlay()}
 function fsStart(){D.fs={res:''};D.fq=false;fsKeep();render();window.scrollTo(0,0)}
 function fsTap(c){
@@ -2415,7 +2716,7 @@ function go(v,id){if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoM
 function renameOld(){let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   renameOld();
-  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='coach'?'coach':S.view=='profil'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
+  const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='coach'?'coach':S.view=='profil'||S.view=='guide'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil${bkOverdue()?'<i class="nd" aria-label="Sikkerhedskopi mangler"></i>':''}</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
@@ -2431,26 +2732,26 @@ function render(){
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?(S.view=='play'?bHeadP(S.cur):bHead(S.cur)):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))?(S.cur.course||'')+(S.cur.tee?' (tee '+S.cur.tee+')':''):'';
-  $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
+  $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV,guide:guideV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   fitHome();
   tipSync();
 }
 let PLT=null;
 function fitPlay(){
-  const b=document.body;b.classList.remove('p1','p2','p3');
+  const b=document.body;b.classList.remove('p1','p2','p3','p4');
   if(!b.classList.contains('ph8'))return;
   const stl=document.querySelector('.p8still');
-  const key=innerWidth+'x'+innerHeight+'|'+(S.cur?S.cur.fmt:'')+(stl?'s':'');
+  const key=innerWidth+'x'+innerHeight+'|'+(S.cur?S.cur.fmt:'')+(stl?'s':'')+(document.querySelector('.p8mk')?'m':'');
   if(PLT&&PLT.k===key){PLT.t.forEach(x=>b.classList.add(x));if(stl&&PLT.h)stl.style.display='none';return}
   const r=document.querySelector('.p8end'),bar=document.querySelector('#bar');
   if(!r||!bar)return;
   const okEl=e=>e.getBoundingClientRect().bottom+window.scrollY<=bar.getBoundingClientRect().top-6;
-  const run=el=>{let pick=null;for(const t of [[],['p1'],['p2'],['p3']]){b.classList.remove('p1','p2','p3');t.forEach(x=>b.classList.add(x));if(okEl(el)){pick=t;break}}return pick};
+  const run=el=>{let pick=null;for(const t of [[],['p1'],['p2'],['p3'],['p3','p4']]){b.classList.remove('p1','p2','p3','p4');t.forEach(x=>b.classList.add(x));if(okEl(el)){pick=t;break}}return pick};
   let pick=null,hid=false;
   if(stl){pick=run(stl);if(!pick){stl.style.display='none';hid=true}}
-  if(!pick)pick=run(r)||['p3'];
-  b.classList.remove('p1','p2','p3');pick.forEach(x=>b.classList.add(x));
+  if(!pick)pick=run(r)||['p3','p4'];
+  b.classList.remove('p1','p2','p3','p4');pick.forEach(x=>b.classList.add(x));
   PLT={k:key,t:pick,h:hid};
 }
 function fitHome(){
@@ -2629,6 +2930,7 @@ function play(){
   ${stp8('fp','1. putt','længde i fod',fpv,h.fp==null,'Første putt',h.p===0)}
   <div class="p8gap"></div>
   <div class="p8r${par>3?'':' hid'}"><span class="p8l">Udslag</span>${seg([['L','Venstre',"'f','L'"],['F','Fairway',"'f','F'"],['R','Højre',"'f','R'"]],'tog',v=>v==='F'?(h.f===true||h.f==='F'):h.f===v)}</div>
+  ${mkRow(c,h,par)}
   <div class="p8r"><span class="p8l">Approach</span><div class="p8ap"><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label></div></div>
   <div class="p8r p8end"><span class="p8l">Green</span>${seg([[true,'Ja',"'g',true"],[false,'Nej',"'g',false"]],'tog',v=>h.g===v)}</div>
   ${h.g===false?`<div class="p8r p8miss"><span class="p8l">Miss</span>${seg([['K','Kort',"'K'"],['L','Lang',"'L'"],['V','Venstre',"'V'"],['H','Højre',"'H'"]],'togm',v=>h.gm===v)}</div>`:''}`;
@@ -3073,6 +3375,7 @@ function profilV(){
   <div class="card"><h2>Rangeball converter</h2><p class="hint" style="margin:0">Tillæg til længder fra range, så de svarer til almindelige bolde.</p><div class="rbs" style="margin-top:12px;justify-content:space-between"><button onclick="svRB(-1)" aria-label="Mindre rangebold-tillæg" ${RB<=0?'disabled':''}>−</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Større rangebold-tillæg" ${RB>=15?'disabled':''}>+</button></div></div>
   <div class="card"><h2>Mål til Coach</h2><p class="hint" style="margin:0">Coach sammenligner dine tal med disse mål, og kortet Det går godt viser, hvad du er over.</p>${[['fw','Fairways ramt',' %'],['gir','Greens i regulation',' %'],['ud','Scrambling',' %'],['p3','3-putts højst',' %']].map(([k,l,u])=>`<div class="glr"><span>${l}</span><div class="rbs"><button onclick="svGL('${k}',-1)" aria-label="${l} lavere" ${GL[k]<=GLR[k][0]?'disabled':''}>−</button><b>${GL[k]}${u}</b><button onclick="svGL('${k}',1)" aria-label="${l} højere" ${GL[k]>=GLR[k][1]?'disabled':''}>+</button></div></div>`).join('')}${['fw','gir','ud','p3'].some(k=>GL[k]!==GLD[k])?`<button class="link" style="margin:10px 0 0" onclick="rsGL()">Nulstil til standard</button>`:''}</div>
   <div class="card"><h2>Træningsmål</h2><p class="hint" style="margin:0">Hvor mange sessioner du vil træne pr. uge. Bruges på Coach og i øvelserne.</p><div class="glr"><span>Sessioner pr. uge</span><div class="rbs"><button onclick="svGL('wk',-1)" aria-label="Færre sessioner pr. uge" ${GL.wk<=GLR.wk[0]?'disabled':''}>−</button><b>${GL.wk}</b><button onclick="svGL('wk',1)" aria-label="Flere sessioner pr. uge" ${GL.wk>=GLR.wk[1]?'disabled':''}>+</button></div></div></div>
+  ${guideCard()}
   ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
   ${demoCard()}
   ${bk()}`;
