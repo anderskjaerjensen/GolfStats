@@ -814,6 +814,30 @@ body.tipo #app{visibility:hidden}
 .apt th,.apt td{padding-left:4px;padding-right:4px}.apt td:first-child,.apt th:first-child{white-space:nowrap;padding-left:8px}.apt td{white-space:nowrap}.apt th{font-size:12px;line-height:1.25}
 .sct.mg{gap:6px}.sct.mg span{white-space:nowrap;font-size:11.5px;letter-spacing:-.1px}
 .sct.fw3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sfb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+.card.open .sfb{grid-template-rows:1fr}
+.sfi{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .26s}
+.card.open .sfi{visibility:visible;transition-delay:0s}
+.sfc{padding-top:14px}
+.sft{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:8px 0 2px;background:none;border:0;color:var(--mute);font-size:13px;font-weight:600;line-height:1;-webkit-tap-highlight-color:transparent}
+.sft svg{width:16px;height:16px;flex:none;transition:transform .26s}
+.card.open .sft svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.sfb,.sft svg{transition:none}.sfi{transition:none}}
+.pq-h3{margin:16px 0 4px;font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.07em;text-transform:uppercase}.sfc>.pq-h3:first-child{margin-top:0}
+.pq-ins{margin:10px 0 0;font-size:13.5px;line-height:1.4;color:var(--mute)}.pq-ins b{color:var(--ink)}
+.pq-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.pq-h3+.pq-r{border-top:0}
+.pq-r.nl{grid-template-columns:minmax(0,1fr) auto}
+.pq-r svg{width:28px;height:28px;color:var(--green);grid-row:1 / span 3}
+.pq-n{font-size:15px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:8px;min-width:0}.pq-n small{font-size:12px;font-weight:500;color:var(--mute)}
+.pq-p{font-size:20px;font-weight:800;text-align:right;letter-spacing:-.01em}
+.pq-b{grid-column:2 / -1;height:6px;border-radius:3px;background:var(--s2);overflow:hidden}.pq-r.nl .pq-b{grid-column:1 / -1}
+.pq-b u{display:block;height:100%;border-radius:3px;background:var(--green)}
+.pq-c{grid-column:2 / -1;font-size:12px;color:var(--mute)}.pq-r.nl .pq-c{grid-column:1 / -1}
+.pq-r.dim{opacity:.5}
+.pq-r.pq-best .pq-p{color:var(--green)}.pq-r.pq-wk .pq-p{color:var(--gold)}.pq-r.pq-wk .pq-b u{background:var(--gold)}
+.pq-t{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(125,211,160,.16);color:var(--green)}.pq-r.pq-wk .pq-t{background:rgba(227,184,74,.16);color:var(--gold)}
+
 .sct span{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
 
 /* ===== Ny rundeside (slagspil) ===== */
@@ -3918,6 +3942,11 @@ function dnBody(r,ro){
 }
 
 /* Statistik */
+const sfOpen=k=>!!(D.sf&&D.sf[k]);
+const sfCls=k=>sfOpen(k)?' sf open':' sf';
+function sfTog(k,b){D.sf=D.sf||{};const o=D.sf[k]=!D.sf[k];b.closest('.card').classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Vis mindre':'Vis mere'}
+const sfFold=(k,body)=>{if(!body)return '';const o=sfOpen(k);return `<div class="sfb"><div class="sfi"><div class="sfc">${body}</div></div></div><button class="sft" aria-expanded="${o}" onclick="sfTog('${k}',this)"><span>${o?'Vis mindre':'Vis mere'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`};
+const sfTile=(b,sp,c)=>`<div role="listitem" style="border-top-color:${c||'var(--green)'}"><b>${b}</b><span>${sp}</span></div>`;
 const BD=[[0,50,'Under 50 m'],[50,70,'50-70 m'],[70,90,'70-90 m'],[90,110,'90-110 m'],[110,130,'110-130 m'],[130,150,'130-150 m'],[150,180,'150-180 m'],[180,220,'180-220 m'],[220,9999,'Over 220 m']];
 function distCards(R,part){
   const fx=v=>v.toFixed(1).replace('.',','),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -3925,7 +3954,7 @@ function distCards(R,part){
   const ad=[],ph=[];
   R.forEach(r=>r.holes.forEach((x,i)=>{
     if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,p:x.p,fp:x.fp,vp:x.s-r.pars[i]});
-    if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp});
+    if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp,pv:x.pv,pb:x.pb});
   }));
   if(!ad.length&&!ph.length&&part!=='f')return '';
   let out='',ap='';
@@ -3936,23 +3965,33 @@ function distCards(R,part){
     if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
     else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
     const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td class="${r.vp==null?'':cl(r.vp)}">${r.vp==null?'–':(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(r.vp)}</td></tr>`).join('')}</tbody></table>`;
-    ap=`<div class="card"><h2>Approach</h2>${tb}<p class="hint" style="margin:10px 0 0">${ins}</p></div>`;
+    const ga=ad.filter(z=>z.g!=null),girP=ga.length?Math.round(ga.filter(z=>z.g).length/ga.length*100)+'%':'\u2013';
+    const vpA=(m=>(m>0?'+':m<0?'\u2212':'')+Math.abs(m).toFixed(1).replace('.',','))(av(ad.map(z=>z.vp)));
+    const fq0=ad.filter(z=>z.g===true&&z.fp!=null),f1p=fq0.length>=5?Math.round(av(fq0.map(z=>z.fp)))+' ft':'\u2013';
+    ap=`<div class="card${sfCls('ap')}"><h2>Approach</h2><div class="sct" role="list">${sfTile(girP,'green i reg.')}${sfTile(Math.round(av(ad.map(z=>z.d)))+' m','gns. approach')}${sfTile(f1p,'gns. 1. putt')}${sfTile(vpA,'snit mod par')}</div>${sfFold('ap',`${tb}<p class="hint" style="margin:10px 0 0">${ins}</p>`)}</div>`;
   }
   if(ph.length){
     const gir=ph.filter(z=>z.g===true),three=ph.filter(z=>z.p>=3);
-    const kp=(l,v)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
     const fpa=ph.filter(z=>z.fp!=null),ho=ph.filter(z=>z.fp!=null&&z.p===1);
-    const BK=[['0–6 ft',0,6],['6–15 ft',6,15],['15–30 ft',15,30],['30+ ft',30,9999]];
-    const brow=(l,lo,hi)=>{const a=fpa.filter(z=>z.fp>lo&&z.fp<=hi);if(a.length<5)return '';const o=Math.round(a.filter(z=>z.p===1).length/a.length*100),t=Math.round(a.filter(z=>z.p>=3).length/a.length*100);return `<tr><td>${l}</td><td>${a.length}</td><td>${o}%</td><td class="${t>=15?'pos':''}">${t}%</td></tr>`};
-    const tb=BK.map(k=>brow(k[0],k[1],k[2])).join('');
-    out+=`<div class="card"><h2>Putting</h2><div class="kpis">${kp('putts pr. green i reg.',gir.length?fx(av(gir.map(z=>z.p))):'–')}${kp('3-putts',ph.length?Math.round(three.length/ph.length*100)+'%':'–')}${kp('Gns afstand 1. putt',fpa.length?Math.round(av(fpa.map(z=>z.fp)))+' ft':'–')}${kp('Længste putt holet',ho.length?Math.max(...ho.map(z=>z.fp))+' ft':'–')}</div>${tb?`<table style="margin-top:14px"><thead><tr><th style="text-align:left">1. putt</th><th>Antal</th><th>1-putt</th><th>3-putt</th></tr></thead><tbody>${tb}</tbody></table><p class="hint" style="margin:10px 0 0">Viser, om du taber slag på korte putts eller på lange. Hver række vises først ved 5 putts.</p>`:`<p class="hint" style="margin:14px 0 0">Tast længden på dit første putt på hullet, så får du 1-putt og 3-putt efter længde her.</p>`}</div>`;
+    const LAB={D:'Downhill',U:'Uphill',RL:'R to L',S:'Straight',LR:'L to R'};
+    const st=a=>({n:a.length,one:a.length?Math.round(a.filter(z=>z.p===1).length/a.length*100):0,three:a.length?Math.round(a.filter(z=>z.p>=3).length/a.length*100):0});
+    const prow=(ic,name,small,r,cls,tag)=>{const dim=r.n<10;return `<div class="pq-r${ic?'':' nl'}${dim?' dim':''} ${dim?'':cls||''}">${ic}<div class="pq-n">${name}${small?`<small>${small}</small>`:''}${!dim&&tag?`<span class="pq-t">${tag}</span>`:''}</div><div class="pq-p">${dim?'–':r.one+'%'}</div><div class="pq-b">${dim?'':`<u style="width:${r.one}%"></u>`}</div><div class="pq-c">${dim?`${r.n} ${r.n==1?'putt':'putts'} · for få til at sige noget`:`${r.n} putts · 3-putt ${r.three}%`}</div></div>`};
+    const pk0=ph.filter(z=>z.p>=1);
+    const drs=['D','U','RL','S','LR'].map(k=>({k,...st(pk0.filter(z=>z.pv===k||z.pb===k))}));
+    const hasDir=pk0.some(z=>z.pv||z.pb);
+    const dok=drs.filter(r=>r.n>=10).sort((a,b)=>b.one-a.one),bsD=dok.length>=2?dok[0]:null,wkD=dok.length>=2?dok[dok.length-1]:null;
+    const dirHtml=hasDir?`<div class="pq-h3">Retning · 1-putt</div>${drs.map(r=>prow(PTD[r.k],LAB[r.k],'',r,r===bsD?'pq-best':r===wkD?'pq-wk':'',r===bsD?'Bedst':r===wkD?'Svagest':'')).join('')}${bsD?`<p class="pq-ins">Du er bedst på <b>${LAB[bsD.k]}</b> (${bsD.one} % 1-putt) og svagest på <b>${LAB[wkD.k]}</b> (${wkD.one} %).</p>`:''}<p class="hint" style="margin:6px 0 0">Et putt tæller under begge retninger, du har valgt.</p>`:`<div class="pq-h3">Retning · 1-putt</div><p class="hint" style="margin:0">Vælg retningen på putten på hullet, så ser du her, hvilke putts du er bedst til.</p>`;
+    const BK=[['0–6 ft','0–1,8 m',0,6],['6–15 ft','1,8–4,6 m',6,15],['15–30 ft','4,6–9 m',15,30],['30+ ft','9+ m',30,9999]];
+    const lr=BK.map(k=>{const a=fpa.filter(z=>z.fp>k[2]&&z.fp<=k[3]);return a.length?prow('',k[0],k[1],st(a),'',''):''}).join('');
+    const lenHtml=lr?`<div class="pq-h3">Længde på 1. putt · 1-putt</div>${lr}`:`<div class="pq-h3">Længde på 1. putt · 1-putt</div><p class="hint" style="margin:0">Tast længden på dit første putt på hullet, så får du 1-putt efter længde her.</p>`;
+    out+=`<div class="card${sfCls('pu')}"><h2>Putting</h2><div class="sct" role="list">${sfTile(gir.length?fx(av(gir.map(z=>z.p))):'–','putts pr. GIR')}${sfTile(ph.length?Math.round(three.length/ph.length*100)+'%':'–','3-putts')}${sfTile(fpa.length?Math.round(av(fpa.map(z=>z.fp)))+' ft':'–','gns. 1. putt')}${sfTile(ho.length?Math.max(...ho.map(z=>z.fp))+' ft':'–','længste holet')}</div>${sfFold('pu',dirHtml+lenHtml)}</div>`;
   }
   let fd='';
   {const fh=[];R.forEach(r=>r.holes.forEach((x,i)=>{if(r.pars[i]>=4&&x.s!=null&&(isF(x)||isM(x)))fh.push({ok:isF(x),par:r.pars[i],d:x.d,g:x.g,vp:x.s-r.pars[i]})}));
    const row=(l,a)=>{if(!a.length)return '';const big=a.length>=5,gg=a.filter(z=>z.g!=null),dd=a.filter(z=>z.par==4&&z.d!=null),vp=av(a.map(z=>z.vp));
     return `<tr class="${big?'':'nl'}"><td>${l}</td><td>${a.length}</td><td>${dd.length>=5?Math.round(av(dd.map(z=>z.d)))+' m':'–'}</td><td>${big&&gg.length?Math.round(gg.filter(z=>z.g).length/gg.length*100)+'%':'–'}</td><td class="${big?cl(vp):''}">${big?(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(vp):'–'}</td></tr>`};
    const rr=row('Ramt',fh.filter(z=>z.ok))+row('Misset',fh.filter(z=>!z.ok));
-   if(rr)fd=`<table class="apt" style="margin-top:14px"><thead><tr><th style="text-align:left">Udslag</th><th>Antal</th><th>Til flag</th><th>Green i&nbsp;reg.</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rr}</tbody></table>`;}
+   if(rr)fd=`<table class="apt"><thead><tr><th style="text-align:left">Udslag</th><th>Antal</th><th>Til flag</th><th>Green i&nbsp;reg.</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rr}</tbody></table>`;}
   return part==='a'?ap:part==='f'?fd:out;
 }
 const tc=r=>!r.fmt&&r.nc!==true&&r.holes.every(x=>x.s!=null);
@@ -4002,12 +4041,12 @@ function stats(){
    <div class="kpi"><b>${pr.length?f1(mean(pr.map(r=>r.holes.reduce((a,x)=>a+x.p,0)))):'\u2013'}</b><span>putts pr. runde</span></div>
    <div class="kpi"><b>${fw.length?Math.round(fF/fw.length*100)+'%':'\u2013'}</b><span>fairways ramt</span></div>
    <div class="kpi"><b>${gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100)+'%':'\u2013'}</b><span>green i regulation</span></div></div></div>
-  <div class="card"><h2>Scoring</h2>
+  <div class="card${sfCls('sc')}"><h2>Scoring</h2>
    <div class="sct" role="list">${[['b','Birdie+','var(--blue)'],['p','Par','var(--green)'],['g','Bogey','#C9A23A'],['d','Dobbelt+','var(--red)']].map(([k,l,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${pc(k)}%</b><span>${l}</span></div>`).join('')}</div>
-   ${pa?`<table style="margin-top:14px"><thead><tr><th></th><th>Snit slag</th><th>Mod par</th></tr></thead><tbody>${pa}</tbody></table>`:''}</div>
-  ${fw.length?`<div class="card"><h2>Driving</h2><div class="sct fw3" role="list"><div role="listitem" style="border-top-color:var(--blue)"><b>${fp(fL)}%</b><span>Venstre (${fL})</span></div><div role="listitem" style="border-top-color:var(--green)"><b>${fp(fF)}%</b><span>Fairway (${fF})</span></div><div role="listitem" style="border-top-color:#C9A23A"><b>${fp(fR)}%</b><span>Højre (${fR})</span></div></div>${distCards(R,'f')}</div>`:''}
+   ${sfFold('sc',pa?`<table><thead><tr><th></th><th>Snit slag</th><th>Mod par</th></tr></thead><tbody>${pa}</tbody></table>`:'')}</div>
+  ${fw.length?`<div class="card${sfCls('dr')}"><h2>Driving</h2><div class="sct fw3" role="list"><div role="listitem" style="border-top-color:var(--blue)"><b>${fp(fL)}%</b><span>Venstre (${fL})</span></div><div role="listitem" style="border-top-color:var(--green)"><b>${fp(fF)}%</b><span>Fairway (${fF})</span></div><div role="listitem" style="border-top-color:#C9A23A"><b>${fp(fR)}%</b><span>Højre (${fR})</span></div></div>${sfFold('dr',distCards(R,'f'))}</div>`:''}
   ${distCards(R,'a')}
-  ${gr.length?`<div class="card"><h2>Scrambling</h2><div class="kpis"><div class="kpi"><b>${gm.length?Math.round(ud.length/gm.length*100)+'%':'\u2013'}</b><span>up and down, ${ud.length} af ${gm.length}</span></div><div class="kpi"><b>${gm.length}</b><span>greens misset</span></div><div class="kpi"><b>${av(gm)}</b><span>snit mod par efter misset green</span></div><div class="kpi"><b>${av(gh)}</b><span>snit mod par når green er ramt</span></div></div>${gn?`<p class="hint" style="margin:14px 0 0">Retning på missede greens (${gn} af ${gm.length} registreret)</p><div class="sct mg" role="list">${[['Kort',gK,'#C9A23A'],['Lang',gL,'var(--red)'],['Venstre',gV,'var(--blue)'],['Højre',gH,'var(--mute)']].map(([l,n,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${gp(n)}%</b><span>${l} (${n})</span></div>`).join('')}</div>`:''}</div>`:''}
+  ${gr.length?`<div class="card${sfCls('sr')}"><h2>Scrambling</h2><div class="sct" role="list">${sfTile(gm.length?Math.round(ud.length/gm.length*100)+'%':'–',`up &amp; down (${ud.length}/${gm.length})`)}${sfTile(gm.length,'greens misset')}${sfTile(av(gm),'mod par efter miss')}${sfTile(av(gh),'mod par efter GIR')}</div>${sfFold('sr',gn?`<p class="hint" style="margin:0">Retning på missede greens (${gn} af ${gm.length} registreret)</p><div class="sct mg" role="list">${[['Kort',gK,'#C9A23A'],['Lang',gL,'var(--red)'],['Venstre',gV,'var(--blue)'],['Højre',gH,'var(--mute)']].map(([l,n,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${gp(n)}%</b><span>${l} (${n})</span></div>`).join('')}</div>`:'')}</div>`:''}
   ${distCards(R,'r')}
   ${trend?`<div class="card"><h2>Development</h2>${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p></div>`:''}
   <div class="card"><h2>Dine runder</h2>${R.map(r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`).join('')}</div>${ncCard()}`;
@@ -4153,7 +4192,19 @@ function demoPts(r){
   });
   return ch;
 }
-function demoFix(){let c=false;S.rounds.forEach(r=>{if(demoPts(r))c=true});if(c)save()}
+function demoDir(r){
+  if(!r||!r.demo)return false;let ch=false;
+  r.holes.forEach((h,j)=>{
+    if(h.p==null||h.p<1||h.pv||h.pb||h.pd)return;
+    let sd=(r.id%100000)*17+(j+1)*1013;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const pw=h.p===1?[.3,.7]:h.p>=3?[.64,.36]:[.5,.5],bw=h.p===1?[.2,.5,.3]:h.p>=3?[.36,.18,.46]:[.3,.3,.4];
+    if(rnd()<.88)h.pv=rnd()<pw[0]?'D':'U';
+    if(rnd()<.85){const x=rnd();h.pb=x<bw[0]?'RL':x<bw[0]+bw[1]?'S':'LR'}
+    h.pd=1;ch=true;
+  });
+  return ch;
+}
+function demoFix(){let c=false;S.rounds.forEach(r=>{if(demoPts(r))c=true;if(demoDir(r))c=true});if(c)save()}
 function demoLoad(){
   if(hasDemo())return;
   let sd=20261210;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -4187,7 +4238,7 @@ function demoLoad(){
     const tee=backTee(b),rt=rating(b,sx,tee);
     const ph=rt?calcPH(b,hiv,sx,tee):null;
     const holes=b.pars.map((par,j)=>hole(par,b.tees[tee][j],t));
-    const rr={id:noon(ds)+i,date:ds,course:b.name,pars:b.pars.slice(),tee,lens:b.tees[tee].slice(),idx:b.idx.slice(),ph,sph:rt?sphOf(ph,b.idx):null,hi:hiv,sx,holes,demo:true};demoPts(rr);S.rounds.push(rr);nR++;
+    const rr={id:noon(ds)+i,date:ds,course:b.name,pars:b.pars.slice(),tee,lens:b.tees[tee].slice(),idx:b.idx.slice(),ph,sph:rt?sphOf(ph,b.idx):null,hi:hiv,sx,holes,demo:true};demoPts(rr);demoDir(rr);S.rounds.push(rr);nR++;
   });
   let nT=0;const tr=(ds,o)=>{S.tr.push({id:noon(ds)+500+nT,date:ds,demo:true,...o});nT++};
   for(let i=0;i<22;i++){
