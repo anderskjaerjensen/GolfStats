@@ -417,7 +417,7 @@ h1{font-size:20px}
 .dgo.nr{opacity:.55}
 .hero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin-bottom:18px}
 .hl{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--mute);text-transform:uppercase}
-.hl .chip{height:22px;padding:0 8px;font-size:11px;letter-spacing:0;background:#1F3A2B;color:var(--green);text-transform:none}
+.hl .sa{margin-left:auto;display:flex;gap:6px}.hl .sa button{width:30px;height:30px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);display:grid;place-items:center;padding:0}.hl .sa button svg{width:16px;height:16px}.hl .sa button:disabled{opacity:.3}
 .hmid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}
 .hbig{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.03em}
 .hsub{font-size:13px;color:var(--mute);margin-top:6px}
@@ -2986,19 +2986,22 @@ function sheetHtml(){
   }
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="sh2"><h2>${ttl}</h2><button class="x" onclick="closeSheet()" aria-label="Luk">×</button></div><div class="card home">${body}</div></div></div></div>`;
 }
+function heroSeasons(){const c=curSeason();return Array.from(new Set(seasonsAll().concat([c]))).sort()}
+function heroY(){const L=heroSeasons();return D.hy&&L.includes(D.hy)?D.hy:curSeason()}
+function heroGo(d){const L=heroSeasons(),i=L.indexOf(heroY())+d;if(i<0||i>=L.length)return;D.hy=L[i]===curSeason()?null:L[i];render()}
 function heroHtml(){
-  const y=curSeason(),R=CR().filter(r=>seasonOf(r.date)===y).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
+  const y=heroY(),SL=heroSeasons(),yi=SL.indexOf(y),R=CR().filter(r=>seasonOf(r.date)===y).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
   const full=R.filter(r=>r.holes.every(x=>x.s!=null));
   const hs=[];R.forEach(r=>r.holes.forEach((x,i)=>hs.push({...x,par:r.pars[i]})));
   const fw=hs.filter(x=>x.par>3&&x.f!=null),gr=hs.filter(x=>x.g!=null);
   const pr=R.map(r=>{const a=r.holes.filter(x=>x.p!=null);return a.length>=3?a.reduce((t,x)=>t+x.p,0)/a.length*18:null}).filter(v=>v!=null);
-  const best=full.length?Math.min(...full.map(tot)):null;
+  const bestR=full.length?full.slice().sort((a,b)=>tot(a)-tot(b))[0]:null,best=bestR?tot(bestR):null;
   const avg=full.length?full.reduce((t,r)=>t+tot(r),0)/full.length:null;
-  const vp=full.length?full.reduce((t,r)=>t+rvs(r),0)/full.length:null;
   const fwp=fw.length?Math.round(fw.filter(x=>x.f===true||x.f==='F').length/fw.length*100):null;
   const grp=gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100):null;
   const pp=pr.length?pr.reduce((t,v)=>t+v,0)/pr.length:null;
-  const chip=vp==null?'':`<span class="chip">${(vp>0.05?'+':vp<-0.05?'−':'±')+f1c(Math.abs(vp))} mod par</span>`;
+  const ar=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const chip=`<div class="sa"><button onclick="heroGo(-1)" ${yi<=0?'disabled':''} aria-label="Forrige sæson">${ar('m15 6-6 6 6 6')}</button><button onclick="heroGo(1)" ${yi>=SL.length-1?'disabled':''} aria-label="Næste sæson">${ar('m9 6 6 6-6 6')}</button></div>`;
   let spark='';
   const last=full.slice(-10).map(tot);
   if(last.length>=2){
@@ -3009,7 +3012,7 @@ function heroHtml(){
   }
   const col=(v,txt,w,lab)=>`<div><b>${v==null?'–':txt}</b><i><u style="width:${v==null?0:Math.max(0,Math.min(100,w))}%"></u></i><span>${lab}</span></div>`;
   return `<div class="hero"><div class="hl"><span>Gns. score · sæson ${y}</span>${chip}</div>
-  <div class="hmid"><div><div class="hbig">${avg==null?'–':f1c(avg)}</div><div class="hsub">${R.length} ${R.length==1?'runde':'runder'} · laveste ${best==null?'–':best}</div></div>${spark}</div>
+  <div class="hmid"><div><div class="hbig">${avg==null?'–':f1c(avg)}</div><div class="hsub">${R.length} ${R.length==1?'runde':'runder'} · laveste ${best==null?'–':best}${bestR&&bestR.course?` (${esc(bestR.course)})`:''}</div></div>${spark}</div>
   <div class="h3">${col(fwp,fwp+' %',fwp,'Fairways')}${col(grp,grp+' %',grp,'Greens i reg.')}${col(pp,pp==null?'':f1c(pp),(40-pp)/16*100,'Putts pr. runde')}</div></div>`;
 }
 function trainSec(){
