@@ -1066,6 +1066,17 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 
 /* Approach: greenkort med afstand til venstre */
 .r9 .sl .pm button:disabled{opacity:.35}
+.d.k-ok,.d.k-no{width:13px;height:13px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.d.k-ok{background:#2FBF71}.d.k-no{background:#E5484D}
+.r9 .lgo .k-ok{background:#2FBF71}.r9 .lgo .k-no{background:#E5484D}
+.r9 .pn.sc .mhd span.ok{color:var(--green);font-weight:700}.r9 .pn.sc .mhd span.no{color:#ef6a5a;font-weight:700}
+.r9 .pn.sc .lrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.r9 .pn.sc .lieb{height:40px;border:0;border-radius:12px;background:var(--s2);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:700;padding:0 2px;min-width:0}
+.r9 .pn.sc .lieb svg{width:22px;height:22px;flex:none;color:var(--green)}
+.r9 .pn.sc .lieb[aria-pressed=true]{background:var(--green);color:#0b1d12}
+.r9 .pn.sc .lieb[aria-pressed=true] svg{color:#0b1d12}
+.r9 .pn.sc.lk .lrow{opacity:.4}.r9 .pn.sc.lk .lieb{pointer-events:none}
+body.sp9.q3 .r9 .pn.sc .lieb{height:34px}body.sp9.q3 .r9 .pn.sc .lieb span{display:none}body.sp9.q3 .r9 .pn.sc .lieb svg{width:24px;height:24px}
 .r9 #r9p:has(.pn.pt){display:flex;flex-direction:column}
 .r9 #r9p>.pn.pt{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .r9 .pn.pt.lk .row,.r9 .pn.pt.lk .dir{opacity:.4}
@@ -3385,11 +3396,12 @@ function card9(c){
   const h=c.holes[c.h],par=c.pars[c.h],s=st9(c,c.h),on=D.mn,sv=h.s;
   const tile=(k,l,ic)=>{const na=k==='t'&&s.tna;return `<button data-k="${k}" class="${on===k?'on':''}" ${na?'disabled':''} aria-expanded="${on===k}" onclick="mnTog('${k}')">${na?'':`<i class="dot ${s[k]?'dn':'rd'}"></i>`}${FI[ic]}${l}</button>`};
   const d=sv==null?null:sv-par,cl=d==null||d===0?'':d<=-2?'cir2':d==-1?'cir':d==1?'box':'box2';
-  const lenRow=(ttl,sub,fa,fs,val,ph,al,lk)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b><span>${sub}</span></div><div class="pm"><button ${lk?'disabled':''} onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button ${lk?'disabled':''} onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input ${lk?'disabled':''} type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
+  const lenRow=(ttl,sub,fa,fs,val,ph,al,lk)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b><span>${sub}</span></div><div class="pm"><button ${lk?'disabled':''} onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button ${lk?'disabled':''} onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input ${lk?'disabled':''} type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:fa==='adjSd'?80:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
   if(on==='a'&&gv(c.course,c.h+1)!=null){
     const dv=c.lens&&c.lens[c.h],ph=(par==3&&dv&&h.d==null)?dv:'';
     return lenRow('Længde','til greenen','adjD','setD',h.d,ph,'Approach');
   }
+  if(on==='s'&&gv(c.course,c.h+1)!=null){const lk=h.g!==false;return lenRow('Indspil','længde til hul','adjSd','setSd',lk?null:h.sd,'','Indspil',lk)}
   if(on==='t'&&gv(c.course,c.h+1)!=null){
     if(par>=4)return lenRow('Driving distance','længde på drivet','adjDd','setDd',h.dd,'','Driving distance');
     const dv=c.lens&&c.lens[c.h];
@@ -3424,6 +3436,7 @@ function pApp9(c){
   <div class="g9">${gb(h.g===true,`tog('g',true)`,'Green i regulation','<b>GIR</b>')}${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>gb(h.g===false&&h.gm===v,`gmiss('${v}')`,'Green misset '+l.toLowerCase(),ic)).join('')}</div></div>`;
 }
 function putSl(v){const c=S.cur,h=c.holes[c.h];if(h.g!==false)return;if(h.sl===v)delete h.sl;else h.sl=v;save();render()}
+function setSd(v){const h=S.cur.holes[S.cur.h];if(h.g!==false)return;const n=parseInt(v,10);h.sd=(isNaN(n)||n<1||n>80)?null:n;save()}
 function adjSd(dl){
   const c=S.cur,h=c.holes[c.h];if(h.g!==false)return;
   if(h.sd==null)h.sd=10;else h.sd=Math.max(1,Math.min(80,h.sd+dl*(h.sd>=30?5:h.sd>=10?2:1)));
@@ -3433,6 +3446,15 @@ function pScr9(c){
   const h=c.holes[c.h],par=c.pars[c.h];
   const x=`<button class="xb" onclick="mnTog('s')" aria-label="Luk">×</button>`;
   const lk=h.g!==false;
+  const mv=gv(c.course,c.h+1);
+  if(mv!=null){
+    let sub='Marker hvor du slog indspillet fra',sc='';
+    if(lk){sub=h.g===true?'Ikke relevant · green ramt':'Afventer approach'}
+    else if(h.s!=null){if(h.s<=par){sub='Par reddet';sc='ok'}else{sub='Ikke reddet';sc='no'}}
+    const lb2=(v,l,sh)=>`<button class="lieb" aria-pressed="${!lk&&h.sl===v}" aria-label="${l}" onclick="putSl('${v}')">${SLI[v]}<span>${sh}</span></button>`;
+    const lg='<span><i class="k-ok"></i>Par reddet</span><span><i class="k-no"></i>Ikke reddet</span><span><i class="k-cur"></i>Dit indspil</span>';
+    return `<div class="pn mc sc${lk?' lk':''}"><div class="mhd"><div><b>Scrambling</b><span class="${sc}">${sub}</span></div>${x}</div><div class="lrow">${lb2('F','Fairway','Fairway')}${lb2('S','Semi rough','Semi')}${lb2('R','Rough','Rough')}${lb2('D','Deep rough','Deep')}${lb2('B','Bunker','Bunker')}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
+  }
   let rt='Afventer',rc='mu';
   if(lk){rt=h.g===true?'Ikke relevant · green ramt':'Afventer approach';rc='mu'}
   else if(h.s!=null){if(h.s<=par){rt='Par reddet';rc='ok'}else{rt='Ikke reddet';rc='no'}}
@@ -3478,7 +3500,7 @@ function play9(){
   return `<div class="r9"><div id="r9h">${hero9(c)}</div><div id="r9c">${card9(c)}</div><div id="r9p">${pn}</div></div>`;
 }
 function ref9(){const c=S.cur;if(!c)return;const a=document.getElementById('r9h'),b=document.getElementById('r9c');if(!a||!b)return;a.innerHTML=hero9(c);b.innerHTML=card9(c)}
-function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t'&&D.mn!=='a')D.m9=null;render()}
+function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t'&&D.mn!=='a'&&D.mn!=='s')D.m9=null;render()}
 function adjS(dl){const c=S.cur,h=c.holes[c.h];if(h.s==null)h.s=c.pars[c.h];else h.s=Math.max(1,h.s+dl);save();if(D.mn==='s')render();else ref9()}
 function adjP(dl){const c=S.cur,h=c.holes[c.h];if(h.p==null)h.p=2;else h.p=Math.max(0,h.p+dl);if(h.p===0){delete h.fp;delete h.pv;delete h.pb}save();render()}
 function tee9(v){const c=S.cur,h=c.holes[c.h];if(c.pars[c.h]<4)return;delete h.fs;delete h.fz;const on=v==='F'?(h.f===true||h.f==='F'):h.f===v;h.f=on?null:v;save();m9Ref()}
@@ -3488,16 +3510,16 @@ const M9={win:.2,max:3};
 function m9Init(){
   const el=document.getElementById('m9s'),c=S.cur;if(!el||!c)return;
   const i=c.h,mv=gv(c.course,i+1);if(mv==null)return;
-  const h=c.holes[i];let P=D.m9;const kd=D.mn==='a'?'g':'t';
+  const h=c.holes[i];let P=D.m9;const kd=D.mn==='a'?'g':D.mn==='s'?'c':'t';
   if(!P||P.i!==i||P.v!==mv||P.kd!==kd){
-    const past=kd==='g'?pastApp(c,i,mv):pastTee(c,i,mv),ck=gk(c.course);let cx=.5,cy=.5,s0=1;
-    if(kd==='g'){const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,G=cl&&cl.length?cl[cl.length-1]:[.5,.15];cx=G[0];cy=G[1];s0=1.15}
+    const past=kd==='g'?pastApp(c,i,mv):kd==='c'?pastScr(c,i,mv):pastTee(c,i,mv),ck=gk(c.course);let cx=.5,cy=.5,s0=1;
+    if(kd==='g'||kd==='c'){const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,G=cl&&cl.length?cl[cl.length-1]:[.5,.15];cx=G[0];cy=G[1];s0=kd==='c'?.75:1.15}
     else if(past.length){const md=a=>{const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};cx=md(past.map(t=>t.x));cy=md(past.map(t=>t.y))}
     else if(h.tp&&h.tp.v===mv){cx=h.tp.x;cy=h.tp.y}
     else{const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl;if(cl&&cl.length){const dv=c.lens&&c.lens[i],fr=c.pars[i]<4?1:dv?Math.min(.8,Math.max(.3,230/dv)):.55;const q=cl[Math.min(cl.length-1,Math.round((cl.length-1)*fr))];cx=q[0];cy=q[1]}}
     P=D.m9={i,v:mv,ck,past,s:s0,cx,cy,r:1.5,kd:kd};
   }
-  const sv=P.kd==='g'?h.ap:h.tp;
+  const sv=P.kd==='g'?h.ap:P.kd==='c'?h.sc:h.tp;
   if(sv&&sv.v===mv){P.x=sv.x;P.y=sv.y}else{P.x=null;P.y=null}
   P.el=el;P.ptr=new Map();P.g=null;
   const im=document.getElementById('m9i');
@@ -3533,6 +3555,7 @@ async function m9Tap(nx,ny){
   const P=D.m9,c=S.cur;if(!P||!c)return;
   const h=c.holes[P.i],par=c.pars[P.i];
   const pt={x:Math.round(nx*10000)/10000,y:Math.round(ny*10000)/10000,v:P.v,at:Date.now()};
+  if(P.kd==='c'){if(h.g!==false)return;P.x=nx;P.y=ny;h.sc=pt;m9Dots();save();return}
   P.x=nx;P.y=ny;
   if(P.kd==='g'){
     h.ap=pt;m9Dots();save();m9Ref();
@@ -3602,7 +3625,7 @@ function fit9(){
   const mp=document.getElementById('m9s');
   if(mp&&mp.closest('.pn.mc,.pn.ap')){
     const free=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;
-    if(free>4)r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+Math.floor(free))+'px');
+    if(free>4)r.style.setProperty('--mh',Math.min(mp.closest('.pn.sc')?214:260,mp.offsetHeight+Math.floor(free))+'px');
   }
   m9Lay();
 }
@@ -3717,6 +3740,16 @@ function tipSync(){
 }
 function hideTip(){const e=document.getElementById('tip');if(e)e.remove();clearTimeout(D.tipT)}
 function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove();document.body.classList.remove('tipo')}
+function pastScr(c,i,v){
+  const out=[];
+  S.rounds.forEach(r=>{
+    if(!r||r.id===c.id||isT(r.fmt)||r.fmt==='b50')return;
+    if(gk(r.course)!==gk(c.course)||String(r.tee||'')!==String(c.tee||''))return;
+    const x=r.holes&&r.holes[i];if(!x||x.g!==false||!x.sc||x.sc.v!==v||x.s==null||r.pars[i]==null)return;
+    out.push({x:x.sc.x,y:x.sc.y,k:x.s<=r.pars[i]?'ok':'no'});
+  });
+  return out;
+}
 function pastApp(c,i,v){
   const out=[];
   S.rounds.forEach(r=>{
@@ -4041,7 +4074,7 @@ function demoPts(r){
   const b=GBUN['hornbæk golfklub'];if(!b||!b.z)return false;
   let ch=false;
   r.holes.forEach((h,j)=>{
-    const n=j+1,z=b.z[n],g=DGZ[n],v=gv(r.course,n);if(!z||!g||v==null||(h.tp&&h.ap))return;
+    const n=j+1,z=b.z[n],g=DGZ[n],v=gv(r.course,n);if(!z||!g||v==null||(h.tp&&h.ap&&(h.g||h.sc)))return;
     let sd=(r.id%100000)*31+n*977;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
     const gs=()=>(rnd()+rnd()+rnd()-1.5)*1.15,cl=x=>Math.max(.03,Math.min(.97,x));
     const [cx,cy,hw,hh]=g;
@@ -4050,6 +4083,7 @@ function demoPts(r){
     else{const m=h.gm||'K',d=1.25+rnd()*.9;ap=m==='K'?{x:cx+gs()*hw*.7,y:cy+hh*d}:m==='L'?{x:cx+gs()*hw*.7,y:cy-hh*d}:m==='V'?{x:cx-hw*d,y:cy+gs()*hh*.7}:{x:cx+hw*d,y:cy+gs()*hh*.7}}
     ap={x:cl(ap.x),y:cl(ap.y)};
     if(!h.ap){h.ap={x:Math.round(ap.x*1e4)/1e4,y:Math.round(ap.y*1e4)/1e4,v,at:r.id};ch=true}
+    if(h.g===false&&!h.sc&&h.ap){h.sc={x:h.ap.x,y:h.ap.y,v,at:r.id};ch=true}
     if(!h.tp){
       let t;
       if(r.pars[j]<4)t=ap;
