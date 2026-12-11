@@ -2359,7 +2359,7 @@ function lmImp(){
 const GKEY='golfstats-guides';
 let GDM={};try{GDM=JSON.parse(localStorage.getItem(GKEY)||'{}')||{}}catch(e){GDM={}}
 const gk=n=>String(n||'').trim().toLowerCase();
-const GBUN={'hornbæk golfklub':{v:'b1',dir:'guides/hornbaek/',h:[1]}};
+const GBUN={'hornbæk golfklub':{v:'b1',dir:'guides/hornbaek/',h:[1],z:{1:{cl:[[0.4053, 0.9212], [0.4146, 0.9061], [0.4282, 0.8846], [0.4435, 0.8598], [0.4579, 0.8351], [0.4688, 0.8138], [0.4751, 0.7964], [0.4786, 0.7808], [0.4808, 0.766], [0.4835, 0.7513], [0.4883, 0.7357], [0.4955, 0.7193], [0.5041, 0.7026], [0.5135, 0.6857], [0.523, 0.6685], [0.5322, 0.651], [0.5411, 0.6332], [0.55, 0.6151], [0.5589, 0.5967], [0.5677, 0.5782], [0.5762, 0.5599], [0.5854, 0.5415], [0.5954, 0.5228], [0.6048, 0.5043], [0.6119, 0.4861], [0.6152, 0.4688], [0.6141, 0.4523], [0.6096, 0.4366], [0.6027, 0.4213], [0.5945, 0.406], [0.5859, 0.3906], [0.5764, 0.3748], [0.5653, 0.3587], [0.5535, 0.3428], [0.5421, 0.3273], [0.5322, 0.3125], [0.5242, 0.2985], [0.5174, 0.2852], [0.5111, 0.2723], [0.5049, 0.2598], [0.498, 0.2474], [0.4912, 0.2353], [0.4846, 0.2235], [0.4777, 0.2119], [0.4694, 0.2004], [0.459, 0.1888], [0.4446, 0.1761], [0.4268, 0.1626], [0.4084, 0.1494], [0.3921, 0.1382], [0.3809, 0.1302]]}}}};
 const gv=(course,hole)=>{const b=GBUN[gk(course)];if(b&&b.h.includes(hole))return b.v;const m=gmeta(course);return m&&m.h.includes(hole)?m.v:null};
 const gmeta=n=>{const m=GDM[gk(n)];return m&&m.v>0&&Array.isArray(m.h)?m:null};
 const gsaveMeta=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GDM));const b=JSON.parse(localStorage.getItem(GKEY)||'{}');return JSON.stringify(b)===JSON.stringify(GDM)}catch(e){return false}};
@@ -2498,7 +2498,7 @@ function mkRow(c,h,par){
   if(par<4)return'';
   const v=gv(c.course,c.h+1);if(v==null)return'';
   const has=h.tp&&h.tp.v===v;
-  return `<div class="p8r p8mk"><span class="p8l"></span><button class="mkb${has?' on':''}" onclick="openMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>${has?'Placering gemt · ret':'Markér på kort'}</button></div>`;
+  return `<div class="p8r p8mk"><span class="p8l"></span><button class="mkb${has?' on':''}" onclick="openMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>${has?(h.fs&&h.fz?'Foreslået: '+esc(h.fz):'Placering gemt · ret'):'Markér på kort'}</button></div>`;
 }
 const sCls=d=>d<=-1?'bi':d===0?'pa':d===1?'bo':'db';
 function pastTee(c,i,v){
@@ -2510,6 +2510,34 @@ function pastTee(c,i,v){
     out.push({x:x.tp.x,y:x.tp.y,k:sCls(x.s-r.pars[i])});
   });
   return out;
+}
+
+/* Forslag til Udslag ud fra kortet: zonemaske (0 rough, 85 fairway, 170 bunker, 255 vand) + midterlinje til venstre/højre */
+async function zLoad(ck,hole){
+  const b=GBUN[ck];if(!b||!b.z||!b.z[hole])return null;
+  D.zm=D.zm||{};const k=ck+'|'+hole;if(D.zm[k])return D.zm[k];
+  try{
+    const im=new Image();im.src=b.dir+(hole<10?'0':'')+hole+'z.png';await im.decode();
+    const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
+    return D.zm[k]={w:cv.width,h:cv.height,d:cx.getImageData(0,0,cv.width,cv.height).data,cl:b.z[hole].cl};
+  }catch(e){return null}
+}
+function zAt(z,x,y){
+  const px=Math.min(z.w-1,Math.max(0,Math.floor(x*z.w))),py=Math.min(z.h-1,Math.max(0,Math.floor(y*z.h)));
+  const g=z.d[(py*z.w+px)*4],k=g<43?0:g<128?1:g<213?2:3;
+  let bi=0,bd=1e9;z.cl.forEach((q,i)=>{const d=(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y);if(d<bd){bd=d;bi=i}});
+  const a=z.cl[Math.max(0,bi-1)],b=z.cl[Math.min(z.cl.length-1,bi+1)],c=z.cl[bi];
+  const tx=b[0]-a[0],ty=b[1]-a[1],cr=tx*(y-c[1])-ty*(x-c[0]);
+  const sd=cr>0?'R':'L';
+  if(k===1)return{f:'F',label:'Fairway'};
+  return{f:sd,label:(sd==='L'?'Venstre ':'Højre ')+['rough','','bunker','vand'][k]};
+}
+async function mapSug(){
+  const P=D.mp;if(!P||P.x==null)return;
+  const z=await zLoad(P.ck,P.i+1);if(!z||D.mp!==P)return;
+  const x=P.x,y=P.y;P.sg=zAt(z,x,y);
+  const m=$('#mvp');if(m&&P.x===x&&P.y===y)m.textContent=P.sg.label+' · tryk igen for at flytte';
 }
 function openMap(){
   const c=S.cur;if(!c||isT(c.fmt)||document.getElementById('mapv'))return;
@@ -2594,7 +2622,7 @@ function mapBind(){
       P.g=null;
       if(tap){
         const r=$('#mvw').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-        if(x>=0&&x<=1&&y>=0&&y<=1){P.x=x;P.y=y;P.dirty=true;mapDots();const m=$('#mvp');if(m)m.textContent='Tryk igen for at flytte prikken'}
+        if(x>=0&&x<=1&&y>=0&&y<=1){P.x=x;P.y=y;P.dirty=true;P.sg=null;mapDots();const m=$('#mvp');if(m)m.textContent='Tryk igen for at flytte prikken';mapSug()}
       }
     }
   };
@@ -2605,9 +2633,10 @@ function mapSave(){
   const P=D.mp,c=S.cur;if(!P||!c||P.x==null)return;
   const h=c.holes[P.i];if(!h)return;
   h.tp={x:Math.round(P.x*10000)/10000,y:Math.round(P.y*10000)/10000,v:P.v,at:Date.now()};
+  if(P.sg&&(h.f==null||h.fs)){h.f=P.sg.f;h.fs=1;h.fz=P.sg.label}
   save();closeMap();render();
 }
-function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];if(h)delete h.tp;save();closeMap();render()}
+function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];if(h){delete h.tp;if(h.fs){h.f=null;delete h.fs;delete h.fz}}save();closeMap();render()}
 function drillV(){if(S.show==='len')return lnV();if(S.show==='avst')return avV();if(S.show==='kald')return ksV();if(S.show==='rr')return rrV();if(S.show==='gim')return gmV();if(S.show==='typ')return tyV();if(S.show==='lad')return ldV();if(S.show==='hp')return hpV();if(S.show==='ps')return pgV();if(S.show==='lp')return lqV();if(S.show==='pr')return nhV();if(S.show==='game')return rpV();if(S.show==='five')return fvV();const f=D.fs;if(!f)return fsSetup();if(f.sid)return fsResult();return fsPlay()}
 function fsStart(){D.fs={res:''};D.fq=false;fsKeep();render();window.scrollTo(0,0)}
 function fsTap(c){
@@ -2965,7 +2994,7 @@ function adj(k,dl){
 function nxt(){const c=S.cur;ens(c,c.holes[c.h]);c.h++;seen(c);save();render();window.scrollTo(0,0)}
 function tocard(){const c=S.cur;ens(c,c.holes[c.h]);save();D.ct='res';go('card')}
 function setD(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].d=(isNaN(n)||n<1||n>600)?null:n;save()}
-function tog(k,v){const h=S.cur.holes[S.cur.h];h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
+function tog(k,v){const h=S.cur.holes[S.cur.h];if(k==='f'){delete h.fs;delete h.fz}h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
 function togm(v){const h=S.cur.holes[S.cur.h];h.gm=h.gm===v?null:v;save();render()}
 
 /* Scorekort */
