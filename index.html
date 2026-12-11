@@ -661,6 +661,24 @@ table.sc td.mk::after{content:"";position:absolute;top:50%;left:3px;width:6px;he
 body.cdn #bar,body.cdn #syn{display:none}
 body.cdn main{padding-bottom:0}
 @media (max-height:700px){.dna{gap:6px;padding-top:10px}.dna .btn{padding:11px;font-size:16px}.dn.f{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.dnt button{padding:5px}.dnt{margin-bottom:5px}.dns .bg1{font-size:38px}.dnk .v{font-size:25px}.dn .card h2{margin-bottom:3px!important}.dnf p{font-size:12.5px}}
+.tpi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--green);color:var(--green);font:italic 700 13px/1 Georgia,serif;margin-left:8px;vertical-align:middle;background:none}
+.tp9{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:30;min-height:76px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:var(--s2);border:1px solid var(--green);border-radius:22px;padding:8px 14px 9px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tp9 .h{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--green)}
+.tp9 .x{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:0 2px;margin:-4px -2px -4px 0}
+.tp9 p{margin:2px 0 0;font-size:13.5px;line-height:1.3}.tp9 p b{font-weight:700}
+.sh9{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end}
+.sh9 .p{width:100%;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sh9 .g{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sh9 h3{margin:0;font-size:19px}.sh9 .s{color:var(--mute);font-size:13px;margin:2px 0 8px}
+.sh9 .r{padding:10px 0;border-top:1px solid var(--line)}
+.sh9 .r small{display:block;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.sh9 .r div{font-size:14.5px;line-height:1.35;margin-top:2px}.sh9 .r b{font-weight:700}
+.sh9 .f,.sh9 .tpn{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
+.sh9 .btn{margin-top:10px}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.swk{flex:none;width:50px;height:30px;border-radius:15px;border:0;background:var(--s2);position:relative;padding:0}
+.swk::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:left .15s}
+.swk[aria-checked="true"]{background:var(--green)}.swk[aria-checked="true"]::after{left:23px;background:var(--ong)}
 .sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .sct>div{border-top:3px solid var(--line);padding-top:8px;min-width:0}
 .sct b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
@@ -2244,6 +2262,7 @@ function render(){
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   fitHome();
+  tipSync();
 }
 let PLT=null;
 function fitPlay(){
@@ -2431,7 +2450,7 @@ function play(){
   const fpv=h.fp==null?'–<small>ft</small>':`${h.fp}<small>ft</small>`;
   const ph=(par==3&&dv&&h.d==null)?dv:'';
   return `<div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div>
-  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${par}${dv?` · ${dv} m`:''}</div>${c.sph?stbl8(c,h):''}</div>
+  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${par}${dv?` · ${dv} m`:''}${TIPS?'<button class="tpi" onclick="openTip()" aria-label="Tips til hullet">i</button>':''}</div>${c.sph?stbl8(c,h):''}</div>
    <div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocard()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxt()" aria-label="Næste hul">›</button>`}</div></div>
   ${stp8('s','Slag','',mark(h.s==null?par:h.s,par),h.s==null,'Slag')}
   ${stp8('p','Putts','',h.p==null?2:h.p,h.p==null,'Putts')}
@@ -2504,6 +2523,67 @@ function finish(count){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
   if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(nc)r.nc=true;S.rounds.push(r)}
   S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('stats');
+}
+
+
+/* Tips på hullet: dine egne tal fra tidligere runder på samme hul */
+let TIPS=true;try{TIPS=localStorage.getItem('golfstats-tips')!=='0'}catch(e){}
+function setTips(){TIPS=!TIPS;try{localStorage.setItem('golfstats-tips',TIPS?'1':'0')}catch(e){}render()}
+function holeTips(c,i){
+  const R=S.rounds.filter(r=>tc(r)&&r.course&&r.course===c.course&&r.pars.length===c.pars.length&&r.holes[i]&&r.holes[i].s!=null);
+  const par=c.pars[i],H=R.map(r=>r.holes[i]);
+  if(R.length<3)return {n:R.length,par};
+  const pc=(a,b)=>Math.round(a/b*100),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const vp=H.map(x=>x.s-par),t={n:R.length,par,snit:avg(vp)};
+  const isF=x=>x.f===true||x.f==='F';
+  const fw=par>3?H.filter(x=>x.f!=null):[];
+  if(fw.length>=3){const hit=fw.filter(isF),mis=fw.filter(x=>!isF(x));t.fw=pc(hit.length,fw.length);t.fwN=[hit.length,fw.length];
+    if(mis.length){const L=mis.filter(x=>x.f==='L').length,Rr=mis.filter(x=>x.f==='R').length,tot=L+Rr;if(tot)t.miss=[[Rr,'til højre'],[L,'til venstre']].filter(a=>a[0]).sort((a,b)=>b[0]-a[0]).map(a=>[pc(a[0],tot),a[1]])}
+    if(hit.length&&mis.length)t.fwCost=avg(mis.map(x=>x.s-par))-avg(hit.map(x=>x.s-par))}
+  const gr=H.filter(x=>x.g!=null);
+  if(gr.length>=3){t.gr=pc(gr.filter(x=>x.g).length,gr.length);const gh=gr.filter(x=>x.g),gm=gr.filter(x=>!x.g);if(gh.length&&gm.length)t.grCost=avg(gm.map(x=>x.s-par))-avg(gh.map(x=>x.s-par))}
+  const bands=BD.map(b=>{const a=H.filter(x=>x.d!=null&&x.g!=null&&x.d>=b[0]&&x.d<b[1]);return a.length>=2?{l:b[2].replace(/ m$/,''),g:pc(a.filter(x=>x.g).length,a.length),v:avg(a.map(x=>x.s-par))}:null}).filter(Boolean);
+  if(bands.length){const o=bands.slice().sort((a,b)=>b.g-a.g||a.v-b.v);t.best=o[0];if(o.length>1&&o[o.length-1].g<o[0].g)t.worst=o[o.length-1]}
+  const pu=H.filter(x=>x.p!=null);
+  if(pu.length>=3){t.pAvg=avg(pu.map(x=>x.p));t.p3=pc(pu.filter(x=>x.p>=3).length,pu.length)}
+  const fo=[];if(t.fwCost>0.2)fo.push([t.fwCost,'Fairway']);if(t.grCost>0.2)fo.push([t.grCost,'Green']);
+  fo.sort((a,b)=>b[0]-a[0]);if(fo.length)t.focus=fo[0];
+  return t;
+}
+const tk1=v=>v.toFixed(1).replace('.',','),tsg=v=>{const r=Math.round(v*10)/10;return (r>0?'+':r<0?'−':'±')+tk1(Math.abs(r))};
+function tipSync(){
+  const el=document.getElementById('tip'),c=S.cur,ok=S.view==='play'&&c&&!isT(c.fmt)&&TIPS;
+  if(!ok){if(el)el.remove();closeTip();D.tipOn=null;return}
+  const key=c.id+':'+c.h;
+  if(D.tipOn&&D.tipOn!==key){if(el)el.remove();D.tipOn=null;closeTip()}
+  if(!D.tipSeen)D.tipSeen={};
+  if(D.tipSeen[key])return;
+  D.tipSeen[key]=1;
+  const t=holeTips(c,c.h);if(t.snit==null)return;
+  const l2=t.best?`Bedste approach: <b>${esc(t.best.l)} m</b> (green ${t.best.g}%)`:t.pAvg!=null?`Putts <b>${tk1(t.pAvg)}</b> i snit · 3-putt ${t.p3}%`:'';
+  const l1=[t.fw!=null?`<b>Fairway ${t.fw}%</b>`:'',t.gr!=null?`<b>Green ${t.gr}%</b>`:'',`Snit <b class="${cl(Math.round(t.snit*10))}">${tsg(t.snit)}</b>`].filter(Boolean).join(' · ');
+  const d=document.createElement('div');d.id='tip';d.className='tp9';d.setAttribute('role','status');
+  d.innerHTML=`<div class="h"><span>Hul ${c.h+1} · par ${t.par} · dine ${t.n} runder</span><button class="x" aria-label="Luk" onclick="event.stopPropagation();hideTip()">×</button></div><p>${l1}</p>${l2?`<p>${l2}</p>`:''}`;
+  d.onclick=()=>{hideTip();openTip()};
+  document.body.appendChild(d);D.tipOn=key;
+  clearTimeout(D.tipT);D.tipT=setTimeout(hideTip,8000);
+}
+function hideTip(){const e=document.getElementById('tip');if(e)e.remove();clearTimeout(D.tipT)}
+function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove()}
+function openTip(){
+  const c=S.cur;if(!c)return;closeTip();hideTip();
+  const t=holeTips(c,c.h),rows=[];
+  if(t.snit==null){rows.push(`<p class="tpn">Tippene vises, når du har mindst 3 runder på hullet. Du har ${t.n} ${t.n==1?'runde':'runder'} her.</p>`)}
+  else{
+    if(t.fw!=null)rows.push(['Udslag',`<b>Fairway ${t.fw}%</b> (${t.fwN[0]} af ${t.fwN[1]}).${t.miss?` Miss: ${t.miss.map(m=>m[0]+'% '+m[1]).join(', ')}.`:''}`]);
+    if(t.best)rows.push(['Approach',`Bedst fra <b>${esc(t.best.l)} m</b>: green ${t.best.g}%, snit ${tsg(t.best.v)}.${t.worst?` Fra ${esc(t.worst.l)} m: green ${t.worst.g}%.`:''}`]);
+    if(t.gr!=null||t.pAvg!=null)rows.push(['Green og putts',[t.gr!=null?`Green i regulation ${t.gr}%.`:'',t.pAvg!=null?`${tk1(t.pAvg)} putts i snit, 3-putt ${t.p3}%.`:''].filter(Boolean).join(' ')]);
+    if(t.focus)rows.push(['Fokus',`${t.focus[1]} er det, der koster mest her: ca. ${tk1(t.focus[0])} slag, når du misser.`]);
+  }
+  const body=rows.map(r=>typeof r==='string'?r:`<div class="r"><small>${r[0]}</small><div>${r[1]}</div></div>`).join('');
+  const d=document.createElement('div');d.id='tipsh';d.className='sh9';d.onclick=e=>{if(e.target===d)closeTip()};
+  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="g"></div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${t.snit!=null?`Dine ${t.n} runder på hullet · snit ${tsg(t.snit)} mod par`:'For få runder endnu'}</div>${body}${t.snit!=null?'<p class="f">Vises, når du har mindst 3 runder på hullet.</p>':''}<button class="btn alt" onclick="closeTip()">Luk</button></div>`;
+  document.body.appendChild(d);
 }
 
 /* Runde afsluttet */
@@ -2814,7 +2894,8 @@ function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
   const rl=mine.map(o=>`<div class="trr"><span>${esc(o.n)}</span><button class="link" style="margin:0" onclick="${o.u?`rmcusP('${o.k}')`:`rmcName('${String(o.k).replace(/'/g,"\\'")}')`}">${D.rm===o.k?'Ja, fjern':'Fjern'}</button></div>`).join('');
-  return `<div class="card"><h2>Hjemmebane</h2><p class="hint" style="margin:0">Valgt fra start på Forside med det længste tee. Du kan stadig vælge en anden bane, når du spiller et andet sted.</p><select aria-label="Hjemmebane" onchange="setHome(this.value)"><option value="">Ingen hjemmebane</option>${opts}</select></div>
+  return `<div class="card"><div class="swr"><div><h2 style="margin:0 0 3px">Tips på hullet</h2><p class="hint" style="margin:0">Et lille kort med dine tal fra tidligere runder, når du kommer til et nyt hul.</p></div><button class="swk" role="switch" aria-checked="${TIPS}" aria-label="Tips på hullet" onclick="setTips()"></button></div></div>
+  <div class="card"><h2>Hjemmebane</h2><p class="hint" style="margin:0">Valgt fra start på Forside med det længste tee. Du kan stadig vælge en anden bane, når du spiller et andet sted.</p><select aria-label="Hjemmebane" onchange="setHome(this.value)"><option value="">Ingen hjemmebane</option>${opts}</select></div>
   <div class="card"><h2>Handicap</h2><p class="hint" style="margin:0 0 8px">Dit handicapindeks bruges til Stableford-point i slagspil.</p>${hcpUI(true)}</div>
   <div class="card"><h2>Rangeball converter</h2><p class="hint" style="margin:0">Tillæg til længder fra range, så de svarer til almindelige bolde.</p><div class="rbs" style="margin-top:12px;justify-content:space-between"><button onclick="svRB(-1)" aria-label="Mindre rangebold-tillæg" ${RB<=0?'disabled':''}>−</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Større rangebold-tillæg" ${RB>=15?'disabled':''}>+</button></div></div>
   <div class="card"><h2>Mål til Coach</h2><p class="hint" style="margin:0">Coach sammenligner dine tal med disse mål, og kortet Det går godt viser, hvad du er over.</p>${[['fw','Fairways ramt',' %'],['gir','Greens i regulation',' %'],['ud','Scrambling',' %'],['p3','3-putts højst',' %']].map(([k,l,u])=>`<div class="glr"><span>${l}</span><div class="rbs"><button onclick="svGL('${k}',-1)" aria-label="${l} lavere" ${GL[k]<=GLR[k][0]?'disabled':''}>−</button><b>${GL[k]}${u}</b><button onclick="svGL('${k}',1)" aria-label="${l} højere" ${GL[k]>=GLR[k][1]?'disabled':''}>+</button></div></div>`).join('')}${['fw','gir','ud','p3'].some(k=>GL[k]!==GLD[k])?`<button class="link" style="margin:10px 0 0" onclick="rsGL()">Nulstil til standard</button>`:''}</div>
