@@ -890,6 +890,164 @@ body.sp8 #hc .chip{height:auto;padding:5px 14px;line-height:1.2;justify-content:
 /* Flad menu i bunden */
 #bar{left:0!important;right:0!important;max-width:none!important;bottom:0!important;border-radius:0!important;border-width:1px 0 0 0!important;box-shadow:none!important;padding-bottom:env(safe-area-inset-bottom,0px)}
 #nav{max-width:520px;margin:0 auto}
+/* ===== Rundeside, slagspil (v3) ===== */
+body.sp9.fit9{overflow:hidden;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body.sp9.fit9 main{padding-bottom:0}
+body.sp9 header{padding:2px 0 10px}
+body.sp9 main{padding-top:4px;padding-bottom:calc(var(--bh,72px) + 22px + env(safe-area-inset-bottom,0px))}
+body.sp9 #sc,body.sp9 #cn,body.sp9 #syn{display:none}
+.r9{--mh:118px;--mw:152px;--sb:#2F7D55}
+.r9 .hero{padding:16px 18px;margin-bottom:12px;border-radius:24px}
+.r9 .hl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r9 .hmid{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:3px}
+.r9 .hbig{font-size:56px;line-height:1}
+.r9 .hbig.g{color:var(--green)}.r9 .hbig.b{color:var(--blue)}
+.r9 .hh{flex:none;font-size:26px;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.r9 .hsub{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r9 .h3{margin-top:12px;gap:12px}
+.r9 .h3 b{font-size:18px}
+.r9 .h3 i{margin:5px 0 4px}
+.r9 .sh{margin:0 2px 8px}
+.r9 .card2{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:10px;margin-bottom:12px}
+.r9 .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.r9 .tl button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border-radius:18px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font-size:13px;font-weight:700;min-width:0}
+.r9 .tl button svg{width:24px;height:24px;color:var(--green)}
+.r9 .tl button.on{border-color:var(--green);background:#1d3a2b}
+.r9 .tl button:disabled{opacity:.4}
+.r9 .tl .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%}
+.r9 .dot.dn{background:var(--green)}.r9 .dot.rd{background:#ef6a5a}
+.r9 .sr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:stretch;padding:8px 0 0}
+.r9 .sl{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--s2);border-radius:18px;padding:0 6px 0 14px;height:60px}
+.r9 .sl .t b{display:block;font-size:16px;font-weight:800;line-height:1.15}
+.r9 .sl .t span{display:block;font-size:13px;color:var(--mute);margin-top:1px}
+.r9 .sl .pm{display:flex;gap:8px}
+.r9 .sl .pm button{width:48px;height:48px;border-radius:15px;border:0;background:rgba(255,255,255,.08);color:#9aa6a0;font-size:26px;padding:0;display:grid;place-items:center;line-height:1}
+.r9 .sv{grid-column:4;border-radius:18px;background:var(--sb);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;height:60px}
+.r9 .sv.em{background:var(--s2);color:var(--mute)}
+.r9 .sn{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;box-sizing:border-box;line-height:1}
+.r9 .sn.cir{border:2.5px solid #fff;border-radius:50%}
+.r9 .sn.cir2{border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 3px var(--sb),0 0 0 5.5px #fff}
+.r9 .sn.box{border:2.5px solid #fff;border-radius:6px}
+.r9 .sn.box2{border:2.5px solid #fff;border-radius:6px;box-shadow:0 0 0 3px var(--sb),0 0 0 5.5px #fff}
+/* Runde */
+.r9 .rg9{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r9 .rg9 button{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);text-align:left;color:var(--ink)}
+.r9 .rg9 .ic{flex:none;width:34px;height:34px;border-radius:11px;background:#1F3A2B;color:var(--green);display:grid;place-items:center}
+.r9 .rg9 .ic svg{width:22px;height:22px}
+.r9 .rg9 b{display:block;font-size:14px;font-weight:700}
+.r9 .rg9 small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}
+.r9 .rg9 button.nxt{background:var(--green);border-color:var(--green);color:#0b1d12}
+.r9 .rg9 button.nxt .ic{background:rgba(11,29,18,.14);color:#0b1d12}
+.r9 .rg9 button.nxt small{color:#0b1d12;opacity:.75}
+.r9 .stq9{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.r9 .stq9 b{display:block;font-size:16px;font-weight:800}
+.r9 .stq9 span{display:block;font-size:13px;color:var(--mute);margin:4px 0 12px;line-height:1.35}
+.r9 .stq9 .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r9 .stq9 .bt button{height:46px;border-radius:14px;border:0;background:var(--s2);color:var(--ink);font-size:15px;font-weight:700;padding:0}
+.r9 .stq9 .bt button.warn{background:#6b2f29;color:#ffd9d3}
+/* Menupaneler */
+.r9 .pn{background:var(--card);border:1px solid var(--green);border-radius:24px;padding:12px;margin-bottom:12px}
+.r9 .pnh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.r9 .pnh b{display:block;font-size:16px;font-weight:800}
+.r9 .pnh span{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+.r9 .xb{flex:none;width:34px;height:34px;border-radius:11px;border:0;background:var(--s2);color:var(--ink);font-size:20px;padding:0;display:grid;place-items:center;line-height:1}
+.r9 .mrow{display:grid;grid-template-columns:var(--mw) minmax(0,1fr);gap:12px}
+.r9 .mpz{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0c1511;height:var(--mh);touch-action:none;user-select:none;-webkit-user-select:none}
+.r9 .mw{position:absolute;left:0;top:0}
+.r9 .mw img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+.r9 #m9d{position:absolute;inset:0;pointer-events:none}
+.r9 .mpz .d{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;width:10px;height:10px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.r9 .mpz .d.k-pa{border-color:#E6E6E6}
+.r9 .mpz .d.cur{width:17px;height:17px;border:3px solid #0F1612;background:#fff;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.55)}
+.r9 .bdg{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:700;background:rgba(10,18,14,.78);color:#fff;border-radius:8px;padding:2px 7px;pointer-events:none}
+.r9 .mtx{display:flex;flex-direction:column;min-width:0}
+.r9 .mth{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r9 .mth b{font-size:16px;font-weight:800}
+.r9 .mtx p{font-size:12.5px;color:var(--mute);margin:4px 0 0;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.r9 .lg{margin-top:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink)}
+.r9 .lg i{width:13px;height:13px;border-radius:50%;background:#fff;border:2.5px solid #0F1612;box-shadow:0 0 0 1px #888;display:inline-block}
+.r9 .u3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.r9 .u3 button{height:46px;border-radius:14px;border:0;background:var(--s2);color:var(--ink);font-size:14.5px;font-weight:700;padding:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.r9 .u3 button svg{width:18px;height:18px}
+.r9 .u3 button[aria-pressed=true]{background:var(--green);color:#0b1d12}
+.r9 .u3 button:disabled{opacity:.35}
+.r9 .apr{display:grid;grid-template-columns:var(--bt,44px) minmax(0,1fr) var(--bt,44px) var(--bt,44px);gap:8px;align-items:center}
+.r9 .apr.np{grid-template-columns:var(--bt,44px) minmax(0,1fr) var(--bt,44px)}
+.r9 .apr>button:not(.pinb){width:var(--bt,44px);height:var(--bt,44px);border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:24px;padding:0;line-height:1}
+.r9 .fd9{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--s2);border-radius:15px;height:var(--bt,44px);padding:0 8px;margin:0}
+.r9 .fd9 input{width:100%;min-width:0;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:24px;font-weight:800;text-align:center;padding:0;margin:0;height:auto;outline:0;box-shadow:none;-moz-appearance:textfield;appearance:textfield}
+.r9 .fd9 input::-webkit-inner-spin-button,.r9 .fd9 input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.r9 .fd9 input::placeholder{color:var(--mute);opacity:.5;font-weight:700}
+.r9 .fd9 span{color:var(--mute);font-size:14px;font-weight:600}
+.r9 .pinb{width:var(--bt,44px);height:var(--bt,44px);border-radius:50%;border:0;background:var(--s2);color:var(--green);display:flex;align-items:center;justify-content:center;padding:0;justify-self:center}
+.r9 .pinb.on{background:var(--green);color:#0b1d12}
+.r9 .pinb svg{width:24px;height:24px}
+.r9 .g9{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.r9 .g9 button{height:46px;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:var(--s2);color:var(--ink);padding:0}
+.r9 .g9 button svg{width:24px;height:24px}
+.r9 .g9 button b{font-size:17px;font-weight:800;letter-spacing:.02em}
+.r9 .g9 button[aria-pressed=true]{background:var(--green);color:#0b1d12}
+.r9 .st9{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--s2);border-radius:18px;padding:6px 6px 6px 14px;margin-top:8px}
+.r9 .pnh+.st9{margin-top:0}
+.r9 .st9 .t b{display:block;font-size:15px;font-weight:800;line-height:1.15}
+.r9 .st9 .t span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.r9 .st9 .c{display:flex;align-items:center;gap:6px}
+.r9 .st9 .c button{width:46px;height:46px;border-radius:15px;border:0;background:rgba(255,255,255,.08);color:#9aa6a0;font-size:26px;padding:0;display:grid;place-items:center;line-height:1}
+.r9 .st9 .v{min-width:92px;text-align:center;font-size:26px;font-weight:800;line-height:1.05}
+.r9 .st9 .v.gh{color:var(--mute);opacity:.6}
+.r9 .st9 .v small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-top:2px}
+.r9 .st9.off{opacity:.4;pointer-events:none}
+.r9 .sc9{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:18px;padding:12px 14px}
+.r9 .sc9 b{font-size:20px;font-weight:800;white-space:nowrap}
+.r9 .sc9 b.ok{color:var(--green)}.r9 .sc9 b.no{color:var(--red)}.r9 .sc9 b.mu{color:var(--mute)}
+.r9 .sc9 span{font-size:12.5px;color:var(--mute);line-height:1.35}
+/* Tilpasning til små skærme */
+body.sp9.q1 .r9{--mh:106px}
+body.sp9.q1 .r9 .hero{padding:12px 16px;margin-bottom:10px}
+body.sp9.q1 .r9 .hbig{font-size:46px}
+body.sp9.q1 .r9 .hh{font-size:22px}
+body.sp9.q1 .r9 .hsub{margin-top:4px}
+body.sp9.q1 .r9 .h3{margin-top:9px}
+body.sp9.q1 .r9 .card2{padding:8px;margin-bottom:10px}
+body.sp9.q1 .r9 .tl button{padding:8px 4px 7px;gap:4px}
+body.sp9.q1 .r9 .sl,body.sp9.q1 .r9 .sv{height:54px}
+body.sp9.q1 .r9 .sl .pm button{width:42px;height:42px}
+body.sp9.q1 .r9 .sh{margin-bottom:6px}
+body.sp9.q1 .r9 .rg9 button{min-height:54px}
+body.sp9.q1 .r9 .pn{padding:10px}
+body.sp9.q1 .r9 .pnh{margin-bottom:8px}
+body.sp9.q1 .r9 .u3,body.sp9.q1 .r9 .g9{margin-top:8px}
+body.sp9.q1 .r9 .u3 button,body.sp9.q1 .r9 .g9 button{height:42px}
+body.sp9.q1 .r9 .st9 .c button{width:42px;height:42px}
+body.sp9.q2 .r9{--mh:92px;--mw:140px}
+body.sp9.q2 .r9 .hero{padding:10px 14px;margin-bottom:8px}
+body.sp9.q2 .r9 .hbig{font-size:38px}
+body.sp9.q2 .r9 .hh{font-size:20px}
+body.sp9.q2 .r9 .h3{margin-top:6px}
+body.sp9.q2 .r9 .h3 i{display:none}
+body.sp9.q2 .r9 .h3 b{font-size:16px}
+body.sp9.q2 .r9 .tl button svg{width:22px;height:22px}
+body.sp9.q2 .r9 .tl button{font-size:12.5px;padding:7px 4px 6px}
+body.sp9.q2 .r9 .sr{padding-top:6px}
+body.sp9.q2 .r9 .sl,body.sp9.q2 .r9 .sv{height:50px}
+body.sp9.q2 .r9 .sl .pm button{width:38px;height:38px}
+body.sp9.q2 .r9 .card2{margin-bottom:8px}
+body.sp9.q2 .r9 .rg9 button{min-height:48px}
+body.sp9.q2 .r9 .rg9 small{display:none}
+body.sp9.q2 .r9 .u3 button,body.sp9.q2 .r9 .g9 button{height:38px}
+body.sp9.q2 .r9 .mtx p{display:none}
+body.sp9.q3 .r9{--mh:80px;--mw:124px}
+body.sp9.q3 .r9 .h3{display:none}
+body.sp9.q3 .r9 .hbig{font-size:32px}
+body.sp9.q3 .r9 .hero{padding:8px 14px}
+body.sp9.q3 .r9 .sh{display:none}
+body.sp9.q3 .r9 .rg9 button{min-height:42px;padding:6px 10px}
+body.sp9.q3 .r9 .rg9 .ic{width:28px;height:28px}
+body.sp9.q3 .r9 .st9{margin-top:6px;padding:4px 4px 4px 12px}
+body.sp9.q3 .r9 .pnh span{display:none}
+body.sp9.q3 .r9 .pnh{margin-bottom:6px}
+body.sp9.q3 .r9 .pn{padding:8px 10px}
+body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 </style>
 </head>
 <body>
@@ -2889,10 +3047,12 @@ function render(){
   $('#dock').innerHTML='';
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
-  document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur);
-  document.body.classList.toggle('sp8',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
+  document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
+  document.body.classList.toggle('sp8',false);
+  document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
+  if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc');
-  $('#hc').innerHTML=S.view=='play'&&S.cur?`${TIPS&&!isT(S.cur.fmt)?'<button class="chip cdc" onclick="openTip()" aria-label="Caddie: tips til hullet">Caddie</button>':''}<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
+  $('#hc').innerHTML=S.view=='play'&&S.cur&&isT(S.cur.fmt)?`<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:(S.view=='home'&&!S.cur)||(S.view=='play'&&S.cur)?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
@@ -2901,6 +3061,7 @@ function render(){
   $('#cn').textContent=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))?(S.cur.course||'')+(S.cur.tee?' \u00b7 Tee '+S.cur.tee:''):'';
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV,guide:guideV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
+  m9Init();
   fitHome();
   tipSync();
 }
@@ -2924,7 +3085,7 @@ function fitPlay(){
   PLT={k:key,t:pick,h:hid};
 }
 function fitHome(){
-  fitPlay();
+  fitPlay();fit9();
   const b=document.body;b.classList.remove('fit','ft1','ft2','ft3');
   if(!b.classList.contains('hd'))return;
   const r=document.querySelector('.t3'),bar=document.querySelector('#bar');
@@ -3088,7 +3249,7 @@ function drop(){if(S.cur)S.del.push(String(S.cur.id));S.cur=null;save();go('home
 const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICK=IC('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
 const ICL=IC('<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>'),ICR=IC('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),ICU=IC('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>'),ICD=IC('<path d="M12 5v14"/><path d="m18 13-6 6-6-6"/>'),ICP=IC('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>');
-function play(){
+function playOld(){
   if(isT(S.cur.fmt))return playB();
   const c=S.cur,h=c.holes[c.h],par=c.pars[c.h],n=c.pars.length,last=c.h>=n-1;
   const dv=(c.lens&&c.lens[c.h])?c.lens[c.h]:null;
@@ -3131,6 +3292,196 @@ function holeMissing(c,i){const x=c.holes[i],par=c.pars[i];if(i==c.h)return fals
 function missList(c){const m=Math.max(c.mx||0,c.h);const o=[];c.holes.forEach((x,i)=>{if(!(i<=m||x.s!=null))return;if((c.pars[i]>3&&x.f==null)||x.g==null)o.push(i)});return o}
 function seen(c){c.mx=Math.max(c.mx||0,c.h)}
 const FPL=[2,3,4,5,6,8,10,12,15,20,25,30,40,50];
+/* ===== Rundeside, slagspil (v3) ===== */
+const ARW9=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC9=(()=>{const f=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{cad:f('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>'),card:f('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 15h17M9.5 4.5v15M15 4.5v15"/>'),out:f('<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>'),nxt:f('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>')}})();
+const T9=[['t','Teeslag','best'],['a','Approach','slag'],['s','Scrambling','four'],['p','Putting','b50']];
+const m1=n=>(Math.round(n*10)/10).toString().replace('.',',');
+function st9(c,i){
+  const h=c.holes[i],par=c.pars[i],mv=gv(c.course,i+1);
+  return{t:par>3?(h.f!=null||!!h.tp):!!h.tp,tna:par<4&&mv==null,a:h.g!=null,s:h.g===true||(h.g===false&&h.s!=null),p:h.p!=null};
+}
+function rs9(c){
+  const hs=c.holes.map((x,i)=>({...x,par:c.pars[i]}));
+  const fw=hs.filter(x=>x.par>3&&x.f!=null),gr=hs.filter(x=>x.g!=null),pu=hs.filter(x=>x.p!=null);
+  const pt=pu.length?pu.reduce((t,x)=>t+x.p,0):null;
+  return{fwp:fw.length?Math.round(fw.filter(x=>x.f===true||x.f==='F').length/fw.length*100):null,grp:gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100):null,pt,pace:pu.length?pt/pu.length*18:null};
+}
+function hero9(c){
+  const par=c.pars[c.h],n=c.pars.length,dv=c.lens&&c.lens[c.h],rtp=rvs(c),rs=rs9(c);
+  const ix=c.sph?(c.idx&&c.idx.length===n?c.idx:((builtOf(c.course)||{}).idx||HB.idx)):null,sph=c.sph?c.sph[c.h]:0;
+  const sx=ix?` · Index ${ix[c.h]}${sph>0?' · '+sph+' ekstra slag':sph<0?' · giver '+(-sph)+' slag':''}`:'';
+  const col=(v,txt,w,lab)=>`<div><b>${v==null?'–':txt}</b><i><u style="width:${v==null?0:Math.max(0,Math.min(100,w))}%"></u></i><span>${lab}</span></div>`;
+  return `<div class="hero"><div class="hl"><span>${esc(c.course||'')}${c.tee?' · Tee '+esc(c.tee):''}</span><div class="sa"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">${ARW9('m15 6-6 6 6 6')}</button><button onclick="nxt()" ${c.h>=n-1?'disabled':''} aria-label="Næste hul">${ARW9('m9 6 6 6-6 6')}</button></div></div>
+  <div class="hmid"><div class="hbig ${rtp<0?'g':rtp>0?'b':''}" aria-live="polite" aria-label="Runden står på ${rtp===0?'par':vs(rtp)} mod par">${rtp===0?'PAR':vs(rtp)}</div><div class="hh">Hul ${c.h+1}</div></div>
+  <div class="hsub">Par ${par}${dv?` · ${dv} m`:''}${sx}</div>
+  <div class="h3">${col(rs.fwp,rs.fwp+' %',rs.fwp,'Fairways')}${col(rs.grp,rs.grp+' %',rs.grp,'Greens i reg.')}${col(rs.pt,rs.pt,rs.pace==null?0:(40-rs.pace)/16*100,'Putts')}</div></div>`;
+}
+function card9(c){
+  const h=c.holes[c.h],par=c.pars[c.h],s=st9(c,c.h),on=D.mn,sv=h.s;
+  const tile=(k,l,ic)=>{const na=k==='t'&&s.tna;return `<button data-k="${k}" class="${on===k?'on':''}" ${na?'disabled':''} aria-expanded="${on===k}" onclick="mnTog('${k}')">${na?'':`<i class="dot ${s[k]?'dn':'rd'}"></i>`}${FI[ic]}${l}</button>`};
+  const d=sv==null?null:sv-par,cl=d==null||d===0?'':d<=-2?'cir2':d==-1?'cir':d==1?'box':'box2';
+  return `<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>Antal slag</b><span>på Hul ${c.h+1}</span></div><div class="pm"><button onclick="adjS(-1)" aria-label="Færre slag">−</button><button onclick="adjS(1)" aria-label="Flere slag">+</button></div></div><div class="sv${sv==null?' em':''}" aria-live="polite">${sv==null?'–':`<span class="sn ${cl}">${sv}</span>`}</div></div></div>`;
+}
+function m9Btns(c){
+  const h=c.holes[c.h],dis=c.pars[c.h]<4;
+  const on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v);
+  const b=(v,inner)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':''} onclick="tee9('${v}')">${inner}</button>`;
+  return b('L',ICL+'<span>Venstre</span>')+b('F','<span>Fairway</span>')+b('R','<span>Højre</span>'+ICR);
+}
+function pTee9(c){
+  const par=c.pars[c.h],mv=gv(c.course,c.h+1);
+  const x=`<button class="xb" onclick="mnTog('t')" aria-label="Luk">×</button>`;
+  if(mv==null)return `<div class="pn"><div class="pnh"><div><b>Teeslag</b><span>Hvor endte teeslaget?</span></div>${x}</div><div class="u3" id="m9b" style="margin-top:0">${m9Btns(c)}</div></div>`;
+  return `<div class="pn mc"><div class="mrow"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span></div><div class="mtx"><div class="mth"><b>Angiv placering</b>${x}</div><p>Tryk på kortet for at placere slaget, og knib for at zoome.${par>3?' Eller brug knapperne herunder.':''}</p><div class="lg"><i></i>Dit teeslag</div></div></div><div class="u3" id="m9b">${m9Btns(c)}</div></div>`;
+}
+function pApp9(c){
+  const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h],mv=gv(c.course,c.h+1);
+  const ph=(par==3&&dv&&h.d==null)?dv:'';
+  const pin=mv!=null?`<button class="pinb${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:'';
+  const gb=(on,fn,lab,inner)=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${lab}">${inner}</button>`;
+  return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Afstand til flaget og green</span></div><button class="xb" onclick="mnTog('a')" aria-label="Luk">×</button></div>
+  <div class="apr${mv==null?' np':''}"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button>${pin}</div>
+  <div class="g9">${gb(h.g===true,`tog('g',true)`,'Green i regulation','<b>GIR</b>')}${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>gb(h.g===false&&h.gm===v,`gmiss('${v}')`,'Green misset '+l.toLowerCase(),ic)).join('')}</div></div>`;
+}
+function pScr9(c){
+  const h=c.holes[c.h],par=c.pars[c.h];
+  let tt,tx,cl='';
+  if(h.g===true){tt='Ikke relevant';cl='mu';tx='Du ramte green i regulation, så der er intet at redde.'}
+  else if(h.g==null){tt='Afventer';cl='mu';tx='Registrér Approach først. Scrambling er, når du misser green og alligevel laver par eller bedre.'}
+  else if(h.s==null){tt='Afventer';cl='mu';tx='Du missede green. Registrér antal slag for at se, om du reddede par.'}
+  else if(h.s<=par){tt='Par reddet';cl='ok';tx=`Du missede green og lavede ${h.s<par?'bedre end par':'par'}.`}
+  else{tt='Ikke reddet';cl='no';tx='Du missede green og lavede ikke par.'}
+  return `<div class="pn"><div class="pnh"><div><b>Scrambling</b><span>Beregnes automatisk</span></div><button class="xb" onclick="mnTog('s')" aria-label="Luk">×</button></div><div class="sc9"><b class="${cl}">${tt}</b><span>${tx}</span></div></div>`;
+}
+function pPut9(c){
+  const h=c.holes[c.h];
+  return `<div class="pn"><div class="pnh"><div><b>Putting</b><span>Antal putts og længde på første putt</span></div><button class="xb" onclick="mnTog('p')" aria-label="Luk">×</button></div>
+  <div class="st9"><div class="t"><b>Antal putts</b><span>på Hul ${c.h+1}</span></div><div class="c"><button onclick="adjP(-1)" aria-label="Færre putts">−</button><div class="v${h.p==null?' gh':''}">${h.p==null?'–':h.p}</div><button onclick="adjP(1)" aria-label="Flere putts">+</button></div></div>
+  <div class="st9${h.p===0?' off':''}"><div class="t"><b>1. putt</b><span>Længde</span></div><div class="c"><button onclick="adjFp(-1)" aria-label="Første putt kortere">−</button><div class="v${h.fp==null?' gh':''}">${h.fp==null?'–':`${h.fp} ft<small>${m1(h.fp*0.3048)} m</small>`}</div><button onclick="adjFp(1)" aria-label="Første putt længere">+</button></div></div></div>`;
+}
+function runde9(c){
+  const n=c.pars.length,last=c.h>=n-1;
+  if(D.stq)return `<div class="sh"><h2>Runde</h2></div><div class="stq9" role="alert"><b>Stop runden?</b><span>Du kan gemme eller slette den på næste side. Med færre end 18 huller tæller den ikke med i statistikken.</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`;
+  const tip=TIPS?`<button onclick="openTip()"><span class="ic">${IC9.cad}</span><span><b>Caddie</b><small>Dine tal på hullet</small></span></button>`:'';
+  return `<div class="sh"><h2>Runde</h2></div><div class="rg9">${tip}<button onclick="D.ct='sc';go('card')"><span class="ic">${IC9.card}</span><span><b>Scorekort</b><small>Se hele kortet</small></span></button><button class="nxt" onclick="${last?'tocard()':'nxt()'}"><span class="ic">${IC9.nxt}</span><span><b>${last?'Færdig':'Næste hul'}</b><small>${last?'Se resultat':'Hul '+(c.h+2)}</small></span></button><button onclick="D.stq=true;render()"><span class="ic">${IC9.out}</span><span><b>Afslut runde</b><small>Gem eller slet</small></span></button></div>`;
+}
+function play9(){
+  const c=S.cur,k=D.mn;
+  const pn=k==='t'?pTee9(c):k==='a'?pApp9(c):k==='s'?pScr9(c):k==='p'?pPut9(c):runde9(c);
+  return `<div class="r9"><div id="r9h">${hero9(c)}</div><div id="r9c">${card9(c)}</div><div id="r9p">${pn}</div></div>`;
+}
+function ref9(){const c=S.cur;if(!c)return;const a=document.getElementById('r9h'),b=document.getElementById('r9c');if(!a||!b)return;a.innerHTML=hero9(c);b.innerHTML=card9(c)}
+function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t')D.m9=null;render()}
+function adjS(dl){const c=S.cur,h=c.holes[c.h];if(h.s==null)h.s=c.pars[c.h];else h.s=Math.max(1,h.s+dl);save();if(D.mn==='s')render();else ref9()}
+function adjP(dl){const c=S.cur,h=c.holes[c.h];if(h.p==null)h.p=2;else h.p=Math.max(0,h.p+dl);if(h.p===0)delete h.fp;save();render()}
+function tee9(v){const c=S.cur,h=c.holes[c.h];if(c.pars[c.h]<4)return;delete h.fs;delete h.fz;const on=v==='F'?(h.f===true||h.f==='F'):h.f===v;h.f=on?null:v;save();m9Ref()}
+function m9Ref(){const c=S.cur;if(!c)return;const b=document.getElementById('m9b');if(b)b.innerHTML=m9Btns(c);ref9()}
+/* Kort på teeslag: viser det typiske landingsområde, kan zoomes og flyttes, tryk placerer slaget */
+const M9={win:.2,max:3};
+function m9Init(){
+  const el=document.getElementById('m9s'),c=S.cur;if(!el||!c)return;
+  const i=c.h,mv=gv(c.course,i+1);if(mv==null)return;
+  const h=c.holes[i];let P=D.m9;
+  if(!P||P.i!==i||P.v!==mv){
+    const past=pastTee(c,i,mv),ck=gk(c.course);let cx=.5,cy=.5;
+    if(past.length){const md=a=>{const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};cx=md(past.map(t=>t.x));cy=md(past.map(t=>t.y))}
+    else if(h.tp&&h.tp.v===mv){cx=h.tp.x;cy=h.tp.y}
+    else{const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl;if(cl&&cl.length){const dv=c.lens&&c.lens[i],fr=c.pars[i]<4?1:dv?Math.min(.8,Math.max(.3,230/dv)):.55;const q=cl[Math.min(cl.length-1,Math.round((cl.length-1)*fr))];cx=q[0];cy=q[1]}}
+    P=D.m9={i,v:mv,ck,past,s:1,cx,cy,r:1.5};
+  }
+  if(h.tp&&h.tp.v===mv){P.x=h.tp.x;P.y=h.tp.y}else{P.x=null;P.y=null}
+  P.el=el;P.ptr=new Map();P.g=null;
+  const im=document.getElementById('m9i');
+  im.style.visibility='hidden';
+  im.onload=()=>{if(D.m9!==P)return;P.r=im.naturalHeight/im.naturalWidth||1.5;m9Lay();im.style.visibility='visible'};
+  gUrl(P.ck,P.v,i+1).then(u=>{if(D.m9===P)im.src=u}).catch(()=>{});
+  const n=document.getElementById('m9n');if(n)n.textContent=P.past.length?P.past.length+' tidligere':'Ingen tidligere';
+  m9Bind(el,P);m9Dots();m9Lay();zLoad(P.ck,i+1);
+}
+function m9Lay(){
+  const P=D.m9;if(!P||!P.el||!P.el.isConnected)return;
+  const cw=P.el.clientWidth,ch=P.el.clientHeight;if(!cw||!ch)return;
+  const k=cw/M9.win,smin=Math.max(cw/k,ch/(k*P.r));
+  P.s=Math.max(smin,Math.min(M9.max,P.s));
+  const W=k*P.s,H=W*P.r;
+  let L=cw/2-P.cx*W,T=ch/2-P.cy*H;
+  L=Math.min(0,Math.max(cw-W,L));T=Math.min(0,Math.max(ch-H,T));
+  P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;P.W=W;P.H=H;P.L=L;P.T=T;P.k=k;
+  const w=document.getElementById('m9w');if(w)w.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;
+}
+function m9Zoom(px,py,f){
+  const P=D.m9;if(!P||!P.W)return;
+  const cw=P.el.clientWidth,ch=P.el.clientHeight,smin=Math.max(cw/P.k,ch/(P.k*P.r));
+  const nx=(px-P.L)/P.W,ny=(py-P.T)/P.H,s=Math.max(smin,Math.min(M9.max,P.s*f)),W=P.k*s,H=W*P.r;
+  const L=px-nx*W,T=py-ny*H;P.s=s;P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;m9Lay();
+}
+function m9Dots(){
+  const P=D.m9,e=document.getElementById('m9d');if(!P||!e)return;
+  const f=n=>Math.round(n*10000)/100;
+  e.innerHTML=P.past.map(t=>`<i class="d k-${t.k}" style="left:${f(t.x)}%;top:${f(t.y)}%"></i>`).join('')+(P.x!=null?`<i class="d cur" style="left:${f(P.x)}%;top:${f(P.y)}%"></i>`:'');
+}
+async function m9Tap(nx,ny){
+  const P=D.m9,c=S.cur;if(!P||!c)return;
+  const h=c.holes[P.i],par=c.pars[P.i];
+  P.x=nx;P.y=ny;h.tp={x:Math.round(nx*10000)/10000,y:Math.round(ny*10000)/10000,v:P.v,at:Date.now()};
+  m9Dots();save();m9Ref();
+  if(par<4)return;
+  const z=await zLoad(P.ck,P.i+1);
+  if(!z||D.m9!==P||P.x!==nx||P.y!==ny)return;
+  if(h.f==null||h.fs){const sg=zAt(z,nx,ny);h.f=sg.f;h.fs=1;h.fz=sg.label;save();m9Ref()}
+}
+function m9Bind(el,P){
+  const rel=e=>{const r=el.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  const two=()=>{const [a,b]=[...P.ptr.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  el.addEventListener('pointerdown',e=>{
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    const p=rel(e);P.ptr.set(e.pointerId,{x:p.x,y:p.y,x0:p.x,y0:p.y});
+    if(P.ptr.size===1)P.g={t:Date.now(),moved:false,multi:false};
+    else if(P.g){P.g.multi=true;P.g.t2=two()}
+  });
+  el.addEventListener('pointermove',e=>{
+    const q=P.ptr.get(e.pointerId);if(!q||!P.g)return;const p=rel(e);
+    if(P.ptr.size===1){
+      if(!P.g.moved&&Math.hypot(p.x-q.x0,p.y-q.y0)>8)P.g.moved=true;
+      if(P.g.moved&&P.W){P.cx-=(p.x-q.x)/P.W;P.cy-=(p.y-q.y)/P.H;m9Lay()}
+      q.x=p.x;q.y=p.y;
+    }else if(P.ptr.size>=2){
+      q.x=p.x;q.y=p.y;const t=two(),o=P.g.t2||t;
+      P.g.moved=true;P.g.multi=true;
+      if(P.W){P.cx-=(t.x-o.x)/P.W;P.cy-=(t.y-o.y)/P.H;m9Lay();m9Zoom(t.x,t.y,t.d/o.d)}
+      P.g.t2=t;
+    }
+  });
+  const up=e=>{
+    const q=P.ptr.get(e.pointerId);if(!q)return;P.ptr.delete(e.pointerId);
+    if(P.ptr.size===0&&P.g){
+      const g=P.g;P.g=null;
+      if(!g.moved&&!g.multi&&Date.now()-g.t<700&&e.type==='pointerup'&&P.W){
+        const w=document.getElementById('m9w');if(!w)return;
+        const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        if(x>=0&&x<=1&&y>=0&&y<=1)m9Tap(x,y);
+      }
+    }
+  };
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();const p=rel(e);m9Zoom(p.x,p.y,e.deltaY<0?1.2:1/1.2)},{passive:false});
+}
+function fit9(){
+  const b=document.body;b.classList.remove('q1','q2','q3','fit9');
+  if(!b.classList.contains('sp9'))return;
+  const r=document.querySelector('.r9'),bar=document.querySelector('#bar');if(!r||!bar)return;
+  document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
+  const last=document.getElementById('r9p');if(!last)return;
+  const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-6;
+  for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']]){
+    b.classList.remove('q1','q2','q3');t.forEach(x=>b.classList.add(x));
+    if(ok()){b.classList.add('fit9');break}
+  }
+  m9Lay();
+}
+
+function play(){return isT(S.cur.fmt)?playB():play9()}
 function adjFp(dl){
   const c=S.cur,h=c.holes[c.h];if(h.p===0)return;
   if(h.fp==null){h.fp=10}else{
@@ -3157,7 +3508,7 @@ function adjD(dl){
   const par=c.pars[c.h],dv=(c.lens&&c.lens[c.h])||0;
   if(h.d==null){h.d=(par==3&&dv)?dv:100}
   else h.d=Math.max(1,Math.min(600,h.d+dl*(h.d>=100?5:h.d>=30?2:1)));
-  save();const i=document.querySelector('.p8fd input');if(i)i.value=h.d;
+  save();const i=document.querySelector('.p8fd input,.fd9 input');if(i)i.value=h.d;
 }
 function setD(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].d=(isNaN(n)||n<1||n>600)?null:n;save()}
 function tog(k,v){const h=S.cur.holes[S.cur.h];if(k==='f'){delete h.fs;delete h.fz}if(k==='g')delete h.gs;h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
