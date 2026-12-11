@@ -1065,6 +1065,8 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 .r9 .lgo .k-cur{width:13px;height:13px;background:#fff;border:3px solid #0F1612;box-shadow:0 0 0 1px #888}
 
 /* Approach: greenkort med afstand til venstre */
+.r9 .sl .pm button:disabled{opacity:.35}
+.r9 .sv .fd9 input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .r9 .sv .fd9{background:transparent;height:100%;width:100%;padding:0;border-radius:0;gap:3px}
 .r9 .sv .fd9 input{font-size:26px;width:3.1ch;flex:none;text-align:right}
 .r9 .sv .fd9 span{margin-top:5px}
@@ -3379,12 +3381,16 @@ function card9(c){
   const h=c.holes[c.h],par=c.pars[c.h],s=st9(c,c.h),on=D.mn,sv=h.s;
   const tile=(k,l,ic)=>{const na=k==='t'&&s.tna;return `<button data-k="${k}" class="${on===k?'on':''}" ${na?'disabled':''} aria-expanded="${on===k}" onclick="mnTog('${k}')">${na?'':`<i class="dot ${s[k]?'dn':'rd'}"></i>`}${FI[ic]}${l}</button>`};
   const d=sv==null?null:sv-par,cl=d==null||d===0?'':d<=-2?'cir2':d==-1?'cir':d==1?'box':'box2';
-  const lenRow=(ttl,sub,fa,fs,val,ph,al)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b><span>${sub}</span></div><div class="pm"><button onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
+  const lenRow=(ttl,sub,fa,fs,val,ph,al,lk)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b><span>${sub}</span></div><div class="pm"><button ${lk?'disabled':''} onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button ${lk?'disabled':''} onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input ${lk?'disabled':''} type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
   if(on==='a'&&gv(c.course,c.h+1)!=null){
     const dv=c.lens&&c.lens[c.h],ph=(par==3&&dv&&h.d==null)?dv:'';
     return lenRow('Længde','til greenen','adjD','setD',h.d,ph,'Approach');
   }
-  if(on==='t'&&par>=4&&gv(c.course,c.h+1)!=null)return lenRow('Driving distance','længde på drivet','adjDd','setDd',h.dd,'','Driving distance');
+  if(on==='t'&&gv(c.course,c.h+1)!=null){
+    if(par>=4)return lenRow('Driving distance','længde på drivet','adjDd','setDd',h.dd,'','Driving distance');
+    const dv=c.lens&&c.lens[c.h];
+    return lenRow('Driving distance','par 3 · hullets længde','adjDd','setDd',dv||null,'','Driving distance',true);
+  }
   return `<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>Antal slag</b><span>på Hul ${c.h+1}</span></div><div class="pm"><button onclick="adjS(-1)" aria-label="Færre slag">−</button><button onclick="adjS(1)" aria-label="Flere slag">+</button></div></div><div class="sv${sv==null?' em':''}" aria-live="polite">${sv==null?'–':`<span class="sn ${cl}">${sv}</span>`}</div></div></div>`;
 }
 function m9Btns(c){
@@ -3629,7 +3635,7 @@ function adjD(dl){
 }
 function adjDd(dl){
   const c=S.cur,h=c.holes[c.h];
-  if(h.dd==null)h.dd=230;else h.dd=Math.max(1,Math.min(450,h.dd+dl*5));
+  if(h.dd==null)h.dd=240;else h.dd=Math.max(1,Math.min(450,h.dd+dl*5));
   save();const i=document.querySelector('.r9 .sv input');if(i)i.value=h.dd;
 }
 function setDd(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].dd=(isNaN(n)||n<1||n>450)?null:n;save()}
