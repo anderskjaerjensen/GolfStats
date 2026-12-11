@@ -400,6 +400,7 @@ h1{font-size:20px}
 #hc:empty{display:none}
 .chip{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:13px;font-weight:600;border:0}
 #bar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--card);border:1px solid var(--line);border-radius:26px;padding-bottom:0;box-shadow:0 14px 34px -10px rgba(0,0,0,.85)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){#bar{background:rgba(30,44,36,.66);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-color:rgba(255,255,255,.12);box-shadow:0 14px 34px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.10)}}
 #dock{max-width:520px;margin:0 auto;padding:14px 16px 4px;display:flex;gap:10px}
 #dock:empty{display:none}
 #nav{display:flex;gap:0;background:none;padding:6px 8px;border-radius:0}
