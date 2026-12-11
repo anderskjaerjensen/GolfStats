@@ -835,6 +835,8 @@ body.tipo #app{visibility:hidden}
 .pq-b u{display:block;height:100%;border-radius:3px;background:var(--green)}
 .pq-c{grid-column:2 / -1;font-size:12px;color:var(--mute)}.pq-r.nl .pq-c{grid-column:1 / -1}
 .pq-r.dim{opacity:.5}
+.pq-r.hr{grid-template-columns:34px minmax(0,1fr) auto}
+.pq-hn{grid-row:1 / span 3;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--mute)}
 .pq-r.pq-best .pq-p{color:var(--green)}.pq-r.pq-wk .pq-p{color:var(--gold)}.pq-r.pq-wk .pq-b u{background:var(--gold)}
 .pq-t{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:rgba(125,211,160,.16);color:var(--green)}.pq-r.pq-wk .pq-t{background:rgba(227,184,74,.16);color:var(--gold)}
 
@@ -3947,6 +3949,24 @@ const sfCls=k=>sfOpen(k)?' sf open':' sf';
 function sfTog(k,b){D.sf=D.sf||{};const o=D.sf[k]=!D.sf[k];b.closest('.card').classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Vis mindre':'Vis mere'}
 const sfFold=(k,body)=>{if(!body)return '';const o=sfOpen(k);return `<div class="sfb"><div class="sfi"><div class="sfc">${body}</div></div></div><button class="sft" aria-expanded="${o}" onclick="sfTog('${k}',this)"><span>${o?'Vis mindre':'Vis mere'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`};
 const pqRow=(ic,name,small,r,cls,tag,cap,noun)=>{const dim=r.n<10;return `<div class="pq-r${ic?'':' nl'}${dim?' dim':''} ${dim?'':cls||''}">${ic}<div class="pq-n">${name}${small?`<small>${small}</small>`:''}${!dim&&tag?`<span class="pq-t">${tag}</span>`:''}</div><div class="pq-p">${dim?'\u2013':r.one+'%'}</div><div class="pq-b">${dim?'':`<u style="width:${r.one}%"></u>`}</div><div class="pq-c">${dim?`${r.n} ${r.n==1?noun[0]:noun[1]} \u00b7 for f\u00e5 til at sige noget`:cap}</div></div>`};
+function hsSet(v){D.hsSort=v;render()}
+function hsCard(R){
+  const cn=[...new Set(R.map(r=>r.course||''))];
+  if(cn.length>1)return `<div class="card"><h2>Hulstatistik</h2><p class="hint" style="margin:0">Vælg en bane ovenfor for at se hulstatistik.</p></div>`;
+  const N=Math.max(...R.map(r=>r.pars.length)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const fv=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',','),cm=v=>v.toFixed(1).replace('.',',');
+  const H=[];for(let i=0;i<N;i++)H.push({n:i+1,par:0,idx:0,a:[]});
+  R.forEach(r=>r.holes.forEach((h,i)=>{const o=H[i];if(!o||h.s==null)return;o.par=r.pars[i];o.idx=r.idx?r.idx[i]:0;o.a.push({vp:h.s-r.pars[i],f:h.f,g:h.g,p:h.p})}));
+  H.forEach(o=>{o.nr=o.a.length;if(!o.nr)return;const fa=o.a.filter(z=>z.f!=null),ga=o.a.filter(z=>z.g!=null),pa=o.a.filter(z=>z.p!=null);o.vp=mean(o.a.map(z=>z.vp));o.fw=o.par>3&&fa.length?Math.round(fa.filter(z=>z.f===true||z.f==='F').length/fa.length*100):null;o.gir=ga.length?Math.round(ga.filter(z=>z.g).length/ga.length*100):null;o.pt=pa.length?mean(pa.map(z=>z.p)):null});
+  const ok=H.filter(o=>o.nr>=3),srt=ok.slice().sort((a,b)=>b.vp-a.vp),hard=ok.length>=2?srt[0]:null,easy=ok.length>=2?srt[srt.length-1]:null;
+  const flat=a=>a.reduce((x,o)=>x.concat(o.a.map(z=>z.vp)),[]),f9=N>=18?flat(H.slice(0,9)):[],b9=N>=18?flat(H.slice(9,18)):[];
+  const so=D.hsSort==='no'?'no':'hard';
+  const list=so==='no'?H.filter(o=>o.nr):H.filter(o=>o.nr).sort((a,b)=>((a.nr>=3?0:1)-(b.nr>=3?0:1))||(b.vp-a.vp));
+  const col=v=>v<=0?'var(--green)':v<.5?'var(--ink)':v<.9?'var(--gold)':'var(--red)';
+  const row=o=>{const dim=o.nr<3,w=dim?0:Math.max(4,Math.min(100,(o.vp+.3)/1.5*100));return `<div class="pq-r hr${dim?' dim':''}"><div class="pq-hn">${o.n}</div><div class="pq-n">Par ${o.par}${o.idx?`<small>index ${o.idx}</small>`:''}</div><div class="pq-p"${dim?'':` style="color:${col(o.vp)}"`}>${dim?'–':fv(o.vp)}</div><div class="pq-b">${dim?'':`<u style="width:${w}%;background:${col(o.vp)}"></u>`}</div><div class="pq-c">${dim?`${o.nr} ${o.nr==1?'runde':'runder'} · for få til at sige noget`:[o.fw!=null?'fairway '+o.fw+' %':'',o.gir!=null?'green '+o.gir+' %':'',o.pt!=null?cm(o.pt)+' putts':''].filter(Boolean).join(' · ')}</div></div>`};
+  const body=`<div class="seg" role="group" aria-label="Rækkefølge" style="margin-bottom:6px"><button aria-pressed="${so==='hard'}" onclick="hsSet('hard')">Sværeste først</button><button aria-pressed="${so==='no'}" onclick="hsSet('no')">Hul 1–${N}</button></div>${list.map(row).join('')}<p class="hint" style="margin:8px 0 0">Snit mod par pr. hul over ${R.length} ${R.length==1?'runde':'runder'} på ${esc(R[0].course||'banen')}. Huller med under 3 runder dæmpes.</p>`;
+  return `<div class="card${sfCls('hs')}"><h2>Hulstatistik</h2><div class="sct" role="list">${sfTile(hard?'Hul '+hard.n:'–',hard?`sværeste (${fv(hard.vp)})`:'sværeste')}${sfTile(easy?'Hul '+easy.n:'–',easy?`bedste (${fv(easy.vp)})`:'bedste')}${sfTile(f9.length?fv(mean(f9)):'–','første 9 mod par')}${sfTile(b9.length?fv(mean(b9)):'–','sidste 9 mod par')}</div>${sfFold('hs',body)}</div>`;
+}
 const sfTile=(b,sp,c)=>`<div role="listitem" style="border-top-color:${c||'var(--green)'}"><b>${b}</b><span>${sp}</span></div>`;
 const BD=[[0,50,'Under 50 m'],[50,70,'50-70 m'],[70,90,'70-90 m'],[90,110,'90-110 m'],[110,130,'110-130 m'],[130,150,'130-150 m'],[150,180,'150-180 m'],[180,220,'180-220 m'],[220,9999,'Over 220 m']];
 function distCards(R,part){
@@ -4053,6 +4073,7 @@ function stats(){
   <div class="card${sfCls('sc')}"><h2>Scoring</h2>
    <div class="sct" role="list">${[['b','Birdie+','var(--blue)'],['p','Par','var(--green)'],['g','Bogey','#C9A23A'],['d','Dobbelt+','var(--red)']].map(([k,l,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${pc(k)}%</b><span>${l}</span></div>`).join('')}</div>
    ${sfFold('sc',pa?`<table><thead><tr><th></th><th>Snit slag</th><th>Mod par</th></tr></thead><tbody>${pa}</tbody></table>`:'')}</div>
+  ${hsCard(R)}
   ${fw.length?`<div class="card${sfCls('dr')}"><h2>Driving</h2><div class="sct fw3" role="list"><div role="listitem" style="border-top-color:var(--blue)"><b>${fp(fL)}%</b><span>Venstre (${fL})</span></div><div role="listitem" style="border-top-color:var(--green)"><b>${fp(fF)}%</b><span>Fairway (${fF})</span></div><div role="listitem" style="border-top-color:#C9A23A"><b>${fp(fR)}%</b><span>Højre (${fR})</span></div></div>${sfFold('dr',distCards(R,'f'))}</div>`:''}
   ${distCards(R,'a')}
   ${gr.length?`<div class="card${sfCls('sr')}"><h2>Scrambling</h2><div class="sct" role="list">${sfTile(gm.length?Math.round(ud.length/gm.length*100)+'%':'–',`up &amp; down (${ud.length}/${gm.length})`)}${sfTile(gm.length,'greens misset')}${sfTile(av(gm),'mod par efter miss')}${sfTile(sandP,'sand save'+(sandN?` (${sandN})`:''))}</div>${sfFold('sr',scrHtml)}</div>`:''}
