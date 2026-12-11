@@ -3800,6 +3800,35 @@ function tipSvg(url,IW,IH,box,pts){
   const dots=P.map(q=>`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(5.5*k)}" fill="${TIPK[q.k]||'#000'}" stroke="${q.k==='pa'?'#E6E6E6':'#fff'}" stroke-width="${f(1.6*k)}"/>`).join('');
   return `<svg viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" aria-hidden="true"><image href="${url}" x="0" y="0" width="${IW}" height="${IH}"/>${ell}${dots}</svg>`;
 }
+/* Zoom og flyt på kortene i Caddie: to fingre, træk, hjul og dobbelttryk nulstiller */
+function tipZoom(el){
+  const svg=el&&el.querySelector('svg'),im=svg&&svg.querySelector('image');if(!im)return;
+  const IW=+im.getAttribute('width'),IH=+im.getAttribute('height'),o=svg.getAttribute('viewBox').split(' ').map(Number);
+  const cs=[...svg.querySelectorAll('circle')].map(c=>({c,r:+c.getAttribute('r'),w:+c.getAttribute('stroke-width'),d:c.getAttribute('stroke-dasharray')}));
+  let v=o.slice();const P=new Map();let pd=0;
+  const set=()=>{
+    const A=o[3]/o[2];let w=Math.min(Math.max(v[2],o[2]/5),Math.min(IW,IH/A,o[2]*3));
+    const h=w*A,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2;
+    v=[Math.min(Math.max(cx-w/2,0),IW-w),Math.min(Math.max(cy-h/2,0),IH-h),w,h];
+    svg.setAttribute('viewBox',v.map(n=>Math.round(n*10)/10).join(' '));
+    const f=w/o[2];
+    cs.forEach(q=>{q.c.setAttribute('r',q.r*f);q.c.setAttribute('stroke-width',q.w*f);if(q.d)q.c.setAttribute('stroke-dasharray',q.d.split(' ').map(n=>+n*f).join(' '))});
+  };
+  const zoomAt=(fx,fy,k)=>{const px=v[0]+fx*v[2],py=v[1]+fy*v[3];const w=v[2]*k,h=v[3]*k;v=[px-fx*w,py-fy*h,w,h];set()};
+  const fr=(x,y)=>{const r=el.getBoundingClientRect();return [(x-r.left)/r.width,(y-r.top)/r.height]};
+  el.style.touchAction='none';el.style.cursor='grab';
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=P.size==2?Math.hypot(...[...P.values()].reduce((a,b)=>[a[0]-b[0],a[1]-b[1]]))||0:0});
+  el.addEventListener('pointermove',e=>{
+    const q=P.get(e.pointerId);if(!q)return;const r=el.getBoundingClientRect();
+    if(P.size===1){v[0]-=(e.clientX-q[0])*v[2]/r.width;v[1]-=(e.clientY-q[1])*v[3]/r.height;P.set(e.pointerId,[e.clientX,e.clientY]);set()}
+    else if(P.size===2){
+      P.set(e.pointerId,[e.clientX,e.clientY]);const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+      if(pd>0&&d>0){const m=fr((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);zoomAt(m[0],m[1],pd/d)}pd=d}
+  });
+  const up=e=>{P.delete(e.pointerId);pd=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();const m=fr(e.clientX,e.clientY);zoomAt(m[0],m[1],e.deltaY>0?1.15:1/1.15)},{passive:false});
+  el.addEventListener('dblclick',()=>{v=o.slice();set()});
+}
 function tipFill(tok,c,v){
   const i=c.h,par=c.pars[i];
   gUrl(gk(c.course),v,i+1).then(url=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([url,im.naturalWidth,im.naturalHeight]);im.onerror=no;im.src=url})).then(([url,IW,IH])=>{
@@ -3811,6 +3840,7 @@ function tipFill(tok,c,v){
     if(e1){const bar=document.getElementById('bar'),bt=bar?bar.getBoundingClientRect().top:innerHeight,r=e1.getBoundingClientRect(),hh=Math.max(230,Math.min(340,bt-r.top-262));TIPA=r.width/hh}
     if(e1){e1.style.aspectRatio='';e1.innerHTML=tipSvg(url,IW,IH,tipCrop(tp,IW,IH,mid,.5),tp)}
     if(e2){e2.style.aspectRatio='';e2.innerHTML=tipSvg(url,IW,IH,tipCrop(ap,IW,IH,gr,.36),ap)}
+    tipZoom(e1);tipZoom(e2);
   }).catch(()=>{const w=document.getElementById('tpw');if(w)w.remove()});
 }
 function openTip(){
