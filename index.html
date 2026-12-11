@@ -1415,7 +1415,7 @@ const sideTxt=(l,r)=>{const m=l+r;if(!m)return 'ingen miss';const pl=Math.round(
 function trainV(){
   if(S.show==='indspil')return indV();if(S.show==='putting')return putV();if(S.show==='lm')return lmV();
   const sel=DR.find(d=>d[0]===D.dr),w=wkInfo(),any=S.tr.length>0,fa=fAll();
-  return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Driving range</h2><p class="hint" style="margin:0">10 bolde pr. øvelse.${any?'':' Dit tal vises, når du har trænet.'}</p></span>
+  return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Driving range</h2><p class="hint" style="margin:0">10 bolde pr. øvelse.</p></span></div>
   <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
   ${DR.map((d,i)=>{const live=LIVE.includes(d[0]);return `<button class="dr${D.dr===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.dr='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[3]}</small></span></button>`}).join('')}
   ${sel&&!LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
