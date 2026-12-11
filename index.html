@@ -4366,7 +4366,7 @@ function bk(){
   ${DLC?`<button class="btn" onclick="exp('json')">Hent alle data (JSON)</button><button class="btn alt" onclick="exp('csv')">Hent hul for hul (CSV til regneark)</button>`:''}
   <label class="btn alt filebtn">Gendan fra fil<input type="file" accept=".json,application/json" onchange="impFile(this)"></label>
   ${S.msg?`<p class="hint" style="margin:10px 0 0" role="status">${esc(S.msg)}</p>`:''}
-  <details style="margin-top:14px"><summary>Kopiér som tekst</summary><p class="hint" style="margin-top:10px">Kopiér teksten og gem den fx i en note.</p><textarea readonly onfocus="this.select()" oncopy="markBk()" aria-label="Sikkerhedskopi">${esc(JSON.stringify({rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,gl:GL}))}</textarea><p class="hint" style="margin-top:12px">Indsæt en kopi her for at gendanne. Runder, du allerede har, bliver ikke overskrevet.</p><textarea id="imp" aria-label="Indsæt sikkerhedskopi"></textarea><button class="btn alt" onclick="imp()">Gendan fra tekst</button></details></div>`;
+</div>`;
 }
 let LASTT=0;
 const impMsg=n=>n+(n==1?' runde':' runder')+(LASTT?' og '+LASTT+(LASTT==1?' træningssession':' træningssessioner'):'')+' lagt til';
