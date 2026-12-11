@@ -1071,14 +1071,15 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 .r9 .pn.ap .mhd span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .r9 .pn.ap .xb{width:32px;height:32px}
 .r9 .pn.ap .arow{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px}
-.r9 .pn.ap .al{display:flex;flex-direction:column;gap:8px;min-width:0}
-.r9 .pn.ap .al p{white-space:normal;font-size:12.5px;color:var(--mute);line-height:1.3;margin:2px 0 auto}
-.r9 .pn.ap .wb{height:40px;width:100%;border-radius:14px;border:0;background:var(--s2);color:#9aa6a0;font-size:26px;font-weight:600;padding:0;line-height:1}
-.r9 .pn.ap .dv{height:54px;border-radius:14px;padding:0 10px;gap:4px}
+.r9 .pn.ap .al{display:flex;flex-direction:column;gap:6px;min-width:0}
+.r9 .pn.ap .al p{white-space:normal;font-size:12px;color:var(--mute);line-height:1.25;margin:0 0 auto}
+.r9 .pn.ap .wb{height:34px;width:100%;border-radius:14px;border:0;background:var(--s2);color:#9aa6a0;font-size:26px;font-weight:600;padding:0;line-height:1}
+.r9 .pn.ap .dv{height:46px;border-radius:14px;padding:0 10px;gap:4px}
 .r9 .pn.ap .dv{justify-content:center}
-.r9 .pn.ap .dv input{font-size:30px;letter-spacing:-.5px;width:3.3ch;flex:none}
+.r9 .pn.ap .dv input{font-size:28px;letter-spacing:-.5px;width:3.3ch;flex:none}
 .r9 .pn.ap .dv span{font-size:14px;font-weight:700;margin-top:6px}
 .r9 .pn.ap .mpz{position:relative;width:100%;height:auto;min-height:0}
+.r9 .pn.ap .arow{min-height:var(--mh)}
 .r9 .lgo{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;padding:5px 8px;background:rgba(10,18,14,.72);font-size:11px;color:#fff;white-space:nowrap;pointer-events:none}
 .r9 .pn.ap .lgo{font-size:10.5px}
 body.sp9.q3 .r9 .pn.ap .al p{display:none}
@@ -3594,18 +3595,22 @@ function fit9(){
   const r=document.querySelector('.r9'),bar=document.querySelector('#bar');if(!r||!bar)return;
   document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
   const last=document.getElementById('r9p');if(!last)return;
-  const gap=document.querySelector('.pn.ap,.pn.pt')?16:6;
+  const gap=document.querySelector('.pn.pt')?16:6;
   const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-gap;
-  const big=!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc');
+  const big=!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc,.pn.ap');
   for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']].slice(big?1:0)){
     b.classList.remove('q1','q2','q3');t.forEach(x=>b.classList.add(x));
     if(ok()){b.classList.add('fit9');break}
   }
   r.style.removeProperty('--mh');
   const mp=document.getElementById('m9s');
-  if(mp&&mp.closest('.pn.mc')){
+  if(mp&&mp.closest('.pn.mc,.pn.ap')){
     const free=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;
-    if(free>4)r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+Math.floor(free))+'px');
+    if(free>4||(mp.closest('.pn.ap')&&free>0.4)){
+      r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+Math.floor(free))+'px');
+      const rest=Math.round(bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom);
+      if(rest>0&&rest<=3)r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+rest)+'px');
+    }
   }
   m9Lay();
 }
