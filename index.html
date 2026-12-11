@@ -2556,9 +2556,10 @@ function tipSync(){
   if(!ok){if(el)el.remove();closeTip();D.tipOn=null;return}
   const key=c.id+':'+c.h;
   if(D.tipOn&&D.tipOn!==key){if(el)el.remove();D.tipOn=null;closeTip()}
-  if(!D.tipSeen)D.tipSeen={};
+  if(!D.tipSeen){D.tipSeen={};try{(JSON.parse(localStorage.getItem('golfstats-tipseen')||'[]')).forEach(k=>D.tipSeen[k]=1)}catch(e){}}
   if(D.tipSeen[key])return;
   D.tipSeen[key]=1;
+  try{localStorage.setItem('golfstats-tipseen',JSON.stringify(Object.keys(D.tipSeen).slice(-60)))}catch(e){}
   const t=holeTips(c,c.h);if(t.snit==null)return;
   const l2=t.best?`Bedste approach: <b>${esc(t.best.l)} m</b> (green ${t.best.g}%)`:t.pAvg!=null?`Putts <b>${tk1(t.pAvg)}</b> i snit · 3-putt ${t.p3}%`:'';
   const l1=[t.fw!=null?`<b>Fairway ${t.fw}%</b>`:'',t.gr!=null?`<b>Green ${t.gr}%</b>`:'',`Snit <b class="${cl(Math.round(t.snit*10))}">${tsg(t.snit)}</b>`].filter(Boolean).join(' · ');
