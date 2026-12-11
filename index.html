@@ -1101,9 +1101,9 @@ body.sp9.q3 .r9 .pn.ap .arow{gap:8px}
 .r9 .pn.pt .c .v{text-align:center;font-size:24px;font-weight:800;line-height:1.05}
 .r9 .pn.pt .c .v.gh{color:var(--mute);opacity:.6}
 .r9 .pn.pt .c .v small{display:block;font-size:11px;font-weight:700;color:var(--mute);margin-top:2px}
-.r9 .pn.pt .dir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.r9 .pn.pt .dir{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .r9 .pn.pt .dir.off{opacity:.4}
-.r9 .pn.pt .dir button{height:54px;border-radius:14px;border:0;background:var(--s2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;padding:0;white-space:nowrap}
+.r9 .pn.pt .dir button{height:54px;border-radius:14px;border:0;background:var(--s2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;padding:0;white-space:nowrap}
 .r9 .pn.pt .dir button svg{color:var(--green)}
 .r9 .pn.pt .dir button[aria-pressed=true]{background:var(--green);color:#0b1d12}
 .r9 .pn.pt .dir button[aria-pressed=true] svg{color:#0b1d12}
@@ -3432,7 +3432,8 @@ const PTD={
  D:PTI('<circle cx="4.5" cy="5" r="2" fill="currentColor" stroke="none"/><path d="M5 10c5 0 9 3 14 9"/><path d="M13.5 19H19v-5.5"/>'),
  U:PTI('<circle cx="4.5" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M5 14c5 0 9-3 14-9"/><path d="M13.5 5H19v5.5"/>'),
  RL:PTI('<circle cx="19" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M19 15c0-6-5-9-14-9"/><path d="M9 2.5L5 6l4 3.5"/>'),
- LR:PTI('<circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M5 15c0-6 5-9 14-9"/><path d="M15 2.5L19 6l-4 3.5"/>')
+ LR:PTI('<circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M5 15c0-6 5-9 14-9"/><path d="M15 2.5L19 6l-4 3.5"/>'),
+ S:PTI('<circle cx="12" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M12 14.5V5"/><path d="M8 8.5L12 4.5l4 4"/>')
 };
 function putDir(k,v){const c=S.cur,h=c.holes[c.h];if(h.p===0)return;if(h[k]===v)delete h[k];else h[k]=v;save();render()}
 function pPut9(c){
@@ -3441,7 +3442,7 @@ function pPut9(c){
   return `<div class="pn pt"><div class="mhd"><div><b>Putting</b><span>Putts, længde og retning</span></div><button class="xb" onclick="mnTog('p')" aria-label="Luk">×</button></div>
   <div class="row"><div class="t"><b>Antal putts</b><span>på Hul ${c.h+1}</span></div><div class="c"><button onclick="adjP(-1)" aria-label="Færre putts">−</button><div class="v${h.p==null?' gh':''}">${h.p==null?'–':h.p}</div><button onclick="adjP(1)" aria-label="Flere putts">+</button></div></div>
   <div class="row${off?' off':''}"><div class="t"><b>1. putt</b><span>Længde</span></div><div class="c"><button onclick="adjFp(-1)" aria-label="Første putt kortere">−</button><div class="v${h.fp==null?' gh':''}">${h.fp==null?'–':`${h.fp} ft<small>${m1(h.fp*0.3048)} m</small>`}</div><button onclick="adjFp(1)" aria-label="Første putt længere">+</button></div></div>
-  <div class="dir${off?' off':''}">${db('pv','D','Downhill')}${db('pv','U','Uphill')}${db('pb','RL','Right to left')}${db('pb','LR','Left to right')}</div></div>`;
+  <div class="dir${off?' off':''}">${db('pv','D','Downhill')}${db('pv','U','Uphill')}${db('pb','RL','R to L')}${db('pb','S','Straight')}${db('pb','LR','L to R')}</div></div>`;
 }
 function runde9(c){
   const n=c.pars.length,last=c.h>=n-1;
