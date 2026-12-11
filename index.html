@@ -664,6 +664,15 @@ body.ph8.p4{--rh:38px;--rg:5px;--bt:38px;--vf:23px;--rs:96px;--xf:34px}
 .p8st .p8v{width:100%;height:var(--bt);border-radius:0}
 .p8v.gh{color:var(--mute);opacity:.5}
 .p8v small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
+.p8fx.p8fp{grid-template-columns:1.15fr 1.35fr var(--bt);align-items:end}
+.p8sg button{display:flex;align-items:center;justify-content:center}.p8sg button svg{width:22px;height:22px}
+.p8pin{width:var(--bt);height:var(--bt);border-radius:50%;border:1.5px dashed #3a5545;background:transparent;color:var(--green);display:flex;align-items:center;justify-content:center;padding:0}
+.p8pin svg{width:24px;height:24px}.p8pin.on{background:var(--green);color:var(--ong);border:0}
+.p8st.p8sp{grid-template-columns:var(--bt) minmax(0,1fr) var(--bt) var(--bt);gap:8px}
+.p8st button.p8pin{width:var(--bt);height:var(--bt)}
+.chip.cdc{color:var(--green);background:transparent;border:1.5px solid var(--green)}
+#hc{display:flex;gap:8px;align-items:center}
+@media (max-width:340px){#hc{gap:5px}#hc .chip{height:28px;padding:0 8px;font-size:12px}.chip.cdc{border-width:1.2px}}
 .p8fx{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;min-width:0}
 .p8fg{min-width:0}
 .p8fg small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--mute);margin:0 0 3px;text-align:center;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2512,11 +2521,6 @@ async function guideRun(){
     g.busy=false;g.err='Importen mislykkedes'+(e&&e.message?' ('+e.message+')':'')+'. '+(oldV?'Din tidligere baneguide bruges stadig.':'Prøv igen.');render();
   }
 }
-function mkRow(c,h,par){
-  const v=gv(c.course,c.h+1);if(v==null)return'';
-  const has=h.tp&&h.tp.v===v;
-  return `<div class="p8r p8mk"><span class="p8l"></span><button class="mkb${has?' on':''}" onclick="openMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>${has?(h.fs&&h.fz?'Foreslået: '+esc(h.fz):'Placering gemt · ret'):'Markér på kort'}</button></div>`;
-}
 const sCls=d=>d<=-1?'bi':d===0?'pa':d===1?'bo':'db';
 function pastTee(c,i,v){
   const out=[];
@@ -2550,33 +2554,60 @@ function zAt(z,x,y){
   if(k===1)return{f:'F',label:'Fairway'};
   return{f:sd,label:(sd==='L'?'Venstre ':'Højre ')+['rough','','bunker','vand'][k]};
 }
+function mapGreenZoom(){
+  const P=D.mp;if(!P||!P.w)return;
+  const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl,G=cl&&cl.length?cl[cl.length-1]:[.5,.15],sc=3.3;
+  const gx=G[0]*P.w,gy=G[1]*P.h;P.s=sc;P.tx=P.cw/2-P.l-gx*sc;P.ty=P.ch/2-P.t-gy*sc;mapApply();
+}
+async function gzLoad(ck,hole){
+  const b=GBUN[ck];if(!b||!b.z||!b.z[hole])return null;
+  D.gz=D.gz||{};const k=ck+'|'+hole;if(k in D.gz)return D.gz[k];
+  try{
+    const im=new Image();im.src=b.dir+(hole<10?'0':'')+hole+'g.png';await im.decode();
+    const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
+    const d=cx.getImageData(0,0,cv.width,cv.height).data;let sx=0,sy=0,n=0,x0=1e9,x1=-1,y0=1e9,y1=-1;
+    for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4]>127){sx+=x;sy+=y;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    return D.gz[k]=n>40?{w:cv.width,h:cv.height,d,gc:[sx/n,sy/n],hw:Math.max(6,(x1-x0)/2),hh:Math.max(6,(y1-y0)/2)}:null;
+  }catch(e){return D.gz[k]=null}
+}
+/* Foreslag til Green ud fra approach-landing: på green = Ja, ellers kort, lang, venstre eller højre */
+function gAt(z,x,y){
+  const px=Math.min(z.w-1,Math.max(0,Math.floor(x*z.w))),py=Math.min(z.h-1,Math.max(0,Math.floor(y*z.h)));
+  if(z.d[(py*z.w+px)*4]>127)return{g:true,label:'Green ramt'};
+  /* Kortene har tee nederst og green øverst: op = lang, ned = kort, til siden = venstre eller højre */
+  const dx=(x*z.w-z.gc[0])/z.hw,dy=(y*z.h-z.gc[1])/z.hh;
+  const m=Math.abs(dy)>=Math.abs(dx)?(dy<0?'L':'K'):(dx<0?'V':'H');
+  return{g:false,m,label:'Green misset '+({L:'lang',K:'kort',V:'til venstre',H:'til højre'})[m]};
+}
 async function mapSug(){
   const P=D.mp;if(!P||P.x==null)return;
-  const z=await zLoad(P.ck,P.i+1);if(!z||D.mp!==P)return;
-  const x=P.x,y=P.y;P.sg=zAt(z,x,y);
+  const z=P.kind==='g'?await gzLoad(P.ck,P.i+1):await zLoad(P.ck,P.i+1);if(!z||D.mp!==P)return;
+  const x=P.x,y=P.y;P.sg=P.kind==='g'?gAt(z,x,y):zAt(z,x,y);
   const m=$('#mvp');if(m&&P.x===x&&P.y===y)m.textContent=P.sg.label+' · tryk igen for at flytte';
 }
-function openMap(){
+function openMap(kind){
+  kind=kind==='g'?'g':'t';
   const c=S.cur;if(!c||isT(c.fmt)||document.getElementById('mapv'))return;
   const mv=gv(c.course,c.h+1);if(mv==null)return;
   const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h];
-  const P=D.mp={i:c.h,v:mv,ck:gk(c.course),x:null,y:null,past:true,s:1,tx:0,ty:0,ptr:new Map(),g:null,pastN:pastTee(c,c.h,mv)};
-  if(h.tp&&h.tp.v===mv){P.x=h.tp.x;P.y=h.tp.y;P.saved=true}
+  const P=D.mp={kind,i:c.h,v:mv,ck:gk(c.course),x:null,y:null,past:true,s:1,tx:0,ty:0,ptr:new Map(),g:null,pastN:kind==='g'?pastApp(c,c.h,mv):pastTee(c,c.h,mv)};
+  const sv=kind==='g'?h.ap:h.tp;if(sv&&sv.v===mv){P.x=sv.x;P.y=sv.y;P.saved=true}
   const d=document.createElement('div');d.id='mapv';d.className='mv9';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Hulkort, hul '+(c.h+1));
-  d.innerHTML=`<div class="mvh"><div class="mvt"><b>Hul ${c.h+1}</b> · Par ${par}${dv?' · '+dv+' m':''}</div><button class="mvx" onclick="closeMap()" aria-label="Luk">×</button></div>
+  d.innerHTML=`<div class="mvh"><div class="mvt"><b>Hul ${c.h+1}</b> · ${kind==='g'?'Approach':`Par ${par}${dv?' · '+dv+' m':''}`}</div><button class="mvx" onclick="closeMap()" aria-label="Luk">×</button></div>
   <div class="mvm"><div class="mvs" id="mvs"><div class="mvw" id="mvw"><img id="mvi" alt="Hulkort" draggable="false"><div id="mvd"></div></div></div>
    <div class="mvz"><button onclick="mapZ(1.5)" aria-label="Zoom ind">+</button><button onclick="mapZ(1/1.5)" aria-label="Zoom ud">−</button></div></div>
-  <div class="mvf"><div class="mvr"><p class="mvp" id="mvp" style="margin:0">Tryk dér, hvor bolden ligger</p>${P.pastN.length?`<button class="mvc" id="mvc" aria-pressed="true" onclick="mapPast()">Tidligere teeslag (${P.pastN.length})</button>`:''}</div>
+  <div class="mvf"><div class="mvr"><p class="mvp" id="mvp" style="margin:0">${kind==='g'?'Tryk dér, hvor bolden landede':'Tryk dér, hvor bolden ligger'}</p>${P.pastN.length?`<button class="mvc" id="mvc" aria-pressed="true" onclick="mapPast()">${kind==='g'?'Tidligere approach':'Tidligere teeslag'} (${P.pastN.length})</button>`:''}</div>
    <div class="mvl" aria-label="Farveforklaring"><span><i class="k-cur"></i>Nu</span><span><i class="k-bi"></i>Birdie eller bedre</span><span><i class="k-pa"></i>Par</span><span><i class="k-bo"></i>Bogey</span><span><i class="k-db"></i>Dobbelt bogey eller værre</span></div>
    <div class="mvb"><button class="btn" id="mvg" onclick="mapSave()" ${P.x==null?'disabled':''}>Gem placering</button><button class="btn alt" onclick="closeMap()">Annuller</button></div>
    ${P.saved?`<div style="text-align:center"><button class="mvrm" onclick="mapClear()">Fjern placering</button></div>`:''}</div>`;
   document.body.appendChild(d);document.body.classList.add('mvo');
   const im=$('#mvi');
-  im.onload=()=>{mapLay();mapDots()};
+  im.onload=()=>{mapLay();if(P.kind==='g')mapGreenZoom();mapDots()};
   im.onerror=()=>{$('#mvp').textContent='Hulkortet kunne ikke hentes. Importér baneguiden igen under Profil.'};
   gUrl(P.ck,P.v,c.h+1).then(u=>{if(D.mp===P)im.src=u}).catch(()=>im.onerror());
   mapBind();
-  P.rs=()=>{mapLay();mapDots()};addEventListener('resize',P.rs);
+  P.rs=()=>{mapLay();if(P.kind==='g')mapGreenZoom();mapDots()};addEventListener('resize',P.rs);
 }
 function closeMap(){const e=document.getElementById('mapv');if(D.mp&&D.mp.rs)removeEventListener('resize',D.mp.rs);if(e)e.remove();document.body.classList.remove('mvo');D.mp=null}
 function mapLay(){
@@ -2649,11 +2680,17 @@ function mapBind(){
 function mapSave(){
   const P=D.mp,c=S.cur;if(!P||!c||P.x==null)return;
   const h=c.holes[P.i];if(!h)return;
-  h.tp={x:Math.round(P.x*10000)/10000,y:Math.round(P.y*10000)/10000,v:P.v,at:Date.now()};
-  if(P.sg&&c.pars[P.i]>3&&(h.f==null||h.fs)){h.f=P.sg.f;h.fs=1;h.fz=P.sg.label}
+  const pt={x:Math.round(P.x*10000)/10000,y:Math.round(P.y*10000)/10000,v:P.v,at:Date.now()};
+  if(P.kind==='g'){
+    h.ap=pt;
+    if(P.sg&&(h.g==null||h.gs)){h.g=P.sg.g;if(P.sg.g)delete h.gm;else h.gm=P.sg.m;h.gs=1}
+  }else{
+    h.tp=pt;
+    if(P.sg&&c.pars[P.i]>3&&(h.f==null||h.fs)){h.f=P.sg.f;h.fs=1;h.fz=P.sg.label}
+  }
   save();closeMap();render();
 }
-function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];if(h){delete h.tp;if(h.fs){h.f=null;delete h.fs;delete h.fz}}save();closeMap();render()}
+function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];if(h){if(P.kind==='g'){delete h.ap;if(h.gs){h.g=null;delete h.gm;delete h.gs}}else{delete h.tp;if(h.fs){h.f=null;delete h.fs;delete h.fz}}}save();closeMap();render()}
 function drillV(){if(S.show==='len')return lnV();if(S.show==='avst')return avV();if(S.show==='kald')return ksV();if(S.show==='rr')return rrV();if(S.show==='gim')return gmV();if(S.show==='typ')return tyV();if(S.show==='lad')return ldV();if(S.show==='hp')return hpV();if(S.show==='ps')return pgV();if(S.show==='lp')return lqV();if(S.show==='pr')return nhV();if(S.show==='game')return rpV();if(S.show==='five')return fvV();const f=D.fs;if(!f)return fsSetup();if(f.sid)return fsResult();return fsPlay()}
 function fsStart(){D.fs={res:''};D.fq=false;fsKeep();render();window.scrollTo(0,0)}
 function fsTap(c){
@@ -2774,7 +2811,7 @@ function render(){
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur);
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt));
-  $('#hc').innerHTML=S.view=='play'&&S.cur?`<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
+  $('#hc').innerHTML=S.view=='play'&&S.cur?`${TIPS&&!isT(S.cur.fmt)?'<button class="chip cdc" onclick="openTip()" aria-label="Caddie: tips til hullet">Caddie</button>':''}<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
@@ -2962,6 +2999,8 @@ function start(){if(D.fmt!=='slag'&&!isT(D.fmt))return;const b=builtOf(D.course)
 function drop(){if(S.cur)S.del.push(String(S.cur.id));S.cur=null;save();go('home')}
 
 /* Spil */
+const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICL=IC('<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>'),ICR=IC('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),ICU=IC('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>'),ICD=IC('<path d="M12 5v14"/><path d="m18 13-6 6-6-6"/>'),ICP=IC('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>');
 function play(){
   if(isT(S.cur.fmt))return playB();
   const c=S.cur,h=c.holes[c.h],par=c.pars[c.h],n=c.pars.length,last=c.h>=n-1;
@@ -2972,16 +3011,15 @@ function play(){
   const fpv=h.fp==null?'–<small>ft</small>':`${h.fp}<small>ft · ${(Math.round(h.fp*0.3048*10)/10).toString().replace('.',',')} m</small>`;
   const ph=(par==3&&dv&&h.d==null)?dv:'';
   return `<div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div>
-  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${par}${dv?` · ${dv} m`:''}${TIPS?'<button class="tpi" onclick="openTip()" aria-label="Tips til hullet">i</button>':''}</div>${c.sph?stbl8(c,h):''}</div>
+  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${par}${dv?` · ${dv} m`:''}</div>${c.sph?stbl8(c,h):''}</div>
    <div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocard()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxt()" aria-label="Næste hul">›</button>`}</div></div>
   ${stp8('s','Slag','',mark(h.s==null?par:h.s,par),h.s==null,'Slag')}
   ${stp8('p','Putts','',h.p==null?2:h.p,h.p==null,'Putts')}
   ${stp8('fp','1. putt','',fpv,h.fp==null,'Første putt',h.p===0)}
   <div class="p8gap"></div>
-  <div class="p8r"><span class="p8l">Teeslag</span>${(()=>{const dis=par<4,on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v),b=(v,l)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`}>${l}</button>`;return `<div class="p8fx"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre')}${b('R','Højre')}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div></div>`})()}</div>
-  ${mkRow(c,h,par)}
-  <div class="p8r"><span class="p8l">Approach</span><div class="p8st"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button></div></div>
-  <div class="p8r p8end"><span class="p8l">Green</span><div class="p8fx p8gx"><div class="p8fg"><small>Ramt</small><div class="p8sg"><button aria-pressed="${h.g===true}" onclick="tog('g',true)">Ja</button></div></div><div class="p8fg"><small>Missede green</small><div class="p8sg p8s4">${[['K','Kort'],['L','Lang'],['V','<span class="lf">Venstre</span><span class="ls">Ven.</span>'],['H','Højre']].map(([v,l])=>`<button aria-pressed="${h.g===false&&h.gm===v}" onclick="gmiss('${v}')" ${v=='V'?'aria-label="Venstre"':''}>${l}</button>`).join('')}</div></div></div></div>`;
+  <div class="p8r"><span class="p8l">Teeslag</span>${(()=>{const dis=par<4,mv=gv(c.course,c.h+1),on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v),b=(v,l,ic)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`} ${ic?`aria-label="${l}"`:''}>${ic||l}</button>`;return `<div class="p8fx${mv!=null?' p8fp':''}"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre',ICL)}${b('R','Højre',ICR)}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div>${mv!=null?`<div class="p8fg"><small>Kort</small><button class="p8pin${h.tp&&h.tp.v===mv?' on':''}" onclick="openMap('t')" aria-label="Markér teeslag på kort">${ICP}</button></div>`:''}</div>`})()}</div>
+  <div class="p8r"><span class="p8l">Approach</span><div class="p8st${gv(c.course,c.h+1)!=null?' p8sp':''}"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button>${(()=>{const mv=gv(c.course,c.h+1);return mv!=null?`<button class="p8pin${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:''})()}</div></div>
+  <div class="p8r p8end"><span class="p8l">Green</span><div class="p8fx p8gx"><div class="p8fg"><small>Ramt</small><div class="p8sg"><button aria-pressed="${h.g===true}" onclick="tog('g',true)">Ja</button></div></div><div class="p8fg"><small>Missede green</small><div class="p8sg p8s4">${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>`<button aria-pressed="${h.g===false&&h.gm===v}" onclick="gmiss('${v}')" aria-label="${l}">${ic}</button>`).join('')}</div></div></div></div>`;
 }
 function stbl8(c,h){const sp=c.sph[c.h];return `<div class="p8hs">${sp>0?'Du får '+sp+' slag':sp<0?'Du giver '+(-sp)+' slag':'Ingen slag'} (index ${(c.idx||HB.idx)[c.h]})${h.s!=null?', '+pts(h.s,c.pars[c.h],sp)+' point':''}</div>`}
 /* Hul der er gået forbi uden udslag (par 4/5) eller green er rødt. Approach, pin og 1. putt kan aldrig gøre et hul rødt. */
@@ -3017,8 +3055,8 @@ function adjD(dl){
   save();const i=document.querySelector('.p8fd input');if(i)i.value=h.d;
 }
 function setD(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].d=(isNaN(n)||n<1||n>600)?null:n;save()}
-function tog(k,v){const h=S.cur.holes[S.cur.h];if(k==='f'){delete h.fs;delete h.fz}h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
-function gmiss(v){const h=S.cur.holes[S.cur.h];if(h.g===false&&h.gm===v){h.g=null;delete h.gm}else{h.g=false;h.gm=v}save();render()}
+function tog(k,v){const h=S.cur.holes[S.cur.h];if(k==='f'){delete h.fs;delete h.fz}if(k==='g')delete h.gs;h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
+function gmiss(v){const h=S.cur.holes[S.cur.h];delete h.gs;if(h.g===false&&h.gm===v){h.g=null;delete h.gm}else{h.g=false;h.gm=v}save();render()}
 function togm(v){const h=S.cur.holes[S.cur.h];h.gm=h.gm===v?null:v;save();render()}
 
 /* Scorekort */
@@ -3150,6 +3188,7 @@ function tipFill(tok,c,v){
     const t=holeTips(c,i);
     if(c1)c1.textContent=tp.length<6?(tp.length?'Fra 6 slag vises området':'Ingen markeret endnu'):(t.miss?'Miss oftest '+t.miss[0][1].replace('til ',''):'');
     if(c2)c2.textContent=ap.length<6?(ap.length?'Fra 6 slag vises området':'Ingen markeret endnu'):'';
+    if(ap.length>=6)gzLoad(gk(c.course),i+1).then(z=>{if(!z||D.tipTok!==tok||!c2)return;const cnt={};ap.forEach(q=>{const r=gAt(z,q.x,q.y),k=r.g?'G':r.m;cnt[k]=(cnt[k]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];if(top)c2.textContent=top[0]==='G'?'Lander oftest på green':'Lander oftest '+({L:'lang',K:'kort',V:'til venstre',H:'til højre'})[top[0]]});
   }).catch(()=>{const w=document.getElementById('tpw');if(w)w.remove()});
 }
 function openTip(){
