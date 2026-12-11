@@ -4366,7 +4366,13 @@ function bk(){
   ${DLC?`<button class="btn" onclick="exp('json')">Hent alle data (JSON)</button><button class="btn alt" onclick="exp('csv')">Hent hul for hul (CSV til regneark)</button>`:''}
   <label class="btn alt filebtn">Gendan fra fil<input type="file" accept=".json,application/json" onchange="impFile(this)"></label>
   ${S.msg?`<p class="hint" style="margin:10px 0 0" role="status">${esc(S.msg)}</p>`:''}
+  ${(()=>{const n=S.rounds.filter(r=>!r.demo).length;if(!n)return '';return D.dq?`<div role="alert" style="margin-top:14px"><p style="margin:0 0 6px"><b>Slet alle ${n==1?'1 runde':n+' runder'}?</b></p><p class="hint" style="margin:0">Det kan ikke fortrydes, og runderne slettes også på dine andre enheder. Tag en kopi først, hvis du vil beholde dem. Demodata, træning og baner beholdes.</p><button class="btn red" onclick="delAllR()">Ja, slet ${n==1?'runden':'alle '+n+' runder'}</button><button class="btn alt" onclick="D.dq=false;render()">Behold</button></div>`:`<button class="linkb" onclick="D.dq=true;render()">Slet alle runder</button>`})()}
 </div>`;
+}
+function delAllR(){
+  const ids=S.rounds.filter(r=>!r.demo).map(r=>String(r.id));
+  S.rounds=S.rounds.filter(r=>r.demo);ids.forEach(i=>{if(!S.del.includes(i))S.del.push(i)});
+  D.dq=false;S.msg=ids.length+(ids.length==1?' runde':' runder')+' slettet';save();render();
 }
 let LASTT=0;
 const impMsg=n=>n+(n==1?' runde':' runder')+(LASTT?' og '+LASTT+(LASTT==1?' træningssession':' træningssessioner'):'')+' lagt til';
