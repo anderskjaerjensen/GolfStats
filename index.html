@@ -3003,12 +3003,12 @@ function heroHtml(){
   const ar=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const chip=`<div class="sa"><button onclick="heroGo(-1)" ${yi<=0?'disabled':''} aria-label="Forrige sæson">${ar('m15 6-6 6 6 6')}</button><button onclick="heroGo(1)" ${yi>=SL.length-1?'disabled':''} aria-label="Næste sæson">${ar('m9 6 6 6-6 6')}</button></div>`;
   let spark='';
-  const last=full.slice(-10).map(tot);
+  const last=full.slice(-10).map(rvs);
   if(last.length>=2){
-    const mn=Math.min(...last),mx=Math.max(...last),sp=mx-mn||1;
-    const pts=last.map((v,i)=>[+(4+i*(122/(last.length-1))).toFixed(1),+(5+(v-mn)/sp*48).toFixed(1)]);
+    const mn=Math.min(...last,0),mx=Math.max(...last,0),sp=mx-mn||1,Y=v=>+(5+(v-mn)/sp*48).toFixed(1);
+    const pts=last.map((v,i)=>[+(4+i*(122/(last.length-1))).toFixed(1),Y(v)]);
     const l=pts[pts.length-1];
-    spark=`<svg class="hspark" viewBox="0 0 130 60" role="img" aria-label="Score i de seneste ${last.length} runder"><polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${l[0]}" cy="${l[1]}" r="4" fill="var(--green)"/></svg>`;
+    spark=`<svg class="hspark" viewBox="0 0 130 60" role="img" aria-label="Score mod par i de seneste ${last.length} runder"><line x1="2" x2="128" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"/><polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${l[0]}" cy="${l[1]}" r="4" fill="var(--green)"/></svg>`;
   }
   const col=(v,txt,w,lab)=>`<div><b>${v==null?'–':txt}</b><i><u style="width:${v==null?0:Math.max(0,Math.min(100,w))}%"></u></i><span>${lab}</span></div>`;
   return `<div class="hero"><div class="hl"><span>Gns. score · sæson ${y}</span>${chip}</div>
