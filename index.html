@@ -915,6 +915,13 @@ body.sp9 #sc,body.sp9 #cn,body.sp9 #syn{display:none}
 .r9 .tl button svg{width:24px;height:24px;color:var(--green)}
 .r9 .tl button.on{border-color:var(--green);background:#1d3a2b}
 .r9 .tl button:disabled{opacity:.4}
+ @keyframes r9in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes r9tile{from{background:var(--s2);border-color:var(--line)}}
+@keyframes r9row{from{opacity:0}to{opacity:1}}
+.r9.an #r9p>*{animation:r9in .22s cubic-bezier(.2,.8,.25,1) both}
+.r9.an .tl button.on{animation:r9tile .22s ease-out}
+.r9.an .sr .sl,.r9.an .sr .sv{animation:r9row .2s ease-out both}
+@media (prefers-reduced-motion:reduce){.r9.an *{animation:none!important}}
 .r9 .tl .dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--green)}
 .r9 .dot.dn{background:var(--green)}.r9 .dot.rd{background:transparent}
 .r9 .sr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:stretch;padding:8px 0 0}
@@ -3500,7 +3507,7 @@ function play9(){
   return `<div class="r9"><div id="r9h">${hero9(c)}</div><div id="r9c">${card9(c)}</div><div id="r9p">${pn}</div></div>`;
 }
 function ref9(){const c=S.cur;if(!c)return;const a=document.getElementById('r9h'),b=document.getElementById('r9c');if(!a||!b)return;a.innerHTML=hero9(c);b.innerHTML=card9(c)}
-function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t'&&D.mn!=='a'&&D.mn!=='s')D.m9=null;render()}
+function mnTog(k){D.stq=false;D.mn=D.mn===k?null:k;if(D.mn!=='t'&&D.mn!=='a'&&D.mn!=='s')D.m9=null;render();const r=document.querySelector('.r9');if(r)r.classList.add('an')}
 function adjS(dl){const c=S.cur,h=c.holes[c.h];if(h.s==null)h.s=c.pars[c.h];else h.s=Math.max(1,h.s+dl);save();if(D.mn==='s')render();else ref9()}
 function adjP(dl){const c=S.cur,h=c.holes[c.h];if(h.p==null)h.p=2;else h.p=Math.max(0,h.p+dl);if(h.p===0){delete h.fp;delete h.pv;delete h.pb}save();render()}
 function tee9(v){const c=S.cur,h=c.holes[c.h];if(c.pars[c.h]<4)return;delete h.fs;delete h.fz;const on=v==='F'?(h.f===true||h.f==='F'):h.f===v;h.f=on?null:v;save();m9Ref()}
