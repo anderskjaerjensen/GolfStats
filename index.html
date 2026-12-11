@@ -516,6 +516,7 @@ body.hd.ft3 .t3 .ic{display:none}
 /* Baneguide og teeslag på kort */
 .p8mk{min-height:0;margin:calc(-1 * var(--rg) + 6px) 0 var(--rg)}
 .p8mk .mkb{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--mh,36px);border:1px dashed #3a5545;background:transparent;color:var(--green);border-radius:12px;font-size:14px;font-weight:600;padding:0 10px}
+.p8mk.p8m3{margin:0 0 var(--rg)}
 .p8mk .mkb svg{width:16px;height:16px;flex:none}
 .p8mk .mkb.on{border-style:solid;background:#1F3A2B}
 body.ph8.p2 .p8mk{--mh:32px}body.ph8.p3 .p8mk{--mh:28px}body.ph8.p4 .p8mk{--mh:24px}
@@ -672,8 +673,10 @@ body.ph8 main{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 .p8sg button{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);border-radius:12px;font-size:15px;font-weight:600;padding:0 2px}
 .p8sg button[aria-pressed=true]{background:var(--green);color:var(--ong);font-weight:700}
 .p8ap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.p8st .p8fd{margin:0 6px}
 .p8fd{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--s2);border-radius:15px;height:var(--rh);padding:0 8px}
 .p8fd input{width:100%;min-width:0;border:0;border-radius:0;background:transparent;color:var(--ink);font:800 24px inherit;text-align:center;padding:0;margin:0;height:auto;outline:0;box-shadow:none}
+.p8fd input{-moz-appearance:textfield;appearance:textfield}.p8fd input::-webkit-inner-spin-button,.p8fd input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .p8fd input::placeholder{color:var(--mute);opacity:.5;font-weight:700}
 .p8fd span{color:var(--mute);font-size:14px;font-weight:600}
 .p8gap{height:calc(var(--rg) - 8px)}
@@ -2500,10 +2503,9 @@ async function guideRun(){
   }
 }
 function mkRow(c,h,par){
-  if(par<4)return'';
   const v=gv(c.course,c.h+1);if(v==null)return'';
   const has=h.tp&&h.tp.v===v;
-  return `<div class="p8r p8mk"><span class="p8l"></span><button class="mkb${has?' on':''}" onclick="openMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>${has?(h.fs&&h.fz?'Foreslået: '+esc(h.fz):'Placering gemt · ret'):'Markér på kort'}</button></div>`;
+  return `<div class="p8r p8mk${par<4?' p8m3':''}"><span class="p8l">${par<4?'Teeslag':''}</span><button class="mkb${has?' on':''}" onclick="openMap()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>${has?(h.fs&&h.fz?'Foreslået: '+esc(h.fz):'Placering gemt · ret'):'Markér på kort'}</button></div>`;
 }
 const sCls=d=>d<=-1?'bi':d===0?'pa':d===1?'bo':'db';
 function pastTee(c,i,v){
@@ -2638,7 +2640,7 @@ function mapSave(){
   const P=D.mp,c=S.cur;if(!P||!c||P.x==null)return;
   const h=c.holes[P.i];if(!h)return;
   h.tp={x:Math.round(P.x*10000)/10000,y:Math.round(P.y*10000)/10000,v:P.v,at:Date.now()};
-  if(P.sg&&(h.f==null||h.fs)){h.f=P.sg.f;h.fs=1;h.fz=P.sg.label}
+  if(P.sg&&c.pars[P.i]>3&&(h.f==null||h.fs)){h.f=P.sg.f;h.fs=1;h.fz=P.sg.label}
   save();closeMap();render();
 }
 function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];if(h){delete h.tp;if(h.fs){h.f=null;delete h.fs;delete h.fz}}save();closeMap();render()}
@@ -2966,9 +2968,9 @@ function play(){
   ${stp8('p','Putts','',h.p==null?2:h.p,h.p==null,'Putts')}
   ${stp8('fp','1. putt','længde i fod',fpv,h.fp==null,'Første putt',h.p===0)}
   <div class="p8gap"></div>
-  <div class="p8r${par>3?'':' hid'}"><span class="p8l">Udslag</span>${(()=>{const on=v=>v==='F'?(h.f===true||h.f==='F'):h.f===v,b=(v,l)=>`<button aria-pressed="${on(v)}" onclick="tog('f','${v}')">${l}</button>`;return `<div class="p8fx"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre')}${b('R','Højre')}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div></div>`})()}</div>
+  ${par<4&&mkRow(c,h,par)?'':`<div class="p8r${par>3?'':' hid'}"><span class="p8l">Udslag</span>${(()=>{const on=v=>v==='F'?(h.f===true||h.f==='F'):h.f===v,b=(v,l)=>`<button aria-pressed="${on(v)}" onclick="tog('f','${v}')">${l}</button>`;return `<div class="p8fx"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre')}${b('R','Højre')}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div></div>`})()}</div>`}
   ${mkRow(c,h,par)}
-  <div class="p8r"><span class="p8l">Approach</span><div class="p8ap"><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label></div></div>
+  <div class="p8r"><span class="p8l">Approach</span><div class="p8st"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button></div></div>
   <div class="p8r p8end"><span class="p8l">Green</span>${seg([[true,'Ja',"'g',true"],[false,'Nej',"'g',false"]],'tog',v=>h.g===v)}</div>
   ${h.g===false?`<div class="p8r p8miss"><span class="p8l">Miss</span>${seg([['K','Kort',"'K'"],['L','Lang',"'L'"],['V','Venstre',"'V'"],['H','Højre',"'H'"]],'togm',v=>h.gm===v)}</div>`:''}`;
 }
@@ -2998,6 +3000,13 @@ function adj(k,dl){
 }
 function nxt(){const c=S.cur;ens(c,c.holes[c.h]);c.h++;seen(c);save();render();window.scrollTo(0,0)}
 function tocard(){const c=S.cur;ens(c,c.holes[c.h]);save();D.ct='res';go('card')}
+function adjD(dl){
+  const c=S.cur,h=c.holes[c.h];
+  const par=c.pars[c.h],dv=(c.lens&&c.lens[c.h])||0;
+  if(h.d==null){h.d=(par==3&&dv)?dv:100}
+  else h.d=Math.max(1,Math.min(600,h.d+dl*(h.d>=100?5:h.d>=30?2:1)));
+  save();const i=document.querySelector('.p8fd input');if(i)i.value=h.d;
+}
 function setD(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].d=(isNaN(n)||n<1||n>600)?null:n;save()}
 function tog(k,v){const h=S.cur.holes[S.cur.h];if(k==='f'){delete h.fs;delete h.fz}h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
 function togm(v){const h=S.cur.holes[S.cur.h];h.gm=h.gm===v?null:v;save();render()}
