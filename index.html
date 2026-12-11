@@ -1065,28 +1065,9 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 .r9 .lgo .k-cur{width:13px;height:13px;background:#fff;border:3px solid #0F1612;box-shadow:0 0 0 1px #888}
 
 /* Approach: greenkort med afstand til venstre */
-.r9 .pn.ap .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.r9 .pn.ap .mhd>div{min-width:0;display:flex;align-items:baseline;gap:10px;white-space:nowrap}
-.r9 .pn.ap .mhd b{font-size:16px;font-weight:800}
-.r9 .pn.ap .mhd span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
-.r9 .pn.ap .xb{width:32px;height:32px}
-.r9 .pn.ap .arow{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px}
-.r9 .pn.ap .al{display:flex;flex-direction:column;gap:5px;min-width:0}
-.r9 .pn.ap .al p{white-space:normal;font-size:11px;color:var(--mute);line-height:1.15;margin:0 0 auto;max-width:62px}
-.r9 .pn.ap .wb{height:30px;width:100%;border-radius:14px;border:0;background:var(--s2);color:#9aa6a0;font-size:26px;font-weight:600;padding:0;line-height:1}
-.r9 .pn.ap .dv{height:38px;border-radius:14px;padding:0 6px;gap:3px}
-.r9 .pn.ap .dv{justify-content:center}
-.r9 .pn.ap .dv input{font-size:24px;letter-spacing:-.5px;width:3.3ch;flex:none}
-.r9 .pn.ap .dv span{font-size:13px;font-weight:700;margin-top:6px}
-.r9 .pn.ap .mpz{position:relative;width:100%;height:auto;min-height:0}
-.r9 .pn.ap .arow{min-height:var(--mh)}
-.r9 .lgo{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 8px;padding:5px 8px;background:rgba(10,18,14,.72);font-size:11px;color:#fff;white-space:nowrap;pointer-events:none}
-.r9 .pn.ap .lgo{font-size:10.5px}
-body.sp9.q3 .r9 .pn.ap .al p{display:none}
-body.sp9.q3 .r9 .pn.ap .wb{height:34px}
-body.sp9.q3 .r9 .pn.ap .dv{height:42px}
-body.sp9.q3 .r9 .pn.ap .dv input{font-size:26px;width:3.3ch}
-body.sp9.q3 .r9 .pn.ap .arow{gap:8px}
+.r9 .sv .fd9{background:transparent;height:100%;width:100%;padding:0;border-radius:0;gap:3px}
+.r9 .sv .fd9 input{font-size:26px;width:3.1ch;flex:none;text-align:right}
+.r9 .sv .fd9 span{margin-top:5px}
 
 /* Putting: antal putts, længde og retning */
 .r9 .pn.pt .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -3398,6 +3379,10 @@ function card9(c){
   const h=c.holes[c.h],par=c.pars[c.h],s=st9(c,c.h),on=D.mn,sv=h.s;
   const tile=(k,l,ic)=>{const na=k==='t'&&s.tna;return `<button data-k="${k}" class="${on===k?'on':''}" ${na?'disabled':''} aria-expanded="${on===k}" onclick="mnTog('${k}')">${na?'':`<i class="dot ${s[k]?'dn':'rd'}"></i>`}${FI[ic]}${l}</button>`};
   const d=sv==null?null:sv-par,cl=d==null||d===0?'':d<=-2?'cir2':d==-1?'cir':d==1?'box':'box2';
+  if(on==='a'&&gv(c.course,c.h+1)!=null){
+    const dv=c.lens&&c.lens[c.h],ph=(par==3&&dv&&h.d==null)?dv:'';
+    return `<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>Længde</b><span>til greenen</span></div><div class="pm"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><button onclick="adjD(1)" aria-label="Approach længere">+</button></div></div><div class="sv"><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label></div></div></div>`;
+  }
   return `<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>Antal slag</b><span>på Hul ${c.h+1}</span></div><div class="pm"><button onclick="adjS(-1)" aria-label="Færre slag">−</button><button onclick="adjS(1)" aria-label="Flere slag">+</button></div></div><div class="sv${sv==null?' em':''}" aria-live="polite">${sv==null?'–':`<span class="sn ${cl}">${sv}</span>`}</div></div></div>`;
 }
 function m9Btns(c){
@@ -3419,7 +3404,7 @@ function pApp9(c){
   const x=`<button class="xb" onclick="mnTog('a')" aria-label="Luk">×</button>`;
   if(mv!=null){
     const lg=[['bi','Birdie+'],['pa','Par'],['bo','Bogey'],['db','Dobbelt+']].map(([k,t])=>`<span><i class="k-${k}"></i>${t}</span>`).join('')+'<span><i class="k-cur"></i>Dit slag</span>';
-    return `<div class="pn ap"><div class="mhd"><div><b>Approach</b><span>Marker hvor bolden landede</span></div>${x}</div><div class="arow"><div class="al"><p>Angiv længde på approach slaget til greenen</p><button class="wb" onclick="adjD(1)" aria-label="Approach længere">+</button><label class="dv fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button class="wb" onclick="adjD(-1)" aria-label="Approach kortere">−</button></div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div></div>`;
+    return `<div class="pn mc ap"><div class="mhd"><div><b>Approach</b><span>Marker hvor bolden landede</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
   }
   const gb=(on,fn,lab,inner)=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${lab}">${inner}</button>`;
   return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Afstand til flaget og green</span></div>${x}</div>
@@ -3606,11 +3591,7 @@ function fit9(){
   const mp=document.getElementById('m9s');
   if(mp&&mp.closest('.pn.mc,.pn.ap')){
     const free=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;
-    if(free>4||(mp.closest('.pn.ap')&&free>0.4)){
-      r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+Math.floor(free))+'px');
-      const rest=Math.round(bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom);
-      if(rest>0&&rest<=3)r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+rest)+'px');
-    }
+    if(free>4)r.style.setProperty('--mh',Math.min(260,mp.offsetHeight+Math.floor(free))+'px');
   }
   m9Lay();
 }
