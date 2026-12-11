@@ -1066,6 +1066,8 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 
 /* Approach: greenkort med afstand til venstre */
 .r9 .sl .pm button:disabled{opacity:.35}
+.r9 #r9p:has(.pn.pt){display:flex;flex-direction:column}
+.r9 #r9p>.pn.pt{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .r9 .pn.pt.lk .row,.r9 .pn.pt.lk .dir{opacity:.4}
 .r9 .pn.pt.lk .dir button,.r9 .pn.pt.lk .row button{pointer-events:none}
 .r9 .sv .fd9 input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
@@ -3449,11 +3451,11 @@ const PTD={
  S:PTI('<circle cx="12" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M12 14.5V5"/><path d="M8 8.5L12 4.5l4 4"/>')
 };
 const SLI={
- F:PTI('<path d="M3 19h18"/><path d="M7 19v-3M12 19v-4M17 19v-3"/>'),
- S:PTI('<path d="M3 20h18"/><path d="M12 20c0-4-1-6-4-8M12 20c0-4 1-6 4-8M12 20v-8"/>'),
- R:PTI('<path d="M3 20h18"/><path d="M12 20c0-5-2-8-6-11M12 20c0-5 2-8 6-11M12 20c0-5-1-9-2-12M12 20c0-5 1-9 2-12"/>'),
- D:PTI('<path d="M3 20h18"/><path d="M12 20c0-6-3-11-8-14M12 20c0-6 3-11 8-14M12 20c0-7-1-12-3-16M12 20c0-7 1-12 3-16M12 20V4"/>'),
- B:PTI('<path d="M3 18c3-3 6-4 9-2s6 2 9-1"/><path d="M3 20.500h18"/><circle cx="12" cy="10.500" r="2.200" fill="currentColor" stroke="none"/>')
+ F:PTI('<path d="M3 19.5h18"/><circle cx="12" cy="16.4" r="2.6" fill="currentColor" stroke="none"/><path d="M5.5 19.5v-1.3M8.5 19.5v-1.6M15.5 19.5v-1.6M18.5 19.5v-1.3"/>'),
+ S:PTI('<path d="M3 19.5h18"/><circle cx="12" cy="15.6" r="2.6" fill="currentColor" stroke="none"/><path d="M5 19.5c.2-2 .8-3.4 1.8-4.4M8.2 19.5c0-1.7.4-2.8 1-3.6M18.9 19.5c-.2-2-.8-3.4-1.8-4.4M15.7 19.5c0-1.7-.4-2.8-1-3.6"/>'),
+ R:PTI('<path d="M3 19.5h18"/><circle cx="12" cy="16" r="2.6" fill="currentColor" stroke="none"/><path d="M6.2 19.5c-.2-3-1.1-5.3-2.6-7.2M9.2 19.5c-.1-2.8-.7-4.8-1.6-6.4M17.8 19.5c.2-3 1.1-5.3 2.6-7.2M14.8 19.5c.1-2.8.7-4.8 1.6-6.4"/>'),
+ D:PTI('<path d="M3 19.5h18"/><circle cx="12" cy="16.8" r="2.6" fill="currentColor" stroke="none"/><path d="M5.6 19.5c-.3-4.6-1.6-8.2-3.4-10.8M8.8 19.5c-.2-4.8-1-8.4-2.4-11.2M18.4 19.5c.3-4.6 1.6-8.2 3.4-10.8M15.2 19.5c.2-4.8 1-8.4 2.4-11.2M12 19.5c-.1-3.2.2-5.6 1-7.4"/>'),
+ B:PTI('<path d="M3 17c3-2.6 6-2.6 9 0s6 2.6 9 0"/><circle cx="12" cy="11.6" r="2.6" fill="currentColor" stroke="none"/><path d="M5 20.5h.01M9 20.5h.01M13 20.5h.01M17 20.5h.01M21 20.5h.01" stroke-width="2.3"/>')
 };
 function putDir(k,v){const c=S.cur,h=c.holes[c.h];if(h.p===0)return;if(h[k]===v)delete h[k];else h[k]=v;save();render()}
 function pPut9(c){
@@ -3588,14 +3590,15 @@ function fit9(){
   const r=document.querySelector('.r9'),bar=document.querySelector('#bar');if(!r||!bar)return;
   document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
   const last=document.getElementById('r9p');if(!last)return;
-  const gap=document.querySelector('.pn.pt')?16:6;
+  const gap=6;
   const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-gap;
-  const big=!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc,.pn.ap');
+  const big=(!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc,.pn.ap'))||!!document.querySelector('.pn.pt');
   for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']].slice(big?1:0)){
     b.classList.remove('q1','q2','q3');t.forEach(x=>b.classList.add(x));
     if(ok()){b.classList.add('fit9');break}
   }
-  r.style.removeProperty('--mh');
+  r.style.removeProperty('--mh');last.style.removeProperty('min-height');
+  if(last.querySelector('.pn.pt')||last.firstElementChild&&last.firstElementChild.classList.contains('pt')){const t=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;if(t>1)last.style.minHeight=Math.min(322,Math.floor(last.getBoundingClientRect().height+t))+'px'}
   const mp=document.getElementById('m9s');
   if(mp&&mp.closest('.pn.mc,.pn.ap')){
     const free=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;
