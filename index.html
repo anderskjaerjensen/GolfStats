@@ -773,8 +773,9 @@ table.sc td.mk::after{content:"";position:absolute;top:50%;left:3px;width:6px;he
 .dna{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));max-width:488px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;gap:8px;padding-top:16px;background:linear-gradient(to top,var(--bg) 90%,transparent)}
 .dna .btn{margin-top:0}
 body.cdn #bar,body.cdn #syn,body.eh #syn{display:none}
-#dock .dke{flex:1;height:46px;border-radius:14px;border:0;background:#6b2f29;color:#ffd9d3;font-size:15px;font-weight:700;padding:0}
-body.eh main{padding-bottom:calc(var(--bh,120px) + 16px + env(safe-area-inset-bottom,0px))}
+/* Til forsiden efter stoppet runde: svæver over menuen, samme udtryk som Ja, stop runden */
+.dke{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(var(--bh,70px) + 10px);z-index:15;height:46px;border-radius:14px;border:0;background:#6b2f29;color:#ffd9d3;font-size:15px;font-weight:700;padding:0;box-shadow:0 10px 26px -8px rgba(0,0,0,.7)}
+body.eh main{padding-bottom:calc(var(--bh,70px) + 46px + 28px)}
 body.cdn main{padding-bottom:0}
 @media (max-height:700px){.dna{gap:6px;padding-top:10px}.dna .btn{padding:11px;font-size:16px}.dn.f{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.dnt button{padding:5px}.dnt{margin-bottom:5px}.dns .bg1{font-size:38px}.dnk .v{font-size:25px}.dn .card h2{margin-bottom:3px!important}.dnf p{font-size:12.5px}}
 .tpi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--green);color:var(--green);font:italic 700 13px/1 Georgia,serif;margin-left:8px;vertical-align:middle;background:none}
@@ -3132,7 +3133,7 @@ function render(){
   $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil${bkOverdue()?'<i class="nd" aria-label="Sikkerhedskopi mangler"></i>':''}</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
   const eh=S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&!!S.cur.early;
-  $('#dock').innerHTML=eh?'<button class="dke" onclick="drop()">Til forsiden</button>':'';
+  $('#dock').innerHTML='';
   document.body.classList.toggle('eh',eh);
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
@@ -3714,7 +3715,8 @@ function card(){
   const act=ea?'':S.confirm==='del'
     ?`<div class="dna"><p class="hint" style="text-align:center;margin:0">Runden slettes uden at blive gemt.</p><div class="nav2"><button class="btn alt" onclick="S.confirm=false;render()">Annuller</button><button class="btn warn" onclick="drop()">Ja, slet runden</button></div></div>`
     :`<div class="dna">${miss==0?`<button class="btn" onclick="finish(true)">Gem og tæl med</button>`:''}<div class="nav2"><button class="btn${miss==0?' alt':''}" style="flex:1.7;white-space:nowrap" onclick="finish(false)">Gem uden statistik</button><button class="btn alt" style="flex:1" onclick="S.confirm='del';render()">Slet</button></div></div>`;
-  if(ea||tab=='sc')return `<div class="dn">${head}${main}</div>`;
+  if(ea)return `<div class="dn">${head}${main}</div><button class="dke" onclick="drop()">Til forsiden</button>`;
+  if(tab=='sc')return `<div class="dn">${head}${main}</div>`;
   return `<div class="dn f">${head}${main}</div>${act}`;
 }
 function finish(count){
