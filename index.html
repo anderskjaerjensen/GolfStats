@@ -670,7 +670,6 @@ body.ph8.p4{--rh:38px;--rg:5px;--bt:38px;--vf:23px;--rs:96px;--xf:34px}
 .p8pin svg{width:24px;height:24px}.p8pin.on{background:var(--green);color:var(--ong);border:0}
 .p8st.p8sp{grid-template-columns:var(--bt) minmax(0,1fr) var(--bt) var(--bt);gap:8px}
 .p8st button.p8pin{width:var(--bt);height:var(--bt)}
-.chip.cdc{color:var(--green);background:transparent;border:1.5px solid var(--green)}
 #hc{display:flex;gap:8px;align-items:center}
 @media (max-width:340px){#hc{gap:5px}#hc .chip{height:28px;padding:0 8px;font-size:12px}.chip.cdc{border-width:1.2px}}
 .p8fx{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;min-width:0}
@@ -845,6 +844,48 @@ body.ph8.p4 .p8g5 button span{display:none}
 .p8sq button.warn{background:var(--red);color:var(--ong)}
 body.ph8.p2 .p8ct,body.ph8.p3 .p8ct,body.ph8.p4 .p8ct{display:none}
 body.ph8.p3 .p8card,body.ph8.p4 .p8card{padding:10px 14px}
+
+/* Ny rundeside (slagspil), version A */
+.v9{--cb:42px;--bt:42px;--gh:52px;--vg:10px}
+body.ph8.p1 .v9{--cb:40px;--bt:40px;--gh:48px;--vg:8px}
+body.ph8.p2 .v9{--cb:38px;--bt:38px;--gh:44px;--vg:6px}
+body.ph8.p3 .v9{--cb:36px;--bt:36px;--gh:40px;--vg:5px}
+body.ph8.p4 .v9{--cb:32px;--bt:32px;--gh:36px;--vg:4px}
+.v9hero.hero{padding:11px 16px 12px;margin-bottom:var(--vg);border-radius:22px}
+.v9hero .v9r{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.v9hero .hbig{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0}
+.v9hero .p8res{font-size:34px;line-height:1.05}
+.v9hero .hsub{margin-top:2px;font-size:13px}
+.v9hero .p8prog{margin:9px 0 0}
+.v9 .sh{margin:0 2px 6px}.v9 .sh h2{font-size:16px}
+.v9 .nrc2{padding:10px;gap:10px;margin-bottom:var(--vg)}
+.v9two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.v9two.v9c1{align-items:center}
+.v9lb{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.v9dv{height:1px;background:var(--line);margin:0 -2px}
+.v9t{font-size:14px;font-weight:600;color:var(--mute);line-height:1.2}.v9t small{display:block;font-size:12px;font-weight:500;margin-top:1px;opacity:.85}
+.v9c1.off{opacity:.4;pointer-events:none}
+.v9tee{display:grid;grid-template-columns:1.15fr 1.35fr;grid-template-rows:auto auto;column-gap:8px;row-gap:4px;align-items:center}
+.v9tee.v9tp{grid-template-columns:1.15fr 1.35fr var(--bt)}
+.v9l{font-size:12px;font-weight:600;color:var(--mute);text-align:center;line-height:1.2}
+.v9 .p8pin{width:var(--bt);height:var(--bt);border:0;background:var(--s2);color:var(--green);justify-self:center}
+.v9 .p8pin.on{background:var(--green);color:var(--ong)}
+.v9ap{display:grid;grid-template-columns:var(--bt) minmax(0,1fr) var(--bt);gap:8px;align-items:center}
+.v9ap.v9tp{grid-template-columns:var(--bt) minmax(0,1fr) var(--bt) var(--bt)}
+.v9ap>button:not(.p8pin){width:var(--bt);height:var(--bt);border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:24px;padding:0}
+.v9ap .p8fd{margin:0}
+.v9 .p8g5 button{height:var(--gh)}
+.v9g button{flex-direction:row}.v9g button svg{width:24px;height:24px}.v9g button b{font-size:17px;font-weight:800;letter-spacing:.02em}
+body.ph8.p3 .v9 .sh,body.ph8.p4 .v9 .sh{display:none}
+body.ph8.p3 .v9l,body.ph8.p4 .v9l{display:none}
+body.ph8.p3 .v9tee,body.ph8.p4 .v9tee{row-gap:0}
+body.ph8.p4 .v9lb{display:none}
+body.ph8.p4 .v9hero .p8prog{display:none}
+/* Header på slagspil: Caddie over Scorekort, ingen total */
+body.sp8 #sc{display:none}
+body.sp8 #hc{flex-direction:column;gap:5px;align-items:stretch}
+body.sp8 #hc .chip{height:auto;padding:5px 14px;line-height:1.2;justify-content:center}
+@media (max-width:340px){body.sp8 #hc .chip{padding:4px 8px;font-size:12px}}
 /* Flad menu i bunden */
 #bar{left:0!important;right:0!important;max-width:none!important;bottom:0!important;border-radius:0!important;border-width:1px 0 0 0!important;box-shadow:none!important;padding-bottom:env(safe-area-inset-bottom,0px)}
 #nav{max-width:520px;margin:0 auto}
@@ -3062,16 +3103,25 @@ function play(){
   const fpm=h.fp==null?'':(Math.round(h.fp*0.3048*10)/10).toString().replace('.',',')+' m';
   const g5=[['ok','Ramt',ICK,`tog('g',true)`,h.g===true]].concat([['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>[v,l,ic,`gmiss('${v}')`,h.g===false&&h.gm===v]));
   const nav=D.stq?`<div class="p8sq" role="alert"><b>Stop runden?</b><span>Du kan gemme eller slette den på næste side. Med færre end 18 huller tæller den ikke med i statistikken.</span><div><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`:`<div class="p8nb"><button class="p8nbk" onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="p8nnx" onclick="tocard()">Se scorekort</button>`:`<button class="p8nnx" onclick="nxt()">Næste hul <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>`}<button class="p8nsp" onclick="D.stq=true;render()">Stop runde</button></div>`;
-  return `<div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div>
-  <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">Par ${par}${dv?` · ${dv} m`:''}${sx}</div></div>${hd==null?'':`<div class="p8res ${hd>=2?'r2':hd==1?'r1':'r0'}" aria-live="polite">${hres(hd)}</div>`}</div>
-  <div class="p8card"><div class="p8ct">Score</div>
-   <div class="p8c2"><div><small>Slag</small>${cs('s',mark(sv,par),h.s==null,'Slag')}</div><div><small>Putts</small>${cs('p',pv,h.p==null,'Putts')}</div></div>
-   <div class="p8cd"></div>
-   <div class="p8c1${h.p===0?' off':''}"><span class="p8cl">Længde på første putt${fpm?`<small>${fpm}</small>`:''}</span><div class="p8cs"><button onclick="adjFp(-1)" aria-label="Første putt kortere">−</button><div class="p8cv${h.fp==null?' gh':''}">${h.fp==null?'–':h.fp}<small>ft</small></div><button onclick="adjFp(1)" aria-label="Første putt længere">+</button></div></div>
+  const mv=gv(c.course,c.h+1),dis=par<4;
+  const on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v);
+  const fb=(v,l,ic)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`} ${ic?`aria-label="${l}"`:''}>${ic||l}</button>`;
+  const pinT=mv!=null?`<button class="p8pin${h.tp&&h.tp.v===mv?' on':''}" onclick="openMap('t')" aria-label="Markér teeslag på kort">${ICP}</button>`:'';
+  const pinA=mv!=null?`<button class="p8pin${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:'';
+  return `<div class="v9"><div class="hero v9hero"><div class="v9r"><div class="hbig">Hul ${c.h+1}</div>${hd==null?'':`<div class="p8res ${hd>=2?'r2':hd==1?'r1':'r0'}" aria-live="polite">${hres(hd)}</div>`}</div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}${sx}</div><div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div></div>
+  <div class="sh"><h2>Score</h2></div>
+  <div class="nrc2 v9c">
+   <div class="v9two"><div><small class="v9lb">Slag</small>${cs('s',mark(sv,par),h.s==null,'Slag')}</div><div><small class="v9lb">Putts</small>${cs('p',pv,h.p==null,'Putts')}</div></div>
+   <div class="v9dv"></div>
+   <div class="v9two v9c1${h.p===0?' off':''}"><span class="v9t">Længde på første putt${fpm?`<small>${fpm}</small>`:''}</span><div class="p8cs"><button onclick="adjFp(-1)" aria-label="Første putt kortere">−</button><div class="p8cv${h.fp==null?' gh':''}">${h.fp==null?'–':h.fp}<small>ft</small></div><button onclick="adjFp(1)" aria-label="Første putt længere">+</button></div></div>
   </div>
-  <div class="p8r"><span class="p8l">Teeslag</span>${(()=>{const dis=par<4,mv=gv(c.course,c.h+1),on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v),b=(v,l,ic)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`} ${ic?`aria-label="${l}"`:''}>${ic||l}</button>`;return `<div class="p8fx${mv!=null?' p8fp':''}"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre',ICL)}${b('R','Højre',ICR)}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div>${mv!=null?`<div class="p8fg"><small>Kort</small><button class="p8pin${h.tp&&h.tp.v===mv?' on':''}" onclick="openMap('t')" aria-label="Markér teeslag på kort">${ICP}</button></div>`:''}</div>`})()}</div>
-  <div class="p8r"><span class="p8l">Approach</span><div class="p8st${gv(c.course,c.h+1)!=null?' p8sp':''}"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button>${(()=>{const mv=gv(c.course,c.h+1);return mv!=null?`<button class="p8pin${h.ap&&h.ap.v===mv?' on':''}" onclick="openMap('g')" aria-label="Markér landing på green">${ICP}</button>`:''})()}</div></div>
-  <div class="p8end p8gr"><div class="p8gt">Green i regulation</div><div class="p8g5">${g5.map(([v,l,ic,fn,on])=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${v=='ok'?'Green ramt':'Green misset '+l.toLowerCase()}">${ic}<span>${l}</span></button>`).join('')}</div></div>
+  <div class="sh"><h2>Of the tee</h2></div>
+  <div class="nrc2 v9c"><div class="v9tee${mv!=null?' v9tp':''}"><span class="v9l">Missede fairway</span><span class="v9l">Fairway ramt</span>${mv!=null?'<span class="v9l">Kort</span>':''}<div class="p8sg">${fb('L','Venstre',ICL)}${fb('R','Højre',ICR)}</div><div class="p8sg">${fb('F','Fairway')}</div>${pinT}</div></div>
+  <div class="sh"><h2>To the green</h2></div>
+  <div class="nrc2 v9c p8end">
+   <div class="v9ap${mv!=null?' v9tp':''}"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="p8fd"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button>${pinA}</div>
+   <div class="p8g5 v9g">${g5.map(([v,l,ic,fn,onn])=>`<button aria-pressed="${onn}" onclick="${fn}" aria-label="${v=='ok'?'Green i regulation':'Green misset '+l.toLowerCase()}">${v=='ok'?'<b>GIR</b>':ic}</button>`).join('')}</div>
+  </div></div>
   <div class="p8nav">${nav}</div>`;
 }
 function stbl8(c,h){const sp=c.sph[c.h];return `<div class="p8hs">${sp>0?'Du får '+sp+' slag':sp<0?'Du giver '+(-sp)+' slag':'Ingen slag'} (index ${(c.idx||HB.idx)[c.h]})${h.s!=null?', '+pts(h.s,c.pars[c.h],sp)+' point':''}</div>`}
