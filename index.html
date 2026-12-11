@@ -778,6 +778,15 @@ body.cdn main{padding-bottom:0}
 .sh9 .r{padding:10px 0;border-top:1px solid var(--line)}
 .sh9 .r small{display:block;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .sh9 .r div{font-size:14.5px;line-height:1.35;margin-top:2px}.sh9 .r b{font-weight:700}
+.sh9 .p{max-height:94vh;overflow-y:auto}
+.sh9 .tpw{display:flex;gap:10px;margin:8px 0 6px}.sh9 .tpw>div{flex:1;min-width:0}
+.sh9 .tth{display:flex;text-transform:none;letter-spacing:0;justify-content:space-between;align-items:baseline;margin:0 2px 5px}.sh9 .tth b{font-size:14px}.sh9 .tth span{font-size:11.5px;color:var(--mute)}
+.sh9 .tpim{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B120E}.sh9 .tpim svg{display:block;width:100%;height:auto}
+.sh9 .tpcp{font-size:12.5px;color:var(--mute);margin:5px 2px 0;min-height:16px}
+.sh9 .tpl{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin:0 0 2px}.sh9 .tpl i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;margin-right:5px;vertical-align:-1px}
+.sh9 .tpb{display:flex;gap:10px;margin:12px 0 10px}.sh9 .tpb>div{flex:1;border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;text-align:center;background:rgba(255,255,255,.03)}
+.sh9 .tpb b{display:block;font-size:42px;font-weight:800;line-height:1;letter-spacing:-.02em}.sh9 .tpb b i{font-style:normal;font-size:22px;font-weight:700;margin-left:2px}.sh9 .tpb span{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.sh9 .tpr{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:9px 2px 10px;font-size:14px}.sh9 .tpr span{color:var(--mute)}.sh9 .tpr b{font-size:17px}
 .sh9 .f,.sh9 .tpn{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
 .sh9 .btn{margin-top:10px}
 .swt{font-size:clamp(10.5px,3.15vw,12px);letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3092,20 +3101,76 @@ function tipSync(){
 }
 function hideTip(){const e=document.getElementById('tip');if(e)e.remove();clearTimeout(D.tipT)}
 function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove()}
+function pastApp(c,i,v){
+  const out=[];
+  S.rounds.forEach(r=>{
+    if(!r||r.id===c.id||isT(r.fmt)||r.fmt==='b50')return;
+    if(gk(r.course)!==gk(c.course)||String(r.tee||'')!==String(c.tee||''))return;
+    const x=r.holes&&r.holes[i];if(!x||!x.ap||x.ap.v!==v||x.s==null||r.pars[i]==null)return;
+    out.push({x:x.ap.x,y:x.ap.y,k:sCls(x.s-r.pars[i])});
+  });
+  return out;
+}
+const TIPK={bi:'#E5484D',pa:'#000',bo:'#3B82F6',db:'#F59E0B'};
+function tipCrop(pts,IW,IH,def,minW){
+  const A=170/200;let cx,cy,wpx;
+  if(pts.length){const xs=pts.map(p=>p.x*IW),ys=pts.map(p=>p.y*IH),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),mg=.16*IW;
+    cx=(x0+x1)/2;cy=(y0+y1)/2;wpx=Math.max(minW*IW,x1-x0+2*mg,(y1-y0+2*mg)*A)}
+  else{cx=def[0]*IW;cy=def[1]*IH;wpx=minW*IW}
+  let hpx=wpx/A;if(wpx>IW){wpx=IW;hpx=wpx/A}if(hpx>IH){hpx=IH;wpx=hpx*A}
+  return [Math.min(Math.max(cx-wpx/2,0),IW-wpx),Math.min(Math.max(cy-hpx/2,0),IH-hpx),wpx,hpx];
+}
+function tipSvg(url,IW,IH,box,pts){
+  const [x0,y0,w,h]=box,k=w/165,f=n=>Math.round(n*10)/10;
+  const P=pts.map(q=>({x:q.x*IW,y:q.y*IH,k:q.k}));
+  let ell='';
+  if(P.length>=6){
+    const med=a=>{const t=a.slice().sort((m,n)=>m-n);return t[t.length>>1]};
+    const cx=med(P.map(q=>q.x)),cy=med(P.map(q=>q.y));
+    const dd=P.map(q=>Math.hypot(q.x-cx,q.y-cy)).sort((m,n)=>m-n);
+    const r=Math.max(14*k,dd[Math.max(0,Math.round(P.length*.7)-1)]*1.05);
+    ell=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="rgba(125,211,160,.18)" stroke="#7DD3A0" stroke-width="${f(1.6*k)}" stroke-dasharray="${f(5*k)} ${f(4*k)}"/>`;
+  }
+  const dots=P.map(q=>`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(5.5*k)}" fill="${TIPK[q.k]||'#000'}" stroke="${q.k==='pa'?'#E6E6E6':'#fff'}" stroke-width="${f(1.6*k)}"/>`).join('');
+  return `<svg viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" aria-hidden="true"><image href="${url}" x="0" y="0" width="${IW}" height="${IH}"/>${ell}${dots}</svg>`;
+}
+function tipFill(tok,c,v){
+  const i=c.h,par=c.pars[i];
+  gUrl(gk(c.course),v,i+1).then(url=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([url,im.naturalWidth,im.naturalHeight]);im.onerror=no;im.src=url})).then(([url,IW,IH])=>{
+    if(D.tipTok!==tok)return;
+    const b=GBUN[gk(c.course)],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl;
+    const mid=cl&&cl.length?cl[Math.min(cl.length-1,Math.round(cl.length*.55))]:[.5,.6],gr=cl&&cl.length?cl[cl.length-1]:[.5,.2];
+    const tp=pastTee(c,i,v).slice(-20),ap=pastApp(c,i,v).slice(-20);
+    const e1=document.getElementById('tpt'),e2=document.getElementById('tpa');
+    if(e1){e1.style.aspectRatio='';e1.innerHTML=tipSvg(url,IW,IH,tipCrop(tp,IW,IH,mid,.5),tp)}
+    if(e2){e2.style.aspectRatio='';e2.innerHTML=tipSvg(url,IW,IH,tipCrop(ap,IW,IH,gr,.36),ap)}
+    const n1=document.getElementById('tpn1'),n2=document.getElementById('tpn2');
+    if(n1)n1.textContent=tp.length+' slag';if(n2)n2.textContent=ap.length+' slag';
+    const c1=document.getElementById('tpc1'),c2=document.getElementById('tpc2');
+    const t=holeTips(c,i);
+    if(c1)c1.textContent=tp.length<6?(tp.length?'Fra 6 slag vises området':'Ingen markeret endnu'):(t.miss?'Miss oftest '+t.miss[0][1].replace('til ',''):'');
+    if(c2)c2.textContent=ap.length<6?(ap.length?'Fra 6 slag vises området':'Ingen markeret endnu'):'';
+  }).catch(()=>{const w=document.getElementById('tpw');if(w)w.remove()});
+}
 function openTip(){
   const c=S.cur;if(!c)return;closeTip();hideTip();
-  const t=holeTips(c,c.h),rows=[];
+  const t=holeTips(c,c.h),rows=[],v=gv(c.course,c.h+1);
   if(t.snit==null){rows.push(`<p class="tpn">Tippene vises, når du har mindst 3 runder på hullet. Du har ${t.n} ${t.n==1?'runde':'runder'} her.</p>`)}
   else{
-    if(t.fw!=null)rows.push(['Udslag',`<b>Fairway ${t.fw}%</b> (${t.fwN[0]} af ${t.fwN[1]}).${t.miss?` Miss: ${t.miss.map(m=>m[0]+'% '+m[1]).join(', ')}.`:''}`]);
-    if(t.best)rows.push(['Approach',`Bedst fra <b>${esc(t.best.l)} m</b>: green ${t.best.g}%, snit ${tsg(t.best.v)}.${t.worst?` Fra ${esc(t.worst.l)} m: green ${t.worst.g}%.`:''}`]);
-    if(t.gr!=null||t.pAvg!=null)rows.push(['Green og putts',[t.gr!=null?`Green i regulation ${t.gr}%.`:'',t.pAvg!=null?`${tk1(t.pAvg)} putts i snit, 3-putt ${t.p3}%.`:''].filter(Boolean).join(' ')]);
-    if(t.focus)rows.push(['Fokus',`${t.focus[1]} er det, der koster mest her: ca. ${tk1(t.focus[0])} slag, når du misser.`]);
+    if(v!=null){
+      rows.push(`<div class="tpw" id="tpw"><div><div class="tth"><b>Teeslag</b><span id="tpn1"></span></div><div class="tpim" id="tpt" style="aspect-ratio:170/200"></div><div class="tpcp" id="tpc1"></div></div><div><div class="tth"><b>Approach</b><span id="tpn2"></span></div><div class="tpim" id="tpa" style="aspect-ratio:170/200"></div><div class="tpcp" id="tpc2"></div></div></div><div class="tpl"><span><i style="background:#E5484D"></i>Birdie+</span><span><i style="background:#000;border-color:#E6E6E6"></i>Par</span><span><i style="background:#3B82F6"></i>Bogey</span><span><i style="background:#F59E0B"></i>Dobbelt+</span></div>`);
+    }else if(t.fw!=null)rows.push(['Udslag',`<b>Fairway ${t.fw}%</b> (${t.fwN[0]} af ${t.fwN[1]}).${t.miss?` Miss: ${t.miss.map(m=>m[0]+'% '+m[1]).join(', ')}.`:''}`]);
+    const big=[];
+    if(t.gr!=null)big.push(`<div><b style="color:var(--green)">${t.gr}<i>%</i></b><span>Green i regulation</span></div>`);
+    if(t.pAvg!=null)big.push(`<div><b style="color:#F59E0B">${t.p3}<i>%</i></b><span>3-putt</span></div>`);
+    if(big.length)rows.push(`<div class="tpb">${big.join('')}</div>`);
+    if(t.best)rows.push(`<div class="tpr"><span>Bedste approach</span><b>${esc(t.best.l)} m</b></div>`);
   }
   const body=rows.map(r=>typeof r==='string'?r:`<div class="r"><small>${r[0]}</small><div>${r[1]}</div></div>`).join('');
   const d=document.createElement('div');d.id='tipsh';d.className='sh9';d.onclick=e=>{if(e.target===d)closeTip()};
-  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="g"></div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${t.snit!=null?`Dine ${t.n} runder på hullet · snit ${tsg(t.snit)} mod par`:'For få runder endnu'}</div>${body}${t.snit!=null?'<p class="f">Vises, når du har mindst 3 runder på hullet.</p>':''}<button class="btn alt" onclick="closeTip()">Luk</button></div>`;
+  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="g"></div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${t.snit!=null?`Dine ${t.n} runder på hullet · snit ${tsg(t.snit)} mod par`:'For få runder endnu'}</div>${body}<button class="btn alt" onclick="closeTip()">Luk</button></div>`;
   document.body.appendChild(d);
+  if(t.snit!=null&&v!=null){D.tipTok=Date.now();tipFill(D.tipTok,c,v)}
 }
 
 /* Runde afsluttet */
