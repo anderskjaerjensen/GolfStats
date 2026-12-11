@@ -3973,8 +3973,9 @@ const BD=[[0,50,'Under 50 m'],[50,70,'50-70 m'],[70,90,'70-90 m'],[90,110,'90-11
 function distCards(R,part){
   const fx=v=>v.toFixed(1).replace('.',','),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const isF=z=>z.f===true||z.f==='F',isM=z=>z.f==='L'||z.f==='R'||z.f===false;
-  const ad=[],ph=[];
+  const ad=[],ph=[],ms=[];
   R.forEach(r=>r.holes.forEach((x,i)=>{
+    if(x.g===false&&(x.gm==='K'||x.gm==='L'||x.gm==='V'||x.gm==='H'))ms.push({gm:x.gm,d:x.d});
     if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,p:x.p,fp:x.fp,vp:x.s-r.pars[i]});
     if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp,pv:x.pv,pb:x.pb});
   }));
@@ -3987,10 +3988,20 @@ function distCards(R,part){
     if(ok.length>=2){const s2=ok.slice().sort((a,b)=>b.gir-a.gir),bs=s2[0],w=s2[s2.length-1];ins=`Bedst fra ${bs.l} (${bs.gir}% green i reg.), svagest fra ${w.l} (${w.gir}%).`}
     else ins='Der skal være mindst 5 indspil i to afstandsbånd, før jeg sammenligner dem.';
     const tb=`<table class="apt"><thead><tr><th style="text-align:left">Afstand</th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Afstand på 1.&nbsp;putt</th><th>Mod&nbsp;par</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.n<5?'nl':''}"><td>${r.l}</td><td>${r.n}</td><td>${r.gir==null?'–':r.gir+'%'}</td><td>${r.fp==null?'–':r.fp+' ft'}</td><td class="${r.vp==null?'':cl(r.vp)}">${r.vp==null?'–':(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(r.vp)}</td></tr>`).join('')}</tbody></table>`;
+    const NMK={L:'Lang',K:'Kort',V:'Venstre',H:'Højre'},NMA={L:'langt',K:'kort',V:'til venstre',H:'til højre'};
+    const sh2=a=>({L:Math.round(a.filter(z=>z.gm==='L').length/a.length*100),K:Math.round(a.filter(z=>z.gm==='K').length/a.length*100),V:Math.round(a.filter(z=>z.gm==='V').length/a.length*100),H:Math.round(a.filter(z=>z.gm==='H').length/a.length*100)});
+    let missHtml='<div class="pq-h3">Når du misser green</div>';
+    if(ms.length>=10){
+      const sh=sh2(ms),top=['L','K','V','H'].sort((a,b)=>sh[b]-sh[a])[0],pos={L:[150,36],K:[150,206],V:[44,122],H:[256,122]};
+      const bub=k=>{const [x,y]=pos[k],r=Math.min(30,15+sh[k]*.42),d=k===top;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${d?'rgba(227,184,74,.2)':'rgba(125,211,160,.14)'}" stroke="${d?'var(--gold)':'var(--green)'}" stroke-width="1.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${d?17:15}" font-weight="800" fill="var(--ink)">${sh[k]}%</text><text x="${x}" y="${y+r+14}" text-anchor="middle" font-size="11" fill="var(--mute)">${NMK[k]}</text>`};
+      missHtml+=`<svg viewBox="0 0 300 262" width="100%" style="display:block;margin:6px 0 0" role="img" aria-label="Fordeling af missede greens"><ellipse cx="150" cy="122" rx="62" ry="36" fill="rgba(125,211,160,.10)" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M150 130V104" stroke="var(--mute)" stroke-width="1.6" stroke-linecap="round"/><path d="M150 104l12 4-12 4z" fill="var(--mute)"/><circle cx="150" cy="131" r="2.4" fill="var(--mute)"/>${['L','K','V','H'].map(bub).join('')}</svg><p class="pq-ins">Du misser oftest <b>${NMA[top]}</b> (${sh[top]} %).</p>`;
+      const mb=(l,lo,hi)=>{const a=ms.filter(z=>z.d!=null&&z.d>=lo&&z.d<hi);if(a.length<10)return pqVal(l,'',null,0,'',`${a.length} ${a.length==1?'miss':'misser'} · for få til at sige noget`);const q=sh2(a),t=['L','K','V','H'].sort((x,y)=>q[y]-q[x])[0];return pqVal(l,NMK[t]+' '+q[t]+' %',null,q[t],`${a.length} misser · `+['L','K','V','H'].filter(k=>k!==t).sort((x,y)=>q[y]-q[x]).map(k=>NMK[k].toLowerCase()+' '+q[k]+' %').join(' · '))};
+      missHtml+=`<div class="pq-h3">Miss efter afstand</div>${mb('Under 110 m',0,110)}${mb('110–150 m',110,150)}${mb('150+ m',150,9999)}`;
+    }else missHtml+=`<p class="hint" style="margin:0">Der skal være mindst 10 missede greens med retning, før jeg viser, hvor du misser.</p>`;
     const ga=ad.filter(z=>z.g!=null),girP=ga.length?Math.round(ga.filter(z=>z.g).length/ga.length*100)+'%':'\u2013';
     const vpA=(m=>(m>0?'+':m<0?'\u2212':'')+Math.abs(m).toFixed(1).replace('.',','))(av(ad.map(z=>z.vp)));
     const fq0=ad.filter(z=>z.g===true&&z.fp!=null),f1p=fq0.length>=5?Math.round(av(fq0.map(z=>z.fp)))+' ft':'\u2013';
-    ap=`<div class="card${sfCls('ap')}"><h2>Approach</h2><div class="sct" role="list">${sfTile(girP,'green i reg.')}${sfTile(Math.round(av(ad.map(z=>z.d)))+' m','gns. approach')}${sfTile(f1p,'gns. 1. putt')}${sfTile(vpA,'snit mod par')}</div>${sfFold('ap',`${tb}<p class="hint" style="margin:10px 0 0">${ins}</p>`)}</div>`;
+    ap=`<div class="card${sfCls('ap')}"><h2>Approach</h2><div class="sct" role="list">${sfTile(girP,'green i reg.')}${sfTile(Math.round(av(ad.map(z=>z.d)))+' m','gns. approach')}${sfTile(f1p,'gns. 1. putt')}${sfTile(vpA,'snit mod par')}</div>${sfFold('ap',`${tb}<p class="hint" style="margin:10px 0 0">${ins}</p>${missHtml}`)}</div>`;
   }
   if(ph.length){
     const gir=ph.filter(z=>z.g===true),three=ph.filter(z=>z.p>=3);
@@ -4073,8 +4084,11 @@ function stats(){
   const mv=a=>a.length>=10?mean(a.map(x=>x.s-x.par)):null,vL=mv(dL),vRr=mv(dRr);
   const drvIns=vL!=null&&vRr!=null&&vL!==vRr?`<p class="pq-ins">Et miss til <b>${vL>vRr?'venstre':'h\u00f8jre'}</b> koster dig mest (${fv1(Math.max(vL,vRr))} mod par).</p>`:'';
   const drvHtml=`<div class="pq-h3">Driving distance</div>${ddA.length?drow('Par 4',ddA.filter(x=>x.par==4))+drow('Par 5',ddA.filter(x=>x.par==5)):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 drivet i Teeslag p\u00e5 hullet, s\u00e5 ser du her, hvor langt du slår.</p>`}<div class="pq-h3">Resultat efter udslag \u00b7 mod par</div>${fh.length?rrw('Fairway ramt',dF)+rrw('Miss venstre',dL)+rrw('Miss h\u00f8jre',dRr)+drvIns:`<p class="hint" style="margin:0">Tast udslag og score p\u00e5 hullerne, s\u00e5 ser du her, hvad et miss koster.</p>`}`;
+  const fo=full.slice().sort((a,b)=>b.id-a.id).map(rvs),l5=fo.slice(0,5),p5=fo.slice(5,10),m1=a=>vs(+mean(a).toFixed(1)).replace('.',',');
+  const dvD=l5.length&&p5.length>=3?+(mean(l5)-mean(p5)).toFixed(1):null;
+  const devTiles=`${sfTile(fo.length?vs(fo[0]):'–','seneste runde')}${sfTile(l5.length?m1(l5):'–','snit seneste '+Math.min(5,l5.length||5))}${sfTile(fo.length?vs(Math.min(...fo)):'–','bedste runde')}${sfTile(dvD==null?'–':fv1(dvD),'mod forrige 5',dvD==null?null:dvD<0?'var(--green)':dvD>0?'var(--gold)':null)}`;
   const rrow=r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`;
-  const scrHtml=`<div class="pq-h3">Lie \u00b7 par reddet</div>${sx.some(z=>z.sl)?lieR.map(r=>srow(SLI[r.k],SLN[r.k],r,r===lbs?'pq-best':r===lwk?'pq-wk':'',r===lbs?'Bedst':r===lwk?'Svagest':'')).join('')+(lbs?`<p class="pq-ins">Du redder oftest par fra <b>${SLN[lbs.k]}</b> (${lbs.one} %) og sj\u00e6ldnest fra <b>${SLN[lwk.k]}</b> (${lwk.one} %).</p>`:''):`<p class="hint" style="margin:0">V\u00e6lg lie p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvorfra du redder par.</p>`}<div class="pq-h3">L\u00e6ngde p\u00e5 indspil \u00b7 par reddet</div>${lenR.length?lenR.map(r=>srow('',r.l,r,'','')).join(''):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvor langt du redder par fra.</p>`}${gn?`<div class="pq-h3">Retning p\u00e5 missede greens</div><div class="sct mg" role="list">${[['Kort',gK,'#C9A23A'],['Lang',gL,'var(--red)'],['Venstre',gV,'var(--blue)'],['H\u00f8jre',gH,'var(--mute)']].map(([l,n,c])=>`<div role="listitem" style="border-top-color:${c}"><b>${gp(n)}%</b><span>${l} (${n})</span></div>`).join('')}</div>`:''}`;
+  const scrHtml=`<div class="pq-h3">Lie \u00b7 par reddet</div>${sx.some(z=>z.sl)?lieR.map(r=>srow(SLI[r.k],SLN[r.k],r,r===lbs?'pq-best':r===lwk?'pq-wk':'',r===lbs?'Bedst':r===lwk?'Svagest':'')).join('')+(lbs?`<p class="pq-ins">Du redder oftest par fra <b>${SLN[lbs.k]}</b> (${lbs.one} %) og sj\u00e6ldnest fra <b>${SLN[lwk.k]}</b> (${lwk.one} %).</p>`:''):`<p class="hint" style="margin:0">V\u00e6lg lie p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvorfra du redder par.</p>`}<div class="pq-h3">L\u00e6ngde p\u00e5 indspil \u00b7 par reddet</div>${lenR.length?lenR.map(r=>srow('',r.l,r,'','')).join(''):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvor langt du redder par fra.</p>`}`;
   return `${demoBanner()}${fltUI()}<div class="card"><div class="kpis">
    <div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'} spillet</span></div>
    <div class="kpi"><b>${best?`${tot(best)}`:'\u2013'}</b><span>${best?`bedste runde (${vs(rvs(best))})`:'bedste runde, kræver en færdig runde'}</span></div>
@@ -4090,7 +4104,7 @@ function stats(){
   ${distCards(R,'a')}
   ${gr.length?`<div class="card${sfCls('sr')}"><h2>Scrambling</h2><div class="sct" role="list">${sfTile(gm.length?Math.round(ud.length/gm.length*100)+'%':'–',`up &amp; down (${ud.length}/${gm.length})`)}${sfTile(gm.length,'greens misset')}${sfTile(av(gm),'mod par efter miss')}${sfTile(sandP,'sand save'+(sandN?` (${sandN})`:''))}</div>${sfFold('sr',scrHtml)}</div>`:''}
   ${distCards(R,'r')}
-  ${trend?`<div class="card"><h2>Development</h2>${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p></div>`:''}
+  ${trend?`<div class="card${sfCls('dv')}"><h2>Development</h2><div class="sct" role="list">${devTiles}</div>${sfFold('dv',`${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p>`)}</div>`:''}
   <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,3).map(rrow).join('')}${sfFold('rn',R.slice(3).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}`;
 }
 function ncCard(){
