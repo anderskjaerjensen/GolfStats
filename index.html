@@ -779,6 +779,8 @@ body.cdn main{padding-bottom:0}
 .sh9{position:fixed;left:0;right:0;top:0;bottom:var(--bh,70px);background:var(--bg);z-index:19;display:flex;align-items:stretch}
 .sh9 .p{width:100%;max-width:520px;margin:0 auto;background:transparent;border:0;border-radius:0;padding:0 max(12px,env(safe-area-inset-left,0px)) 16px}
 body.tipo #hc,body.tipo #cn{display:none}
+body.tipo #app{visibility:hidden}
+.sh9 .dnh{justify-content:center}
 .sh9 .g{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .sh9 h3{margin:0;font-size:19px}.sh9 .s{color:var(--mute);font-size:13px;margin:2px 0 8px}
 .sh9 .r{padding:10px 0;border-top:1px solid var(--line)}
@@ -3826,7 +3828,7 @@ function openTip(){
   }
   const body=rows.map(r=>typeof r==='string'?r:`<div class="r"><small>${r[0]}</small><div>${r[1]}</div></div>`).join('');
   const d=document.createElement('div');d.id='tipsh';d.className='sh9';d.onclick=e=>{if(e.target===d)closeTip()};
-  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="dnh"><button class="chip" onclick="closeTip()">‹ Tilbage til runden</button></div><div class="tph"><div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${esc(c.course||'')}${c.tee?' · tee '+esc(String(c.tee)):''}</div></div>${t.snit!=null?`<div class="tpa"><h3>${tsg(t.snit)}</h3><div class="s">Gennemsnit score</div></div>`:''}</div>${body}</div>`;
+  d.innerHTML=`<div class="p" role="dialog" aria-label="Tips til hullet"><div class="dnh"><button class="chip" onclick="closeTip()">‹ Tilbage til runden</button></div><div class="tph"><div><h3>Hul ${c.h+1} · par ${c.pars[c.h]}</h3><div class="s">${esc(c.course||'')}${c.tee?' · tee '+esc(String(c.tee)):''}</div></div>${t.snit!=null?`<div class="tpa"><h3>${tk1(c.pars[c.h]+t.snit)}</h3><div class="s">Gennemsnit score</div></div>`:''}</div>${body}</div>`;
   document.body.appendChild(d);document.body.classList.add('tipo');d.style.top=Math.round(document.querySelector('header').getBoundingClientRect().bottom+2)+'px';
   if(t.snit!=null&&v!=null){D.tipTok=Date.now();tipFill(D.tipTok,c,v)}
 }
