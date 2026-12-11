@@ -3630,7 +3630,7 @@ function adjD(dl){
   const c=S.cur,h=c.holes[c.h];
   const par=c.pars[c.h],dv=(c.lens&&c.lens[c.h])||0;
   if(h.d==null){h.d=(par==3&&dv)?dv:100}
-  else h.d=Math.max(1,Math.min(600,h.d+dl*(h.d>=100?5:h.d>=30?2:1)));
+  else h.d=Math.max(1,Math.min(600,h.d+dl));
   save();const i=document.querySelector('.p8fd input,.fd9 input');if(i)i.value=h.d;
 }
 function adjDd(dl){
