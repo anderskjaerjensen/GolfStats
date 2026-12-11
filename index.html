@@ -665,7 +665,7 @@ body.ph8.p4{--rh:38px;--rg:5px;--bt:38px;--vf:23px;--rs:96px;--xf:34px}
 .p8v small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
 .p8fx{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;min-width:0}
 .p8fg{min-width:0}
-.p8fg small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--mute);margin:0 0 3px 6px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p8fg small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--mute);margin:0 0 3px;text-align:center;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.ph8.p3 .p8fg small,body.ph8.p4 .p8fg small{display:none}
 body.ph8 main{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 .p8sg{display:flex;background:var(--s2);border-radius:15px;padding:4px;gap:6px;height:var(--rh)}
@@ -2959,14 +2959,14 @@ function play(){
   const seg=(items,fn,isOn)=>`<div class="p8sg">${items.map(([v,l,arg])=>`<button aria-pressed="${isOn(v)}" onclick="${fn}(${arg})">${l}</button>`).join('')}</div>`;
   const stp8=(k,l,sub,body,gh,aria,off)=>`<div class="p8r${off?' off':''}"><span class="p8l">${l}${sub?`<small>${sub}</small>`:''}</span><div class="p8st"><button onclick="${k=='fp'?'adjFp(-1)':`adj('${k}',-1)`}" aria-label="${aria} lavere">−</button><div class="p8v${gh?' gh':''}">${body}</div><button onclick="${k=='fp'?'adjFp(1)':`adj('${k}',1)`}" aria-label="${aria} højere">+</button></div></div>`;
   const prog=c.holes.map((x,i)=>`<i class="${i==c.h?'c':holeMissing(c,i)?'r':(i<=(c.mx||0)||x.s!=null)?'d':''}"></i>`).join('');
-  const fpv=h.fp==null?'–<small>ft</small>':`${h.fp}<small>ft</small>`;
+  const fpv=h.fp==null?'–<small>ft</small>':`${h.fp}<small>ft · ${(Math.round(h.fp*0.3048*10)/10).toString().replace('.',',')} m</small>`;
   const ph=(par==3&&dv&&h.d==null)?dv:'';
   return `<div class="p8prog" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${prog}</div>
   <div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${par}${dv?` · ${dv} m`:''}${TIPS?'<button class="tpi" onclick="openTip()" aria-label="Tips til hullet">i</button>':''}</div>${c.sph?stbl8(c,h):''}</div>
    <div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocard()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxt()" aria-label="Næste hul">›</button>`}</div></div>
   ${stp8('s','Slag','',mark(h.s==null?par:h.s,par),h.s==null,'Slag')}
   ${stp8('p','Putts','',h.p==null?2:h.p,h.p==null,'Putts')}
-  ${stp8('fp','1. putt','længde i fod',fpv,h.fp==null,'Første putt',h.p===0)}
+  ${stp8('fp','1. putt','',fpv,h.fp==null,'Første putt',h.p===0)}
   <div class="p8gap"></div>
   <div class="p8r"><span class="p8l">Teeslag</span>${(()=>{const dis=par<4,on=v=>!dis&&(v==='F'?(h.f===true||h.f==='F'):h.f===v),b=(v,l)=>`<button aria-pressed="${on(v)}" ${dis?'disabled':`onclick="tog('f','${v}')"`}>${l}</button>`;return `<div class="p8fx"><div class="p8fg"><small>Missede fairway</small><div class="p8sg">${b('L','Venstre')}${b('R','Højre')}</div></div><div class="p8fg"><small>Fairway ramt</small><div class="p8sg">${b('F','Fairway')}</div></div></div>`})()}</div>
   ${mkRow(c,h,par)}
