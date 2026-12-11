@@ -775,14 +775,14 @@ body.cdn #bar,body.cdn #syn{display:none}
 body.cdn main{padding-bottom:0}
 @media (max-height:700px){.dna{gap:6px;padding-top:10px}.dna .btn{padding:11px;font-size:16px}.dn.f{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.dnt button{padding:5px}.dnt{margin-bottom:5px}.dns .bg1{font-size:38px}.dnk .v{font-size:25px}.dn .card h2{margin-bottom:3px!important}.dnf p{font-size:12.5px}}
 .tpi{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:50%;border:1.5px solid var(--green);color:var(--green);font:italic 700 13px/1 Georgia,serif;margin-left:8px;vertical-align:middle;background:none}
-.sh9{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end}
-.sh9 .p{width:100%;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sh9{position:fixed;left:0;right:0;top:0;bottom:var(--bh,70px);background:rgba(0,0,0,.55);z-index:19;display:flex;align-items:flex-end}
+.sh9 .p{width:100%;max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:14px 16px 16px}
 .sh9 .g{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .sh9 h3{margin:0;font-size:19px}.sh9 .s{color:var(--mute);font-size:13px;margin:2px 0 8px}
 .sh9 .r{padding:10px 0;border-top:1px solid var(--line)}
 .sh9 .r small{display:block;color:var(--mute);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .sh9 .r div{font-size:14.5px;line-height:1.35;margin-top:2px}.sh9 .r b{font-weight:700}
-.sh9 .p{max-height:94vh;overflow-y:auto}
+.sh9 .p{max-height:100%;overflow-y:auto}
 .sh9 .tpw{display:flex;gap:10px;margin:8px 0 6px}.sh9 .tpw>div{flex:1;min-width:0}
 .sh9 .tth{display:flex;text-transform:none;letter-spacing:0;justify-content:space-between;align-items:baseline;margin:0 2px 5px}.sh9 .tth b{font-size:14px}.sh9 .tth span{font-size:11.5px;color:var(--mute)}
 .sh9 .tpim{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B120E}.sh9 .tpim svg{display:block;width:100%;height:auto}
@@ -2890,7 +2890,7 @@ function render(){
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur);
   document.body.classList.toggle('sp8',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
-  document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt));
+  document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc');
   $('#hc').innerHTML=S.view=='play'&&S.cur?`${TIPS&&!isT(S.cur.fmt)?'<button class="chip cdc" onclick="openTip()" aria-label="Caddie: tips til hullet">Caddie</button>':''}<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:S.view=='home'&&!S.cur?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
