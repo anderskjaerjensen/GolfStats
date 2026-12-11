@@ -3792,10 +3792,16 @@ function tipSvg(url,IW,IH,box,pts){
   let ell='';
   if(P.length>=6){
     const med=a=>{const t=a.slice().sort((m,n)=>m-n);return t[t.length>>1]};
-    const cx=med(P.map(q=>q.x)),cy=med(P.map(q=>q.y));
-    const dd=P.map(q=>Math.hypot(q.x-cx,q.y-cy)).sort((m,n)=>m-n);
-    const r=Math.max(14*k,dd[Math.max(0,Math.round(P.length*.7)-1)]*1.05);
-    ell=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="rgba(125,211,160,.18)" stroke="#7DD3A0" stroke-width="${f(1.6*k)}" stroke-dasharray="${f(5*k)} ${f(4*k)}"/>`;
+    const cx=med(P.map(q=>q.x)),cy=med(P.map(q=>q.y)),n=P.length;
+    /* Ellipse efter spredningen: drejet og strakt langs hovedretningen, samler ca. 70 % af slagene */
+    let sxx=0,syy=0,sxy=0;P.forEach(q=>{const dx=q.x-cx,dy=q.y-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
+    const rg=(10*k)*(10*k);sxx=sxx/n+rg;syy=syy/n+rg;sxy/=n;
+    const ang=.5*Math.atan2(2*sxy,sxx-syy),ca=Math.cos(ang),sa=Math.sin(ang);
+    const tr=sxx+syy,dt=sxx*syy-sxy*sxy,ds=Math.sqrt(Math.max(0,tr*tr/4-dt)),l1=tr/2+ds,l2=Math.max(tr/2-ds,rg);
+    const md=P.map(q=>{const dx=q.x-cx,dy=q.y-cy;return Math.hypot((dx*ca+dy*sa)/Math.sqrt(l1),(-dx*sa+dy*ca)/Math.sqrt(l2))}).sort((m,n)=>m-n);
+    const mq=md[Math.max(0,Math.round(n*.7)-1)]*1.05;
+    const rx=Math.max(14*k,Math.sqrt(l1)*mq),ry=Math.max(14*k,Math.sqrt(l2)*mq);
+    ell=`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${f(ang*180/Math.PI)} ${f(cx)} ${f(cy)})" fill="rgba(125,211,160,.18)" stroke="#7DD3A0" stroke-width="${f(1.6*k)}" stroke-dasharray="${f(5*k)} ${f(4*k)}"/>`;
   }
   const dots=P.map(q=>`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(5.5*k)}" fill="${TIPK[q.k]||'#000'}" stroke="${q.k==='pa'?'#E6E6E6':'#fff'}" stroke-width="${f(1.6*k)}"/>`).join('');
   return `<svg viewBox="${f(x0)} ${f(y0)} ${f(w)} ${f(h)}" aria-hidden="true"><image href="${url}" x="0" y="0" width="${IW}" height="${IH}"/>${ell}${dots}</svg>`;
@@ -3804,7 +3810,7 @@ function tipSvg(url,IW,IH,box,pts){
 function tipZoom(el){
   const svg=el&&el.querySelector('svg'),im=svg&&svg.querySelector('image');if(!im)return;
   const IW=+im.getAttribute('width'),IH=+im.getAttribute('height'),o=svg.getAttribute('viewBox').split(' ').map(Number);
-  const cs=[...svg.querySelectorAll('circle')].map(c=>({c,r:+c.getAttribute('r'),w:+c.getAttribute('stroke-width'),d:c.getAttribute('stroke-dasharray')}));
+  const cs=[...svg.querySelectorAll('circle,ellipse')].map(c=>({c,e:c.tagName==='ellipse',r:+c.getAttribute(c.tagName==='ellipse'?'rx':'r'),r2:+(c.getAttribute('ry')||0),w:+c.getAttribute('stroke-width'),d:c.getAttribute('stroke-dasharray')}));
   let v=o.slice();const P=new Map();let pd=0;
   const set=()=>{
     const A=o[3]/o[2];let w=Math.min(Math.max(v[2],o[2]/5),Math.min(IW,IH/A,o[2]*3));
@@ -3812,7 +3818,7 @@ function tipZoom(el){
     v=[Math.min(Math.max(cx-w/2,0),IW-w),Math.min(Math.max(cy-h/2,0),IH-h),w,h];
     svg.setAttribute('viewBox',v.map(n=>Math.round(n*10)/10).join(' '));
     const f=w/o[2];
-    cs.forEach(q=>{q.c.setAttribute('r',q.r*f);q.c.setAttribute('stroke-width',q.w*f);if(q.d)q.c.setAttribute('stroke-dasharray',q.d.split(' ').map(n=>+n*f).join(' '))});
+    cs.forEach(q=>{if(q.e){q.c.setAttribute('rx',q.r*f);q.c.setAttribute('ry',q.r2*f)}else q.c.setAttribute('r',q.r*f);q.c.setAttribute('stroke-width',q.w*f);if(q.d)q.c.setAttribute('stroke-dasharray',q.d.split(' ').map(n=>+n*f).join(' '))});
   };
   const zoomAt=(fx,fy,k)=>{const px=v[0]+fx*v[2],py=v[1]+fy*v[3];const w=v[2]*k,h=v[3]*k;v=[px-fx*w,py-fy*h,w,h];set()};
   const fr=(x,y)=>{const r=el.getBoundingClientRect();return [(x-r.left)/r.width,(y-r.top)/r.height]};
