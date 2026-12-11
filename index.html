@@ -3182,13 +3182,14 @@ function card(){
   const c=S.cur,miss=c.holes.filter(x=>x.s==null).length,ml=missList(c),tab=D.ct==='sc'?'sc':'res';
   const head=`<div class="dnh"><button class="chip" onclick="go('play')">‹ Tilbage til runden</button><div class="cs"><span class="n">${esc(c.course||'')}${c.tee?' · tee '+esc(String(c.tee)):''}</span></div></div>
   <div class="dnt" role="tablist"><button role="tab" aria-selected="${tab=='res'}" onclick="D.ct='res';render()">Resultat</button><button role="tab" aria-selected="${tab=='sc'}" onclick="D.ct='sc';render()">Scorekort</button></div>
-  ${miss?`<p class="dnw">${miss==1?'Der mangler 1 hul':'Der mangler '+miss+' huller'}, så runden tæller ikke med i statistikken.</p>`:''}`;
+  ${miss&&tab=='res'?`<p class="dnw">${miss==1?'Der mangler 1 hul':'Der mangler '+miss+' huller'}, så runden tæller ikke med i statistikken.</p>`:''}`;
   const d=rvs(c);
   const main=tab=='res'?dnBody(c):`<div class="card"><h2>${esc(c.course||'Scorekort')}</h2><p class="hint">${dt(c.date)}, ${tot(c)} slag, <b class="${cl(d)}">${vs(d)}</b> mod par</p>${tbl(c,true)}<p class="hint" style="margin:8px 0 0">Tryk på et hul for at rette det.</p></div>
   ${ml.length?`<div class="card"><h2>${ml.length==1?'1 hul mangler data':ml.length+' huller mangler data'}</h2><p class="hint" style="margin:0">Udslag eller green er ikke registreret. Det påvirker kun statistikken.</p><div class="mis">${ml.map(i=>`<button class="chip" onclick="jumpTo(${i})">Hul ${i+1}</button>`).join('')}</div></div>`:''}`;
   const act=S.confirm==='del'
     ?`<div class="dna"><p class="hint" style="text-align:center;margin:0">Runden slettes uden at blive gemt.</p><div class="nav2"><button class="btn alt" onclick="S.confirm=false;render()">Annuller</button><button class="btn warn" onclick="drop()">Ja, slet runden</button></div></div>`
     :`<div class="dna">${miss==0?`<button class="btn" onclick="finish(true)">Gem og tæl med</button>`:''}<div class="nav2"><button class="btn${miss==0?' alt':''}" style="flex:1.7;white-space:nowrap" onclick="finish(false)">Gem uden statistik</button><button class="btn alt" style="flex:1" onclick="S.confirm='del';render()">Slet</button></div></div>`;
+  if(tab=='sc')return `<div class="dn">${head}${main}</div>`;
   return `<div class="dn f">${head}${main}</div>${act}`;
 }
 function finish(count){
