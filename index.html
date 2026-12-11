@@ -1066,6 +1066,8 @@ body.sp9.q3 .r9 .st9 .c button{width:38px;height:38px}
 
 /* Approach: greenkort med afstand til venstre */
 .r9 .sl .pm button:disabled{opacity:.35}
+.r9 .pn.pt.lk .row,.r9 .pn.pt.lk .dir{opacity:.4}
+.r9 .pn.pt.lk .dir button,.r9 .pn.pt.lk .row button{pointer-events:none}
 .r9 .sv .fd9 input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .r9 .sv .fd9{background:transparent;height:100%;width:100%;padding:0;border-radius:0;gap:3px}
 .r9 .sv .fd9 input{font-size:26px;width:3.1ch;flex:none;text-align:right}
@@ -3428,15 +3430,13 @@ function adjSd(dl){
 function pScr9(c){
   const h=c.holes[c.h],par=c.pars[c.h];
   const x=`<button class="xb" onclick="mnTog('s')" aria-label="Luk">×</button>`;
-  if(h.g!==false){
-    const tt=h.g===true?'Ikke relevant':'Afventer',tx=h.g===true?'Du ramte green i regulation, så der er intet at redde.':'Registrér Approach først. Scrambling er, når du misser green og alligevel laver par eller bedre.';
-    return `<div class="pn"><div class="pnh"><div><b>Scrambling</b><span>Længde og lie på indspillet</span></div>${x}</div><div class="sc9"><b class="mu">${tt}</b><span>${tx}</span></div></div>`;
-  }
+  const lk=h.g!==false;
   let rt='Afventer',rc='mu';
-  if(h.s!=null){if(h.s<=par){rt='Par reddet';rc='ok'}else{rt='Ikke reddet';rc='no'}}
-  const lb=(v,l)=>`<button aria-pressed="${h.sl===v}" onclick="putSl('${v}')" aria-label="${l}">${SLI[v]}<span>${l}</span></button>`;
-  return `<div class="pn pt"><div class="mhd"><div><b>Scrambling</b><span>Længde og lie på indspillet</span></div>${x}</div>
-  <div class="row"><div class="t"><b>Indspil</b><span>Længde</span></div><div class="c"><button onclick="adjSd(-1)" aria-label="Indspil kortere">−</button><div class="v${h.sd==null?' gh':''}">${h.sd==null?'–':h.sd+' m'}</div><button onclick="adjSd(1)" aria-label="Indspil længere">+</button></div></div>
+  if(lk){rt=h.g===true?'Ikke relevant · green ramt':'Afventer approach';rc='mu'}
+  else if(h.s!=null){if(h.s<=par){rt='Par reddet';rc='ok'}else{rt='Ikke reddet';rc='no'}}
+  const lb=(v,l)=>`<button ${lk?'disabled':''} aria-pressed="${!lk&&h.sl===v}" onclick="putSl('${v}')" aria-label="${l}">${SLI[v]}<span>${l}</span></button>`;
+  return `<div class="pn pt${lk?' lk':''}"><div class="mhd"><div><b>Scrambling</b><span>Længde og lie på indspillet</span></div>${x}</div>
+  <div class="row"><div class="t"><b>Indspil</b><span>Længde</span></div><div class="c"><button ${lk?'disabled':''} onclick="adjSd(-1)" aria-label="Indspil kortere">−</button><div class="v${h.sd==null||lk?' gh':''}">${h.sd==null||lk?'–':h.sd+' m'}</div><button ${lk?'disabled':''} onclick="adjSd(1)" aria-label="Indspil længere">+</button></div></div>
   <div class="dir">${lb('F','Fairway')}${lb('S','Semi rough')}${lb('R','Rough')}${lb('D','Deep rough')}${lb('B','Bunker')}</div>
   <div class="res"><span>Resultat</span><b class="${rc}">${rt}</b></div></div>`;
 }
