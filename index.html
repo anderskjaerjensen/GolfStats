@@ -4655,20 +4655,22 @@ function bSummary(r){
   <p class="hint" style="margin:12px 0 0">Huller: Hold 1 ${q.w[0]}, Hold 2 ${q.w[1]}, delt ${q.w[2]}.${verdict?' '+verdict:''}</p>
   ${miss?`<p class="hint" style="margin:6px 0 0">${miss==1?'Et hul':miss+' huller'} uden holdscore er ikke talt med i summerne.</p>`:''}`;
 }
+const tFoot=(c,name,miss)=>{
+  if(D.bfin===c.id)return `<p class="hint" style="margin:12px 0 0;text-align:center">Runden er afsluttet og bliver ikke gemt.</p><button class="btn" onclick="drop()">Til forsiden</button>`;
+  return `<button class="btn alt" onclick="go('play')">Tilbage til runden</button>
+  <p class="hint" style="margin:12px 0 0">${name} tæller ikke med i din statistik, og runden gemmes ikke.${miss?` Der mangler ${miss==1?'1 hul':miss+' huller'}.`:''}</p>
+  ${miss?(S.confirm===true?`<button class="btn" onclick="finishB()">Ja, afslut med ${miss==1?'1 hul':miss+' huller'} der mangler</button>`:`<button class="btn" onclick="S.confirm=true;render()">Afslut runden</button>`):`<button class="btn" onclick="finishB()">Afslut runden</button>`}`;
+};
 function cardB(){
   if(S.cur.fmt==='b50')return cardX();
   const c=S.cur,miss=c.holes.filter(h=>h.b.every(v=>v==null)).length;
   return `<div class="card"><h2>${esc(c.course||'Scorekort')}</h2><p class="hint">${dt(c.date)}, ${fnmr(c)}</p>${bSummary(c)}<div style="height:12px"></div>${tblB(c)}</div>
-  <button class="btn alt" onclick="go('play')">Tilbage til runden</button>
-  <p class="hint" style="margin:12px 0 0">${fnm(c.fmt)} tæller ikke med i din statistik. Runden bliver gemt for sig.${miss?` Der mangler ${miss==1?'1 hul':miss+' huller'}.`:''}</p>
-  ${miss?(S.confirm===true?`<button class="btn" onclick="finishB()">Ja, gem runden med ${miss==1?'1 hul':miss+' huller'} der mangler</button>`:`<button class="btn" onclick="S.confirm=true;render()">Afslut og gem runden</button>`):`<button class="btn" onclick="finishB()">Afslut og gem runden</button>`}
-  ${S.confirm==='del'?`<button class="btn warn" onclick="drop()">Ja, slet runden uden at gemme</button>`:`<button class="btn alt" onclick="S.confirm='del';render()">Slet runden</button>`}`;
+  ${tFoot(c,fnm(c.fmt),miss)}`;
 }
 function finishB(){
   const c=S.cur;
   if(!c.holes.some(h=>h.b.some(v=>v!=null))){drop();return}
-  const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,fmt:c.fmt,...(c.st?{st:c.st}:{}),nc:true,pl:c.pl,holes:c.holes};
-  S.rounds.push(r);S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('show',r.id);
+  D.bfin=c.id;S.confirm=false;render();
 }
 function showB(r){
   if(r.fmt==='b50')return showX(r);
@@ -4767,10 +4769,7 @@ function attemptsX(cur){
 function cardX(){
   const c=S.cur,miss=c.holes.filter(h=>h.b[0]==null).length;
   return `<div class="card">${xBody(c)}</div>
-  <button class="btn alt" onclick="go('play')">Tilbage til runden</button>
-  <p class="hint" style="margin:12px 0 0">Breaking 50 tæller ikke med i din statistik. Runden bliver gemt for sig.${miss?` Der mangler ${miss==1?'1 hul':miss+' huller'}.`:''}</p>
-  ${miss?(S.confirm===true?`<button class="btn" onclick="finishB()">Ja, gem runden med ${miss==1?'1 hul':miss+' huller'} der mangler</button>`:`<button class="btn" onclick="S.confirm=true;render()">Afslut og gem runden</button>`):`<button class="btn" onclick="finishB()">Afslut og gem runden</button>`}
-  ${S.confirm==='del'?`<button class="btn warn" onclick="drop()">Ja, slet runden uden at gemme</button>`:`<button class="btn alt" onclick="S.confirm='del';render()">Slet runden</button>`}`;
+  ${tFoot(c,'Breaking 50',miss)}`;
 }
 function showX(r){
   return `<div class="card">${xBody(r)}</div>${attemptsX(r.id)}
