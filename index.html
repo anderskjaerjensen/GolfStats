@@ -1116,6 +1116,11 @@ body.sp9.q3 .r9 .pn.pt .mhd{margin-bottom:4px}
 body.sp9.q3 .r9 .pn.pt .row{margin-bottom:5px}
 body.sp9.q3 .r9 .pn.pt .dir button svg{width:22px;height:22px}
 body.sp9.q3 .r9 .pn.pt .row .t span{display:none}
+.r9 .pn.pt .res{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding:9px 14px;border-radius:14px;background:var(--s2);font-size:14px}
+.r9 .pn.pt .res span{color:var(--mute);font-size:13px}
+.r9 .pn.pt .res b{font-weight:800}
+.r9 .pn.pt .res b.ok{color:var(--green)}.r9 .pn.pt .res b.no{color:#ef6a5a}.r9 .pn.pt .res b.mu{color:var(--mute)}
+body.sp9.q3 .r9 .pn.pt .res{padding:6px 12px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -3367,7 +3372,7 @@ const T9=[['t','Teeslag','best'],['a','Approach','slag'],['s','Scrambling','four
 const m1=n=>(Math.round(n*10)/10).toString().replace('.',',');
 function st9(c,i){
   const h=c.holes[i],par=c.pars[i],mv=gv(c.course,i+1);
-  return{t:par>3?(h.f!=null||!!h.tp):!!h.tp,tna:par<4&&mv==null,a:h.g!=null,s:h.g===true||(h.g===false&&h.s!=null),p:h.p!=null};
+  return{t:par>3?(h.f!=null||!!h.tp):!!h.tp,tna:par<4&&mv==null,a:h.g!=null,s:h.g===true||(h.g===false&&h.sl!=null),p:h.p!=null};
 }
 function rs9(c){
   const hs=c.holes.map((x,i)=>({...x,par:c.pars[i]}));
@@ -3417,15 +3422,26 @@ function pApp9(c){
   <div class="apr np"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button></div>
   <div class="g9">${gb(h.g===true,`tog('g',true)`,'Green i regulation','<b>GIR</b>')}${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>gb(h.g===false&&h.gm===v,`gmiss('${v}')`,'Green misset '+l.toLowerCase(),ic)).join('')}</div></div>`;
 }
+function putSl(v){const c=S.cur,h=c.holes[c.h];if(h.g!==false)return;if(h.sl===v)delete h.sl;else h.sl=v;save();render()}
+function adjSd(dl){
+  const c=S.cur,h=c.holes[c.h];if(h.g!==false)return;
+  if(h.sd==null)h.sd=10;else h.sd=Math.max(1,Math.min(80,h.sd+dl*(h.sd>=30?5:h.sd>=10?2:1)));
+  save();render();
+}
 function pScr9(c){
   const h=c.holes[c.h],par=c.pars[c.h];
-  let tt,tx,cl='';
-  if(h.g===true){tt='Ikke relevant';cl='mu';tx='Du ramte green i regulation, så der er intet at redde.'}
-  else if(h.g==null){tt='Afventer';cl='mu';tx='Registrér Approach først. Scrambling er, når du misser green og alligevel laver par eller bedre.'}
-  else if(h.s==null){tt='Afventer';cl='mu';tx='Du missede green. Registrér antal slag for at se, om du reddede par.'}
-  else if(h.s<=par){tt='Par reddet';cl='ok';tx=`Du missede green og lavede ${h.s<par?'bedre end par':'par'}.`}
-  else{tt='Ikke reddet';cl='no';tx='Du missede green og lavede ikke par.'}
-  return `<div class="pn"><div class="pnh"><div><b>Scrambling</b><span>Beregnes automatisk</span></div><button class="xb" onclick="mnTog('s')" aria-label="Luk">×</button></div><div class="sc9"><b class="${cl}">${tt}</b><span>${tx}</span></div></div>`;
+  const x=`<button class="xb" onclick="mnTog('s')" aria-label="Luk">×</button>`;
+  if(h.g!==false){
+    const tt=h.g===true?'Ikke relevant':'Afventer',tx=h.g===true?'Du ramte green i regulation, så der er intet at redde.':'Registrér Approach først. Scrambling er, når du misser green og alligevel laver par eller bedre.';
+    return `<div class="pn"><div class="pnh"><div><b>Scrambling</b><span>Længde og lie på indspillet</span></div>${x}</div><div class="sc9"><b class="mu">${tt}</b><span>${tx}</span></div></div>`;
+  }
+  let rt='Afventer',rc='mu';
+  if(h.s!=null){if(h.s<=par){rt='Par reddet';rc='ok'}else{rt='Ikke reddet';rc='no'}}
+  const lb=(v,l)=>`<button aria-pressed="${h.sl===v}" onclick="putSl('${v}')" aria-label="${l}">${SLI[v]}<span>${l}</span></button>`;
+  return `<div class="pn pt"><div class="mhd"><div><b>Scrambling</b><span>Længde og lie på indspillet</span></div>${x}</div>
+  <div class="row"><div class="t"><b>Indspil</b><span>Længde</span></div><div class="c"><button onclick="adjSd(-1)" aria-label="Indspil kortere">−</button><div class="v${h.sd==null?' gh':''}">${h.sd==null?'–':h.sd+' m'}</div><button onclick="adjSd(1)" aria-label="Indspil længere">+</button></div></div>
+  <div class="dir">${lb('F','Fairway')}${lb('S','Semi rough')}${lb('R','Rough')}${lb('D','Deep rough')}${lb('B','Bunker')}</div>
+  <div class="res"><span>Resultat</span><b class="${rc}">${rt}</b></div></div>`;
 }
 const PTI=d=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PTD={
@@ -3434,6 +3450,13 @@ const PTD={
  RL:PTI('<circle cx="19" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M19 15c0-6-5-9-14-9"/><path d="M9 2.5L5 6l4 3.5"/>'),
  LR:PTI('<circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M5 15c0-6 5-9 14-9"/><path d="M15 2.5L19 6l-4 3.5"/>'),
  S:PTI('<circle cx="12" cy="19" r="2" fill="currentColor" stroke="none"/><path d="M12 14.5V5"/><path d="M8 8.5L12 4.5l4 4"/>')
+};
+const SLI={
+ F:PTI('<path d="M3 19h18"/><path d="M7 19v-3M12 19v-4M17 19v-3"/>'),
+ S:PTI('<path d="M3 20h18"/><path d="M12 20c0-4-1-6-4-8M12 20c0-4 1-6 4-8M12 20v-8"/>'),
+ R:PTI('<path d="M3 20h18"/><path d="M12 20c0-5-2-8-6-11M12 20c0-5 2-8 6-11M12 20c0-5-1-9-2-12M12 20c0-5 1-9 2-12"/>'),
+ D:PTI('<path d="M3 20h18"/><path d="M12 20c0-6-3-11-8-14M12 20c0-6 3-11 8-14M12 20c0-7-1-12-3-16M12 20c0-7 1-12 3-16M12 20V4"/>'),
+ B:PTI('<path d="M3 18c3-3 6-4 9-2s6 2 9-1"/><path d="M3 20.500h18"/><circle cx="12" cy="10.500" r="2.200" fill="currentColor" stroke="none"/>')
 };
 function putDir(k,v){const c=S.cur,h=c.holes[c.h];if(h.p===0)return;if(h[k]===v)delete h[k];else h[k]=v;save();render()}
 function pPut9(c){
