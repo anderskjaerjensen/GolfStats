@@ -3379,10 +3379,12 @@ function card9(c){
   const h=c.holes[c.h],par=c.pars[c.h],s=st9(c,c.h),on=D.mn,sv=h.s;
   const tile=(k,l,ic)=>{const na=k==='t'&&s.tna;return `<button data-k="${k}" class="${on===k?'on':''}" ${na?'disabled':''} aria-expanded="${on===k}" onclick="mnTog('${k}')">${na?'':`<i class="dot ${s[k]?'dn':'rd'}"></i>`}${FI[ic]}${l}</button>`};
   const d=sv==null?null:sv-par,cl=d==null||d===0?'':d<=-2?'cir2':d==-1?'cir':d==1?'box':'box2';
+  const lenRow=(ttl,sub,fa,fs,val,ph,al)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b><span>${sub}</span></div><div class="pm"><button onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
   if(on==='a'&&gv(c.course,c.h+1)!=null){
     const dv=c.lens&&c.lens[c.h],ph=(par==3&&dv&&h.d==null)?dv:'';
-    return `<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>Længde</b><span>til greenen</span></div><div class="pm"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><button onclick="adjD(1)" aria-label="Approach længere">+</button></div></div><div class="sv"><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label></div></div></div>`;
+    return lenRow('Længde','til greenen','adjD','setD',h.d,ph,'Approach');
   }
+  if(on==='t'&&par>=4&&gv(c.course,c.h+1)!=null)return lenRow('Driving distance','længde på drivet','adjDd','setDd',h.dd,'','Driving distance');
   return `<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>Antal slag</b><span>på Hul ${c.h+1}</span></div><div class="pm"><button onclick="adjS(-1)" aria-label="Færre slag">−</button><button onclick="adjS(1)" aria-label="Flere slag">+</button></div></div><div class="sv${sv==null?' em':''}" aria-live="polite">${sv==null?'–':`<span class="sn ${cl}">${sv}</span>`}</div></div></div>`;
 }
 function m9Btns(c){
@@ -3481,7 +3483,7 @@ function m9Init(){
   const h=c.holes[i];let P=D.m9;const kd=D.mn==='a'?'g':'t';
   if(!P||P.i!==i||P.v!==mv||P.kd!==kd){
     const past=kd==='g'?pastApp(c,i,mv):pastTee(c,i,mv),ck=gk(c.course);let cx=.5,cy=.5,s0=1;
-    if(kd==='g'){const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,G=cl&&cl.length?cl[cl.length-1]:[.5,.15];cx=G[0];cy=G[1];s0=1.5}
+    if(kd==='g'){const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,G=cl&&cl.length?cl[cl.length-1]:[.5,.15];cx=G[0];cy=G[1];s0=1.15}
     else if(past.length){const md=a=>{const s=a.slice().sort((p,q)=>p-q);return s[Math.floor(s.length/2)]};cx=md(past.map(t=>t.x));cy=md(past.map(t=>t.y))}
     else if(h.tp&&h.tp.v===mv){cx=h.tp.x;cy=h.tp.y}
     else{const b=GBUN[ck],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl;if(cl&&cl.length){const dv=c.lens&&c.lens[i],fr=c.pars[i]<4?1:dv?Math.min(.8,Math.max(.3,230/dv)):.55;const q=cl[Math.min(cl.length-1,Math.round((cl.length-1)*fr))];cx=q[0];cy=q[1]}}
@@ -3625,6 +3627,12 @@ function adjD(dl){
   else h.d=Math.max(1,Math.min(600,h.d+dl*(h.d>=100?5:h.d>=30?2:1)));
   save();const i=document.querySelector('.p8fd input,.fd9 input');if(i)i.value=h.d;
 }
+function adjDd(dl){
+  const c=S.cur,h=c.holes[c.h];
+  if(h.dd==null)h.dd=230;else h.dd=Math.max(1,Math.min(450,h.dd+dl*5));
+  save();const i=document.querySelector('.r9 .sv input');if(i)i.value=h.dd;
+}
+function setDd(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].dd=(isNaN(n)||n<1||n>450)?null:n;save()}
 function setD(v){const n=parseInt(v,10);S.cur.holes[S.cur.h].d=(isNaN(n)||n<1||n>600)?null:n;save()}
 function tog(k,v){const h=S.cur.holes[S.cur.h];if(k==='f'){delete h.fs;delete h.fz}if(k==='g')delete h.gs;h[k]=h[k]===v?null:v;if(k=='g'&&h.g!==false)delete h.gm;save();render();if(k=='g'&&h.g===false)setTimeout(()=>{const m=document.querySelector('.p8miss');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}
 function gmiss(v){const h=S.cur.holes[S.cur.h];delete h.gs;if(h.g===false&&h.gm===v){h.g=null;delete h.gm}else{h.g=false;h.gm=v}save();render()}
