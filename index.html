@@ -3064,7 +3064,7 @@ async function zLoad(ck,hole){
     const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
     const zd=cx.getImageData(0,0,cv.width,cv.height).data;await zfPatch(ck,hole,'z',zd,cv.width,cv.height);
     return D.zm[k]={w:cv.width,h:cv.height,d:zd,cl:b.z[hole].cl};
-  }catch(e){return null}
+  }catch(e){D.zerr='zone: '+String(e&&e.message||e).slice(0,60);return null}
 }
 function zAt(z,x,y){
   const px=Math.min(z.w-1,Math.max(0,Math.floor(x*z.w))),py=Math.min(z.h-1,Math.max(0,Math.floor(y*z.h)));
@@ -3091,7 +3091,7 @@ async function gzLoad(ck,hole){
     const d=cx.getImageData(0,0,cv.width,cv.height).data;await zfPatch(ck,hole,'g',d,cv.width,cv.height);let sx=0,sy=0,n=0,x0=1e9,x1=-1,y0=1e9,y1=-1;
     for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++)if(d[(y*cv.width+x)*4]>127){sx+=x;sy+=y;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
     return D.gz[k]=n>40?{w:cv.width,h:cv.height,d,gc:[sx/n,sy/n],hw:Math.max(6,(x1-x0)/2),hh:Math.max(6,(y1-y0)/2)}:null;
-  }catch(e){return D.gz[k]=null}
+  }catch(e){D.zerr='green: '+String(e&&e.message||e).slice(0,60);return D.gz[k]=null}
 }
 /* Foreslag til Green ud fra approach-landing: på green = Ja, ellers kort, lang, venstre eller højre */
 function gAt(z,x,y){
@@ -3852,14 +3852,18 @@ async function m9Box(){
   if(P.x==null){n.innerHTML='';return}
   const x=P.x,y=P.y,par=c.pars[P.i];let lab='',k='rf';
   const same=()=>D.m9===P&&P.x===x&&P.y===y;
-  const gz=await gzLoad(P.ck,P.i+1);
-  if(!same())return;
-  if(gz){const g=gAt(gz,x,y);if(g.g){lab=P.kd==='c'?'Green':'Green ramt';k='ok'}else if(P.kd==='g'){lab=g.label}}
-  if(!lab){
-    const z=await zLoad(P.ck,P.i+1);if(!same())return;
-    if(z){let r=zAt(z,x,y).label;if(P.kd==='c'){r=r.replace(/^(Venstre|Højre) /,'');r=r.charAt(0).toUpperCase()+r.slice(1)}lab=r;k=/fairway/i.test(r)?'ok':/bunker/i.test(r)?'bk':/vand/i.test(r)?'wt':'rf'}
-  }
-  const n2=document.getElementById('m9n');if(n2&&same())n2.innerHTML=lab?`<i class="${k}"></i>${lab}`:'';
+  try{
+    D.zerr='';
+    const gz=await gzLoad(P.ck,P.i+1);
+    if(!same())return;
+    if(gz){const g=gAt(gz,x,y);if(g.g){lab=P.kd==='c'?'Green':'Green ramt';k='ok'}else if(P.kd==='g'){lab=g.label}}
+    if(!lab){
+      const z=await zLoad(P.ck,P.i+1);if(!same())return;
+      if(z){let r=zAt(z,x,y).label;if(P.kd==='c'){r=r.replace(/^(Venstre|Højre) /,'');r=r.charAt(0).toUpperCase()+r.slice(1)}lab=r;k=/fairway/i.test(r)?'ok':/bunker/i.test(r)?'bk':/vand/i.test(r)?'wt':'rf'}
+      else lab='Kan ikke aflæse zone'+(D.zerr?' ('+D.zerr+')':'');
+    }
+  }catch(e){if(!same())return;lab='Fejl: '+String(e&&e.message||e).slice(0,60)}
+  const n2=document.getElementById('m9n');if(n2&&same())n2.innerHTML=lab?`<i class="${k}"></i>${lab.replace(/</g,'&lt;')}`:'';
 }
 /* Hent banebilleder igen, hvis nettet svigter et øjeblik (fx når Macen lige er vågnet). */
 function imgLoad(u,tries){tries=tries||4;return new Promise(res=>{let n=0;const go=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{if(++n>=tries)res(null);else setTimeout(go,500*n)};im.src=n?u+(u.indexOf('?')<0?'?':'&')+'r='+n:u};go()})}
