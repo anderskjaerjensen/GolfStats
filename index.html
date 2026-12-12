@@ -4862,6 +4862,104 @@ function shCard(){
   <p class="hint" style="margin:10px 0 0" role="status">${m?esc(m):'E-mailen sendes ikke herfra: din mail-app åbner med en færdig besked, og du trykker selv på Send.'}</p></div>`;
 }
 
+/* Server (Supabase): login og administrator. Kun i den hostede version, ikke i Claude-versionen. */
+const SB_URL='https://rdkkwtzwjfbnrribenkw.supabase.co',SB_KEY='sb_publishable_OuIEifbTgQLA-B6ZFuucAw_eYGN4cVE';
+const SB_OK=!(window.claude&&window.claude.use)&&location.protocol!=='file:';
+const SB={ses:null,adm:false,step:0,em:'',code:'',busy:false,msg:''};
+const sbNow=()=>Math.floor(Date.now()/1000);
+const sbSes=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||sbNow()+(j.expires_in||3600),email:(j.user&&j.user.email)||''});
+function sbStore(){try{if(SB.ses)localStorage.setItem('golfstats-sb',JSON.stringify({s:SB.ses,a:SB.adm}));else localStorage.removeItem('golfstats-sb')}catch(e){}}
+async function sbReq(path,o){
+  o=o||{};
+  const h={apikey:SB_KEY,'Content-Type':'application/json'};
+  if(o.auth){const t=await sbTok();if(!t)throw new Error('Ikke logget ind');h.Authorization='Bearer '+t}
+  const r=await fetch(SB_URL+path,{method:o.m||'POST',headers:h,body:o.b===undefined?undefined:JSON.stringify(o.b)});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.msg||j.error_description||j.message||j.error))||('Fejl '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}
+  return j;
+}
+async function sbTok(){
+  const s=SB.ses;if(!s)return null;
+  if(s.expires_at-60>sbNow())return s.access_token;
+  try{
+    const j=await sbReq('/auth/v1/token?grant_type=refresh_token',{b:{refresh_token:s.refresh_token}});
+    const em=s.email;SB.ses=sbSes(j);if(!SB.ses.email)SB.ses.email=em;sbStore();return SB.ses.access_token;
+  }catch(e){
+    if(e.status===400||e.status===401||e.status===403){SB.ses=null;SB.adm=false;sbStore()}
+    return null;
+  }
+}
+async function sbCheck(){
+  try{
+    const u=await sbReq('/auth/v1/user',{m:'GET',auth:1});
+    if(u&&u.email&&SB.ses)SB.ses.email=u.email;
+    const a=await sbReq('/rest/v1/rpc/is_admin',{auth:1,b:{}});
+    SB.adm=a===true;sbStore();
+  }catch(e){
+    if(e&&e.status===401){SB.ses=null;SB.adm=false;sbStore()}
+  }
+  if(S.view==='profil')render();
+}
+function sbInit(){
+  if(!SB_OK)return;
+  try{const o=JSON.parse(localStorage.getItem('golfstats-sb')||'null');if(o&&o.s&&o.s.refresh_token){SB.ses=o.s;SB.adm=!!o.a}}catch(e){}
+  const h=location.hash||'';
+  if(/access_token=|error_description=/.test(h)){
+    const p=new URLSearchParams(h.replace(/^#/,''));
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    if(p.get('access_token')&&p.get('refresh_token')){
+      SB.ses={access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_at:+p.get('expires_at')||sbNow()+(+p.get('expires_in')||3600),email:''};
+      SB.adm=false;sbStore();S.view='profil';D.sbOpen=true;sbCheck();
+    }else{S.view='profil';D.sbOpen=true;SB.msg='Login-linket virkede ikke: '+String(p.get('error_description')||'').replace(/\+/g,' ')}
+  }else if(SB.ses)sbCheck();
+}
+function sbErr(x){
+  if(x&&x.status===429)return 'For mange forsøg. Vent lidt og prøv igen. Der kan kun sendes få mails i timen.';
+  if(x&&(x.code==='otp_disabled'||x.code==='signup_disabled'))return 'Denne e-mail har ikke adgang.';
+  if(x&&x.name==='TypeError')return 'Ingen forbindelse til serveren.';
+  return (x&&x.message)||'Noget gik galt';
+}
+async function sbSend(){
+  const e=String(SB.em||'').trim().toLowerCase();
+  if(!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e)){SB.msg='Skriv en gyldig e-mailadresse';render();return}
+  SB.busy=true;SB.msg='';render();
+  try{
+    await sbReq('/auth/v1/otp?redirect_to='+encodeURIComponent(SHARE_URL),{b:{email:e,create_user:true}});
+    SB.em=e;SB.step=1;SB.code='';SB.msg='Kode sendt til '+e+'. Skriv den her, eller tryk på linket i mailen.';
+  }catch(x){SB.msg=sbErr(x)}
+  SB.busy=false;render();
+}
+async function sbVerify(){
+  const t=String(SB.code||'').replace(/\s/g,'');
+  if(t.length<6){SB.msg='Skriv koden fra mailen';render();return}
+  SB.busy=true;SB.msg='';render();
+  try{
+    const j=await sbReq('/auth/v1/verify',{b:{type:'email',email:SB.em,token:t}});
+    SB.ses=sbSes(j);SB.adm=false;SB.step=0;SB.code='';SB.msg='';sbStore();
+    await sbCheck();
+  }catch(x){SB.msg=(x.status===400||x.status===403||x.status===422)?'Koden er forkert eller udløbet':sbErr(x)}
+  SB.busy=false;render();
+}
+async function sbOut(){
+  try{if(SB.ses)await sbReq('/auth/v1/logout',{auth:1,b:{}})}catch(e){}
+  SB.ses=null;SB.adm=false;SB.step=0;SB.code='';SB.msg='';sbStore();render();
+}
+async function sbAgain(){SB.busy=true;SB.msg='';render();await sbCheck();SB.busy=false;SB.msg=SB.adm?'':'Kontoen er stadig ikke administrator.';render()}
+const sbTools=()=>!SB_OK||SB.adm;
+function sbCard(){
+  if(!SB_OK)return '';
+  const m=SB.msg?`<p class="hint" style="margin:10px 0 0" role="status">${esc(SB.msg)}</p>`:'';
+  const dis=SB.busy?' disabled':'';
+  if(SB.ses){
+    const who=esc(SB.ses.email||'ukendt konto');
+    return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">${SB.adm?`Logget ind som ${who}. Du er administrator, og værktøjerne til baner og demodata er åbne.`:`Logget ind som ${who}. Denne konto er ikke administrator.`}</p>${SB.adm?'':`<button class="btn alt" onclick="sbAgain()"${dis}>Tjek igen</button>`}<button class="btn alt" onclick="sbOut()"${dis}>Log ud</button>${m}</div>`;
+  }
+  if(!D.sbOpen&&!SB.msg)return `<button class="link" style="margin:18px auto 4px;display:block" onclick="D.sbOpen=true;render()">Administrator</button>`;
+  const body=SB.step===0
+    ?`<input type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><button class="btn" onclick="sbSend()"${dis}>Send kode</button>`
+    :`<input type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="10" aria-label="Kode fra mailen" placeholder="Kode fra mailen" value="${esc(SB.code||'')}" oninput="SB.code=this.value" style="margin-top:12px"><button class="btn" onclick="sbVerify()"${dis}>Log ind</button><button class="btn alt" onclick="SB.step=0;SB.msg='';render()">Ny kode</button>`;
+  return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides. Du får en kode på mail.</p>${body}${m}</div>`;
+}
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
@@ -4873,9 +4971,10 @@ function profilV(){
   <div class="card"><h2>Træningsmål</h2><p class="hint" style="margin:0">Hvor mange sessioner du vil træne pr. uge. Bruges på Coach og i øvelserne.</p><div class="glr"><span>Sessioner pr. uge</span><div class="rbs"><button onclick="svGL('wk',-1)" aria-label="Færre sessioner pr. uge" ${GL.wk<=GLR.wk[0]?'disabled':''}>−</button><b>${GL.wk}</b><button onclick="svGL('wk',1)" aria-label="Flere sessioner pr. uge" ${GL.wk>=GLR.wk[1]?'disabled':''}>+</button></div></div></div>
   ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
   ${shCard()}
-  ${zcCard()}
-  ${demoCard()}
-  ${bk()}`;
+  ${sbTools()?zcCard():''}
+  ${sbTools()?demoCard():''}
+  ${bk()}
+  ${sbCard()}`;
 }
 function bk(){
   const st=synText();
@@ -5303,6 +5402,7 @@ function showX(r){
 }
 
 if(!S.cur&&!D.course&&HC)applyHome();
+sbInit();
 dbInit();
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
