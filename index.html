@@ -1008,7 +1008,7 @@ body.sp9 #sc,body.sp9 #cn,body.sp9 #syn{display:none}
 .zch{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}.zch b{font-size:16px}.zch button{width:46px;height:36px;border-radius:12px;border:0;background:var(--s2);color:var(--ink);font-size:22px;padding:0;line-height:1}
 .zcs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.zcc{height:32px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;padding:0 11px;display:flex;align-items:center;gap:6px}.zcc.on{color:var(--ink);background:var(--s2)}
 .zcc i{width:10px;height:10px;border-radius:50%;flex:none}.zi-g{background:#FACC15}.zi-f{background:#22D3EE}.zi-b{background:#FB923C}.zi-w{background:#A78BFA}
-.zcc.br.on{background:var(--green);border-color:transparent;color:#0b1d12}.zcc.bz.on{color:var(--ink);background:var(--s2);border-color:var(--green)}.zcu{margin-top:2px}.zi-r{background:#4D7C3A}
+.zcc.br.on{background:var(--green);border-color:transparent;color:#0b1d12}.zcc.bz.on{color:var(--ink);background:var(--s2);border-color:var(--green)}.zcu{margin-top:2px}.zi-r{background:#4D7C3A}.zi-p{background:#E2D0A0}
 .zcv{display:block;touch-action:none;user-select:none;-webkit-user-select:none;width:100%;aspect-ratio:2/3;border-radius:14px;background:#0c1511}
 .r9 .mtx{display:flex;flex-direction:column;min-width:0}
 .r9 .mth{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2898,7 +2898,9 @@ function pastTee(c,i,v){
 let ZF={};try{ZF=JSON.parse(localStorage.getItem('golfstats-zfix')||'{}')||{}}catch(e){ZF={}}
 const zfSave=()=>{try{localStorage.setItem('golfstats-zfix',JSON.stringify(ZF))}catch(e){}};
 const zfKey=(ck,h)=>ck+'|'+h;
-const ZFN={g:'Green',f:'Fairway',r:'Rough',b:'Bunker',w:'Vand'};
+/* Rettelser, der er bagt ind i banens maskefiler, fjernes én gang fra enhedens egne rettelser */
+(function(){const B={'hornbæk golfklub|1':1};let d={};try{d=JSON.parse(localStorage.getItem('golfstats-zfdone')||'{}')||{}}catch(e){}let ch=false;for(const k in B)if(d[k]!==B[k]){if(ZF[k]){delete ZF[k];ch=true}d[k]=B[k]}try{localStorage.setItem('golfstats-zfdone',JSON.stringify(d));if(ch)localStorage.setItem('golfstats-zfix',JSON.stringify(ZF))}catch(e){}})();
+const ZFN={g:'Green',f:'Fairway',r:'Rough',b:'Bunker',w:'Vand',p:'Sti'};
 function zfLab(d,w,h){
   /* RGBA -> let sløret (3x3) -> Lab */
   const n=w*h,r=new Float32Array(n),g=new Float32Array(n),b=new Float32Array(n);
@@ -2929,7 +2931,7 @@ function zfGrow(L,w,h,sx,sy,T,R){
   return {m,seed:sd};
 }
 function zfApplyFix(z,g,w,h,m,c){
-  let n=0;for(let i=0;i<w*h;i++)if(m[i]){n++;g[i]=c==='g'?255:0;z[i]=c==='f'?85:c==='b'?170:c==='w'?255:0}
+  let n=0;for(let i=0;i<w*h;i++)if(m[i]){n++;g[i]=c==='g'?255:0;z[i]=c==='f'?85:c==='b'?170:c==='w'?255:c==='p'?42:0}
   return n;
 }
 function zfStroke(w,h,f){
@@ -2942,8 +2944,8 @@ function zfStroke(w,h,f){
   return m;
 }
 function zfClass(z,g,L,w,h,seed){
-  const acc={g:[0,0,0,0],f:[0,0,0,0],r:[0,0,0,0],b:[0,0,0,0],w:[0,0,0,0]};
-  for(let i=0;i<w*h;i+=2){const c=g[i]>127?'g':z[i]>=213?'w':z[i]>=128?'b':z[i]>=43?'f':'r';const a=acc[c];a[0]+=L[i*3];a[1]+=L[i*3+1];a[2]+=L[i*3+2];a[3]++}
+  const acc={g:[0,0,0,0],f:[0,0,0,0],r:[0,0,0,0],b:[0,0,0,0],w:[0,0,0,0],p:[0,0,0,0]};
+  for(let i=0;i<w*h;i+=2){const c=g[i]>127?'g':z[i]>=213?'w':z[i]>=128?'b':z[i]>=64?'f':z[i]>=21?'p':'r';const a=acc[c];a[0]+=L[i*3];a[1]+=L[i*3+1];a[2]+=L[i*3+2];a[3]++}
   let best=null,bd=1e9;
   for(const c of Object.keys(acc)){const a=acc[c];if(a[3]<30)continue;const d=Math.hypot(a[0]/a[3]-seed[0],a[1]/a[3]-seed[1],a[2]/a[3]-seed[2]);if(d<bd){bd=d;best=c}}
   return best;
@@ -2981,13 +2983,13 @@ async function zLoad(ck,hole){
 }
 function zAt(z,x,y){
   const px=Math.min(z.w-1,Math.max(0,Math.floor(x*z.w))),py=Math.min(z.h-1,Math.max(0,Math.floor(y*z.h)));
-  const g=z.d[(py*z.w+px)*4],k=g<43?0:g<128?1:g<213?2:3;
+  const g=z.d[(py*z.w+px)*4],k=g<21?0:g<64?4:g<128?1:g<213?2:3;
   let bi=0,bd=1e9;z.cl.forEach((q,i)=>{const d=(q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y);if(d<bd){bd=d;bi=i}});
   const a=z.cl[Math.max(0,bi-1)],b=z.cl[Math.min(z.cl.length-1,bi+1)],c=z.cl[bi];
   const tx=b[0]-a[0],ty=b[1]-a[1],cr=tx*(y-c[1])-ty*(x-c[0]);
   const sd=cr>0?'R':'L';
   if(k===1)return{f:'F',label:'Fairway'};
-  return{f:sd,label:(sd==='L'?'Venstre ':'Højre ')+['rough','','bunker','vand'][k]};
+  return{f:sd,label:(sd==='L'?'Venstre ':'Højre ')+['rough','','bunker','vand','sti'][k]};
 }
 function mapGreenZoom(){
   const P=D.mp;if(!P||!P.w)return;
@@ -3695,11 +3697,11 @@ async function m9Box(){
 }
 /* Profil: tjek banezoner. Tegner green, fairway, bunker og vand oven på hulkortet. Prik + Ret zone retter området. */
 const ZCN={'hornbæk golfklub':'Hornbæk Golfklub','los moriscos':'Los Moriscos','kokkedal golfklub':'Kokkedal Golfklub','elisefarm golf club':'Elisefarm Golf Club'};
-const ZBR=[['x','Flyt'],['g','Green'],['f','Fairway'],['r','Rough'],['b','Bunker'],['w','Vand']],ZBS=[['Lille',.006],['Mellem',.014],['Stor',.03]];
+const ZBR=[['x','Flyt'],['g','Green'],['f','Fairway'],['r','Rough'],['p','Sti'],['b','Bunker'],['w','Vand']],ZBS=[['Lille',.006],['Mellem',.014],['Stor',.03]];
 function zcCard(){
-  const z=D.zc||(D.zc={ck:Object.keys(GBUN)[0],h:1,on:{g:1,f:1,b:1,w:1}});if(z.bs==null)z.bs=1;
+  const z=D.zc||(D.zc={ck:Object.keys(GBUN)[0],h:1,on:{g:1,f:1,b:1,w:1,p:1}});if(z.bs==null)z.bs=1;
   const opts=Object.keys(GBUN).map(k=>`<option value="${k}"${k===z.ck?' selected':''}>${esc(ZCN[k]||k)}</option>`).join('');
-  const vis=[['g','Green'],['f','Fairway'],['b','Bunker'],['w','Vand']].map(([k,t])=>`<button class="zcc${z.on[k]?' on':''}" onclick="zcTog('${k}',this)" aria-pressed="${!!z.on[k]}"><i class="zi-${k}"></i>${t}</button>`).join('');
+  const vis=[['g','Green'],['f','Fairway'],['b','Bunker'],['w','Vand'],['p','Sti']].map(([k,t])=>`<button class="zcc${z.on[k]?' on':''}" onclick="zcTog('${k}',this)" aria-pressed="${!!z.on[k]}"><i class="zi-${k}"></i>${t}</button>`).join('');
   const br=ZBR.map(([k,t])=>`<button class="zcc br${(z.br||'x')===k?' on':''}" data-k="${k}" onclick="zcBr('${k}')">${k==='x'?'':`<i class="zi-${k}"></i>`}${t}</button>`).join('');
   const sz=ZBS.map(([t],i)=>`<button class="zcc bz${z.bs===i?' on':''}" data-i="${i}" onclick="zcSz(${i})">${t}</button>`).join('')+`<button class="zcc" onclick="zcFit()">Vis hele hullet</button>`;
   return `<div class="card"><h2>Tjek banezoner</h2><p class="hint" style="margin:0">Vælg en zone og mal over fejlen med fingeren eller musen. Knib med to fingre for at zoome og flytte kortet.</p><select aria-label="Bane" style="margin-top:12px" onchange="zcCk(this.value)">${opts}</select><div class="zch"><button onclick="zcH(-1)" aria-label="Forrige hul">‹</button><b id="zch">Hul ${z.h}</b><button onclick="zcH(1)" aria-label="Næste hul">›</button></div><p class="hint" style="margin:0 0 6px">Vis</p><div class="zcs">${vis}</div><canvas id="zcv" class="zcv" width="512" height="768" onpointerdown="zcPD(event)" onpointermove="zcPM(event)" onpointerup="zcPU(event)" onpointercancel="zcPC(event)" onwheel="zcWh(event)" oncontextmenu="return false"></canvas><p class="hint" style="margin:12px 0 6px;font-weight:700;color:var(--ink)">Mal</p><div class="zcs" id="zcbr">${br}</div><p class="hint" style="margin:0 0 6px">Penselstørrelse</p><div class="zcs" id="zcbs">${sz}</div><button class="btn alt zcu" onclick="zcUndo()">Fortryd seneste streg</button><p class="hint" id="zcmsg" style="margin:10px 0 0" role="status">Vælg en zone for at male. Flyt er valgt: træk for at flytte, knib for at zoome.</p><div id="zcx"></div></div>`;
@@ -3804,11 +3806,11 @@ async function zcDraw(){
   const paint=(w,h,fn)=>{const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),d=c.createImageData(w,h),p=d.data;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const col=fn(xx,yy),q=(yy*w+xx)*4;if(col){p[q]=col[0];p[q+1]=col[1];p[q+2]=col[2];p[q+3]=col[3]}}c.putImageData(d,0,0);x.drawImage(o,v.x0*w,v.y0*h,v.s*w,v.s*h,0,0,W,H)};
   if(m){
     const w=m.w,h=m.h,zz=m.z,gg=m.g;
-    paint(w,h,(xx,yy)=>{if(gg[yy*w+xx]>127)return null;const g=zz[yy*w+xx];return g>=213?(z.on.w?[167,139,250,150]:null):g>=128?(z.on.b?[251,146,60,170]:null):g>=43?(z.on.f?[34,211,238,90]:null):null});
+    paint(w,h,(xx,yy)=>{if(gg[yy*w+xx]>127)return null;const g=zz[yy*w+xx];return g>=213?(z.on.w?[167,139,250,150]:null):g>=128?(z.on.b?[251,146,60,170]:null):g>=64?(z.on.f?[34,211,238,90]:null):g>=21?(z.on.p?[226,208,160,200]:null):null});
     if(z.on.g)paint(w,h,(xx,yy)=>{if(gg[yy*w+xx]<=127)return null;const e=xx===0||yy===0||xx===w-1||yy===h-1||gg[yy*w+xx-1]<=127||gg[yy*w+xx+1]<=127||gg[(yy-1)*w+xx]<=127||gg[(yy+1)*w+xx]<=127;return e?[250,204,21,255]:[250,204,21,55]});
   }
   if(z.cur&&z.cur.p.length){
-    const col={g:'250,204,21',f:'34,211,238',r:'77,124,58',b:'251,146,60',w:'167,139,250'}[z.cur.c],P=z.cur.p;
+    const col={g:'250,204,21',f:'34,211,238',r:'77,124,58',b:'251,146,60',w:'167,139,250',p:'226,208,160'}[z.cur.c],P=z.cur.p;
     x.save();x.globalAlpha=.7;x.strokeStyle='rgb('+col+')';x.fillStyle='rgb('+col+')';x.lineCap='round';x.lineJoin='round';
     const lw=Math.max(2,2*z.cur.r/v.s*W);x.lineWidth=lw;x.beginPath();
     P.forEach((q,i)=>{const px=(q[0]-v.x0)/v.s*W,py=(q[1]-v.y0)/v.s*H;i?x.lineTo(px,py):x.moveTo(px,py)});
