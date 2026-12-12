@@ -821,6 +821,9 @@ body.tipo #app{visibility:hidden}
 .sh9 .tpt{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:5px 11px;border-radius:999px;background:rgba(15,22,18,.88);color:#fff;font-size:12px;font-weight:800;white-space:nowrap;border:1.5px solid #FF5A5F;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .sh9 .tpim{position:relative}
 .sh9 .tpl .zn{width:14px;height:9px;border-radius:50%;border:1.5px dashed #FF5A5F;background:rgba(255,90,95,.2);margin-right:5px}
+.r9 .pn.mc .mhd .gfb{border:1px solid var(--line);background:var(--s2);color:var(--mute);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.r9 .pn.mc .mhd .gfb[aria-pressed="true"]{background:rgba(125,211,160,.16);border-color:var(--green);color:var(--green)}
+.sh9 .cdg2{display:block;margin-top:6px;font-size:12.5px;color:var(--mute)}.sh9 .cdg2 b{color:var(--ink)}
 .sh9 .tps{margin:12px 2px 0;font-size:14px;font-weight:700}.sh9 .tps+.tp4{margin-top:6px}
 .sh9 .tpr{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:9px 2px 10px;font-size:14px}.sh9 .tpr span{color:var(--mute)}.sh9 .tpr b{font-size:17px}
 .sh9 .f,.sh9 .tpn{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
@@ -3674,10 +3677,10 @@ function pApp9(c){
   const x=`<button class="xb" onclick="mnTog('a')" aria-label="Luk">×</button>`;
   if(mv!=null){
     const lg=[['bi','Birdie+'],['pa','Par'],['bo','Bogey'],['db','Dobbelt+']].map(([k,t])=>`<span><i class="k-${k}"></i>${t}</span>`).join('')+'<span><i class="k-cur"></i>Dit slag</span>';
-    return `<div class="pn mc ap"><div class="mhd"><div><b>Approach</b><span>Marker hvor bolden landede</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="tapbox" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
+    return `<div class="pn mc ap"><div class="mhd"><div><b>Approach</b>${par===5&&h.d!=null?`<button class="gfb" aria-pressed="${gfg(par,h)}" onclick="togGo()">Gik efter green</button>`:'<span>Første slag mod green</span>'}</div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="tapbox" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
   }
   const gb=(on,fn,lab,inner)=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${lab}">${inner}</button>`;
-  return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Afstand til flaget og green</span></div>${x}</div>
+  return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Første slag mod green</span></div>${x}</div>
   <div class="apr np"><button onclick="adjD(-1)" aria-label="Approach kortere">−</button><label class="fd9"><input type="number" inputmode="numeric" min="1" max="600" step="1" value="${h.d==null?'':h.d}" placeholder="${ph||'–'}" aria-label="Approach distance i meter" oninput="setD(this.value)"><span>m</span></label><button onclick="adjD(1)" aria-label="Approach længere">+</button></div>
   <div class="g9">${gb(h.g===true,`tog('g',true)`,'Green i regulation','<b>GIR</b>')}${[['V','Venstre',ICL],['L','Lang',ICU],['K','Kort',ICD],['H','Højre',ICR]].map(([v,l,ic])=>gb(h.g===false&&h.gm===v,`gmiss('${v}')`,'Green misset '+l.toLowerCase(),ic)).join('')}</div></div>`;
 }
@@ -4165,6 +4168,15 @@ function finish(count){
 
 /* Tips på hullet: dine egne tal fra tidligere runder på samme hul */
 const TIPS=true;
+/* Gik efter green i to slag (par 5): approach længere end din egen længste normale par 4-approach (90. percentil, min. 10 slag, ellers 200 m); h.go overstyrer */
+function gfgT(){
+  const k=S.rounds.length;if(D.gfgK===k&&D.gfgV)return D.gfgV;
+  const a=[];S.rounds.forEach(r=>{if(!tc(r))return;r.holes.forEach((h,i)=>{if(r.pars[i]===4&&h.d!=null&&h.d>0)a.push(h.d)})});
+  let v=200;if(a.length>=10){a.sort((x,y)=>x-y);v=Math.max(150,Math.min(260,Math.round(a[Math.min(a.length-1,Math.round(.9*(a.length-1)))]/5)*5))}
+  D.gfgK=k;D.gfgV=v;return v;
+}
+const gfg=(par,h)=>par===5&&h&&h.d!=null&&(h.go!=null?!!h.go:h.d>gfgT());
+function togGo(){const c=S.cur,h=c.holes[c.h];h.go=!gfg(c.pars[c.h],h);save();render()}
 function holeTips(c,i){
   const R=S.rounds.filter(r=>tc(r)&&r.course&&r.course===c.course&&r.pars.length===c.pars.length&&r.holes[i]&&r.holes[i].s!=null);
   const par=c.pars[i],H=R.map(r=>r.holes[i]);
@@ -4178,13 +4190,15 @@ function holeTips(c,i){
     if(hit.length&&mis.length)t.fwCost=avg(mis.map(x=>x.s-par))-avg(hit.map(x=>x.s-par))}
   const gr=H.filter(x=>x.g!=null);
   if(gr.length>=3){t.gr=pc(gr.filter(x=>x.g).length,gr.length);const gh=gr.filter(x=>x.g),gm=gr.filter(x=>!x.g);if(gh.length&&gm.length)t.grCost=avg(gm.map(x=>x.s-par))-avg(gh.map(x=>x.s-par))}
-  const bands=BD.map(b=>{const a=H.filter(x=>x.d!=null&&x.g!=null&&x.d>=b[0]&&x.d<b[1]);return a.length>=2?{l:b[2].replace(/ m$/,''),g:pc(a.filter(x=>x.g).length,a.length),v:avg(a.map(x=>x.s-par))}:null}).filter(Boolean);
+  const bands=BD.map(b=>{const a=H.filter(x=>x.d!=null&&x.g!=null&&x.d>=b[0]&&x.d<b[1]&&!gfg(par,x));return a.length>=2?{l:b[2].replace(/ m$/,''),g:pc(a.filter(x=>x.g).length,a.length),v:avg(a.map(x=>x.s-par))}:null}).filter(Boolean);
   if(bands.length){const o=bands.slice().sort((a,b)=>b.g-a.g||a.v-b.v);t.best=o[0];if(o.length>1&&o[o.length-1].g<o[0].g)t.worst=o[o.length-1]}
   const pb=H.filter(x=>x.s-par<=0),qn=(a,q)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.round(q*(a.length-1))))]};
   t.pob=pc(pb.length,H.length);
-  const bdd=pb.map(x=>x.dd).filter(x=>x>0),bdv=pb.map(x=>x.d).filter(x=>x>0);
+  const bdd=pb.map(x=>x.dd).filter(x=>x>0),bdv=pb.filter(x=>!gfg(par,x)).map(x=>x.d).filter(x=>x>0);
   if(par>3&&bdd.length>=3)t.bDD=Math.round(qn(bdd,.5)/5)*5;
   if(bdv.length>=3)t.bA=[Math.round(qn(bdv,.25)/5)*5,Math.round(qn(bdv,.6)/5)*5];
+  if(par===5){const G=H.filter(x=>gfg(par,x)&&x.g!=null),Ly=H.filter(x=>x.d!=null&&!gfg(par,x)&&x.g!=null);
+    if(G.length>=2&&Ly.length>=2)t.gfg={n:G.length,gir:pc(G.filter(x=>x.g).length,G.length),nl:Ly.length,girl:pc(Ly.filter(x=>x.g).length,Ly.length)}}
   const pu=H.filter(x=>x.p!=null);
   if(pu.length>=3){t.pAvg=avg(pu.map(x=>x.p));t.p3=pc(pu.filter(x=>x.p>=3).length,pu.length)}
   const um=H.filter(x=>x.g===false&&x.s!=null);
@@ -4312,7 +4326,7 @@ function cadAdv(t){
   const A=t.best?String(t.best.l).replace(/\s*m$/,'').replace(/\s*-\s*/,'–'):(t.bA&&t.bA[0]<t.bA[1]?t.bA[0]+'–'+t.bA[1]:null);
   if(A)o.push((o.length?'og spil ind':'spil ind')+' fra <b>'+A+' m</b>');
   if(!o.length&&t.pob==null)return '';
-  return '<b>Din bedste vej:</b> '+(o.length?o.join(' ')+'. ':'')+(t.pob?'Her scorer du par eller bedre i <b>'+t.pob+' %</b> af runderne.':'');
+  return '<b>Din bedste vej:</b> '+(o.length?o.join(' ')+'. ':'')+(t.pob?'Her scorer du par eller bedre i <b>'+t.pob+' %</b> af runderne.':'')+(t.gfg?'<span class="cdg2">Gå efter green i 2: <b>'+t.gfg.gir+' %</b> GIR ('+t.gfg.n+' gange) · layup: <b>'+t.gfg.girl+' %</b> ('+t.gfg.nl+')</span>':'');
 }
 function cadNu(c,t){
   const d=gpsData(c),adv=cadAdv(t);let top='';
@@ -4439,7 +4453,7 @@ function distCards(R,part){
   const ad=[],ph=[],ms=[];
   R.forEach(r=>r.holes.forEach((x,i)=>{
     if(x.g===false&&(x.gm==='K'||x.gm==='L'||x.gm==='V'||x.gm==='H'))ms.push({gm:x.gm,d:x.d});
-    if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,p:x.p,fp:x.fp,vp:x.s-r.pars[i]});
+    if(x.d!=null&&x.s!=null)ad.push({d:x.d,st:x.s-1,par:r.pars[i],g:x.g,f:x.f,p:x.p,fp:x.fp,vp:x.s-r.pars[i],go:r.pars[i]===5?(gfg(5,x)?1:0):-1});
     if(x.p!=null)ph.push({p:x.p,g:x.g,fp:x.fp,pv:x.pv,pb:x.pb});
   }));
   if(!ad.length&&!ph.length&&part!=='f')return '';
@@ -4464,7 +4478,9 @@ function distCards(R,part){
     const ga=ad.filter(z=>z.g!=null),girP=ga.length?Math.round(ga.filter(z=>z.g).length/ga.length*100)+'%':'\u2013';
     const vpA=(m=>(m>0?'+':m<0?'\u2212':'')+Math.abs(m).toFixed(1).replace('.',','))(av(ad.map(z=>z.vp)));
     const fq0=ad.filter(z=>z.g===true&&z.fp!=null),f1p=fq0.length>=5?Math.round(av(fq0.map(z=>z.fp)))+' ft':'\u2013';
-    ap=`<div class="card${sfCls('ap')}"><h2>Approach</h2><div class="sct" role="list">${sfTile(girP,'green i reg.')}${sfTile(Math.round(av(ad.map(z=>z.d)))+' m','gns. approach')}${sfTile(f1p,'gns. 1. putt')}${sfTile(vpA,'snit mod par')}</div>${sfFold('ap',`${tb}<p class="hint" style="margin:10px 0 0">${ins}</p>${missHtml}`)}</div>`;
+    const gG=ad.filter(z=>z.go===1&&z.g!=null),gL=ad.filter(z=>z.go===0&&z.g!=null),gp=(a,f)=>a.length?Math.round(a.filter(f).length/a.length*100)+' %':'–';
+    const gfgH=gG.length>=2?`<div class="pq-h3">Par 5: gå efter green i 2 eller layup</div><table class="apt"><thead><tr><th style="text-align:left"></th><th>Antal</th><th>Green i&nbsp;reg.</th><th>Birdie+</th></tr></thead><tbody><tr><td>Gik efter green</td><td>${gG.length}</td><td>${gp(gG,z=>z.g)}</td><td>${gp(gG,z=>z.vp<=-1)}</td></tr><tr><td>Layup</td><td>${gL.length}</td><td>${gp(gL,z=>z.g)}</td><td>${gp(gL,z=>z.vp<=-1)}</td></tr></tbody></table><p class="hint" style="margin:6px 0 0">Gik efter green = approach over ${gfgT()} m på en par 5 (din egen grænse).</p>`:'';
+    ap=`<div class="card${sfCls('ap')}"><h2>Approach</h2><div class="sct" role="list">${sfTile(girP,'green i reg.')}${sfTile(Math.round(av(ad.map(z=>z.d)))+' m','gns. approach')}${sfTile(f1p,'gns. 1. putt')}${sfTile(vpA,'snit mod par')}</div>${sfFold('ap',`${tb}<p class="hint" style="margin:10px 0 0">${ins}</p>${gfgH}${missHtml}`)}</div>`;
   }
   if(ph.length){
     const gir=ph.filter(z=>z.g===true),three=ph.filter(z=>z.p>=3);
