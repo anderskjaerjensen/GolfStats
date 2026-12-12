@@ -2935,7 +2935,7 @@ function zfApplyFix(z,g,w,h,m,c){
   return n;
 }
 function zfStroke(w,h,f){
-  const m=new Uint8Array(w*h),r=Math.max(1,f.r*w),rr=r*r,P=f.p;
+  const m=new Uint8Array(w*h),r=Math.max(.7,f.r*w),rr=r*r,P=f.p;
   const st=(cx,cy)=>{const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(w-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(h-1,Math.ceil(cy+r));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=rr)m[y*w+x]=1};
   for(let i=0;i<P.length;i++){
     const ax=P[i][0]*(w-1),ay=P[i][1]*(h-1);st(ax,ay);
@@ -3716,7 +3716,7 @@ addEventListener('online',retryBroken);addEventListener('pageshow',retryBroken);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(retryBroken,300)});
 /* Profil: tjek banezoner. Tegner green, fairway, bunker og vand oven på hulkortet. Prik + Ret zone retter området. */
 const ZCN={'hornbæk golfklub':'Hornbæk Golfklub','los moriscos':'Los Moriscos','kokkedal golfklub':'Kokkedal Golfklub','elisefarm golf club':'Elisefarm Golf Club'};
-const ZBR=[['x','Flyt'],['g','Green'],['f','Fairway'],['s','Semi-rough'],['r','Rough'],['p','Sti'],['b','Bunker'],['w','Vand']],ZBS=[['Lille',.006],['Mellem',.014],['Stor',.03]];
+const ZBR=[['x','Flyt'],['g','Green'],['f','Fairway'],['s','Semi-rough'],['r','Rough'],['p','Sti'],['b','Bunker'],['w','Vand']],ZBS=[['Lille',.003],['Mellem',.007],['Stor',.015]];
 function zcCard(){
   const z=D.zc||(D.zc={ck:Object.keys(GBUN)[0],h:1,on:{g:1,f:1,s:1,b:1,w:1,p:1}});if(z.bs==null)z.bs=1;if(!z.tool)z.tool='b';
   const opts=Object.keys(GBUN).map(k=>`<option value="${k}"${k===z.ck?' selected':''}>${esc(ZCN[k]||k)}</option>`).join('');
