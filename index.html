@@ -4865,7 +4865,7 @@ function shCard(){
 /* Server (Supabase): login og administrator. Kun i den hostede version, ikke i Claude-versionen. */
 const SB_URL='https://rdkkwtzwjfbnrribenkw.supabase.co',SB_KEY='sb_publishable_OuIEifbTgQLA-B6ZFuucAw_eYGN4cVE';
 const SB_OK=!(window.claude&&window.claude.use)&&location.protocol!=='file:';
-const SB={ses:null,adm:false,step:0,em:'',code:'',busy:false,msg:''};
+const SB={ses:null,adm:false,em:'',pw:'',busy:false,msg:''};
 const sbNow=()=>Math.floor(Date.now()/1000);
 const sbSes=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||sbNow()+(j.expires_in||3600),email:(j.user&&j.user.email)||''});
 function sbStore(){try{if(SB.ses)localStorage.setItem('golfstats-sb',JSON.stringify({s:SB.ses,a:SB.adm}));else localStorage.removeItem('golfstats-sb')}catch(e){}}
@@ -4903,46 +4903,29 @@ async function sbCheck(){
 function sbInit(){
   if(!SB_OK)return;
   try{const o=JSON.parse(localStorage.getItem('golfstats-sb')||'null');if(o&&o.s&&o.s.refresh_token){SB.ses=o.s;SB.adm=!!o.a}}catch(e){}
-  const h=location.hash||'';
-  if(/access_token=|error_description=/.test(h)){
-    const p=new URLSearchParams(h.replace(/^#/,''));
-    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-    if(p.get('access_token')&&p.get('refresh_token')){
-      SB.ses={access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_at:+p.get('expires_at')||sbNow()+(+p.get('expires_in')||3600),email:''};
-      SB.adm=false;sbStore();S.view='profil';D.sbOpen=true;sbCheck();
-    }else{S.view='profil';D.sbOpen=true;SB.msg='Login-linket virkede ikke: '+String(p.get('error_description')||'').replace(/\+/g,' ')}
-  }else if(SB.ses)sbCheck();
+  if(SB.ses)sbCheck();
 }
 function sbErr(x){
-  if(x&&x.status===429)return 'For mange forsøg. Vent lidt og prøv igen. Der kan kun sendes få mails i timen.';
-  if(x&&(x.code==='otp_disabled'||x.code==='signup_disabled'))return 'Denne e-mail har ikke adgang.';
+  if(x&&x.status===429)return 'For mange forsøg. Vent lidt og prøv igen.';
+  if(x&&x.code==='invalid_credentials')return 'Forkert e-mail eller adgangskode';
   if(x&&x.name==='TypeError')return 'Ingen forbindelse til serveren.';
   return (x&&x.message)||'Noget gik galt';
 }
-async function sbSend(){
-  const e=String(SB.em||'').trim().toLowerCase();
+async function sbLogin(){
+  const e=String(SB.em||'').trim().toLowerCase(),pw=String(SB.pw||'');
   if(!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e)){SB.msg='Skriv en gyldig e-mailadresse';render();return}
+  if(!pw){SB.msg='Skriv din adgangskode';render();return}
   SB.busy=true;SB.msg='';render();
   try{
-    await sbReq('/auth/v1/otp?redirect_to='+encodeURIComponent(SHARE_URL),{b:{email:e,create_user:true}});
-    SB.em=e;SB.step=1;SB.code='';SB.msg='Kode sendt til '+e+'. Skriv den her, eller tryk på linket i mailen.';
-  }catch(x){SB.msg=sbErr(x)}
-  SB.busy=false;render();
-}
-async function sbVerify(){
-  const t=String(SB.code||'').replace(/\s/g,'');
-  if(t.length<6){SB.msg='Skriv koden fra mailen';render();return}
-  SB.busy=true;SB.msg='';render();
-  try{
-    const j=await sbReq('/auth/v1/verify',{b:{type:'email',email:SB.em,token:t}});
-    SB.ses=sbSes(j);SB.adm=false;SB.step=0;SB.code='';SB.msg='';sbStore();
+    const j=await sbReq('/auth/v1/token?grant_type=password',{b:{email:e,password:pw}});
+    SB.ses=sbSes(j);if(!SB.ses.email)SB.ses.email=e;SB.adm=false;SB.pw='';SB.msg='';sbStore();
     await sbCheck();
-  }catch(x){SB.msg=(x.status===400||x.status===403||x.status===422)?'Koden er forkert eller udløbet':sbErr(x)}
+  }catch(x){SB.msg=sbErr(x)}
   SB.busy=false;render();
 }
 async function sbOut(){
   try{if(SB.ses)await sbReq('/auth/v1/logout',{auth:1,b:{}})}catch(e){}
-  SB.ses=null;SB.adm=false;SB.step=0;SB.code='';SB.msg='';sbStore();render();
+  SB.ses=null;SB.adm=false;SB.pw='';SB.msg='';sbStore();render();
 }
 async function sbAgain(){SB.busy=true;SB.msg='';render();await sbCheck();SB.busy=false;SB.msg=SB.adm?'':'Kontoen er stadig ikke administrator.';render()}
 const sbTools=()=>!SB_OK||SB.adm;
@@ -4955,10 +4938,8 @@ function sbCard(){
     return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">${SB.adm?`Logget ind som ${who}. Du er administrator, og værktøjerne til baner og demodata er åbne.`:`Logget ind som ${who}. Denne konto er ikke administrator.`}</p>${SB.adm?'':`<button class="btn alt" onclick="sbAgain()"${dis}>Tjek igen</button>`}<button class="btn alt" onclick="sbOut()"${dis}>Log ud</button>${m}</div>`;
   }
   if(!D.sbOpen&&!SB.msg)return `<button class="link" style="margin:18px auto 4px;display:block" onclick="D.sbOpen=true;render()">Administrator</button>`;
-  const body=SB.step===0
-    ?`<input type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><button class="btn" onclick="sbSend()"${dis}>Send kode</button>`
-    :`<input type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="10" aria-label="Kode fra mailen" placeholder="Kode fra mailen" value="${esc(SB.code||'')}" oninput="SB.code=this.value" style="margin-top:12px"><button class="btn" onclick="sbVerify()"${dis}>Log ind</button><button class="btn alt" onclick="SB.step=0;SB.msg='';render()">Ny kode</button>`;
-  return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides. Du får en kode på mail.</p>${body}${m}</div>`;
+  const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
+  return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
