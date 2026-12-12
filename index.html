@@ -1001,7 +1001,14 @@ body.sp9 #sc,body.sp9 #cn,body.sp9 #syn{display:none}
 .r9 .mpz .d{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;width:10px;height:10px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .r9 .mpz .d.k-pa{border-color:#E6E6E6}
 .r9 .mpz .d.cur{width:17px;height:17px;border:3px solid #0F1612;background:#fff;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.55)}
-.r9 .bdg{position:absolute;left:6px;top:6px;font-size:10.5px;font-weight:700;background:rgba(10,18,14,.78);color:#fff;border-radius:8px;padding:2px 7px;pointer-events:none}
+.r9 .tapbox{position:absolute;left:8px;top:8px;z-index:2;display:flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border-radius:15px;background:rgba(10,18,14,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;letter-spacing:.1px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
+.r9 .tapbox:empty{display:none}
+.r9 .tapbox i{width:9px;height:9px;border-radius:50%;flex:none}
+.r9 .tapbox i.ok{background:#4ADE80}.r9 .tapbox i.rf{background:#F59E0B}.r9 .tapbox i.bk{background:#E8D29A}.r9 .tapbox i.wt{background:#3B82F6}
+.zch{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}.zch b{font-size:16px}.zch button{width:46px;height:36px;border-radius:12px;border:0;background:var(--s2);color:var(--ink);font-size:22px;padding:0;line-height:1}
+.zcs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.zcc{height:32px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;padding:0 11px;display:flex;align-items:center;gap:6px}.zcc.on{color:var(--ink);background:var(--s2)}
+.zcc i{width:10px;height:10px;border-radius:50%;flex:none}.zi-g{background:#FACC15}.zi-f{background:#22D3EE}.zi-b{background:#FB923C}.zi-w{background:#A78BFA}
+.zcv{display:block;width:100%;aspect-ratio:2/3;border-radius:14px;background:#0c1511}
 .r9 .mtx{display:flex;flex-direction:column;min-width:0}
 .r9 .mth{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .r9 .mth b{font-size:16px;font-weight:800}
@@ -3178,6 +3185,7 @@ function render(){
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV,guide:guideV})[S.view]();
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   m9Init();
+  if(S.view==='profil')zcDraw();
   fitHome();
   tipSync();
 }
@@ -3463,7 +3471,7 @@ function pTee9(c){
   const x=`<button class="xb" onclick="mnTog('t')" aria-label="Luk">×</button>`;
   if(mv==null)return `<div class="pn"><div class="pnh"><div><b>Teeslag</b><span>Hvor endte teeslaget?</span></div>${x}</div><div class="u3" id="m9b" style="margin-top:0">${m9Btns(c)}</div></div>`;
   const lg=[['bi','Birdie+'],['pa','Par'],['bo','Bogey'],['db','Dobbelt+']].map(([k,t])=>`<span><i class="k-${k}"></i>${t}</span>`).join('')+'<span><i class="k-cur"></i>Dit teeslag</span>';
-  return `<div class="pn mc"><div class="mhd"><div><b>Angiv placering</b><span>Tryk for at placere slaget</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
+  return `<div class="pn mc"><div class="mhd"><div><b>Angiv placering</b><span>Tryk for at placere slaget</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div><span class="tapbox" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
 }
 function pApp9(c){
   const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h],mv=gv(c.course,c.h+1);
@@ -3471,7 +3479,7 @@ function pApp9(c){
   const x=`<button class="xb" onclick="mnTog('a')" aria-label="Luk">×</button>`;
   if(mv!=null){
     const lg=[['bi','Birdie+'],['pa','Par'],['bo','Bogey'],['db','Dobbelt+']].map(([k,t])=>`<span><i class="k-${k}"></i>${t}</span>`).join('')+'<span><i class="k-cur"></i>Dit slag</span>';
-    return `<div class="pn mc ap"><div class="mhd"><div><b>Approach</b><span>Marker hvor bolden landede</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
+    return `<div class="pn mc ap"><div class="mhd"><div><b>Approach</b><span>Marker hvor bolden landede</span></div>${x}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="tapbox" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
   }
   const gb=(on,fn,lab,inner)=>`<button aria-pressed="${on}" onclick="${fn}" aria-label="${lab}">${inner}</button>`;
   return `<div class="pn"><div class="pnh"><div><b>Approach</b><span>Afstand til flaget og green</span></div>${x}</div>
@@ -3496,7 +3504,7 @@ function pScr9(c){
     else if(h.s!=null){if(h.s<=par){sub='Par reddet';sc='ok'}else{sub='Ikke reddet';sc='no'}}
     const lb2=(v,l,sh)=>`<button class="lieb" aria-pressed="${!lk&&h.sl===v}" aria-label="${l}" onclick="putSl('${v}')">${SLI[v]}<span>${sh}</span></button>`;
     const lg='<span><i class="k-ok"></i>Par reddet</span><span><i class="k-no"></i>Ikke reddet</span><span><i class="k-cur"></i>Dit indspil</span>';
-    return `<div class="pn mc sc${lk?' lk':''}"><div class="mhd"><div><b>Scrambling</b><span class="${sc}">${sub}</span></div>${x}</div><div class="lrow">${lb2('F','Fairway','Fairway')}${lb2('S','Semi rough','Semi')}${lb2('R','Rough','Rough')}${lb2('D','Deep rough','Deep')}${lb2('B','Bunker','Bunker')}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="bdg" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
+    return `<div class="pn mc sc${lk?' lk':''}"><div class="mhd"><div><b>Scrambling</b><span class="${sc}">${sub}</span></div>${x}</div><div class="lrow">${lb2('F','Fairway','Fairway')}${lb2('S','Semi rough','Semi')}${lb2('R','Rough','Rough')}${lb2('D','Deep rough','Deep')}${lb2('B','Bunker','Bunker')}</div><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Greenkort" draggable="false"><div id="m9d"></div></div><span class="tapbox" id="m9n"></span><div class="lgo">${lg}</div></div></div>`;
   }
   let rt='Afventer',rc='mu';
   if(lk){rt=h.g===true?'Ikke relevant · green ramt':'Afventer approach';rc='mu'}
@@ -3569,7 +3577,7 @@ function m9Init(){
   im.style.visibility='hidden';
   im.onload=()=>{if(D.m9!==P)return;P.r=im.naturalHeight/im.naturalWidth||1.5;m9Lay();im.style.visibility='visible'};
   gUrl(P.ck,P.v,i+1).then(u=>{if(D.m9===P)im.src=u}).catch(()=>{});
-  const n=document.getElementById('m9n');if(n)n.textContent=P.past.length?P.past.length+' tidligere':'Ingen tidligere';
+  m9Box();
   m9Bind(el,P);m9Dots();m9Lay();if(P.kd==='g')gzLoad(P.ck,i+1);else zLoad(P.ck,i+1);
 }
 function m9Lay(){
@@ -3594,21 +3602,61 @@ function m9Dots(){
   const f=n=>Math.round(n*10000)/100;
   e.innerHTML=P.past.map(t=>`<i class="d k-${t.k}" style="left:${f(t.x)}%;top:${f(t.y)}%"></i>`).join('')+(P.x!=null?`<i class="d cur" style="left:${f(P.x)}%;top:${f(P.y)}%"></i>`:'');
 }
+/* Lille boks på kortet: viser hvad du har trykket på (fairway, rough, green osv.) */
+async function m9Box(){
+  const P=D.m9,n=document.getElementById('m9n'),c=S.cur;if(!P||!n||!c)return;
+  if(P.x==null){n.innerHTML='';return}
+  const x=P.x,y=P.y,par=c.pars[P.i];let lab='',k='rf';
+  const same=()=>D.m9===P&&P.x===x&&P.y===y;
+  const gz=(P.kd==='g'||P.kd==='c'||par===3)?await gzLoad(P.ck,P.i+1):null;
+  if(!same())return;
+  if(gz){const g=gAt(gz,x,y);if(g.g){lab=P.kd==='g'||par===3&&P.kd==='t'?'Green ramt':'Green';k='ok'}else if(P.kd==='g'){lab=g.label}}
+  if(!lab){
+    const z=await zLoad(P.ck,P.i+1);if(!same())return;
+    if(z){let r=zAt(z,x,y).label;if(P.kd==='c'){r=r.replace(/^(Venstre|Højre) /,'');r=r.charAt(0).toUpperCase()+r.slice(1)}lab=r;k=/fairway/i.test(r)?'ok':/bunker/i.test(r)?'bk':/vand/i.test(r)?'wt':'rf'}
+  }
+  const n2=document.getElementById('m9n');if(n2&&same())n2.innerHTML=lab?`<i class="${k}"></i>${lab}`:'';
+}
+/* Profil: tjek banezoner. Tegner green, fairway, bunker og vand oven på hulkortet */
+const ZCN={'hornbæk golfklub':'Hornbæk Golfklub','los moriscos':'Los Moriscos','kokkedal golfklub':'Kokkedal Golfklub','elisefarm golf club':'Elisefarm Golf Club'};
+function zcCard(){
+  const z=D.zc||(D.zc={ck:Object.keys(GBUN)[0],h:1,on:{g:1,f:1,b:1,w:1}});
+  const opts=Object.keys(GBUN).map(k=>`<option value="${k}"${k===z.ck?' selected':''}>${esc(ZCN[k]||k)}</option>`).join('');
+  const chips=[['g','Green'],['f','Fairway'],['b','Bunker'],['w','Vand']].map(([k,t])=>`<button class="zcc${z.on[k]?' on':''}" onclick="zcTog('${k}',this)" aria-pressed="${!!z.on[k]}"><i class="zi-${k}"></i>${t}</button>`).join('');
+  return `<div class="card"><h2>Tjek banezoner</h2><p class="hint" style="margin:0">Tegner zonerne oven på hulkortet, så du kan se fejl. Skriv bane og hulnummer til Claude, hvis noget er skævt.</p><select aria-label="Bane" style="margin-top:12px" onchange="zcCk(this.value)">${opts}</select><div class="zch"><button onclick="zcH(-1)" aria-label="Forrige hul">‹</button><b id="zch">Hul ${z.h}</b><button onclick="zcH(1)" aria-label="Næste hul">›</button></div><div class="zcs">${chips}</div><canvas id="zcv" class="zcv" width="512" height="768"></canvas></div>`;
+}
+function zcN(){const b=GBUN[D.zc.ck];return b?Math.max(...b.h):18}
+function zcH(d){const z=D.zc,n=zcN();z.h=((z.h-1+d+n)%n)+1;const e=document.getElementById('zch');if(e)e.textContent='Hul '+z.h;zcDraw()}
+function zcCk(k){const z=D.zc;z.ck=k;z.h=1;const e=document.getElementById('zch');if(e)e.textContent='Hul 1';zcDraw()}
+function zcTog(k,btn){const z=D.zc;z.on[k]=z.on[k]?0:1;if(btn){btn.classList.toggle('on',!!z.on[k]);btn.setAttribute('aria-pressed',String(!!z.on[k]))}zcDraw()}
+async function zcDraw(){
+  const cv=document.getElementById('zcv'),z=D.zc;if(!cv||!z)return;
+  const b=GBUN[z.ck];if(!b)return;const nn=(z.h<10?'0':'')+z.h,tok=z.t=(z.t||0)+1;
+  const ld=u=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u});
+  const [im,zm,gm]=await Promise.all([ld(b.dir+nn+'.jpg'),ld(b.dir+nn+'z.png'),ld(b.dir+nn+'g.png')]);
+  if(D.zc!==z||z.t!==tok||document.getElementById('zcv')!==cv)return;
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+  if(!im){x.fillStyle='#10201a';x.fillRect(0,0,W,H);return}
+  x.drawImage(im,0,0,W,H);x.imageSmoothingEnabled=false;
+  const paint=(img,fn)=>{if(!img)return;const w=img.naturalWidth,h=img.naturalHeight,o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);const d=c.getImageData(0,0,w,h),p=d.data,src=new Uint8Array(w*h);for(let i=0;i<w*h;i++)src[i]=p[i*4];for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=yy*w+xx,col=fn(src,xx,yy,w,h);const q=i*4;if(col){p[q]=col[0];p[q+1]=col[1];p[q+2]=col[2];p[q+3]=col[3]}else p[q+3]=0}c.putImageData(d,0,0);x.drawImage(o,0,0,W,H)};
+  paint(zm,(s,xx,yy,w)=>{const g=s[yy*w+xx];return g>=213?(z.on.w?[167,139,250,150]:null):g>=128?(z.on.b?[251,146,60,170]:null):g>=43?(z.on.f?[34,211,238,90]:null):null});
+  if(z.on.g)paint(gm,(s,xx,yy,w,h)=>{if(s[yy*w+xx]<=127)return null;const e=xx===0||yy===0||xx===w-1||yy===h-1||s[yy*w+xx-1]<=127||s[yy*w+xx+1]<=127||s[(yy-1)*w+xx]<=127||s[(yy+1)*w+xx]<=127;return e?[250,204,21,255]:[250,204,21,55]});
+}
 async function m9Tap(nx,ny){
   const P=D.m9,c=S.cur;if(!P||!c)return;
   const h=c.holes[P.i],par=c.pars[P.i];
   const pt={x:Math.round(nx*10000)/10000,y:Math.round(ny*10000)/10000,v:P.v,at:Date.now()};
-  if(P.kd==='c'){if(h.g!==false)return;P.x=nx;P.y=ny;h.sc=pt;m9Dots();save();return}
+  if(P.kd==='c'){if(h.g!==false)return;P.x=nx;P.y=ny;h.sc=pt;m9Dots();m9Box();save();return}
   P.x=nx;P.y=ny;
   if(P.kd==='g'){
-    h.ap=pt;m9Dots();save();m9Ref();
+    h.ap=pt;m9Dots();m9Box();save();m9Ref();
     const gz=await gzLoad(P.ck,P.i+1);
     if(!gz||D.m9!==P||P.x!==nx||P.y!==ny)return;
     if(h.g==null||h.gs){const sg=gAt(gz,nx,ny);h.g=sg.g;if(sg.g)delete h.gm;else h.gm=sg.m;h.gs=1;save();m9Ref()}
     return;
   }
   h.tp=pt;
-  m9Dots();save();m9Ref();
+  m9Dots();m9Box();save();m9Ref();
   if(par<4)return;
   const z=await zLoad(P.ck,P.i+1);
   if(!z||D.m9!==P||P.x!==nx||P.y!==ny)return;
@@ -4359,6 +4407,7 @@ function profilV(){
   <div class="card"><h2>Mål til Coach</h2><p class="hint" style="margin:0">Coach sammenligner dine tal med disse mål, og kortet Det går godt viser, hvad du er over.</p>${[['fw','Fairways ramt',' %'],['gir','Greens i regulation',' %'],['ud','Scrambling',' %'],['p3','3-putts højst',' %']].map(([k,l,u])=>`<div class="glr"><span>${l}</span><div class="rbs"><button onclick="svGL('${k}',-1)" aria-label="${l} lavere" ${GL[k]<=GLR[k][0]?'disabled':''}>−</button><b>${GL[k]}${u}</b><button onclick="svGL('${k}',1)" aria-label="${l} højere" ${GL[k]>=GLR[k][1]?'disabled':''}>+</button></div></div>`).join('')}${['fw','gir','ud','p3'].some(k=>GL[k]!==GLD[k])?`<button class="link" style="margin:10px 0 0" onclick="rsGL()">Nulstil til standard</button>`:''}</div>
   <div class="card"><h2>Træningsmål</h2><p class="hint" style="margin:0">Hvor mange sessioner du vil træne pr. uge. Bruges på Coach og i øvelserne.</p><div class="glr"><span>Sessioner pr. uge</span><div class="rbs"><button onclick="svGL('wk',-1)" aria-label="Færre sessioner pr. uge" ${GL.wk<=GLR.wk[0]?'disabled':''}>−</button><b>${GL.wk}</b><button onclick="svGL('wk',1)" aria-label="Flere sessioner pr. uge" ${GL.wk>=GLR.wk[1]?'disabled':''}>+</button></div></div></div>
   ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
+  ${zcCard()}
   ${demoCard()}
   ${bk()}`;
 }
