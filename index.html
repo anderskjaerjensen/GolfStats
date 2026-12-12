@@ -421,6 +421,14 @@ h1{font-size:20px}
 .hmid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}
 .hbig{font-size:60px;line-height:1;font-weight:800;letter-spacing:-.03em}
 .hsub{font-size:13px;color:var(--mute);margin-top:6px}
+.hsub.gl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.gpsl{display:inline-flex;align-items:center;gap:9px;margin-left:auto;font:inherit;font-size:13px;color:var(--mute);white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}
+.gpsl b{font-size:15px;color:var(--ink);font-weight:700}.gpsl b.m{font-size:19px;color:var(--green);font-weight:800}
+.gpsl .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(125,211,160,.18)}
+.gpsl .dot.w{background:var(--gold);box-shadow:0 0 0 4px rgba(227,184,74,.2)}
+.gpsl.off{padding:3px 11px;border-radius:999px;background:rgba(125,211,160,.14);color:var(--green);font-weight:700}
+.gpsp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(125,211,160,.14);color:var(--green);font:inherit;font-size:12px;font-weight:700;border:0;margin-top:2px;cursor:pointer}
+
 .hspark{flex:none;width:130px;height:60px}
 .h3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
 .h3 b{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em}
@@ -3249,6 +3257,7 @@ const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 function go(v,id){D.stq=false;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
+  if(!S.cur&&GPS.wid!=null)gpsStop();
   renameOld();
   const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='coach'?'coach':S.view=='profil'||S.view=='guide'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -3522,6 +3531,66 @@ function rs9(c){
   const sc=hs.filter(x=>x.g===false&&x.s!=null);
   return{scp:sc.length?Math.round(sc.filter(x=>x.s<=x.par).length/sc.length*100):null,fwp:fw.length?Math.round(fw.filter(x=>x.f===true||x.f==='F').length/fw.length*100):null,grp:gr.length?Math.round(gr.filter(x=>x.g).length/gr.length*100):null,pt,pace:pu.length?pt/pu.length*18:null};
 }
+const GPSD={'hornbæk golfklub':{"1":{"l":[[12.43617,56.04557],[12.43827,56.044],[12.44215,56.04339]],"g":[[12.44215,56.04336],[12.44231,56.04333],[12.44238,56.04335],[12.44241,56.04338],[12.44241,56.04344],[12.44208,56.04347],[12.44199,56.04346],[12.44195,56.04341],[12.442,56.04336]],"c":[12.44218,56.04341]},"2":{"l":[[12.44137,56.04454],[12.43981,56.04524],[12.4385,56.04622],[12.43856,56.04649]],"g":[[12.43862,56.04643],[12.43871,56.0465],[12.43871,56.04653],[12.43866,56.04657],[12.43857,56.04658],[12.43852,56.04657],[12.43836,56.04641],[12.4384,56.04637],[12.43849,56.04636],[12.43858,56.04638]],"c":[12.43853,56.04646]},"3":{"l":[[12.43996,56.04603],[12.43696,56.04915]],"g":[[12.4371,56.04908],[12.43702,56.04926],[12.43696,56.04927],[12.43686,56.04926],[12.43683,56.04922],[12.43687,56.04916],[12.43689,56.04905],[12.43699,56.04903],[12.43707,56.04906]],"c":[12.43696,56.04915]},"4":{"l":[[12.43639,56.04936],[12.4384,56.05042]],"g":[[12.43828,56.05032],[12.43833,56.0503],[12.43845,56.05028],[12.43855,56.0503],[12.43859,56.05036],[12.43856,56.05043],[12.43852,56.05046],[12.43835,56.05052],[12.43827,56.0505],[12.43822,56.05048],[12.4382,56.05044],[12.43823,56.05035]],"c":[12.43839,56.05039]},"5":{"l":[[12.43891,56.05082],[12.43617,56.05287],[12.43488,56.05431]],"g":[[12.43476,56.05435],[12.43474,56.05424],[12.43477,56.05421],[12.43485,56.0542],[12.43493,56.05421],[12.435,56.05426],[12.43511,56.0543],[12.43513,56.05433],[12.43513,56.0544],[12.43503,56.05445],[12.43494,56.05445],[12.43479,56.0544]],"c":[12.43493,56.05432]},"6":{"l":[[12.43696,56.05547],[12.43799,56.05464],[12.43868,56.05409]],"g":[[12.43883,56.05405],[12.43886,56.05414],[12.43884,56.05419],[12.43879,56.05422],[12.43862,56.05424],[12.43851,56.0542],[12.43848,56.05408],[12.43853,56.05403],[12.43862,56.054],[12.43872,56.054],[12.43878,56.05402]],"c":[12.43865,56.05411]},"7":{"l":[[12.4395,56.05384],[12.44141,56.05369],[12.44374,56.05378],[12.44518,56.05368]],"g":[[12.44522,56.05377],[12.44515,56.05378],[12.44506,56.05377],[12.44498,56.05371],[12.44504,56.05364],[12.44518,56.05357],[12.44532,56.05359],[12.44538,56.05363],[12.44538,56.05374]],"c":[12.44519,56.05368]},"8":{"l":[[12.44566,56.0532],[12.43974,56.05316]],"g":[[12.43986,56.05309],[12.43997,56.05308],[12.44006,56.05309],[12.44011,56.05312],[12.44011,56.05318],[12.44008,56.0532],[12.44002,56.05322],[12.43976,56.05324],[12.43964,56.05323],[12.43956,56.0532],[12.43956,56.05317],[12.43964,56.0531]],"c":[12.43983,56.05316]},"9":{"l":[[12.44101,56.05261],[12.44269,56.05256],[12.44585,56.05273]],"g":[[12.44584,56.0528],[12.44575,56.05279],[12.44565,56.05276],[12.44566,56.05269],[12.44569,56.05266],[12.44573,56.05264],[12.44584,56.05263],[12.44589,56.05264],[12.44597,56.05267],[12.446,56.05273],[12.44595,56.05278]],"c":[12.44583,56.05271]},"10":{"l":[[12.44623,56.05205],[12.44176,56.05175],[12.44055,56.05186]],"g":[[12.4407,56.05181],[12.44075,56.05183],[12.44077,56.05186],[12.44076,56.0519],[12.44066,56.05194],[12.44056,56.05195],[12.44043,56.05193],[12.44036,56.05188],[12.44035,56.05185],[12.44038,56.05181],[12.44045,56.05177],[12.44055,56.05177]],"c":[12.44055,56.05185]},"11":{"l":[[12.43979,56.05223],[12.43967,56.05233],[12.43743,56.05417],[12.43612,56.05489]],"g":[[12.43622,56.05482],[12.43629,56.05483],[12.43635,56.05488],[12.43633,56.05494],[12.43629,56.05497],[12.43601,56.05496],[12.43593,56.05493],[12.4359,56.05487],[12.43597,56.05482]],"c":[12.43613,56.05489]},"12":{"l":[[12.43544,56.05466],[12.43926,56.05181],[12.43999,56.05077]],"g":[[12.44013,56.05067],[12.44018,56.05071],[12.4402,56.05076],[12.44011,56.05085],[12.43997,56.05086],[12.43985,56.05083],[12.43982,56.0508],[12.43984,56.05073],[12.43993,56.05066],[12.44007,56.05065]],"c":[12.44001,56.05075]},"13":{"l":[[12.44034,56.05153],[12.441,56.05107],[12.44102,56.05106],[12.44108,56.05101],[12.44121,56.05093],[12.44218,56.05032],[12.44306,56.04906]],"g":[[12.44295,56.04908],[12.44293,56.04901],[12.44299,56.04899],[12.44306,56.04899],[12.44314,56.049],[12.44317,56.04902],[12.44319,56.04906],[12.44316,56.04912],[12.44312,56.04916],[12.44309,56.04916],[12.44298,56.04915]],"c":[12.44304,56.04906]},"14":{"l":[[12.44206,56.04883],[12.44041,56.04979]],"g":[[12.44062,56.04969],[12.44063,56.04973],[12.44058,56.04976],[12.4405,56.04978],[12.44043,56.04985],[12.44036,56.04986],[12.44032,56.04984],[12.44029,56.04981],[12.44031,56.04979],[12.44045,56.04966],[12.44053,56.04964],[12.4406,56.04966]],"c":[12.44047,56.04974]},"15":{"l":[[12.43931,56.05008],[12.43985,56.04955],[12.44057,56.04884],[12.44058,56.04789],[12.44031,56.04682]],"g":[[12.44045,56.04675],[12.44048,56.04677],[12.44039,56.04692],[12.44024,56.04696],[12.44017,56.04694],[12.44009,56.04687],[12.44015,56.0468],[12.44036,56.04673]],"c":[12.44029,56.04683]},"16":{"l":[[12.44024,56.04619],[12.44258,56.04503],[12.4437,56.04421]],"g":[[12.4438,56.04427],[12.44374,56.04429],[12.44367,56.0443],[12.44359,56.0443],[12.44351,56.04425],[12.44352,56.04418],[12.4436,56.04414],[12.44373,56.04413],[12.44377,56.04415],[12.44383,56.0442],[12.44384,56.04423]],"c":[12.44365,56.04422]},"17":{"l":[[12.44223,56.04452],[12.44308,56.04362]],"g":[[12.44293,56.04368],[12.44288,56.04367],[12.44286,56.04364],[12.44288,56.0436],[12.44291,56.04358],[12.44314,56.04357],[12.44318,56.04358],[12.44322,56.0436],[12.4432,56.04366],[12.44314,56.0437],[12.4431,56.0437],[12.44304,56.04368]],"c":[12.44304,56.04363]}}};
+const GPS={on:false,pos:null,err:null,wid:null,wl:null,q:null,mode:''};
+function gpsData(c){const g=GPSD[gk(c.course||'')];return g?(g[c.h+1]||null):null}
+function gpsM(d,pos){
+  const k=Math.cos(d.c[1]*Math.PI/180),X=v=>[(v[0]-d.c[0])*k*111320,(v[1]-d.c[1])*110574];
+  const p=X([pos.lon,pos.lat]),D=Math.hypot(p[0],p[1]);
+  const ux=D?-p[0]/D:0,uy=D?-p[1]/D:1;let mn=1e9,mx=-1e9;
+  d.g.forEach(v=>{const q=X(v),t=q[0]*ux+q[1]*uy;if(t<mn)mn=t;if(t>mx)mx=t});
+  const L=d.l.map(X);let best=1e9,rem=D;
+  for(let i=0;i<L.length-1;i++){
+    const a=L[i],b=L[i+1],dx=b[0]-a[0],dy=b[1]-a[1],sl=dx*dx+dy*dy||1;
+    let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/sl;t=Math.max(0,Math.min(1,t));
+    const qx=a[0]+t*dx,qy=a[1]+t*dy,dd=Math.hypot(p[0]-qx,p[1]-qy);
+    if(dd<best){best=dd;let r=Math.hypot(b[0]-qx,b[1]-qy);for(let j=i+1;j<L.length-1;j++)r+=Math.hypot(L[j+1][0]-L[j][0],L[j+1][1]-L[j][1]);rem=r+Math.hypot(L[L.length-1][0],L[L.length-1][1])}
+  }
+  return {mid:D,front:Math.max(0,D+mn),back:D+mx,rem:rem};
+}
+function gpsHtml(c){
+  const d=gpsData(c);if(!d)return '';
+  if(!GPS.on)return '<button class="gpsl off" onclick="gpsTog()" aria-label="Slå GPS til">◎ GPS</button>';
+  if(GPS.err)return '<button class="gpsl" onclick="gpsTog()">GPS '+(GPS.err==='denied'?'ikke tilladt':GPS.err==='na'?'findes ikke':'finder ikke position')+'</button>';
+  if(!GPS.pos)return '<button class="gpsl" onclick="gpsTog()"><i class="dot w"></i>Finder position…</button>';
+  const m=gpsM(d,GPS.pos);
+  if(m.mid>1500)return '<button class="gpsl" onclick="gpsTog()"><i class="dot w"></i>Ikke på banen</button>';
+  const w=GPS.pos.acc>12;
+  return '<button class="gpsl" onclick="gpsTog()" aria-label="Afstand til green, tryk for at slå GPS fra"><i class="dot'+(w?' w':'')+'"></i><span>F <b>'+Math.round(m.front)+'</b></span><b class="m">'+Math.round(m.mid)+' m</b><span>B <b>'+Math.round(m.back)+'</b></span>'+(w?'<span>±'+Math.round(GPS.pos.acc)+'</span>':'')+'</button>';
+}
+function gpsPaint(){
+  const c=S.cur,el=document.getElementById('gpsl');if(!c||!el)return;
+  const mode=!GPS.on?'off':GPS.err?'err':!GPS.pos?'wait':'fix';
+  el.innerHTML=gpsHtml(c);
+  if(mode!==GPS.mode){GPS.mode=mode;try{fit9()}catch(e){}}
+}
+function gpsStart(){
+  if(GPS.wid!=null)return;
+  if(!navigator.geolocation){GPS.on=true;GPS.err='na';gpsPaint();return}
+  GPS.on=true;GPS.err=null;
+  GPS.wid=navigator.geolocation.watchPosition(p=>{GPS.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};GPS.err=null;gpsPaint();if(GPS.q){const q=GPS.q;GPS.q=null;q()}},e=>{GPS.err=e.code===1?'denied':'fix';GPS.q=null;gpsPaint()},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  gpsLock();gpsPaint();
+}
+function gpsLock(){try{if(navigator.wakeLock&&!GPS.wl)navigator.wakeLock.request('screen').then(w=>{GPS.wl=w;w.addEventListener('release',()=>{GPS.wl=null})}).catch(()=>{})}catch(e){}}
+function gpsStop(){
+  if(GPS.wid!=null){try{navigator.geolocation.clearWatch(GPS.wid)}catch(e){}}
+  GPS.wid=null;GPS.on=false;GPS.pos=null;GPS.err=null;GPS.q=null;
+  try{GPS.wl&&GPS.wl.release()}catch(e){}GPS.wl=null;gpsPaint();
+}
+function gpsTog(){GPS.on?gpsStop():gpsStart()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GPS.on)gpsLock()});
+function gpsMeasure(k){
+  const c=S.cur,d=c&&gpsData(c);if(!d)return;
+  const go=()=>{
+    const m=gpsM(d,GPS.pos),h=c.holes[c.h];
+    if(m.mid>1500){gpsPaint();return}
+    if(k==='a')h.d=Math.max(1,Math.min(600,Math.round(m.mid)));
+    else{const dv=c.lens&&c.lens[c.h],dd=dv?Math.round(dv-m.rem):null;if(dd==null||dd<1||dd>450){gpsPaint();return}h.dd=dd}
+    save();render();
+  };
+  if(GPS.pos&&Date.now()-GPS.pos.t<15000){go();return}
+  GPS.q=go;gpsStart();
+}
 function hero9(c){
   const par=c.pars[c.h],n=c.pars.length,dv=c.lens&&c.lens[c.h],rtp=rvs(c),rs=rs9(c);
   const ix=c.sph?(c.idx&&c.idx.length===n?c.idx:((builtOf(c.course)||{}).idx||HB.idx)):null,sph=c.sph?c.sph[c.h]:0;
@@ -3529,21 +3598,21 @@ function hero9(c){
   const col=(v,txt,w,lab)=>`<div><b>${v==null?'–':txt}</b><i><u style="width:${v==null?0:Math.max(0,Math.min(100,w))}%"></u></i><span>${lab}</span></div>`;
   return `<div class="hero"><div class="hl"><span>${esc(c.course||'')}${c.tee?' · Tee '+esc(c.tee):''}</span><div class="sa"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">${ARW9('m15 6-6 6 6 6')}</button><button onclick="nxt()" ${c.h>=n-1?'disabled':''} aria-label="Næste hul">${ARW9('m9 6 6 6-6 6')}</button></div></div>
   <div class="hmid"><div class="hbig ${rtp<0?'g':rtp>0?'b':''}" aria-live="polite" aria-label="Runden står på ${rtp===0?'par':vs(rtp)} mod par">${rtp===0?'PAR':vs(rtp)}</div><div class="hh">Hul ${c.h+1}</div></div>
-  <div class="hsub">Par ${par}${dv?` · ${dv} m`:''}${sx}</div>
+  <div class="hsub gl"><span>Par ${par}${dv?` · ${dv} m`:''}${sx}</span><span id="gpsl" style="margin-left:auto">${gpsHtml(c)}</span></div>
   <div class="h3">${col(rs.fwp,rs.fwp+' %',rs.fwp,'Fairways')}${col(rs.grp,rs.grp+' %',rs.grp,'Greens i reg.')}${col(rs.pt,rs.pt,rs.pace==null?0:(40-rs.pace)/16*100,'Putts')}${col(rs.scp,rs.scp+' %',rs.scp,'Scrambling')}</div></div>`;
 }
 function card9(c){
   const h=c.holes[c.h],par=c.pars[c.h],s=st9(c,c.h),on=D.mn,sv=h.s;
   const tile=(k,l,ic)=>{const na=k==='t'&&s.tna;return `<button data-k="${k}" class="${on===k?'on':''}" ${na?'disabled':''} aria-expanded="${on===k}" onclick="mnTog('${k}')">${na?'':`<i class="dot ${s[k]?'dn':'rd'}"></i>`}${FI[ic]}${l}</button>`};
   const d=sv==null?null:sv-par,cl=d==null||d===0?'':d<=-2?'cir2':d==-1?'cir':d==1?'box':'box2';
-  const lenRow=(ttl,sub,fa,fs,val,ph,al,lk)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b><span>${sub}</span></div><div class="pm"><button ${lk?'disabled':''} onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button ${lk?'disabled':''} onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input ${lk?'disabled':''} type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:fa==='adjSd'?80:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
+  const lenRow=(ttl,sub,fa,fs,val,ph,al,lk,gb)=>`<div class="sh"><h2>Bane data</h2></div><div class="card2"><div class="tl">${T9.map(([k,l,ic])=>tile(k,l,ic)).join('')}</div><div class="sr"><div class="sl"><div class="t"><b>${ttl}</b>${gb||`<span>${sub}</span>`}</div><div class="pm"><button ${lk?'disabled':''} onclick="${fa}(-1)" aria-label="${al} kortere">−</button><button ${lk?'disabled':''} onclick="${fa}(1)" aria-label="${al} længere">+</button></div></div><div class="sv"><label class="fd9"><input ${lk?'disabled':''} type="number" inputmode="numeric" min="1" max="${fa==='adjDd'?450:fa==='adjSd'?80:600}" step="1" value="${val==null?'':val}" placeholder="${ph||'–'}" aria-label="${al} i meter" oninput="${fs}(this.value)"><span>m</span></label></div></div></div>`;
   if(on==='a'&&gv(c.course,c.h+1)!=null){
     const dv=c.lens&&c.lens[c.h],ph=(par==3&&dv&&h.d==null)?dv:'';
-    return lenRow('Længde','til greenen','adjD','setD',h.d,ph,'Approach');
+    return lenRow('Længde','til greenen','adjD','setD',h.d,ph,'Approach',false,gpsData(c)?'<button class="gpsp" onclick="gpsMeasure(\'a\')">◎ Mål til green</button>':'');
   }
   if(on==='s'&&gv(c.course,c.h+1)!=null){const lk=h.g!==false;return lenRow('Indspil','længde til hul','adjSd','setSd',lk?null:h.sd,'','Indspil',lk)}
   if(on==='t'&&gv(c.course,c.h+1)!=null){
-    if(par>=4)return lenRow('Driving distance','længde på drivet','adjDd','setDd',h.dd,'','Driving distance');
+    if(par>=4)return lenRow('Driving distance','længde på drivet','adjDd','setDd',h.dd,'','Driving distance',false,gpsData(c)?'<button class="gpsp" onclick="gpsMeasure(\'t\')">◎ Mål med GPS</button>':'');
     const dv=c.lens&&c.lens[c.h];
     return lenRow('Driving distance','par 3 · hullets længde','adjDd','setDd',dv||null,'','Driving distance',true);
   }
@@ -3961,7 +4030,7 @@ function fit9(){
   const r=document.querySelector('.r9'),bar=document.querySelector('#bar');if(!r||!bar)return;
   document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
   const last=document.getElementById('r9p');if(!last)return;
-  const gap=6;
+  const gap=innerHeight<640?6:14;
   const ok=()=>last.getBoundingClientRect().bottom<=bar.getBoundingClientRect().top-gap;
   const big=(!!document.querySelector('#m9s')&&!!document.querySelector('.pn.mc,.pn.ap'))||!!document.querySelector('.pn.pt');
   for(const t of [[],['q1'],['q1','q2'],['q1','q2','q3']].slice(big?1:0)){
@@ -3969,10 +4038,10 @@ function fit9(){
     if(ok()){b.classList.add('fit9');break}
   }
   r.style.removeProperty('--mh');last.style.removeProperty('min-height');
-  if(last.querySelector('.pn.pt')||last.firstElementChild&&last.firstElementChild.classList.contains('pt')){const t=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;if(t>1)last.style.minHeight=Math.min(322,Math.floor(last.getBoundingClientRect().height+t))+'px'}
+  if(last.querySelector('.pn.pt')||last.firstElementChild&&last.firstElementChild.classList.contains('pt')){const t=bar.getBoundingClientRect().top-gap-last.getBoundingClientRect().bottom;if(t>1)last.style.minHeight=Math.min(322,Math.floor(last.getBoundingClientRect().height+t))+'px'}
   const mp=document.getElementById('m9s');
   if(mp&&mp.closest('.pn.mc,.pn.ap')){
-    const free=bar.getBoundingClientRect().top-6-last.getBoundingClientRect().bottom;
+    const free=bar.getBoundingClientRect().top-gap-last.getBoundingClientRect().bottom;
     if(free>4)r.style.setProperty('--mh',Math.min(mp.closest('.pn.sc')?214:260,mp.offsetHeight+Math.floor(free))+'px');
   }
   m9Lay();
