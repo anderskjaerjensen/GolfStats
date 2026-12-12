@@ -4838,6 +4838,30 @@ function demoCard(){
 /* Profil: faste valg samlet ét sted */
 function rmcName(n){if(D.rm!==n){D.rm=n;render();return}D.rm=null;S.courses=S.courses.filter(c=>c.name!==n);if(!S.cdel.includes(n))S.cdel.push(n);if(HC===n){HC='';svHC()}save();render()}
 function rmcusP(k){if(D.rm!==k){D.rm=k;render();return}D.rm=null;const b=S.cus.find(c=>c.key===k);if(b&&HC===b.name){HC='';svHC()}rmcus(k)}
+/* Del appen */
+const SHARE_URL='https://anderskjaerjensen.github.io/GolfStats/';
+const shText=()=>'Prøv GolfStats, en simpel golfapp til scorekort og statistik. Åbn linket i Safari og vælg Del › Føj til hjemmeskærm, så ligger den som en app: '+SHARE_URL;
+function shMailUrl(e){return 'mailto:'+String(e||'').trim()+'?subject='+encodeURIComponent('GolfStats, scorekort og statistik til golf')+'&body='+encodeURIComponent(shText())}
+function shMail(){
+  const e=String(D.shEm||'').trim();
+  if(!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e)){D.shMsg='Skriv en gyldig e-mailadresse';render();return}
+  D.shMsg='Din mail-app åbner med beskeden. Tryk Send der.';render();
+  try{location.href=shMailUrl(e)}catch(x){}
+}
+async function shApp(){
+  try{if(navigator.share){await navigator.share({title:'GolfStats',text:'Prøv GolfStats, scorekort og statistik til golf.',url:SHARE_URL});return}}catch(x){if(x&&x.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(SHARE_URL);D.shMsg='Linket er kopieret'}catch(x){D.shMsg='Kopiér linket: '+SHARE_URL}
+  render();
+}
+function shCard(){
+  const m=D.shMsg||'';D.shMsg='';
+  return `<div class="card"><h2>Del appen</h2><p class="hint" style="margin:0">Send linket til en ven. Din ven får sin egen app, og dine runder og tal følger ikke med.</p>
+  <input type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Vens e-mail" placeholder="Vens e-mail" value="${esc(D.shEm||'')}" oninput="D.shEm=this.value" style="margin-top:12px">
+  <button class="btn" onclick="shMail()">Åbn e-mail med link</button>
+  <button class="btn alt" onclick="shApp()">Del på anden måde</button>
+  <p class="hint" style="margin:10px 0 0" role="status">${m?esc(m):'E-mailen sendes ikke herfra: din mail-app åbner med en færdig besked, og du trykker selv på Send.'}</p></div>`;
+}
+
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
@@ -4848,6 +4872,7 @@ function profilV(){
   <div class="card"><h2>Mål til Coach</h2><p class="hint" style="margin:0">Coach sammenligner dine tal med disse mål, og kortet Det går godt viser, hvad du er over.</p>${[['fw','Fairways ramt',' %'],['gir','Greens i regulation',' %'],['ud','Scrambling',' %'],['p3','3-putts højst',' %']].map(([k,l,u])=>`<div class="glr"><span>${l}</span><div class="rbs"><button onclick="svGL('${k}',-1)" aria-label="${l} lavere" ${GL[k]<=GLR[k][0]?'disabled':''}>−</button><b>${GL[k]}${u}</b><button onclick="svGL('${k}',1)" aria-label="${l} højere" ${GL[k]>=GLR[k][1]?'disabled':''}>+</button></div></div>`).join('')}${['fw','gir','ud','p3'].some(k=>GL[k]!==GLD[k])?`<button class="link" style="margin:10px 0 0" onclick="rsGL()">Nulstil til standard</button>`:''}</div>
   <div class="card"><h2>Træningsmål</h2><p class="hint" style="margin:0">Hvor mange sessioner du vil træne pr. uge. Bruges på Coach og i øvelserne.</p><div class="glr"><span>Sessioner pr. uge</span><div class="rbs"><button onclick="svGL('wk',-1)" aria-label="Færre sessioner pr. uge" ${GL.wk<=GLR.wk[0]?'disabled':''}>−</button><b>${GL.wk}</b><button onclick="svGL('wk',1)" aria-label="Flere sessioner pr. uge" ${GL.wk>=GLR.wk[1]?'disabled':''}>+</button></div></div></div>
   ${mine.length?`<div class="card"><h2>Mine baner</h2><p class="hint" style="margin:0">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}
+  ${shCard()}
   ${zcCard()}
   ${demoCard()}
   ${bk()}`;
