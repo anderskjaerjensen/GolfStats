@@ -3740,7 +3740,7 @@ function pPut9(c){
 function runde9(c){
   const n=c.pars.length,last=c.h>=n-1;
   if(D.stq)return `<div class="sh"><h2>Runde</h2></div><div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`;
-  const tip=TIPS?`<button onclick="openTip()"><span class="ic">${IC9.cad}</span><span><b>Caddie</b><small>Dine tal på hullet</small></span></button>`:'';
+  const tip=TIPS?`<button onclick="openTip()"><span class="ic">${IC9.cad}</span><span><b>Caddie</b><small>Træf gode valg</small></span></button>`:'';
   return `<div class="sh"><h2>Runde</h2></div><div class="rg9">${tip}<button onclick="D.ct='sc';go('card')"><span class="ic">${IC9.card}</span><span><b>Scorekort</b><small>Se hele kortet</small></span></button><button class="nxt" onclick="${last?'tocard()':'nxt()'}"><span class="ic">${IC9.nxt}</span><span><b>${last?'Færdig':'Næste hul'}</b><small>${last?'Se resultat':'Hul '+(c.h+2)}</small></span></button><button onclick="D.stq=true;render()"><span class="ic">${IC9.out}</span><span><b>Afslut runde</b><small>Slettes</small></span></button></div>`;
 }
 function play9(){
