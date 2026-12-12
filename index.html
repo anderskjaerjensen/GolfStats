@@ -1220,7 +1220,7 @@ body.sp9.q3 .r9 .pn.pt .res{padding:6px 12px;margin-top:4px}
 #intro.out.fast .in-c,#intro.out.fast .in-h,#intro.out.fast .in-d{transition:opacity .2s ease}
 /* Obs: aldrig transform på main eller en forælder til #bar, ellers hænger den faste menu midt på skærmen */
 html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7,.2,1) .25s both}
-html.app-in #bar{animation:in-fade .6s ease .3s both}
+
 @keyframes in-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
 @keyframes in-pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
 @keyframes in-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1228,7 +1228,7 @@ html.app-in #bar{animation:in-fade .6s ease .3s both}
 @keyframes in-dot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @keyframes in-app{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes introfs{to{opacity:0;visibility:hidden;pointer-events:none}}
-@media (prefers-reduced-motion:reduce){#intro *{animation-duration:1ms!important;animation-delay:0s!important}html.app-in main>header,html.app-in #app,html.app-in #bar{animation:none}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:1ms!important;animation-delay:0s!important}html.app-in main>header,html.app-in #app{animation:none}}
 </style>
 </head>
 <body>
