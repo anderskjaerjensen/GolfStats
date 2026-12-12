@@ -2964,7 +2964,7 @@ function zfClass(z,g,L,w,h,seed){
 async function zfCompute(ck,hole){
   D.zfm=D.zfm||{};const k=zfKey(ck,hole);if(D.zfm[k])return D.zfm[k];
   const b=GBUN[ck];if(!b)return null;const nn=(hole<10?'0':'')+hole,fx=ZF[k]||[];
-  const ld=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
+  const ld=u=>imgLoad(u);
   const [zi,gi,ji]=await Promise.all([ld(b.dir+nn+'z.png'),ld(b.dir+nn+'g.png'),fx.some(f=>f.t!=='p'&&f.t!=='o')||D.zfNeedJ===k?ld(b.dir+nn+'.jpg'):Promise.resolve(null)]);
   if(!zi||!gi)return null;
   const w=zi.naturalWidth,h=zi.naturalHeight;
@@ -2984,7 +2984,7 @@ async function zLoad(ck,hole){
   const b=GBUN[ck];if(!b||!b.z||!b.z[hole])return null;
   D.zm=D.zm||{};const k=ck+'|'+hole;if(D.zm[k])return D.zm[k];
   try{
-    const im=new Image();im.src=b.dir+(hole<10?'0':'')+hole+'z.png';await im.decode();
+    const im=await imgLoad(b.dir+(hole<10?'0':'')+hole+'z.png');if(!im)return null;
     const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
     const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
     const zd=cx.getImageData(0,0,cv.width,cv.height).data;await zfPatch(ck,hole,'z',zd,cv.width,cv.height);
@@ -3010,7 +3010,7 @@ async function gzLoad(ck,hole){
   const b=GBUN[ck];if(!b||!b.z||!b.z[hole])return null;
   D.gz=D.gz||{};const k=ck+'|'+hole;if(k in D.gz)return D.gz[k];
   try{
-    const im=new Image();im.src=b.dir+(hole<10?'0':'')+hole+'g.png';await im.decode();
+    const im=await imgLoad(b.dir+(hole<10?'0':'')+hole+'g.png');if(!im)return null;
     const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
     const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);
     const d=cx.getImageData(0,0,cv.width,cv.height).data;await zfPatch(ck,hole,'g',d,cv.width,cv.height);let sx=0,sy=0,n=0,x0=1e9,x1=-1,y0=1e9,y1=-1;
@@ -3705,6 +3705,15 @@ async function m9Box(){
   }
   const n2=document.getElementById('m9n');if(n2&&same())n2.innerHTML=lab?`<i class="${k}"></i>${lab}`:'';
 }
+/* Hent banebilleder igen, hvis nettet svigter et øjeblik (fx når Macen lige er vågnet). */
+function imgLoad(u,tries){tries=tries||4;return new Promise(res=>{let n=0;const go=()=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{if(++n>=tries)res(null);else setTimeout(go,500*n)};im.src=n?u+(u.indexOf('?')<0?'?':'&')+'r='+n:u};go()})}
+function retryBroken(){
+  document.querySelectorAll('img').forEach(t=>{if(/\/guides\//.test(t.src)&&t.complete&&!t.naturalWidth){const n=+(t.dataset.rt||0)+1;t.dataset.rt=n;t.src=t.src.replace(/[?&]r=\d+$/,'')+(t.src.indexOf('?')<0?'?':'&')+'r='+n}});
+  const z=D.zc;if(z&&z.failed&&S.view==='profil'&&document.getElementById('zcv'))zcDraw();
+}
+addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&/\/guides\//.test(t.src||'')){const n=+(t.dataset.rt||0);if(n<3){t.dataset.rt=n+1;setTimeout(()=>{t.src=t.src.replace(/[?&]r=\d+$/,'')+(t.src.indexOf('?')<0?'?':'&')+'r='+(n+1)},600*(n+1))}}},true);
+addEventListener('online',retryBroken);addEventListener('pageshow',retryBroken);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(retryBroken,300)});
 /* Profil: tjek banezoner. Tegner green, fairway, bunker og vand oven på hulkortet. Prik + Ret zone retter området. */
 const ZCN={'hornbæk golfklub':'Hornbæk Golfklub','los moriscos':'Los Moriscos','kokkedal golfklub':'Kokkedal Golfklub','elisefarm golf club':'Elisefarm Golf Club'};
 const ZBR=[['x','Flyt'],['g','Green'],['f','Fairway'],['r','Rough'],['p','Sti'],['b','Bunker'],['w','Vand']],ZBS=[['Lille',.006],['Mellem',.014],['Stor',.03]];
@@ -3849,13 +3858,14 @@ async function zcCopy(){
 async function zcDraw(){
   const cv=document.getElementById('zcv'),z=D.zc;if(!cv||!z)return;
   const b=GBUN[z.ck];if(!b)return;const nn=(z.h<10?'0':'')+z.h,tok=z.t=(z.t||0)+1;
-  const ld=u=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u});
+  const ld=u=>imgLoad(u);
   D.zci=D.zci||{};const ik=z.ck+'|'+z.h;
   const [im,m]=await Promise.all([D.zci[ik]?Promise.resolve(D.zci[ik]):ld(b.dir+nn+'.jpg').then(i=>{if(i)D.zci[ik]=i;return i}),zfCompute(z.ck,z.h)]);
   if(D.zc!==z||z.t!==tok||document.getElementById('zcv')!==cv)return;
   zcInfo();{const ol=document.getElementById('zcol');if(ol&&!ol.dataset.i){ol.dataset.i=1;zcOlUi()}}
   const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
-  if(!im){x.fillStyle='#10201a';x.fillRect(0,0,W,H);return}
+  z.failed=!im;
+  if(!im){x.fillStyle='#10201a';x.fillRect(0,0,W,H);x.fillStyle='#9fb0a6';x.font='14px system-ui,sans-serif';x.textAlign='center';x.fillText('Kunne ikke hente kortet. Prøver igen, når nettet er tilbage.',W/2,H/2);return}
   let v={x0:0,y0:0,s:1};
   if(m&&!z.gc){let sx=0,sy=0,n=0;for(let i=0;i<m.w*m.h;i++)if(m.g[i]>127){sx+=i%m.w;sy+=(i/m.w|0);n++}z.gc=n?{x:sx/n/m.w,y:sy/n/m.h}:{x:.5,y:.2}}
   const sc=z.vs||1;
