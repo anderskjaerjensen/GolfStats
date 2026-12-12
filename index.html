@@ -1008,7 +1008,7 @@ body.sp9 #sc,body.sp9 #cn,body.sp9 #syn{display:none}
 .zch{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}.zch b{font-size:16px}.zch button{width:46px;height:36px;border-radius:12px;border:0;background:var(--s2);color:var(--ink);font-size:22px;padding:0;line-height:1}
 .zcs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.zcc{height:32px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:12.5px;font-weight:700;padding:0 11px;display:flex;align-items:center;gap:6px}.zcc.on{color:var(--ink);background:var(--s2)}
 .zcc i{width:10px;height:10px;border-radius:50%;flex:none}.zi-g{background:#FACC15}.zi-f{background:#22D3EE}.zi-b{background:#FB923C}.zi-w{background:#A78BFA}
-.zcb{display:flex;gap:10px;margin-top:12px}.zcb .btn{margin-top:0;flex:1}.zcb .btn:disabled{opacity:.4}
+.zcc.zk:disabled{opacity:.4}.zcc.zk{color:var(--ink);background:var(--s2)}.zcu{margin-top:2px}.zi-r{background:#4D7C3A}
 .zcv{display:block;touch-action:manipulation;width:100%;aspect-ratio:2/3;border-radius:14px;background:#0c1511}
 .r9 .mtx{display:flex;flex-direction:column;min-width:0}
 .r9 .mth{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -3675,9 +3675,9 @@ async function m9Box(){
   if(P.x==null){n.innerHTML='';return}
   const x=P.x,y=P.y,par=c.pars[P.i];let lab='',k='rf';
   const same=()=>D.m9===P&&P.x===x&&P.y===y;
-  const gz=(P.kd==='g'||P.kd==='c'||par===3)?await gzLoad(P.ck,P.i+1):null;
+  const gz=await gzLoad(P.ck,P.i+1);
   if(!same())return;
-  if(gz){const g=gAt(gz,x,y);if(g.g){lab=P.kd==='g'||par===3&&P.kd==='t'?'Green ramt':'Green';k='ok'}else if(P.kd==='g'){lab=g.label}}
+  if(gz){const g=gAt(gz,x,y);if(g.g){lab=P.kd==='c'?'Green':'Green ramt';k='ok'}else if(P.kd==='g'){lab=g.label}}
   if(!lab){
     const z=await zLoad(P.ck,P.i+1);if(!same())return;
     if(z){let r=zAt(z,x,y).label;if(P.kd==='c'){r=r.replace(/^(Venstre|Højre) /,'');r=r.charAt(0).toUpperCase()+r.slice(1)}lab=r;k=/fairway/i.test(r)?'ok':/bunker/i.test(r)?'bk':/vand/i.test(r)?'wt':'rf'}
@@ -3685,36 +3685,54 @@ async function m9Box(){
   const n2=document.getElementById('m9n');if(n2&&same())n2.innerHTML=lab?`<i class="${k}"></i>${lab}`:'';
 }
 /* Profil: tjek banezoner. Tegner green, fairway, bunker og vand oven på hulkortet. Prik + Ret zone retter området. */
+const ZCL=['Zoom','Zoom ×2','Zoom ×5'],ZCS=[1,.4,.2];
 const ZCN={'hornbæk golfklub':'Hornbæk Golfklub','los moriscos':'Los Moriscos','kokkedal golfklub':'Kokkedal Golfklub','elisefarm golf club':'Elisefarm Golf Club'};
 function zcCard(){
   const z=D.zc||(D.zc={ck:Object.keys(GBUN)[0],h:1,on:{g:1,f:1,b:1,w:1},pt:null});
   const opts=Object.keys(GBUN).map(k=>`<option value="${k}"${k===z.ck?' selected':''}>${esc(ZCN[k]||k)}</option>`).join('');
-  const chips=[['g','Green'],['f','Fairway'],['b','Bunker'],['w','Vand']].map(([k,t])=>`<button class="zcc${z.on[k]?' on':''}" onclick="zcTog('${k}',this)" aria-pressed="${!!z.on[k]}"><i class="zi-${k}"></i>${t}</button>`).join('')+`<button class="zcc${z.zoom?' on':''}" onclick="zcZoom(this)" aria-pressed="${!!z.zoom}">Zoom green</button>`;
-  return `<div class="card"><h2>Tjek banezoner</h2><p class="hint" style="margin:0">Tegner zonerne oven på hulkortet, så du kan se fejl. Tryk på kortet, hvor en zone er forkert, og tryk Ret zone.</p><select aria-label="Bane" style="margin-top:12px" onchange="zcCk(this.value)">${opts}</select><div class="zch"><button onclick="zcH(-1)" aria-label="Forrige hul">‹</button><b id="zch">Hul ${z.h}</b><button onclick="zcH(1)" aria-label="Næste hul">›</button></div><div class="zcs">${chips}</div><canvas id="zcv" class="zcv" width="512" height="768" onclick="zcTap(event)"></canvas><div class="zcb"><button class="btn" id="zcfix" onclick="zcFix()" disabled>Ret zone</button><button class="btn alt" onclick="zcUndo()">Fortryd</button></div><p class="hint" id="zcmsg" style="margin:10px 0 0" role="status">Tryk på kortet for at sætte en prik.</p><div id="zcx"></div></div>`;
+  const chips=[['g','Green'],['f','Fairway'],['b','Bunker'],['w','Vand']].map(([k,t])=>`<button class="zcc${z.on[k]?' on':''}" onclick="zcTog('${k}',this)" aria-pressed="${!!z.on[k]}"><i class="zi-${k}"></i>${t}</button>`).join('')+`<button class="zcc${z.lv?' on':''}" onclick="zcZoom(this)" aria-pressed="${!!z.lv}">${ZCL[z.lv||0]}</button>`;
+  return `<div class="card"><h2>Tjek banezoner</h2><p class="hint" style="margin:0">Tegner zonerne oven på hulkortet, så du kan se fejl. Tryk på kortet, hvor en zone er forkert, og tryk Ret zone.</p><select aria-label="Bane" style="margin-top:12px" onchange="zcCk(this.value)">${opts}</select><div class="zch"><button onclick="zcH(-1)" aria-label="Forrige hul">‹</button><b id="zch">Hul ${z.h}</b><button onclick="zcH(1)" aria-label="Næste hul">›</button></div><div class="zcs">${chips}</div><canvas id="zcv" class="zcv" width="512" height="768" onpointerdown="zcPD(event)" onpointermove="zcPM(event)" onpointerup="zcPU(event)" onpointercancel="zcPC(event)"></canvas><p class="hint" style="margin:12px 0 6px;font-weight:700;color:var(--ink)">Gør området til</p><div class="zcs" id="zcset">${[['g','Green'],['f','Fairway'],['r','Rough'],['b','Bunker'],['w','Vand']].map(([k,t])=>`<button class="zcc zk" onclick="zcFix('${k}')" disabled><i class="zi-${k}"></i>${t}</button>`).join('')}</div><button class="btn alt zcu" onclick="zcUndo()">Fortryd seneste rettelse</button><p class="hint" id="zcmsg" style="margin:10px 0 0" role="status">Zoom ind, tryk på en fejl og vælg, hvad området skal være.</p><div id="zcx"></div></div>`;
 }
 function zcN(){const b=GBUN[D.zc.ck];return b?Math.max(...b.h):18}
 function zcMsg(t){const e=document.getElementById('zcmsg');if(e)e.textContent=t}
-function zcReset(){const z=D.zc;z.pt=null;const f=document.getElementById('zcfix');if(f)f.disabled=true;zcMsg('Tryk på kortet for at sætte en prik.')}
+function zcBtns(on){document.querySelectorAll('#zcset .zk').forEach(b=>b.disabled=!on)}
+function zcReset(){const z=D.zc;z.pt=null;z.vc=null;z.gc=null;z.lv=0;zcBtns(false);zcMsg('Zoom ind, tryk på en fejl og vælg, hvad området skal være.');const zb=document.querySelector('.zcs .zcc:last-child');if(zb){zb.textContent=ZCL[0];zb.classList.remove('on')}}
 function zcH(d){const z=D.zc,n=zcN();z.h=((z.h-1+d+n)%n)+1;const e=document.getElementById('zch');if(e)e.textContent='Hul '+z.h;zcReset();zcDraw()}
 function zcCk(k){const z=D.zc;z.ck=k;z.h=1;const e=document.getElementById('zch');if(e)e.textContent='Hul 1';zcReset();zcDraw()}
-function zcZoom(btn){const z=D.zc;z.zoom=!z.zoom;if(btn){btn.classList.toggle('on',!!z.zoom);btn.setAttribute('aria-pressed',String(!!z.zoom))}zcDraw()}
+function zcZoom(btn){
+  const z=D.zc;z.lv=((z.lv||0)+1)%3;
+  if(z.lv>0){const v=z.v||{x0:0,y0:0,s:1};z.vc=z.pt?{x:z.pt.x,y:z.pt.y}:(z.vc||z.gc||{x:v.x0+v.s/2,y:v.y0+v.s/2})}
+  if(btn){btn.textContent=ZCL[z.lv];btn.classList.toggle('on',z.lv>0);btn.setAttribute('aria-pressed',String(z.lv>0))}
+  zcDraw();
+}
 function zcTog(k,btn){const z=D.zc;z.on[k]=z.on[k]?0:1;if(btn){btn.classList.toggle('on',!!z.on[k]);btn.setAttribute('aria-pressed',String(!!z.on[k]))}zcDraw()}
 function zcTap(e){
   const cv=document.getElementById('zcv'),z=D.zc;if(!cv||!z)return;const r=cv.getBoundingClientRect();
   const v=z.v||{x0:0,y0:0,s:1};z.pt={x:Math.min(1,Math.max(0,v.x0+v.s*(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,v.y0+v.s*(e.clientY-r.top)/r.height))};
-  const f=document.getElementById('zcfix');if(f)f.disabled=false;zcMsg('Prik sat. Tryk Ret zone.');zcDraw();
+  zcBtns(true);zcMsg('Prik sat. Vælg, hvad området skal være.');zcDraw();
 }
-async function zcFix(){
+let ZP=null;
+function zcPD(e){try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}ZP={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:false}}
+function zcPM(e){
+  if(!ZP||e.pointerId!==ZP.id)return;const z=D.zc;
+  if(!ZP.mv&&Math.hypot(e.clientX-ZP.x,e.clientY-ZP.y)<8)return;ZP.mv=true;
+  const v=z.v;if(!v||v.s>=1||!z.vc)return;const r=e.currentTarget.getBoundingClientRect();
+  z.vc={x:z.vc.x-(e.clientX-ZP.lx)/r.width*v.s,y:z.vc.y-(e.clientY-ZP.ly)/r.height*v.s};ZP.lx=e.clientX;ZP.ly=e.clientY;
+  if(!ZP.raf){ZP.raf=requestAnimationFrame(()=>{if(ZP)ZP.raf=0;zcDraw()})}
+}
+function zcPU(e){const q=ZP;ZP=null;if(!q||e.pointerId!==q.id)return;if(!q.mv)zcTap(e)}
+function zcPC(){ZP=null}
+async function zcFix(c){
   const z=D.zc;if(!z||!z.pt){zcMsg('Tryk først på kortet, hvor zonen er forkert.');return}
   const k=zfKey(z.ck,z.h);D.zfNeedJ=k;if(D.zfm)delete D.zfm[k];
   const m=await zfCompute(z.ck,z.h);D.zfNeedJ=null;
   if(!m||!m.L){zcMsg('Kunne ikke læse hulkortet. Prøv igen.');return}
-  const w=m.w,h=m.h,sx=Math.round(z.pt.x*(w-1)),sy=Math.round(z.pt.y*(h-1)),i0=sy*w+sx;
-  const gr=zfGrow(m.L,w,h,sx,sy,9,34),c=zfClass(m.z,m.g,m.L,w,h,gr.seed);
-  const cur=m.g[i0]>127?'g':m.z[i0]>=213?'w':m.z[i0]>=128?'b':m.z[i0]>=43?'f':'r';
-  if(!c||c===cur){if(D.zfm)delete D.zfm[k];zcMsg('Her er zonen allerede '+ZFN[cur]+'. Prøv at sætte prikken på selve det område, der er forkert.');return}
+  const w=m.w,h=m.h,sx=Math.round(z.pt.x*(w-1)),sy=Math.round(z.pt.y*(h-1));
+  const gr=zfGrow(m.L,w,h,sx,sy,9,34);let n=0;
+  for(let i=0;i<w*h;i++)if(gr.m[i]){const cur=m.g[i]>127?'g':m.z[i]>=213?'w':m.z[i]>=128?'b':m.z[i]>=43?'f':'r';if(cur!==c)n++}
+  if(!n){if(D.zfm)delete D.zfm[k];zcMsg('Området er allerede '+ZFN[c]+'. Prøv at sætte prikken et andet sted.');return}
   (ZF[k]=ZF[k]||[]).push({x:Math.round(z.pt.x*10000)/10000,y:Math.round(z.pt.y*10000)/10000,c});zfSave();zfReset(z.ck,z.h);
-  zcMsg('Rettet fra '+ZFN[cur]+' til '+ZFN[c]+'. Ser det forkert ud, tryk Fortryd.');z.pt=null;const f=document.getElementById('zcfix');if(f)f.disabled=true;
+  zcMsg('Området er rettet til '+ZFN[c]+'. Ser det forkert ud, tryk Fortryd.');z.pt=null;zcBtns(false);
   zcDraw();
 }
 function zcUndo(){
@@ -3737,20 +3755,23 @@ async function zcDraw(){
   const cv=document.getElementById('zcv'),z=D.zc;if(!cv||!z)return;
   const b=GBUN[z.ck];if(!b)return;const nn=(z.h<10?'0':'')+z.h,tok=z.t=(z.t||0)+1;
   const ld=u=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=u});
-  const [im,m]=await Promise.all([ld(b.dir+nn+'.jpg'),zfCompute(z.ck,z.h)]);
+  D.zci=D.zci||{};const ik=z.ck+'|'+z.h;
+  const [im,m]=await Promise.all([D.zci[ik]?Promise.resolve(D.zci[ik]):ld(b.dir+nn+'.jpg').then(i=>{if(i)D.zci[ik]=i;return i}),zfCompute(z.ck,z.h)]);
   if(D.zc!==z||z.t!==tok||document.getElementById('zcv')!==cv)return;
   zcInfo();
   const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
   if(!im){x.fillStyle='#10201a';x.fillRect(0,0,W,H);return}
   let v={x0:0,y0:0,s:1};
-  if(z.zoom&&m){let sx=0,sy=0,n=0;for(let i=0;i<m.w*m.h;i++)if(m.g[i]>127){sx+=i%m.w;sy+=(i/m.w|0);n++}
-    if(n){const cx=sx/n/m.w,cy=sy/n/m.h;v={s:.4,x0:Math.min(.6,Math.max(0,cx-.2)),y0:Math.min(.6,Math.max(0,cy-.2))}}}
+  if(m&&!z.gc){let sx=0,sy=0,n=0;for(let i=0;i<m.w*m.h;i++)if(m.g[i]>127){sx+=i%m.w;sy+=(i/m.w|0);n++}z.gc=n?{x:sx/n/m.w,y:sy/n/m.h}:{x:.5,y:.2}}
+  const sc=ZCS[z.lv||0];
+  if(sc<1){if(!z.vc)z.vc=z.gc||{x:.5,y:.2};v={s:sc,x0:Math.min(1-sc,Math.max(0,z.vc.x-sc/2)),y0:Math.min(1-sc,Math.max(0,z.vc.y-sc/2))};z.vc={x:v.x0+sc/2,y:v.y0+sc/2}}
+  cv.style.touchAction=sc<1?'none':'manipulation';
   z.v=v;
   x.drawImage(im,v.x0*im.naturalWidth,v.y0*im.naturalHeight,v.s*im.naturalWidth,v.s*im.naturalHeight,0,0,W,H);x.imageSmoothingEnabled=false;
   const paint=(w,h,fn)=>{const o=document.createElement('canvas');o.width=w;o.height=h;const c=o.getContext('2d'),d=c.createImageData(w,h),p=d.data;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const col=fn(xx,yy),q=(yy*w+xx)*4;if(col){p[q]=col[0];p[q+1]=col[1];p[q+2]=col[2];p[q+3]=col[3]}}c.putImageData(d,0,0);x.drawImage(o,v.x0*w,v.y0*h,v.s*w,v.s*h,0,0,W,H)};
   if(m){
     const w=m.w,h=m.h,zz=m.z,gg=m.g;
-    paint(w,h,(xx,yy)=>{const g=zz[yy*w+xx];return g>=213?(z.on.w?[167,139,250,150]:null):g>=128?(z.on.b?[251,146,60,170]:null):g>=43?(z.on.f?[34,211,238,90]:null):null});
+    paint(w,h,(xx,yy)=>{if(gg[yy*w+xx]>127)return null;const g=zz[yy*w+xx];return g>=213?(z.on.w?[167,139,250,150]:null):g>=128?(z.on.b?[251,146,60,170]:null):g>=43?(z.on.f?[34,211,238,90]:null):null});
     if(z.on.g)paint(w,h,(xx,yy)=>{if(gg[yy*w+xx]<=127)return null;const e=xx===0||yy===0||xx===w-1||yy===h-1||gg[yy*w+xx-1]<=127||gg[yy*w+xx+1]<=127||gg[(yy-1)*w+xx]<=127||gg[(yy+1)*w+xx]<=127;return e?[250,204,21,255]:[250,204,21,55]});
   }
   if(z.pt){const px=(z.pt.x-v.x0)/v.s*W,py=(z.pt.y-v.y0)/v.s*H;x.lineWidth=5;x.strokeStyle='rgba(0,0,0,.65)';x.beginPath();x.arc(px,py,11,0,7);x.stroke();x.lineWidth=3;x.strokeStyle='#fff';x.beginPath();x.arc(px,py,11,0,7);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(px,py,2.5,0,7);x.fill()}
