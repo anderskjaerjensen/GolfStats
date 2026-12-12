@@ -2927,6 +2927,12 @@ let ZF={};try{ZF=JSON.parse(localStorage.getItem('golfstats-zfix')||'{}')||{}}ca
 try{let mv=0;Object.keys(ZF).forEach(k=>{if(k.indexOf('san roque club new|')==0){const nk='san roque new course|'+k.split('|')[1];if(!ZF[nk])ZF[nk]=ZF[k];delete ZF[k];mv=1}});if(mv)localStorage.setItem('golfstats-zfix',JSON.stringify(ZF))}catch(e){}
 const zfSave=()=>{try{localStorage.setItem('golfstats-zfix',JSON.stringify(ZF))}catch(e){}};
 const zfKey=(ck,h)=>ck+'|'+h;
+/* Rettelser gemt på serveren (fælles for alle). Lægges under enhedens egne rettelser. */
+let ZS={};try{ZS=JSON.parse(localStorage.getItem('golfstats-zs')||'{}')||{}}catch(e){ZS={}}
+const zsStore=()=>{try{localStorage.setItem('golfstats-zs',JSON.stringify(ZS))}catch(e){}};
+const zsOk=(ck,h)=>{const s=ZS[zfKey(ck,h)];return s&&s.base===((GBUN[ck]||{}).v||'')?s:null};
+const zfAll=(ck,h)=>{const s=zsOk(ck,h);return (s?s.fixes:[]).concat(ZF[zfKey(ck,h)]||[])};
+const zfResetAll=()=>{D.zfm={};D.gz={};D.zm={}};
 /* Rettelser, der er bagt ind i banens maskefiler, fjernes én gang fra enhedens egne rettelser */
 (function(){const B={'san roque new course|4':1,'san roque new course|3':1,'san roque new course|2':1,'san roque new course|1':1,'los moriscos|1':1,'hornbæk golfklub|1':2,'hornbæk golfklub|2':1,'hornbæk golfklub|3':1,'hornbæk golfklub|4':1,'hornbæk golfklub|5':1,'hornbæk golfklub|6':1,'hornbæk golfklub|7':1,'hornbæk golfklub|8':1,'hornbæk golfklub|9':1,'hornbæk golfklub|10':2,'hornbæk golfklub|11':1,'hornbæk golfklub|12':2,'hornbæk golfklub|13':1,'hornbæk golfklub|14':1,'hornbæk golfklub|15':1,'hornbæk golfklub|16':1,'hornbæk golfklub|17':1,'hornbæk golfklub|18':1};let d={};try{d=JSON.parse(localStorage.getItem('golfstats-zfdone')||'{}')||{}}catch(e){}let ch=false;for(const k in B)if(d[k]!==B[k]){if(ZF[k]){delete ZF[k];ch=true}d[k]=B[k]}try{localStorage.setItem('golfstats-zfdone',JSON.stringify(d));if(ch)localStorage.setItem('golfstats-zfix',JSON.stringify(ZF))}catch(e){}})();
 const ZFN={g:'Green',f:'Fairway',s:'Rough',r:'Rough',b:'Bunker',w:'Vand',p:'Sti'};
@@ -2992,7 +2998,7 @@ function zfClass(z,g,L,w,h,seed){
 /* Masker med rettelser lagt på. Resultatet gemmes, til rettelserne ændres. */
 async function zfCompute(ck,hole){
   D.zfm=D.zfm||{};const k=zfKey(ck,hole);if(D.zfm[k])return D.zfm[k];
-  const b=GBUN[ck];if(!b)return null;const nn=(hole<10?'0':'')+hole,fx=ZF[k]||[];
+  const b=GBUN[ck];if(!b)return null;const nn=(hole<10?'0':'')+hole,fx=zfAll(ck,hole);
   const ld=u=>imgLoad(u);
   const [zi,gi,ji]=await Promise.all([ld(b.dir+nn+'z.png'),ld(b.dir+nn+'g.png'),fx.some(f=>f.t!=='p'&&f.t!=='o')||D.zfNeedJ===k?ld(b.dir+nn+'.jpg'):Promise.resolve(null)]);
   if(!zi||!gi)return null;
@@ -3005,7 +3011,7 @@ async function zfCompute(ck,hole){
 }
 function zfReset(ck,hole){const k=zfKey(ck,hole);if(D.zfm)delete D.zfm[k];if(D.gz)delete D.gz[k];if(D.zm)delete D.zm[k]}
 async function zfPatch(ck,hole,which,data,w,h){
-  if(!(ZF[zfKey(ck,hole)]||[]).length)return;
+  if(!zfAll(ck,hole).length)return;
   const m=await zfCompute(ck,hole);if(!m||m.w!==w||m.h!==h)return;
   const a=which==='g'?m.g:m.z;for(let i=0;i<w*h;i++){data[i*4]=a[i];data[i*4+1]=a[i];data[i*4+2]=a[i]}
 }
@@ -3957,7 +3963,14 @@ function zcTxt(){
   return L.join('\n')+'\n\nDATA '+JSON.stringify(ZF);
 }
 function zcInfo(){
-  const e=document.getElementById('zcx');if(!e)return;const n=Object.keys(ZF).reduce((a,k)=>a+(ZF[k]||[]).length,0);
+  const e=document.getElementById('zcx');if(!e)return;const z=D.zc,n=Object.keys(ZF).reduce((a,k)=>a+(ZF[k]||[]).length,0);
+  if(SB_OK&&SB.adm){
+    const sv=(zsOk(z.ck,z.h)||{fixes:[]}).fixes.length;
+    e.innerHTML=`<p class="hint" style="margin:12px 0 0">${n?`${n} ${n==1?'ny rettelse':'nye rettelser'} på denne enhed, endnu ikke gemt på banen.`:'Ingen nye rettelser på denne enhed.'}${sv?` Dette hul har ${sv} gemte ${sv==1?'rettelse':'rettelser'} på banen.`:''}</p>`
+      +(n?`<button class="btn" onclick="zcSaveSrv()">Gem på banen</button>`:'')
+      +(sv?(D.zcDelQ?`<button class="btn warn" onclick="zcSrvClear()">Ja, fjern gemte rettelser</button><button class="btn alt" onclick="D.zcDelQ=false;zcInfo()">Behold</button>`:`<button class="btn alt" onclick="zcSrvClear()">Fjern gemte rettelser på hullet</button>`):'');
+    return;
+  }
   e.innerHTML=n?`<p class="hint" style="margin:12px 0 0">${n} ${n==1?'rettelse':'rettelser'} gemt på denne enhed. Send dem til Claude, så de kommer med i appen for alle enheder.</p><button class="btn alt" onclick="zcCopy()">Kopiér rettelser</button><textarea id="zct" readonly rows="4" style="display:none;width:100%;margin-top:10px;font-size:12px"></textarea>`:'';
 }
 async function zcCopy(){
@@ -4871,7 +4884,7 @@ const sbSes=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expir
 function sbStore(){try{if(SB.ses)localStorage.setItem('golfstats-sb',JSON.stringify({s:SB.ses,a:SB.adm}));else localStorage.removeItem('golfstats-sb')}catch(e){}}
 async function sbReq(path,o){
   o=o||{};
-  const h={apikey:SB_KEY,'Content-Type':'application/json'};
+  const h=Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},o.h||{});
   if(o.auth){const t=await sbTok();if(!t)throw new Error('Ikke logget ind');h.Authorization='Bearer '+t}
   const r=await fetch(SB_URL+path,{method:o.m||'POST',headers:h,body:o.b===undefined?undefined:JSON.stringify(o.b)});
   let j=null;try{j=await r.json()}catch(e){}
@@ -4928,6 +4941,41 @@ async function sbOut(){
   SB.ses=null;SB.adm=false;SB.pw='';SB.msg='';sbStore();render();
 }
 async function sbAgain(){SB.busy=true;SB.msg='';render();await sbCheck();SB.busy=false;SB.msg=SB.adm?'':'Kontoen er stadig ikke administrator.';render()}
+/* Zonerettelser på serveren */
+async function zsLoad(){
+  if(!SB_OK)return false;
+  try{
+    const g=async q=>{const r=await fetch(SB_URL+'/rest/v1/zone_fixes?'+q,{headers:{apikey:SB_KEY}});if(!r.ok)throw new Error('http '+r.status);return r.json()};
+    const idx=await g('select=course_key,hole,rev,base');
+    const same=idx.length===Object.keys(ZS).length&&idx.every(x=>{const c=ZS[zfKey(x.course_key,x.hole)];return c&&c.rev===x.rev&&c.base===x.base});
+    if(same)return true;
+    const all=await g('select=course_key,hole,rev,base,fixes');const m={};
+    all.forEach(x=>{m[zfKey(x.course_key,x.hole)]={fixes:Array.isArray(x.fixes)?x.fixes:[],rev:x.rev,base:x.base||''}});
+    ZS=m;zsStore();zfResetAll();return true;
+  }catch(e){return false}
+}
+async function zcSaveSrv(){
+  const ks=Object.keys(ZF).filter(k=>(ZF[k]||[]).length);
+  if(!ks.length){zcMsg('Ingen nye rettelser at gemme.');return}
+  zcMsg('Gemmer …');
+  if(!(await zsLoad())){zcMsg('Ingen forbindelse til serveren. Prøv igen med signal.');return}
+  try{
+    const rows=ks.map(k=>{const i=k.lastIndexOf('|'),ck=k.slice(0,i),h=+k.slice(i+1),base=(GBUN[ck]||{}).v||'',cur=zsOk(ck,h);return{course_key:ck,hole:h,base,rev:(cur?cur.rev:0)+1,fixes:(cur?cur.fixes:[]).concat(ZF[k]),updated_at:new Date().toISOString()}});
+    await sbReq('/rest/v1/zone_fixes?on_conflict=course_key,hole',{auth:1,h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:rows});
+    rows.forEach(r=>{const k=zfKey(r.course_key,r.hole);ZS[k]={fixes:r.fixes,rev:r.rev,base:r.base};delete ZF[k]});
+    zfSave();zsStore();zfResetAll();
+    zcMsg('Gemt på banen: '+rows.length+(rows.length==1?' hul':' huller')+'. Alle enheder får rettelsen, næste gang de har signal.');zcDraw();
+  }catch(e){zcMsg('Kunne ikke gemme: '+sbErr(e))}
+}
+async function zcSrvClear(){
+  const z=D.zc,k=zfKey(z.ck,z.h);
+  if(!D.zcDelQ){D.zcDelQ=true;zcInfo();return}
+  D.zcDelQ=false;
+  try{
+    await sbReq('/rest/v1/zone_fixes?course_key=eq.'+encodeURIComponent(z.ck)+'&hole=eq.'+z.h,{m:'DELETE',auth:1,h:{Prefer:'return=minimal'}});
+    delete ZS[k];zsStore();zfReset(z.ck,z.h);zcMsg('De gemte rettelser på hullet er fjernet fra banen.');zcDraw();
+  }catch(e){zcMsg('Kunne ikke fjerne: '+sbErr(e));zcInfo()}
+}
 const sbTools=()=>!SB_OK||SB.adm;
 function sbCard(){
   if(!SB_OK)return '';
@@ -5384,6 +5432,7 @@ function showX(r){
 
 if(!S.cur&&!D.course&&HC)applyHome();
 sbInit();
+zsLoad();
 dbInit();
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
