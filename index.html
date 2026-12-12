@@ -1199,8 +1199,46 @@ body.sp9.q3 .r9 .pn.pt .row .t span{display:none}
 .r9 .pn.pt .res b.ok{color:var(--green)}.r9 .pn.pt .res b.no{color:#ef6a5a}.r9 .pn.pt .res b.mu{color:var(--mute)}
 body.sp9.q3 .r9 .pn.pt .res{padding:6px 12px;margin-top:4px}
 </style>
+<style id="intro-css">
+/* Åbningsskærm */
+#intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 38%,#1c2c22 0%,#0F1612 62%);color:#EAF2EC;font-family:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;animation:introfs 0s linear 8s forwards}
+#intro .in-h{position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none}
+#intro .in-h svg{width:100%;height:100%;display:block}
+#intro .in-c{display:flex;flex-direction:column;align-items:center;transition:opacity .35s ease}
+#intro .in-s{position:relative;display:flex;align-items:center;justify-content:center;width:132px;height:132px;margin-bottom:34px}
+#intro .in-i{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.06);animation:in-pop 900ms cubic-bezier(.2,.9,.25,1) 150ms both}
+#intro .in-r{position:absolute;width:132px;height:132px;border-radius:30px;border:2px solid #E3B84A;animation:in-pulse 1300ms ease-out 650ms both}
+#intro h1{margin:0;font-size:34px;letter-spacing:-.02em;font-weight:800;animation:in-up 700ms ease 900ms both}
+#intro h1 span{color:#7DD3A0}
+#intro .in-t{margin:12px 0 0;font-size:15px;font-weight:600;color:#EAF2EC;letter-spacing:.01em;text-align:center;animation:in-up 700ms ease 1300ms both}
+#intro .in-d{position:absolute;bottom:30%;display:flex;gap:7px;animation:in-fade 500ms ease 1700ms both}
+#intro .in-d i{width:6px;height:6px;border-radius:50%;background:#7DD3A0;opacity:.35;animation:in-dot 1000ms ease-in-out infinite}
+#intro .in-d i:nth-child(2){animation-delay:.15s}#intro .in-d i:nth-child(3){animation-delay:.3s}
+#intro.out{pointer-events:none;opacity:0;transition:opacity .7s ease .3s}
+#intro.out .in-c,#intro.out .in-h,#intro.out .in-d{opacity:0;transition:opacity .35s ease}
+#intro.out.fast{transition:opacity .45s ease .1s}
+#intro.out.fast .in-c,#intro.out.fast .in-h,#intro.out.fast .in-d{transition:opacity .2s ease}
+html.app-in main,html.app-in #bar{animation:in-app .9s cubic-bezier(.2,.7,.2,1) .25s both}
+@keyframes in-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+@keyframes in-pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes in-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes in-fade{from{opacity:0}to{opacity:1}}
+@keyframes in-dot{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes in-app{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes introfs{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:1ms!important;animation-delay:0s!important}html.app-in main,html.app-in #bar{animation:none}}
+</style>
 </head>
 <body>
+<div id="intro" role="presentation"><div class="in-h"><svg viewBox="0 0 390 290" preserveAspectRatio="none"><path d="M0 120 C 90 60, 190 70, 390 130 L390 290 L0 290Z" fill="#2A4636"/><path d="M0 170 C 120 110, 250 130, 390 175 L390 290 L0 290Z" fill="#2F5640"/><path d="M0 220 C 130 175, 260 190, 390 225 L390 290 L0 290Z" fill="#3D7552"/></svg></div><div class="in-c"><div class="in-s"><div class="in-r"></div><img class="in-i" src="icon-512.png" alt="" width="132" height="132"></div><h1>Golf<span>Stats</span></h1><p class="in-t">Learn from your data &amp; improve</p></div><div class="in-d"><i></i><i></i><i></i></div></div>
+<script>(function(){var el=document.getElementById('intro');if(!el)return;
+var skip=(window.claude&&window.claude.use)||(navigator.webdriver&&!/[?&]splash=1/.test(location.search));
+if(skip){el.remove();return}
+var done=0,t,red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function end(fast){if(done)return;done=1;clearTimeout(t);el.classList.add('out');if(fast)el.classList.add('fast');document.documentElement.classList.add('app-in');setTimeout(function(){el.remove();document.documentElement.classList.remove('app-in')},fast?800:1300)}
+el.addEventListener('pointerdown',function(){end(true)});
+t=setTimeout(function(){end(false)},red?1200:2800);
+})();</script>
 <main>
 <header><div><div class="brand"><svg id="lg" class="logo" viewBox="0 0 120 120" width="34" height="34" role="img" aria-label="GolfStats"><defs><clipPath id="lgc"><circle cx="60" cy="60" r="56"/></clipPath></defs><circle cx="60" cy="60" r="56" fill="var(--lg-bg)"/><g clip-path="url(#lgc)"><ellipse cx="60" cy="112" rx="70" ry="34" fill="var(--lg-g1)"/><ellipse cx="60" cy="116" rx="70" ry="26" fill="var(--lg-g2)"/></g><circle cx="60" cy="60" r="48" fill="none" stroke="var(--lg-ring)" stroke-width="3"/><text x="60" y="70" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-size="44" font-weight="800" letter-spacing="-2" fill="var(--lg-fg)">GS</text><ellipse cx="60" cy="93" rx="9" ry="3.2" fill="var(--lg-hole)"/><line x1="60" y1="93" x2="60" y2="76" stroke="var(--lg-fg)" stroke-width="2.5" stroke-linecap="round"/><path d="M60 76 L72 80 L60 84 Z" fill="var(--lg-ring)"/><path d="M26 40 Q40 20 56 32" fill="none" stroke="var(--lg-ring)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.5 7"/></svg><h1>GolfStats</h1><span id="sc"></span></div><div id="cn"></div></div><span id="hc"></span></header>
 <div id="app"></div>
