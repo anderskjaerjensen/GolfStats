@@ -1379,6 +1379,18 @@ body.nodock #syn{display:none}
 .x10 .x1gp.off i{background:#E5484D;box-shadow:0 0 0 3px rgba(229,72,77,.22)}
 .x10 #x1sel{bottom:140px}
 .x10 .x1bar{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+
+/* ---- B/C/F, GPS og Spredning i kolonne nederst til højre ---- */
+.x10 .x1tg{grid-template-areas:"crs crs" "hul chp" "sub sub"}
+.x10 .x1tg .x1chip{grid-area:chp;justify-self:end;align-self:center;height:36px;padding:0 17px;border-radius:18px;font-size:17px;margin-bottom:0}
+.x10 .x1ctl{width:auto;align-items:flex-end;gap:6px}
+.x10 .x1bh{display:flex;flex-direction:column;gap:4px;align-items:flex-end;justify-self:auto}
+.x10 .x1bh span{width:84px;justify-content:space-between;padding:4px 10px;background:rgba(10,18,14,.72)}
+.x10 .x1ctl #gpsl{display:block}
+.x10 .x1ctl .x1gp{width:84px;height:auto;padding:4px 10px;border-radius:11px;font-size:12px;border:1px solid rgba(255,255,255,.14)}
+.x10 .x1ctl .x1gp i{width:8px;height:8px}
+.x10 .x1ctl .x1sp{width:132px;margin-top:4px}
+.x10 #x1sel{bottom:182px}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -4659,14 +4671,14 @@ function gpsPill(c){
 }
 function x1Hero(c){
   const par=c.pars[c.h],n=c.pars.length,dv=c.lens&&c.lens[c.h],rtp=rvs(c);
-  return `<div class="x1top"><div class="x1br">${lgClone()}<b>GolfStats</b></div><div class="sa"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">${ARW9('m15 6-6 6 6 6')}</button><button onclick="nxt()" ${c.h>=n-1?'disabled':''} aria-label="Næste hul">${ARW9('m9 6 6 6-6 6')}</button></div></div><div class="x1tg"><div class="x1crs">${esc(c.course||'')}${c.tee?' · Tee '+esc(c.tee):''}</div><div class="x1hh">Hul ${c.h+1}</div><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}</div><span class="x1chip ${rtp<0?'g':rtp>0?'b':''}" aria-label="Runden står på ${rtp===0?'par':vs(rtp)} mod par"><i></i>${rtp===0?'Par':vs(rtp)}</span></div>`;
+  return `<div class="x1top"><div class="x1br">${lgClone()}<b>GolfStats</b></div><div class="sa"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">${ARW9('m15 6-6 6 6 6')}</button><button onclick="nxt()" ${c.h>=n-1?'disabled':''} aria-label="Næste hul">${ARW9('m9 6 6 6-6 6')}</button></div></div><div class="x1tg"><div class="x1crs">${esc(c.course||'')}${c.tee?' · Tee '+esc(c.tee):''}</div><div class="x1hh">Hul ${c.h+1}</div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}</div><span class="x1chip ${rtp<0?'g':rtp>0?'b':''}" aria-label="Runden står på ${rtp===0?'par':vs(rtp)} mod par"><i></i>${rtp===0?'Par':vs(rtp)}</span></div>`;
 }
 function play10(){
   const c=S.cur,n=c.pars.length,last=c.h>=n-1,h=c.holes[c.h],R=D.rx,open=!!(R&&R.open);
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
   :`<div class="x1a"><button class="pri" onclick="xOpen()"><span aria-hidden="true">+</span> Registrér slag</button><button onclick="xStats()" aria-pressed="${D.xv==='st'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-6"/></svg>Stats</button><button onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
   <div class="x1b2">${TIPS?`<button onclick="openTip()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button onclick="D.ct='sc';go('card')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button onclick="D.xm=!D.xm;render()" aria-label="Flere valg" aria-expanded="${!!D.xm}">…</button></div>${D.xm?`<div class="x1bd" onclick="D.xm=false;render()"></div><div class="x1mn" role="dialog" aria-label="Flere valg"><div class="x1sc"><span><b>Score på hullet</b><small>${h.sm?'Rettet manuelt':'Udregnes af slag, putts og straf'}</small></span>${h.sm?`<button class="au" onclick="xScAuto()">Auto</button>`:''}<button onclick="xSc(-1)" aria-label="Færre slag på hullet">−</button><b class="v">${h.s==null?'–':h.s}</b><button onclick="xSc(1)" aria-label="Flere slag på hullet">+</button></div><button class="ex" onclick="D.xm=false;D.stq=true;render()"><b>Afslut runde</b><small>Retur til forsiden</small></button></div>`:''}`;
-  return `<div class="r9 x10"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ctl"><button class="x1fit" onclick="xFit()" aria-label="Tilpas kortet til hullet"><span>Tilpas</span><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>Spredning</span><i class="x1sw"></i></button></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
+  return `<div class="r9 x10"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>Spredning</span><i class="x1sw"></i></button></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -5568,7 +5580,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 10:26';
+const BUILD_ID='13.12 10:46';
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
