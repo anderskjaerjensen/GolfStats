@@ -1391,6 +1391,50 @@ body.nodock #syn{display:none}
 .x10 .x1ctl .x1gp i{width:8px;height:8px}
 .x10 .x1ctl .x1sp{width:132px;margin-top:4px}
 .x10 #x1sel{bottom:182px}
+/* ---- Caddie v2: kort først, kompakt panel ---- */
+.x10.cdm .x1a,.x10.cdm .x1ctl,.x10.cdm .x1cnt,.x10.cdm #x1sel{display:none}
+.x10 .x1b2 button.on{border-color:var(--green);color:var(--green);background:rgba(125,211,160,.12)}
+.x10 .cdp{padding:14px 16px 12px;background:rgba(14,26,19,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.x10 .cdk{font-size:14.5px;font-weight:600;color:#cfd8d3}
+.x10 .cdbig{font-size:25px;font-weight:800;line-height:1.15;margin-top:3px;letter-spacing:-.01em}
+.x10 .cdsub{font-size:14.5px;color:#cfd8d3;margin-top:3px}
+.x10 .cdhr{height:1px;background:rgba(255,255,255,.12);margin:10px 0}
+.x10 .cdrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;color:#cfd8d3}
+.x10 .cdper{position:relative;display:inline-flex;align-items:center;color:#cfd8d3}
+.x10 .cdper select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:inherit;font-size:13.5px;font-weight:600;padding:4px 22px 4px 6px;margin:0;height:auto;width:auto;min-height:0;text-align:right;text-align-last:right}
+.x10 .cdper svg{position:absolute;right:2px;top:50%;margin-top:-8px;pointer-events:none;width:16px!important;height:16px!important}
+.x10.cdm .x1c{display:none}
+.x10.cdm #x1pw{position:relative;z-index:5;padding-top:6px}
+.x10.cdm .cdp{box-shadow:none;background:rgba(22,38,29,.96)}
+.x10 .x1b2 button.on{background:rgba(125,211,160,.12)!important;color:var(--green)!important;border-color:var(--green)!important}
+.x10 .cdst{display:flex;align-items:center;margin-top:8px}
+.x10 .cdst>div{flex:1;display:flex;align-items:baseline;gap:7px;min-width:0;white-space:nowrap}
+.x10 .cdst>div+div{border-left:1px solid rgba(255,255,255,.16);padding-left:14px;margin-left:2px}
+.x10 .cdst span,.x10 .cdst b{font-size:16.5px;font-weight:800;color:#fff}
+.x10 .cdst span{overflow:hidden;text-overflow:ellipsis}
+.x10 .cdnh{margin:8px 0 0;font-size:15px;color:var(--mute)}
+.x10 .cdwl{display:flex;align-items:center;gap:9px;font-size:14px;color:#cfd8d3}
+.x10 .cdwl .ar{display:grid;place-items:center;width:20px;height:20px;color:#8fd3ff;flex:none}
+.x10 .cdlk{display:flex;align-items:center;gap:6px;width:100%;height:auto;background:transparent;border:0;color:#fff;font-size:15px;font-weight:700;padding:2px 0;text-align:left;justify-content:flex-start}
+.x10 #cdo{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:2;overflow:hidden}
+.x10 .cdlg{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.x10 .cdlg i{width:11px;height:11px;border-radius:50%;background:#B3261E;border:1.5px solid #fff}
+.x10 .cdwa{position:absolute;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.x10 .cde ellipse{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.9);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.x10 .cdbd{position:absolute;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:#B3261E;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.x10 .cdaim{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:#9DF3C4;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 12px rgba(157,243,196,.9)}
+.cdhs{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.cdhs .p{width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;border-radius:24px 24px 0 0;background:var(--card);border:1px solid var(--line);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.cdhs .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cdhs .hd b{display:block;font-size:17px}.cdhs .hd small{color:var(--mute);font-size:12.5px}
+.cdhs .hd button{width:34px;height:34px;border-radius:11px;border:0;background:var(--s2);color:var(--ink);font-size:21px;padding:0}
+.cdhs .ls{overflow:auto;-webkit-overflow-scrolling:touch;display:grid;gap:8px}
+.cdhs .cdhr2{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;background:var(--s2)}
+.cdhs .cdhr2 svg,.cdhs .cdhr2 .cdnt{flex:none;width:56px;height:84px;border-radius:10px;background:#0c1612}
+.cdhs polyline{fill:none;stroke:#fff;stroke-width:8;stroke-dasharray:22 16;stroke-linecap:round}
+.cdhs circle{fill:#fff;stroke:#000;stroke-opacity:.5;stroke-width:4}
+.cdhs .in{flex:1;min-width:0}.cdhs .in b{display:block;font-size:15px}.cdhs .in span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.cdhs .sc{text-align:right}.cdhs .sc b{font-size:26px;font-weight:800;display:block;line-height:1}.cdhs .sc small{color:var(--mute);font-size:12.5px;font-weight:700}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -3513,7 +3557,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.stq=false;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.stq=false;D.cad=false;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   if(!S.cur&&GPS.wid!=null)gpsStop();
@@ -4023,18 +4067,18 @@ function m9Init(){
 function m9Lay(){
   const P=D.m9;if(!P||!P.el||!P.el.isConnected)return;
   const cw=P.el.clientWidth,ch=P.el.clientHeight;if(!cw||!ch)return;
-  const k=cw/M9.win,smin=Math.max(cw/k,ch/(k*P.r));
+  const cad=D.cad&&P.kd==='x',k=cw/M9.win,smin=cad?Math.min(cw/k,ch/(k*P.r)):Math.max(cw/k,ch/(k*P.r));
   P.s=Math.max(smin,Math.min(M9.max,P.s));
   const W=k*P.s,H=W*P.r;
   let L=cw/2-P.cx*W,T=ch/2-P.cy*H;
-  L=Math.min(0,Math.max(cw-W,L));T=Math.min(0,Math.max(ch-H,T));
+  L=W<=cw?(cw-W)/2:Math.min(0,Math.max(cw-W,L));T=H<=ch?(ch-H)/2:Math.min(0,Math.max(ch-H,T));
   P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;P.W=W;P.H=H;P.L=L;P.T=T;P.k=k;
   const w=document.getElementById('m9w');if(w)w.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;
   if(P.kd==='x')mxBcfPos();
 }
 function m9Zoom(px,py,f){
   const P=D.m9;if(!P||!P.W)return;
-  const cw=P.el.clientWidth,ch=P.el.clientHeight,smin=Math.max(cw/P.k,ch/(P.k*P.r));
+  const cw=P.el.clientWidth,ch=P.el.clientHeight,smin=D.cad&&P.kd==='x'?Math.min(cw/P.k,ch/(P.k*P.r)):Math.max(cw/P.k,ch/(P.k*P.r));
   const nx=(px-P.L)/P.W,ny=(py-P.T)/P.H,s=Math.max(smin,Math.min(M9.max,P.s*f)),W=P.k*s,H=W*P.r;
   const L=px-nx*W,T=py-ny*H;P.s=s;P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;m9Lay();
 }
@@ -4456,7 +4500,7 @@ function xRecS(c,h){
 /* Åbn, luk og skift fane */
 function xOpen(tab){
   const c=S.cur,h=c.holes[c.h],R=xR();h.shots=h.shots||[];
-  R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
+  D.cad=false;R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
   if(D.m9){D.m9.x=null;D.m9.y=null}
   D.sel=null;D.delq=false;D.xm=false;D.xv=null;D.stq=false;
   if(D.m9)D.m9.init=false;
@@ -4476,7 +4520,7 @@ function xLenDone(){const R=xR();R.ed=false;xRefP()}
 function xPen(dl){const c=S.cur,h=c.holes[c.h];h.pen=Math.max(0,(h.pen||0)+dl);if(!h.pen)delete h.pen;xRecS(c,h);save();xRefP();xRefCnt()}
 function xRefP(){
   const c=S.cur,e=document.getElementById('x1pw');if(!c||!e)return;
-  e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):'';
+  e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):'';
 }
 function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c)}
 function xRefSel(){const c=S.cur,e=document.getElementById('x1sel');if(c&&e)e.innerHTML=xSelHtml(c)}
@@ -4530,11 +4574,11 @@ function mxFrame(P){
   const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl;if(!cl||!cl.length)return;
   const g=cl[cl.length-1],bl=xBall(h),a=bl?[bl.x,bl.y]:cl[0];
   const cw=P.el.clientWidth,H0=P.el.clientHeight;if(!cw||!H0)return;
-  const pe=document.querySelector('#x1pw .x1p'),ph=pe?pe.offsetHeight+6:0,ch=Math.max(120,H0-ph);
+  const pe=document.querySelector('#x1pw .x1p'),ph=pe&&!D.cad?pe.offsetHeight+6:0,ch=Math.max(120,H0-ph);
   const k=cw/M9.win,span=Math.abs(a[1]-g[1])+.14;
-  const raw=ch/(span*k*P.r),smin=Math.max(cw/k,H0/(k*P.r));
-  P.s=Math.min(M9.max,Math.max(.2,raw));P.cx=(a[0]+g[0])/2;P.cy=(a[1]+g[1])/2;
-  if(raw<smin){P.s=smin;P.cy=g[1]+.36*ch/(k*smin*P.r)}
+  const raw=ch/(span*k*P.r),smin=D.cad?Math.min(cw/k,H0/(k*P.r)):Math.max(cw/k,H0/(k*P.r));
+  P.s=Math.min(M9.max,Math.max(D.cad?.04:.2,raw));P.cx=(a[0]+g[0])/2;P.cy=(a[1]+g[1])/2;
+  if(raw<smin){P.s=smin;P.cy=D.cad?.5:g[1]+.36*ch/(k*smin*P.r)}
   if(ph){const Hh=k*P.s*P.r;P.cy+=(ph/2)/Hh}
 }
 function mxInit(){
@@ -4544,7 +4588,8 @@ function mxInit(){
   if(!P||P.i!==i||P.v!==mv||P.kd!=='x')P=D.m9={i,v:mv,ck,past:[],s:.2,cx:.5,cy:.5,r:1.5,kd:'x',init:false,x:null,y:null};
   P.el=el;P.ptr=new Map();P.g=null;
   const im=document.getElementById('m9i');im.style.visibility='hidden';
-  im.onload=()=>{if(D.m9!==P)return;P.r=im.naturalHeight/im.naturalWidth||1.5;if(!P.init){P.init=true;mxFrame(P)}m9Lay();mxDots();im.style.visibility='visible'};
+  im.onload=()=>{if(D.m9!==P)return;P.r=im.naturalHeight/im.naturalWidth||1.5;if(!P.init){P.init=true;mxFrame(P)}m9Lay();mxDots();im.style.visibility='visible';
+    try{const cv=document.createElement('canvas');cv.width=cv.height=8;const cx=cv.getContext('2d');cx.drawImage(im,0,0,8,8);const d=cx.getImageData(0,0,8,8).data,px=(x,y)=>{const i=(y*8+x)*4;return[d[i],d[i+1],d[i+2]]},q=[px(0,0),px(7,0),px(0,7),px(7,7)];el.style.background='rgb('+[0,1,2].map(j=>Math.round(q.reduce((t,u)=>t+u[j],0)/4)).join(',')+')'}catch(e){}};
   gUrl(ck,mv,i+1).then(u=>{if(D.m9===P)im.src=u}).catch(()=>{});
   m9Bind(el,P);m9Lay();mxDots();mxBcf();gzLoad(ck,i+1);zLoad(ck,i+1);
 }
@@ -4557,7 +4602,7 @@ function mxDots(){
   const holed=xHoled(c,h)&&cl&&cl.length,fg=holed?cl[cl.length-1]:null;if(fg)pts.push(fg);
   let html='';
   if(pts.length>1)html+=`<svg class="x1s" viewBox="0 0 1000 ${Math.round(1000*r)}" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke" points="${pts.map(p=>Math.round(p[0]*1000)+','+Math.round(p[1]*1000*r)).join(' ')}"/></svg>`;
-  if(D.xs){
+  if(D.xs&&!D.cad){
     const tb=R&&R.open?R.tab:xNext(c,h),past=tb==='a'?pastApp(c,P.i,P.v):tb==='s'?pastScr(c,P.i,P.v):pastTee(c,P.i,P.v);
     html+=past.map(t=>`<i class="d k-${t.k}" style="left:${f(t.x)}%;top:${f(t.y)}%"></i>`).join('');
   }
@@ -4571,10 +4616,11 @@ function mxDots(){
     if(lb)html+=`<span class="x1c lb${P.x>.6?' l':''}" style="left:${f(P.x)}%;top:${f(P.y)}%">${esc(lb)}</span>`;
   }
   if(fg)html+=`<i class="x1n fl" style="left:${f(fg[0])}%;top:${f(fg[1])}%" aria-label="Hullet: slag ${sh.length+xPutsEff(h)}">${sh.length+xPutsEff(h)}</i>`;
+  if(D.cad)html+=cadMapHtml(c,P);
   e.innerHTML=html;
 }
 async function mxTap(nx,ny){
-  const P=D.m9,c=S.cur;if(!P||!c)return;const h=c.holes[P.i],R=D.rx;
+  const P=D.m9,c=S.cur;if(!P||!c||D.cad)return;const h=c.holes[P.i],R=D.rx;
   const sh=(h.shots||[]).filter(s=>s.x!=null);let hit=null,bd=24;
   sh.forEach(s=>{const d=Math.hypot((s.x-nx)*P.W,(s.y-ny)*P.H);if(d<bd){bd=d;hit=s}});
   if(hit){if(!(R&&R.open))xSel(hit.n);return}
@@ -4640,7 +4686,7 @@ function xPanel(c){
 /* Stats for hullet */
 function xSc(dl){const c=S.cur,h=c.holes[c.h];h.s=h.s==null?Math.max(1,c.pars[c.h]+dl):Math.max(1,h.s+dl);h.sm=true;save();render()}
 function xScAuto(){const c=S.cur,h=c.holes[c.h];delete h.sm;xRecS(c,h);save();render()}
-function xStats(){const R=xR();R.open=false;D.xv=D.xv==='st'?null:'st';D.xm=false;D.stq=false;D.sel=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
+function xStats(){const R=xR();D.cad=false;R.open=false;D.xv=D.xv==='st'?null:'st';D.xm=false;D.stq=false;D.sel=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
 function xStatsData(c,per){
   const i=c.h,ck=gk(c.course);
   const rs=S.rounds.filter(r=>r&&r.id!==c.id&&!isT(r.fmt)&&r.fmt!=='b50'&&gk(r.course)===ck&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&(per==='all'||seasonOf(r.date)===per));
@@ -4657,6 +4703,218 @@ function xStatsHtml(c){
   const pc=v=>v==null?null:Math.round(v)+' %';
   return `<div class="x1p x1st"><div class="x1h"><b>Stats · Hul ${c.h+1}</b><button class="xb" onclick="xStats()" aria-label="Luk">×</button></div><div class="x1r"><p class="x1n0">${st.n} ${st.n===1?'tidligere runde':'tidligere runder'}</p>${sel}</div><div class="x1k">${T(st.sc==null?null:m1(st.sc),'Gns. slag')}${T(pc(st.fir),'FIR')}${T(pc(st.gir),'GIR')}${T(st.pu==null?null:m1(st.pu),'Putts i snit')}${T(pc(st.scr),'Scramble')}${T(st.prox==null?null:Math.round(st.prox*3.28084)+' ft','Proximity · GIR')}</div></div>`;
 }
+
+/* ===== Caddie (v2): kort først, kompakt panel, historik og vind ===== */
+const CADP=[['ten','Seneste 10'],['sea','Sæson'],['all','Alle runder']];
+const CADN=['Teeslag','Andet slag','Tredje slag','Fjerde slag','Femte slag','Sjette slag','Syvende slag','Ottende slag'];
+const cadK=k=>{if(!k)return '';if(k==='Driver')return 'Driver';let m=/^(\d)W$/.exec(k);if(m)return m[1]+'-wood';m=/^(\d)H$/.exec(k);if(m)return m[1]+'-hybrid';return k};
+const cadTK=h=>{const t=(h.shots||[]).find(s=>s.t==='t');return (t&&t.k)||h.tk||null};
+const cadMed=a=>{const t=a.slice().sort((x,y)=>x-y);return t[t.length>>1]};
+const cadPc=(a,n)=>Math.round(a/n*100);
+const cadQ=(a,q)=>{const t=a.slice().sort((x,y)=>x-y);return t[Math.min(t.length-1,Math.max(0,Math.round(q*(t.length-1))))]};
+const cad5=v=>Math.round(v/5)*5;
+/* Historik: afsluttede runder på samme bane og tee med score på hullet. Seneste 10 = de ti nyeste, Sæson = indeværende sæson. */
+function cadRounds(c,per){
+  const i=c.h,ck=gk(c.course),tee=String(c.tee||'');
+  let a=S.rounds.filter(r=>r&&r.id!==c.id&&!isT(r.fmt)&&r.fmt!=='b50'&&!r.early&&gk(r.course)===ck&&String(r.tee||'')===tee&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&r.pars[i]!=null);
+  a.sort((x,y)=>String(x.date).localeCompare(String(y.date))||((+x.id||0)-(+y.id||0)));
+  if(per==='ten')a=a.slice(-10);else if(per==='sea'){const y=seasonOf(c.date||ymd(new Date()));a=a.filter(r=>seasonOf(r.date)===y)}
+  return a.map(r=>({r,h:r.holes[i],par:r.pars[i],ok:r.holes[i].s<=r.pars[i],bi:r.holes[i].s<r.pars[i]}));
+}
+/* Spredningsoval: dækker ca. 70 % af slagene, drejet efter spredningens hovedretning */
+function cadEll(P,cx,cy,r){
+  const Q=P.map(q=>({x:q.x*1000,y:q.y*1000*r})),n=Q.length,X=cx*1000,Y=cy*1000*r;
+  let sxx=0,syy=0,sxy=0;Q.forEach(q=>{const dx=q.x-X,dy=q.y-Y;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy});
+  const rg=18*18;sxx=sxx/n+rg;syy=syy/n+rg;sxy/=n;
+  const ang=.5*Math.atan2(2*sxy,sxx-syy),ca=Math.cos(ang),sa=Math.sin(ang),tr=sxx+syy,dt=sxx*syy-sxy*sxy,ds=Math.sqrt(Math.max(0,tr*tr/4-dt)),l1=tr/2+ds,l2=Math.max(tr/2-ds,rg);
+  const md=Q.map(q=>{const dx=q.x-X,dy=q.y-Y;return Math.hypot((dx*ca+dy*sa)/Math.sqrt(l1),(-dx*sa+dy*ca)/Math.sqrt(l2))}).sort((a,b)=>a-b);
+  const mq=md[Math.max(0,Math.round(n*.7)-1)]*1.05;
+  return{cx:Math.round(X),cy:Math.round(Y),rx:Math.round(Math.max(26,Math.sqrt(l1)*mq)),ry:Math.round(Math.max(26,Math.sqrt(l2)*mq)),ang:Math.round(ang*1800/Math.PI)/10};
+}
+function cadAlong(G,s){
+  let k=0;while(k<G.Q.length-2&&G.cu[k+1]<s)k++;
+  const a=G.Q[k],b=G.Q[k+1],t=Math.max(0,Math.min(1,(s-G.cu[k])/((G.cu[k+1]-G.cu[k])||1)));
+  return{x:a[0]+(b[0]-a[0])*t,y:(a[1]+(b[1]-a[1])*t)/G.r};
+}
+function cadSide(G,pt,green){
+  if(!G)return green?'midt på green':'midt';
+  const p=xPos(G,pt.x,pt.y),lm=p.l*G.sc;
+  if(!green)return Math.abs(lm)<4?'midt':Math.abs(lm)<12?'midt-'+(lm<0?'venstre':'højre'):(lm<0?'venstre':'højre');
+  const al=(G.T-p.s)*G.sc,dp=al>6?'forkant':al<-6?'bagkant':'midt',sd=Math.abs(lm)<4?'':lm<0?'venstre':'højre';
+  return dp==='midt'&&!sd?'midt på green':dp==='midt'?'midt, '+sd+' side':dp+(sd?', '+sd+' side':'');
+}
+/* Modellen bag Caddie for det aktive hul: visning (tee, andet slag, næste slag, green), anbefaling, sigtepunkt og oval */
+function cadModel(c){
+  const i=c.h,par=c.pars[i],h=c.holes[i],v=gv(c.course,i+1),per=D.cper||'ten',sh=h.shots||[];
+  const key=[c.id,i,per,S.rounds.length,D.m9&&D.m9.r,sh.map(s=>s.t+s.x+','+s.y+s.len).join(';')].join('|');
+  if(D.cadM&&D.cadM.key===key)return D.cadM;
+  const r=(D.m9&&D.m9.r)||1.5,G=xGeo(c,i,r),b=GBUN[gk(c.course)],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,A=cadRounds(c,per);
+  const M={key,par,i,r,G,cl,A,n:A.length,per,bird:[],cells:[],kick:'',big:'',sub:'',legend:'Teeslag ved birdie'};
+  const gc=cl&&cl.length?{x:cl[cl.length-1][0],y:cl[cl.length-1][1]}:null;
+  const ball=xBall(h),last=sh[sh.length-1],dv=c.lens&&c.lens[i];
+  const valid=(o,k)=>o.h[k]&&o.h[k].v===v;
+  if(!sh.length)M.mode='tee';
+  else if(last&&last.lie==='G')M.mode='green';
+  else if(par===5&&sh.length===1&&sh[0].t==='t')M.mode='second';
+  else M.mode='next';
+  const nm=m=>m==null?'–':m;
+  if(M.mode==='tee'){
+    const byK={};A.forEach(o=>{const k=cadTK(o.h);if(k)(byK[k]=byK[k]||[]).push(o)});
+    M.clubs=Object.keys(byK).map(k=>({k,n:byK[k].length,p:cadPc(byK[k].filter(o=>o.ok).length,byK[k].length)})).filter(q=>q.n>=3).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,2);
+    const rec=M.rec=M.clubs[0]||null,sel=rec?A.filter(o=>cadTK(o.h)===rec.k):A;
+    const okP=sel.filter(o=>o.ok&&valid(o,'tp')).map(o=>o.h.tp),okA=A.filter(o=>o.ok&&valid(o,'tp')).map(o=>o.h.tp),ap=okP.length>=3?okP:okA.length>=3?okA:null;
+    if(ap)M.aim={x:cadMed(ap.map(p=>p.x)),y:cadMed(ap.map(p=>p.y))};
+    const sp=sel.filter(o=>valid(o,'tp')).map(o=>o.h.tp);
+    if(M.aim&&sp.length>=4)M.ell=cadEll(sp,M.aim.x,M.aim.y,r);
+    M.bird=A.filter(o=>o.bi&&valid(o,'tp')).map(o=>o.h.tp);
+    const len=par===3?dv:(M.aim&&G?xLen(c,i,h,M.aim.x,M.aim.y,1):null);
+    M.kick=len?'Teeslag - '+len+' m til '+(par===3?'green':'landing zone'):'Teeslag';
+    M.big=rec?(par===3?cadK(rec.k):cadK(rec.k)+' fra tee'):'For lidt historik';
+    M.sub=M.aim?'Sigt '+cadSide(G,M.aim,par===3):'';
+    M.cells=M.clubs.map(q=>({l:cadK(q.k),p:q.p,n:q.n}));
+  }else if(M.mode==='second'){
+    const rem=ball?xRem(c,i,{x:ball.x,y:ball.y},r):(sh[0].len&&dv?Math.max(0,dv-sh[0].len):null);M.rem=rem;
+    const wd=A.filter(o=>o.h.d!=null&&o.h.d>0),go=wd.filter(o=>gfg(par,o.h)),ly=wd.filter(o=>!gfg(par,o.h));
+    const P=a=>a.length>=3?cadPc(a.filter(o=>o.ok).length,a.length):null;
+    M.cells=[{l:'Oplæg',p:P(ly),n:ly.length},{l:'Gå efter green',p:P(go),n:go.length}];
+    const bd=ly.filter(o=>o.ok).map(o=>o.h.d);let lo=null,hi=null,tgt=null;
+    if(bd.length>=3){lo=cad5(cadQ(bd,.25));hi=cad5(cadQ(bd,.6));if(hi-lo<10){lo=Math.max(10,lo-5);hi=hi+5}tgt=cad5((lo+hi)/2)}
+    const goOk=rem!=null&&rem<=230,gp=M.cells[1].p,lp=M.cells[0].p;let adv=null;
+    if(goOk&&gp!=null&&lp!=null&&gp>lp)adv={t:'Gå efter green',s:'Du scorer par eller bedre '+gp+' % af gangene, når du går efter green.',go:1};
+    else if(tgt!=null&&rem!=null&&rem>tgt)adv={t:'Læg op til ca. '+tgt+' m',s:'Dit indspil er oftest tættere fra '+lo+'–'+hi+' m.',tgt};
+    else if(tgt!=null&&rem!=null)adv={t:'Gå efter green',s:'',go:1};
+    M.adv=adv;M.kick=CADN[sh.length]+' · '+(rem!=null?rem+' m til center':'til center');
+    M.big=adv?adv.t:'For lidt historik';M.sub=adv?adv.s:'';
+    if(adv&&adv.go&&gc)M.aim=gc;else if(adv&&adv.tgt&&G)M.aim=cadAlong(G,Math.max(0,G.T-adv.tgt/G.sc));
+    M.legend='Approach ved birdie';M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);
+  }else if(M.mode==='next'){
+    const rem=ball?xRem(c,i,{x:ball.x,y:ball.y},r):null;M.rem=rem;
+    const okP=A.filter(o=>o.ok&&valid(o,'ap')).map(o=>o.h.ap),allP=A.filter(o=>valid(o,'ap')).map(o=>o.h.ap);
+    M.aim=okP.length>=3?{x:cadMed(okP.map(p=>p.x)),y:cadMed(okP.map(p=>p.y))}:gc;
+    if(M.aim&&allP.length>=4)M.ell=cadEll(allP,M.aim.x,M.aim.y,r);
+    M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);M.legend='Approach ved birdie';
+    M.kick=CADN[Math.min(sh.length,CADN.length-1)]+' · '+(rem!=null?rem+' m til center':'til center');
+    M.big=M.aim?'Sigt '+cadSide(G,M.aim,true):'Sigt midt på green';
+    M.sub=okP.length>=3?'Her scorer du oftest par eller bedre.':'';
+    const wd=A.filter(o=>o.h.d!=null&&o.h.d>0&&!gfg(par,o.h)),bf=x=>BD.find(q=>x>=q[0]&&x<q[1]);
+    const st=BD.map(q=>{const a=wd.filter(o=>o.h.d>=q[0]&&o.h.d<q[1]);return a.length>=3?{l:q[2].replace(/ m$/,''),p:cadPc(a.filter(o=>o.ok).length,a.length),n:a.length}:null}).filter(Boolean);
+    const here=rem!=null?bf(rem):null,hv=here?st.find(q=>q.l===here[2].replace(/ m$/,'')):null,bs=st.slice().sort((a,b)=>b.p-a.p||b.n-a.n)[0];
+    if(hv)M.cells.push({l:'Fra '+hv.l+' m',p:hv.p,n:hv.n});
+    if(bs&&(!hv||bs.l!==hv.l))M.cells.push({l:'Bedst '+bs.l+' m',p:bs.p,n:bs.n});
+    M.cells=M.cells.slice(0,2);
+  }else{
+    const pu=A.filter(o=>o.h.p!=null&&o.h.p>0);M.kick='På green';
+    if(pu.length>=3){const av=pu.reduce((a,o)=>a+o.h.p,0)/pu.length;M.big=tk1(av)+' putts i snit';M.cells=[{l:'1-putt',p:cadPc(pu.filter(o=>o.h.p===1).length,pu.length),n:pu.length},{l:'3-putt+',p:cadPc(pu.filter(o=>o.h.p>=3).length,pu.length),n:pu.length}]}
+    else M.big='For lidt historik';
+    M.legend='';
+  }
+  M.hasData=M.cells.some(q=>q.p!=null);
+  return D.cadM=M;
+}
+/* Vejret: Open-Meteo, vindretning er den retning, vinden kommer fra (grader), hastighed og stød i m/s */
+function cadWx(c){
+  const d=gpsData(c);let lat=null,lon=null;
+  if(d&&d.c){lon=d.c[0];lat=d.c[1]}else if(GPS.pos&&!GPS.err){lat=GPS.pos.lat;lon=GPS.pos.lon}
+  if(lat==null)return null;
+  const key=lat.toFixed(2)+','+lon.toFixed(2);D.wx=D.wx||{};const w=D.wx[key];
+  if(w&&w.busy)return null;
+  if(w&&Date.now()-w.t<(w.ok?20*60000:2*60000))return w.ok?w:null;
+  D.wx[key]={busy:1,t:Date.now()};
+  try{
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(4)+'&longitude='+lon.toFixed(4)+'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms').then(x=>x.json()).then(j=>{
+      const q=j&&j.current;if(!q||typeof q.wind_speed_10m!=='number'||typeof q.wind_direction_10m!=='number')throw 0;
+      D.wx[key]={t:Date.now(),ok:1,sp:q.wind_speed_10m,dir:q.wind_direction_10m,gust:typeof q.wind_gusts_10m==='number'?q.wind_gusts_10m:null};cadRefresh();
+    }).catch(()=>{D.wx[key]={t:Date.now(),ok:0}});
+  }catch(e){D.wx[key]={t:Date.now(),ok:0}}
+  return null;
+}
+/* Kortets drejning: forskellen mellem hullets rigtige retning (GPS tee → green) og retningen tee → green på billedet */
+function cadRho(c,M){
+  const d=gpsData(c),cl=M.cl;if(!d||!d.l||d.l.length<2||!cl||cl.length<2)return null;
+  const k=Math.cos(d.c[1]*Math.PI/180),l0=d.l[0],l1=d.l[d.l.length-1];
+  const th=Math.atan2((l1[0]-l0[0])*k,l1[1]-l0[1])*180/Math.PI,a0=cl[0],a1=cl[cl.length-1];
+  const al=Math.atan2(a1[0]-a0[0],-(a1[1]-a0[1])*M.r)*180/Math.PI;
+  return th-al;
+}
+function cadWind(c,M){
+  const w=cadWx(c);if(!w)return null;const rho=cadRho(c,M);if(rho==null)return null;
+  const h=c.holes[c.h],ball=xBall(h),p0=ball?{x:ball.x,y:ball.y}:{x:M.cl[0][0],y:M.cl[0][1]},g=M.cl[M.cl.length-1],p1=M.aim||{x:g[0],y:g[1]};
+  let dx=p1.x-p0.x,dy=(p1.y-p0.y)*M.r;if(Math.hypot(dx,dy)<.02){dx=g[0]-p0.x;dy=(g[1]-p0.y)*M.r}
+  const bs=Math.atan2(dx,-dy)*180/Math.PI+rho,rel=(w.dir-bs)*Math.PI/180;
+  return{sp:w.sp,gust:w.gust,dir:w.dir,rho,head:w.sp*Math.cos(rel),cross:w.sp*Math.sin(rel),trav:w.dir+180-bs};
+}
+function cadWindTxt(w){
+  const sp=Math.round(w.sp);if(w.sp<1)return 'Stille';
+  const ah=Math.abs(w.head),ac=Math.abs(w.cross),side=w.cross>0?'højre':'venstre';let t;
+  if(ah>=ac)t=(w.head>0?'Modvind':'Medvind')+(ac>=1.5?' fra '+side:'');else t='Sidevind fra '+side;
+  return t+' · '+sp+' m/s'+(w.gust!=null&&w.gust>=w.sp+2?' · Stød '+Math.round(w.gust)+' m/s':'');
+}
+const CADAR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></svg>';
+function cadPanel(c){
+  const M=cadModel(c),w=cadWind(c,M);
+  const sel=`<label class="cdper"><select onchange="cadPer(this.value)" aria-label="Periode">${CADP.map(q=>`<option value="${q[0]}"${M.per===q[0]?' selected':''}>${q[1]}</option>`).join('')}</select><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`;
+  const hist=M.mode==='green'?'Putts historisk':'Par eller bedre historisk';
+  const st=M.hasData?`<div class="cdst">${M.cells.map(q=>`<div><span>${esc(q.l)}</span><b>${q.p==null?'–':q.p+' %'}</b></div>`).join('')}</div>`:`<p class="cdnh">For lidt historik</p>`;
+  const wl=w?`<div class="cdhr"></div><div class="cdwl"><span class="ar" style="transform:rotate(${Math.round(w.trav)}deg)">${CADAR}</span>${esc(cadWindTxt(w))}</div>`:'';
+  return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}<div class="cdhr"></div><div class="cdrow"><span>${hist}</span>${sel}</div>${st}${wl}<div class="cdhr"></div><button class="cdlk" onclick="cadHist()">Se tidligere runder <span aria-hidden="true">→</span></button></div>`;
+}
+function cadMapHtml(c,P){
+  const M=cadModel(c),f=n=>Math.round(n*10000)/100;let h='';
+  if(M.ell){const e=M.ell;h+=`<svg class="x1s cde" viewBox="0 0 1000 ${Math.round(1000*M.r)}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" transform="rotate(${e.ang} ${e.cx} ${e.cy})"/></svg>`}
+  h+=M.bird.map(p=>`<i class="cdbd" style="left:${f(p.x)}%;top:${f(p.y)}%"></i>`).join('');
+  if(M.aim)h+=`<i class="cdaim" style="left:${f(M.aim.x)}%;top:${f(M.aim.y)}%"></i>`;
+  return h;
+}
+/* Skærmlag: forklaring og vindpile. Pilene ligger i kortets mørke kant, på den side vinden kommer fra. */
+function cadLay(){
+  const o=document.getElementById('cdo');if(!o)return;
+  const c=S.cur;if(!D.cad||!c){o.innerHTML='';return}
+  const pw=document.querySelector('#x1pw .x1p');o.style.bottom=(pw?pw.offsetHeight+8:0)+'px';
+  const M=cadModel(c),w=cadWind(c,M);let h='';
+  if(M.bird.length&&M.legend)h+=`<div class="cdlg"><i></i>${esc(M.legend)}</div>`;
+  if(w&&w.sp>=1){
+    const fr=(w.dir-w.rho)*Math.PI/180,sx=Math.sin(fr),cy=Math.cos(fr),W=o.clientWidth,H=o.clientHeight,left=sx<0?12:88,pref=Math.max(15,Math.min(78,50-38*cy)),trav=w.dir-w.rho+180;
+    const ob=o.getBoundingClientRect(),bx=[...document.querySelectorAll('#m9d .cdaim,#m9d .cdbd,#m9d .x1n,#m9d .x1tee')].map(e=>{const r=e.getBoundingClientRect();return[r.left-ob.left-8,r.top-ob.top-8,r.right-ob.left+8,r.bottom-ob.top+8]});
+    const hit=t=>{const X=left/100*W,Y=t/100*H,q=[X-30,Y-32,X+30,Y+32];return bx.some(r=>q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1])};
+    let top=pref;const cand=[];for(let t=15;t<=78;t+=4)cand.push(t);cand.sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));
+    top=cand.find(t=>!hit(t));if(top==null)top=pref;
+    const g='#8fd3ff',ar=x=>`<line x1="${x[0]}" y1="58" x2="${x[0]}" y2="${x[1]}" stroke="url(#cdg)" stroke-width="2.6" stroke-linecap="round"/><path d="M${x[0]-5} ${x[1]+8}L${x[0]} ${x[1]}L${x[0]+5} ${x[1]+8}" fill="none" stroke="${g}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h+=`<div class="cdwa" style="left:${left}%;top:${top}%;transform:translate(-50%,-50%) rotate(${Math.round(trav)}deg)" aria-label="Vind fra ${Math.round(w.dir)} grader, ${Math.round(w.sp)} m/s"><svg viewBox="0 0 60 64" width="52" height="56" aria-hidden="true"><defs><linearGradient id="cdg" gradientUnits="userSpaceOnUse" x1="0" y1="58" x2="0" y2="6"><stop offset="0" stop-color="${g}" stop-opacity="0"/><stop offset="1" stop-color="${g}"/></linearGradient></defs>${ar([14,22])}${ar([30,10])}${ar([46,22])}</svg></div>`;
+  }
+  o.innerHTML=h;
+}
+function cadRefresh(){
+  if(!D.cad||!S.cur||S.view!=='play')return;
+  const e=document.getElementById('x1pw');if(!e||(D.rx&&D.rx.open)||D.xv==='st')return;
+  e.innerHTML=cadPanel(S.cur);try{fit9()}catch(_){}cadLay();
+}
+function cadPer(v){D.cper=v;D.cadM=null;const c=S.cur,e=document.getElementById('x1pw');if(e)e.innerHTML=cadPanel(c);try{fit9()}catch(_){}mxDots();cadLay()}
+function xCad(){
+  const c=S.cur,R=xR();D.cad=!D.cad;
+  if(D.cad){R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;D.sel=null;D.delq=false;D.xm=false;D.stq=false;if(D.m9){D.m9.x=null;D.m9.y=null}}
+  if(D.m9)D.m9.init=false;
+  render();
+}
+/* Se tidligere runder: score og slagspor på hullet for perioden */
+function cadHistClose(){const e=document.getElementById('cdhs');if(e)e.remove()}
+async function cadHist(){
+  const c=S.cur,M=cadModel(c),i=c.h,v=gv(c.course,i+1);cadHistClose();
+  let url='';try{url=await gUrl(gk(c.course),v,i+1)}catch(e){}
+  const rows=M.A.slice().reverse().map(o=>{
+    const r=o.r,h=o.h,d=h.s-o.par,pts=[];
+    if(M.cl)pts.push(M.cl[0]);
+    if((h.shots||[]).some(s=>s.x!=null))h.shots.forEach(s=>{if(s.x!=null)pts.push([s.x,s.y])});
+    else{if(h.tp&&h.tp.v===v&&o.par>3)pts.push([h.tp.x,h.tp.y]);if(h.ap&&h.ap.v===v)pts.push([h.ap.x,h.ap.y])}
+    if(M.cl&&h.p>0)pts.push(M.cl[M.cl.length-1]);
+    const k=cadTK(h),f=n=>Math.round(n*1000);
+    const svg=url&&pts.length>1?`<svg viewBox="0 0 1000 ${Math.round(1000*M.r)}" aria-hidden="true"><image href="${url}" width="1000" height="${Math.round(1000*M.r)}"/><polyline points="${pts.map(p=>f(p[0])+','+Math.round(p[1]*1000*M.r)).join(' ')}"/>${pts.map((p,j)=>`<circle cx="${f(p[0])}" cy="${Math.round(p[1]*1000*M.r)}" r="${j===0?14:18}"/>`).join('')}</svg>`:'<div class="cdnt"></div>';
+    return `<div class="cdhr2">${svg}<div class="in"><b>${dt(r.date)}</b><span>${k?esc(cadK(k))+(h.dd?' · '+h.dd+' m':''):(h.dd?h.dd+' m':'')}${h.p!=null?(k||h.dd?' · ':'')+h.p+' putts':''}</span></div><div class="sc"><b class="${cl(d)}">${h.s}</b><small>${vs(d)}</small></div></div>`;
+  }).join('');
+  const d=document.createElement('div');d.id='cdhs';d.className='cdhs';d.onclick=e=>{if(e.target===d)cadHistClose()};
+  d.innerHTML=`<div class="p" role="dialog" aria-label="Tidligere runder"><div class="hd"><div><b>Hul ${i+1} · tidligere runder</b><small>${esc((CADP.find(q=>q[0]===M.per)||[])[1]||'')} · ${M.A.length} ${M.A.length===1?'runde':'runder'}</small></div><button onclick="cadHistClose()" aria-label="Luk">×</button></div><div class="ls">${rows||'<p class="cdnh">Ingen runder i perioden.</p>'}</div></div>`;
+  document.body.appendChild(d);
+}
+
 /* Siden */
 function lgClone(){
   const e=document.getElementById('lg');if(!e)return'';let h=e.outerHTML;
@@ -4677,8 +4935,8 @@ function play10(){
   const c=S.cur,n=c.pars.length,last=c.h>=n-1,h=c.holes[c.h],R=D.rx,open=!!(R&&R.open);
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
   :`<div class="x1a"><button class="pri" onclick="xOpen()"><span aria-hidden="true">+</span> Registrér slag</button><button onclick="xStats()" aria-pressed="${D.xv==='st'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-6"/></svg>Stats</button><button onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
-  <div class="x1b2">${TIPS?`<button onclick="openTip()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button onclick="D.ct='sc';go('card')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button onclick="D.xm=!D.xm;render()" aria-label="Flere valg" aria-expanded="${!!D.xm}">…</button></div>${D.xm?`<div class="x1bd" onclick="D.xm=false;render()"></div><div class="x1mn" role="dialog" aria-label="Flere valg"><div class="x1sc"><span><b>Score på hullet</b><small>${h.sm?'Rettet manuelt':'Udregnes af slag, putts og straf'}</small></span>${h.sm?`<button class="au" onclick="xScAuto()">Auto</button>`:''}<button onclick="xSc(-1)" aria-label="Færre slag på hullet">−</button><b class="v">${h.s==null?'–':h.s}</b><button onclick="xSc(1)" aria-label="Flere slag på hullet">+</button></div><button class="ex" onclick="D.xm=false;D.stq=true;render()"><b>Afslut runde</b><small>Retur til forsiden</small></button></div>`:''}`;
-  return `<div class="r9 x10"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>Spredning</span><i class="x1sw"></i></button></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
+  <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button onclick="D.ct='sc';go('card')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button onclick="D.xm=!D.xm;render()" aria-label="Flere valg" aria-expanded="${!!D.xm}">…</button></div>${D.xm?`<div class="x1bd" onclick="D.xm=false;render()"></div><div class="x1mn" role="dialog" aria-label="Flere valg"><div class="x1sc"><span><b>Score på hullet</b><small>${h.sm?'Rettet manuelt':'Udregnes af slag, putts og straf'}</small></span>${h.sm?`<button class="au" onclick="xScAuto()">Auto</button>`:''}<button onclick="xSc(-1)" aria-label="Færre slag på hullet">−</button><b class="v">${h.s==null?'–':h.s}</b><button onclick="xSc(1)" aria-label="Flere slag på hullet">+</button></div><button class="ex" onclick="D.xm=false;D.stq=true;render()"><b>Afslut runde</b><small>Retur til forsiden</small></button></div>`:''}`;
+  return `<div class="r9 x10${D.cad?' cdm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>Spredning</span><i class="x1sw"></i></button></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -4686,9 +4944,10 @@ function fit10(){
   r.style.setProperty('--mh','200px');
   let sb=0;try{const q=document.createElement('div');q.style.cssText='position:fixed;left:0;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden';document.body.appendChild(q);sb=parseFloat(getComputedStyle(q).paddingBottom)||0;q.remove()}catch(e){}
   const gap=nd?0:innerHeight<640?6:12,lastEl=r.lastElementChild,bot=nd?innerHeight:bar.getBoundingClientRect().top,free=bot-gap-lastEl.getBoundingClientRect().bottom;
-  const mh=Math.max(220,Math.floor(200+free));r.style.setProperty('--mh',mh+'px');
+  const mh=Math.max(D.cad?120:220,Math.floor(200+free));r.style.setProperty('--mh',mh+'px');
   const P=D.m9;if(P&&P.kd==='x'&&P.el&&P.fr!==mh){P.fr=mh;try{mxFrame(P)}catch(e){}}
   m9Lay();
+  try{cadLay()}catch(e){}
 }
 
 function play(){return isT(S.cur.fmt)?playB():xUse(S.cur)?play10():play9()}
@@ -5377,7 +5636,20 @@ function demoDd(r){
   });
   return ch;
 }
-function demoFix(){let c=false;S.rounds.forEach(r=>{if(demoPts(r))c=true;if(demoDir(r))c=true;if(demoScr(r))c=true;if(demoDd(r))c=true});if(c)save()}
+function demoClub(r){
+  if(!r||!r.demo)return false;let ch=false;
+  r.holes.forEach((h,j)=>{
+    if(h.tk!==undefined||h.shots)return;
+    let sd=(r.id%100000)*23+(j+1)*1301;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const par=r.pars[j],len=(r.lens&&r.lens[j])||0,x=rnd();let k;
+    if(par===3)k=len>=175?'5-jern':len>=160?'6-jern':len>=145?'7-jern':len>=130?'8-jern':'9-jern';
+    else if(par===5)k=x<.62?'Driver':'3W';
+    else k=len>=360?(x<.55?'Driver':x<.9?'3W':'5W'):(x<.35?'Driver':x<.8?'3W':'4H');
+    h.tk=k;ch=true;
+  });
+  return ch;
+}
+function demoFix(){let c=false;S.rounds.forEach(r=>{if(demoPts(r))c=true;if(demoDir(r))c=true;if(demoScr(r))c=true;if(demoDd(r))c=true;if(demoClub(r))c=true});if(c)save()}
 function demoLoad(){
   if(hasDemo())return;
   let sd=20261210;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -5426,6 +5698,7 @@ function demoLoad(){
   }
   S.rounds.sort((a,b)=>a.id-b.id);
   D.demoMsg=nR+' fiktive runder og '+nT+' træningssessioner er indlæst.';
+  try{demoFix()}catch(e){}
   save();render();
 }
 function demoClear(){
@@ -5580,7 +5853,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 10:46';
+const BUILD_ID='13.12 11:02';
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
