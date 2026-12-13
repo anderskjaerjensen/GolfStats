@@ -1597,7 +1597,7 @@ body.nobar{background:#07190c linear-gradient(180deg,#08200f 0%,#05170b 100%);mi
 .ksiv .best u{background:#7DD3A0}.ksiv .weak u{background:#E0786B}.ksiv b{text-align:right;font-size:15px}.ksiv .weak b{color:#E0786B}.ksiv .best b{color:#7DD3A0}
 .ksnote{margin:10px 0 0;text-align:center;color:#b9c9b0;font-size:13px}
 
-.rrw{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(125,211,160,.35);background:#06140b;margin-top:10px}
+.rrw{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(125,211,160,.35);background:rgba(2,18,8,.35);margin-top:10px}
 .rrw svg{display:block;width:100%;height:100%}
 .rrT{position:absolute;left:0;top:0;right:0;padding:12px 16px 26px;background:linear-gradient(rgba(2,18,8,.78),rgba(2,18,8,0));text-align:left;pointer-events:none}
 .rrT b{display:block;font-size:22px;line-height:1.2;color:#f4f8f5;text-shadow:0 1px 4px rgba(0,0,0,.7)}.rrT small{display:block;font-size:15px;color:#e5ede2;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -1606,6 +1606,7 @@ body.nobar{background:#07190c linear-gradient(180deg,#08200f 0%,#05170b 100%);mi
 .rrl{display:grid;gap:8px;margin-top:14px}.rrl>div{display:flex;align-items:center;gap:14px;padding:11px 16px;border:1px solid rgba(130,190,150,.35);border-radius:16px;background:rgba(2,18,8,.45)}
 .rrl i{font-style:normal;font-weight:700;width:14px;text-align:center}.rrl span{flex:1;font-size:19px;font-weight:600}.rrl small{display:block;font-size:12px;font-weight:400;color:#b9c9b0;margin-top:1px}.rrl b{font-size:18px}
 .rrl .g span,.rrl .g b{color:#7DD3A0}.rrl .r span,.rrl .r b{color:#E0786B}
+body.rrp #syn{display:none}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -2170,13 +2171,10 @@ ${h.bt?`<div class="ksty">${ty('Stærkeste slag',h.bt)}${ty('Træningsfokus',h.w
   return `<div class="card fxc">${head}<div class="ksw">${ksGrid(k,hand)}${task}</div>${btns}${act}${conf}</div>${sess}${hist}${rsBlock('kald')}`;
 }
 /* Quick holes: 5 forskellige par 3/4-huller fra en bane med baneguide. Par 4: fairwaymål fra tee + indspil til green. Par 3: ét slag til green. Hulscoren simuleres (se rrDraw), gemmes straks og vises ved flaget. Session: S.tr {drill:'rr', course, tee, res:'hul-par-meter-tee-indspil-score,...'} (indspil x = par 3). */
-let RRP={c:'Hornbæk Golfklub',t:''};try{const o=JSON.parse(localStorage.getItem('golfstats-rrp')||'null');if(o&&o.c)RRP={c:OLDN[o.c]||o.c,t:o.t||''}}catch(e){}
-const rrSave=()=>{try{localStorage.setItem('golfstats-rrp',JSON.stringify(RRP))}catch(e){}};
 const rrEl=(b,L)=>{const g=GBUN[gk(b.name)];if(!g||!g.z)return[];const ix=[];b.pars.forEach((p,i)=>{if((p===3||p===4)&&g.h.includes(i+1)&&g.z[i+1]&&g.z[i+1].cl&&g.z[i+1].cl.length>1&&L[i]>0)ix.push(i)});return ix};
-const rrOk=b=>{if(!b||!b.tees||!b.order||!b.pars)return false;const t=b.order[1]||b.order[0];return !!(b.tees[t]&&rrEl(b,b.tees[t]).length>=5)};
-const rrCs=()=>allB().filter(rrOk);
-const rrB=()=>{const b=builtOf(RRP.c);return rrOk(b)?b:(rrCs()[0]||allB()[0])};
-const rrTee=b=>(b.order&&b.order.includes(RRP.t))?RRP.t:(b.order?(b.order[1]||b.order[0]):Object.keys(b.tees)[0]);
+const rrOk=b=>{if(!b||!b.tees||!b.order||!b.pars)return false;const t=backTee(b);return !!(t&&b.tees[t]&&rrEl(b,b.tees[t]).length>=5)};
+/* Quick holes bruger altid hjemmebanen fra Profil og dens længste tee (som forsiden) */
+const rrHome=()=>{const b=HC?builtOf(HC):null;return rrOk(b)?b:null};
 const rrSg=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'E';
 const rrName=o=>o<0?'Birdie':o===0?'Par':o===1?'Bogey':'Dobbeltbogey';
 const rrN=h=>h.par===4?2:1;
@@ -2209,16 +2207,14 @@ const rrValid=f=>{if(!f||!Array.isArray(f.holes)||f.holes.length!==5||!f.holes.e
   return f.out.length===c&&f.adv<=c&&k<=f.ans.length};
 try{const f=JSON.parse(localStorage.getItem('golfstats-rr')||'null');if(rrValid(f)&&rrPos(f))D.rr={holes:f.holes,ans:f.ans,out:f.out,adv:f.adv,course:f.course,tee:f.tee}}catch(e){}
 const rrKeep=()=>{try{if(D.rr&&!D.rr.sid)localStorage.setItem('golfstats-rr',JSON.stringify({holes:D.rr.holes,ans:D.rr.ans,out:D.rr.out,adv:D.rr.adv,course:D.rr.course,tee:D.rr.tee}));else localStorage.removeItem('golfstats-rr')}catch(e){}};
-function rrV(){const f=D.rr;if(!f)return rrSetup();if(f.sid||!rrPos(f))return rrFinal();return rrPlay()}
-function rrCourse(n){RRP.c=n;RRP.t='';rrSave();render()}
-function rrTeeSet(t){RRP.t=t;rrSave();render()}
-function rrStart(){
-  const b=rrB(),tee=rrTee(b),L=b.tees[tee],ix=rrEl(b,L);
-  if(ix.length<5)return;
+function rrV(){const f=D.rr;if(f&&!f.sid&&rrPos(f)&&gk(f.course)!==gk(HC))D.rr=null;if(!D.rr){const b=rrHome();if(!b)return rrNoHome();rrNew(b)}const g=D.rr;if(g.sid||!rrPos(g))return rrFinal();return rrPlay()}
+function rrNew(b){
+  const tee=backTee(b),L=b.tees[tee],ix=rrEl(b,L);
   for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
   const holes=ix.slice(0,5).map(i=>{const par=b.pars[i],len=L[i];return{n:i+1,par,len,ad:par===4?Math.max(40,Math.min(200,Math.round((len-240)/5)*5)):0,side:Math.random()<.5?-1:1,dv:Math.round(Math.random()*20-12)}});
-  RRP.t=tee;rrSave();D.rr={holes,ans:[],out:[],adv:0,course:b.name,tee};D.fq=false;rrKeep();render();window.scrollTo(0,0);
+  D.rr={holes,ans:[],out:[],adv:0,course:b.name,tee};D.fq=false;rrKeep();
 }
+function rrStart(){const b=rrHome();if(!b)return;rrNew(b);render();window.scrollTo(0,0)}
 /* Banegeometri: midterlinjen fra tee til green (normaliserede billedkoordinater, y skaleres med billedets 1,5 i højden/bredden) */
 function rrGeo(ck,hole,len){
   const b=GBUN[ck],cl=b&&b.z&&b.z[hole]&&b.z[hole].cl;if(!cl||cl.length<2||!len)return null;
@@ -2289,26 +2285,22 @@ function rrNext(){
 function rrCancel(ask){if(ask){D.fq=true;render();return}D.rr=null;D.fq=false;rrKeep();go('train','range')}
 function rrAgain(){D.rr=null;D.fq=false;rrKeep();rrStart()}
 function rrBack(){D.rr=null;D.fq=false;rrKeep();go('train','range')}
-function rrSetup(){
-  const cs=rrCs(),b=rrB(),tee=rrTee(b);
-  if(!cs.length)return `<div class="card"><h2 style="margin-bottom:4px">Quick holes</h2><p class="hint" style="margin:0">Der er ingen baner med baneguide og mindst fem par 3- og par 4-huller endnu.</p></div><button class="btn alt" onclick="go('train','range')">Tilbage</button>`;
-  return `<div class="card"><h2 style="margin-bottom:4px">Quick holes</h2>
-  <p class="hint" style="margin:0">5 forskellige par 3- og par 4-huller fra banen. Én bold pr. slag, ingen omslag.</p>
-  <label class="fwl" for="rrc" style="margin:14px 0 6px;text-align:left">Bane</label>
-  <select id="rrc" onchange="rrCourse(this.value)">${cs.map(x=>`<option value="${esc(x.name)}"${x.name===b.name?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
-  ${b.order&&b.order.length>1?`<div class="seg" style="margin-top:10px">${b.order.map(t=>`<button aria-pressed="${tee===t}" onclick="rrTeeSet('${t}')">${t}</button>`).join('')}</div>`:''}
-  <button class="btn" onclick="rrStart()">Start quick holes</button></div>
-  <button class="btn alt" onclick="go('train','range')">Tilbage</button>`;
+function rrNoHome(){
+  return `<div class="card fxc"><div class="cap">Quick holes</div><p class="hint" style="margin:6px 0 0;text-align:center">${HC?esc(HC)+' har endnu ikke en baneguide med mindst fem par 3- og par 4-huller. Vælg en anden hjemmebane under Profil.':'Vælg din hjemmebane under Profil for at spille Quick holes.'}</p><button class="btn" onclick="go('profil')">Åbn Profil</button></div><button class="btn alt" onclick="go('train','range')">Tilbage</button>`;
 }
 function rrAfter(){
   const f=D.rr;if(!f||f.sid)return;const ck=gk(f.course);
   f.holes.forEach(h=>{zLoad(ck,h.n).catch(()=>{});gzLoad(ck,h.n).catch(()=>{})});
   const pos=rrPos(f);if(!pos)return;const h=f.holes[pos.i],key=ck+'|'+h.n;
   D.rru=D.rru||{};
+  /* Tilpas kortets højde, så hele siden er på skærmen uden scroll */
+  const e=document.querySelector('.rrw'),G=rrGeo(ck,h.n,h.len);
+  if(e&&G){const mh0=e.clientHeight,cd=document.querySelector('.fxc').getBoundingClientRect().bottom+scrollY,pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0,mh1=Math.max(230,Math.min(640,mh0+Math.floor(innerHeight-pb-27-cd)));
+    if(Math.abs(mh1-mh0)>2){e.outerHTML=rrMap(f,pos,h,G,null,mh1,e.clientWidth)}}
   if(!D.rru[key])gUrl(ck,gv(f.course,h.n),h.n).then(u=>{D.rru[key]=u;const e=document.getElementById('rrim');if(e&&D.rr===f)e.setAttribute('href',u)}).catch(()=>{});
 }
-function rrMap(f,pos,h,G,P,mh){
-  const IW=1024,IH=1536,ck=gk(f.course),cl=G.cl,g0=cl[cl.length-1],cw=Math.min(innerWidth,616)-56;
+function rrMap(f,pos,h,G,P,mh,cw0){
+  const IW=1024,IH=1536,ck=gk(f.course),cl=G.cl,g0=cl[cl.length-1],cw=cw0||Math.min(innerWidth,616)-56;
   const lastOk=f.ans[pos.k+rrN(h)-1]===1,tOk=f.ans[pos.k]===1;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const ext=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)};
   cl.forEach(q=>ext(q[0]*IW,q[1]*IH));if(h.r)ext(h.r[0]*IW,h.r[1]*IH);
@@ -2354,7 +2346,7 @@ function rrMap(f,pos,h,G,P,mh){
     }
   }
   const key=ck+'|'+h.n,href=(D.rru&&D.rru[key])||'';
-  return `<div class="rrw" style="height:${mh}px"><svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Banekort hul ${h.n}"><image id="rrim" href="${href}" x="0" y="0" width="${IW}" height="${IH}"/>${svg}</svg><div class="rrT" aria-live="polite"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
+  return `<div class="rrw" style="height:${mh}px"><svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Banekort hul ${h.n}"><defs><filter id="rrbl" filterUnits="userSpaceOnUse" x="0" y="0" width="${IW}" height="${IH}"><feGaussianBlur stdDeviation="46"/></filter><mask id="rrmk" maskUnits="userSpaceOnUse" x="0" y="0" width="${IW}" height="${IH}"><rect width="${IW}" height="${IH}" fill="#000"/><path d="M${cl.map(q=>f1(q[0]*IW)+' '+f1(q[1]*IH)).join('L')}" fill="none" stroke="#fff" stroke-width="440" stroke-linecap="round" stroke-linejoin="round" filter="url(#rrbl)"/></mask></defs><image id="rrim" href="${href}" x="0" y="0" width="${IW}" height="${IH}" mask="url(#rrmk)"/>${svg}</svg><div class="rrT" aria-live="polite"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
 }
 function rrPlay(){
   const f=D.rr,pos=rrPos(f),h=f.holes[pos.i],G=rrGeo(gk(f.course),h.n,h.len),mh=Math.max(300,Math.min(600,innerHeight-356));
@@ -2366,7 +2358,7 @@ function rrPlay(){
   <div class="fxr act two"><button onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="rrCancel(true)">Afslut øvelse</button></div>${q}</div>`;
 }
 function rrFinal(){
-  const f=D.rr;if(!f)return rrSetup();
+  const f=D.rr;if(!f)return rrNoHome();
   const hs=rrBuild(f),tot=hs.reduce((a,x)=>a+x.o,0);
   return `<div class="card fxc"><div class="cap">Quick holes</div><div class="big" style="font-size:26px">Simuleret score</div>
   <div class="rrbig${tot>0?' bad':''}">${rrSg(tot)}</div><div class="sub" style="text-align:center">${tot===0?'på par':'mod par'}</div>
@@ -3930,7 +3922,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'));
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6335,7 +6327,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 19:08';
+const BUILD_ID='13.12 19:22';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
