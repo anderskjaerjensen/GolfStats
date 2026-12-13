@@ -3276,13 +3276,13 @@ function lnPage(){
   const rs=done?lnPairs(t):f.res,last=rs.length?rs[rs.length-1].c:null;
   const h=dsHist(),al=h.al;
   let head;
-  if(done){const st=lnStat(rs);head=`<div class="cap">Distance & speed · Gennemført</div><div class="big">${Math.round(cv(st.avg))} m</div><div class="sub">carry i snit · ${mph(st.avgS)} mph clubspeed</div>`}
-  else head=`<div class="cap">Distance & speed</div><div class="big">Drive ${n+1} af 10</div>`;
+  if(done){const st=lnStat(rs);head=`<h2 class="fxtt">Distance & speed</h2><div class="fxst"><b>${Math.round(cv(st.avg))} m · Gennemført</b><span>carry i snit · ${mph(st.avgS)} mph clubspeed</span></div>`}
+  else{const sl=lnStat(rs);head=`<h2 class="fxtt">Distance & speed</h2><p class="fxex">Slå 10 drives på rangen. Tast carry og clubspeed fra din launch monitor efter hvert slag. Du kan se din udvikling i historikken.</p><div class="fxst"><b>Drive ${n+1} af 10</b><span>${n?'Carry i snit · '+Math.round(cv(sl.avg))+' m':'Ingen slag registreret endnu'}</span></div>`}
   const form=live?`<form onsubmit="lnAdd();return false" class="dsfm"><div class="dsf"><div><label for="lni">Carry (m)</label><input id="lni" class="dsi" type="number" inputmode="decimal" step="any" min="50" max="400" autocomplete="off" placeholder="265" oninput="lnAdv(this)"></div><div><label for="lns">Clubspeed (mph)</label><input id="lns" class="dsi" type="number" inputmode="decimal" step="any" min="40" max="200" autocomplete="off" placeholder="112"></div></div>
   ${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}
   <button class="dsb" type="submit">${n==9?'Gem resultat':'Næste slag'}</button></form>`:'';
   const act=live?`<div class="fxr act two"><button onclick="lnUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="lnEnd(true)">Afslut øvelse</button></div>`
-    :`<div class="fxr act two"><button class="on" onclick="lnAgain()">Prøv igen</button><button onclick="lnBack()">Afslut øvelse</button></div>`;
+    :`<div class="fxr act two"><button class="on" onclick="lnAgain()">Prøv igen</button><button class="go" onclick="lnBack()">Afslut øvelse</button></div>`;
   const conf=D.fq&&live?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>Afslutte øvelsen?</b></p><p class="hint" style="margin:0">Kun sessioner med 10 drives gemmes. Dine ${n} drives bliver ikke gemt.</p><button class="btn red" onclick="lnEnd(false)">Ja, afslut</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
   let sess='';
   if(done){const st=lnStat(rs),pr=lnSess().filter(x=>x.id!=t.id),pa=lnAll(pr),d=pr.length?Math.round(cv(st.avg)-cv(pa.avg)):null;
@@ -3293,7 +3293,7 @@ function lnPage(){
   const hist=`<div class="card fxh"><h2>Historik</h2>
   ${h.k?`<div class="fxs"><div><b>${Math.round(cv(al.avg))} m</b><small>Carry i snit</small></div><div><b>${Math.round(cv(al.mx))} m</b><small>Rekord</small></div><div><b>${mph(al.avgS)} mph</b><small>Clubspeed i snit</small></div></div>
   ${RB>0?`<p class="dsn">Carry omregnet til almindelig bold (+${RB} %)</p>`:''}
-  <h3 class="fxbt">Carry · Seneste ${h.bars.length} ${h.bars.length==1?'session':'sessioner'}</h3><div class="fxb dsbr">${bars}</div>`
+  <h3 class="fxbt">Seneste ${h.bars.length} ${h.bars.length==1?'session':'sessioner'}</h3><div class="fxb dsbr">${bars}</div>`
   :`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 drives for at se din historik.</p>`}</div>`;
   return `<div class="card fxc">${head}${dsGrid(last)}${form}${act}${conf}</div>${sess}${hist}${rsBlock('len')}`;
 }
@@ -3994,7 +3994,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&S.show==='fair');document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6399,7 +6399,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 20:17';
+const BUILD_ID='13.12 20:30';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
