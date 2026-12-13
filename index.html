@@ -1612,6 +1612,10 @@ body.fsx .rrl>div{background:var(--bg);border-color:#2f4236}
 body.fsx .rrl small{color:var(--mute)}
 body.fsx .gm .gmv{background:var(--bg);border-color:#2f4236}
 body.fsx .gmw{border-color:#2f4236}
+.fxc .tyn{margin:10px 0 12px;padding:14px 16px;border:1px solid #2f4236;border-radius:16px;background:var(--bg);text-align:center}.fxc .tyn.cp{margin:8px 0 10px;padding:9px 14px}.fxc .tyn b{display:block;font-size:26px;line-height:1.15}.fxc .tyn small{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+.fxc .fsd{margin:12px 0 0}
+body.fsx .fxc .tyl button{background:var(--bg);border-color:#2f4236}body.fsx .fxc .tyl button[aria-pressed=true]{background:#7DD3A0;border-color:#7DD3A0;color:#0F1612}
+.fxc .ksa button:disabled{opacity:.4}
 
 .gm .gmg{margin:4px 0 12px;line-height:1.35}
 .fxr.gmd{grid-template-columns:72px 1fr 72px;gap:8px;margin:0 0 14px}
@@ -2581,34 +2585,53 @@ function tyTap(c){
   tyKeep();render();window.scrollTo(0,0)
 }
 function tyUndo(){const f=D.ty;if(!f||f.sid||!f.res.length)return;f.res.pop();tyKeep();render()}
-function tyCancel(ask){if(ask){D.fq=true;render();return}D.ty=null;D.fq=false;tyKeep();go('train','indspil')}
+function tyCancel(ask){const f=D.ty;if(ask&&f&&f.res&&f.res.length&&!f.sid){D.fq=true;render();return}D.ty=null;D.fq=false;tyKeep();go('train','indspil')}
+function tyRestart(ask){const f=D.ty;if(!f||f.sid||!f.res.length)return;if(ask){D.fq='restart';render();return}D.ty={ty:f.ty,res:[]};D.fq=false;tyKeep();render();window.scrollTo(0,0)}
 function tyAgain(){D.ty=null;D.fq=false;tyKeep();render();window.scrollTo(0,0)}
 function tyDel(ask){
   if(ask){D.fq=true;render();return}
   const id=String(D.ty&&D.ty.sid);S.tr=S.tr.filter(t=>String(t.id)!==id);if(!S.tdel.includes(id))S.tdel.push(id);
   D.ty=null;D.fq=false;tyKeep();save();go('train','indspil')
 }
+/* Different shots på greenkortet: flyvning (stiplet) til landing, derefter rul (fuld streg) til flaget. Landingen ligger som andel af vejen fra startpunktet til flaget */
+const TYK={B:.05,R:.1,S:.17,F:.3,L:.04},TYM={B:.42,R:.62,S:.88,F:.97,L:1.12},TYMP={B:[165,250],R:[165,380],S:[165,510],F:[775,330],L:[775,470]},TYM0=[300,650];
+function tyMap(sel,mode){
+  const cw=Math.min(innerWidth,616)-56,u=GMW/cw,r1=n=>Math.round(n*10)/10,pc=(x,y)=>`left:${r1(x/GMW*100)}%;top:${r1(y/GMH*100)}%`;
+  const P=TYM0,F=GMF,MINT='#8fe3a4';let g='',lab='';
+  if(sel&&TYM[sel]){
+    const t=TYM[sel],L=[P[0]+(F[0]-P[0])*t,P[1]+(F[1]-P[1])*t],ln=(a,b)=>`M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}`;
+    const dx=L[0]-P[0],dy=L[1]-P[1],dl=Math.hypot(dx,dy),k=TYK[sel]*dl,fl=`M${r1(P[0])} ${r1(P[1])}Q${r1((P[0]+L[0])/2-dy/dl*k)} ${r1((P[1]+L[1])/2+dx/dl*k)} ${r1(L[0])} ${r1(L[1])}`;
+    g=`<path d="${fl}" stroke="rgba(4,20,10,.5)" stroke-width="${6*u}" stroke-linecap="round" fill="none"/><path d="${fl}" stroke="#fff" stroke-opacity=".95" stroke-width="${2.6*u}" stroke-dasharray="${9*u} ${8*u}" stroke-linecap="round" fill="none"/>
+    <path d="${ln(L,F)}" stroke="rgba(4,20,10,.5)" stroke-width="${7*u}" stroke-linecap="round" fill="none"/><path d="${ln(L,F)}" stroke="${MINT}" stroke-width="${3.6*u}" stroke-linecap="round" fill="none"/>
+    <circle cx="${r1(P[0])}" cy="${r1(P[1])}" r="${6*u}" fill="#fff"/><circle cx="${r1(L[0])}" cy="${r1(L[1])}" r="${9*u}" fill="#0b1d12" stroke="${MINT}" stroke-width="${3*u}"/>`;
+    lab=`<span class="gmt" style="${pc(L[0]+20*u,L[1])};transform:translate(0,-50%)">Landing</span>`;
+  }
+  const pills=mode==='pick'?TY.map(x=>`<button class="gmp${x[0]===sel?' on':''}" style="${pc(TYMP[x[0]][0],TYMP[x[0]][1])}" aria-pressed="${x[0]===sel}" onclick="tySet('${x[0]}')">${x[1]}</button>`).join(''):(sel?`<span class="gmp on" style="${pc(TYMP[sel][0],TYMP[sel][1])}">${tyN(sel)}</span>`:'');
+  return `<div class="gmw"><img src="${GMI}" alt="Green med flag"><svg viewBox="0 0 ${GMW} ${GMH}" preserveAspectRatio="none" aria-hidden="true">${g}</svg>${lab}${pills}</div>`;
+}
 function tySetup(){
   const ss=tySess(),al=tyAgg(ss);
-  return `<div class="card"><h2 style="margin-bottom:4px">Different shots</h2>
-  <p class="hint" style="margin:0">10 slag med samme teknik. Vælg slaget, og se din succes for hver type.</p>
-  <div class="tyl" role="group" aria-label="Vælg slagtype">${TY.map(t=>`<button aria-pressed="${TYS===t[0]}" onclick="tySet('${t[0]}')"><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div>
-  <button class="btn" onclick="tyStart()"${TYS?'':' disabled'}>Start 10 slag</button></div>
-  ${al.n?`<div class="card"><div class="run" style="margin:0 0 4px;text-align:left">Alle sessioner</div>${tyAllBlock(al,TYS)}${tyCurve(ss,TYS)}</div>`:''}
+  return `<div class="card fxc gm"><h2 class="fxtt">Different shots</h2>
+  <p class="fxex">10 slag med samme teknik. Vælg slaget på kortet, og se din succes for hver type.</p>
+  <div class="gmq">${TYS?'Stiplet: flyvning · Fuld streg: rul · Ring: landing':'Vælg slag på kortet'}</div>${tyMap(TYS,'pick')}
+  <div class="tyn">${TYS?`<b>${tyN(TYS)}</b><small>${(TY.find(t=>t[0]===TYS)||['','',''])[2]}</small>`:`<small>Tryk på et slag for at se, hvordan bolden flyver og ruller.</small>`}</div>
+  <div class="ksa one"><button class="ok" onclick="tyStart()"${TYS?'':' disabled'}>Start 10 slag</button></div></div>
+  <div class="card fxh"><h2>Historik</h2>${al.n?`${tyAllBlock(al,TYS)}${tyCurve(ss,TYS)}`:`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 slag for at se din historik.</p>`}</div>
   <button class="btn alt" onclick="go('train','indspil')">Tilbage</button>
   ${rsBlock('typ')}`;
 }
 function tyPlay(){
-  const f=D.ty,n=f.res.length,x=TY.find(t=>t[0]===f.ty);
-  return `<div class="card fsp"><div class="run" style="margin:0">Different shots</div>
-  <div class="fsn">Bold <b>${n+1}</b> af 10</div>
+  const f=D.ty,n=f.res.length,x=TY.find(t=>t[0]===f.ty),ok=f.res.filter(c=>c==='I').length;
+  const q=D.fq==='restart'?['Starte forfra?',`De ${n} slag, du har registreret, bliver slettet. Tidligere sessioner bevares.`,'Ja, start forfra','tyRestart(false)']:D.fq?['Afslutte øvelsen?',`Kun sessioner med 10 slag gemmes. Dine ${n} slag bliver ikke gemt.`,'Ja, afslut','tyCancel(false)']:null;
+  const conf=q?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
+  return `<div class="card fxc gm"><h2 class="fxtt">Different shots</h2><p class="fxex">Slå 10 slag med samme teknik. Marker for hvert slag, om du ramte, eller missede kort eller langt.</p>
+  <div class="fxst"><b>Bold ${n+1} af 10</b><span>${x[1]} · ${ok} ${ok==1?'succes':'succes'}</span></div>
   ${fsDots(f.res.map(c=>c==='I'?'F':'M'),n)}
-  <div class="ksc">${x[1]}</div>
-  <p class="fsc" style="margin:0 0 12px">${x[2]}</p>
-  <button class="btn" onclick="tyTap('I')">Succes</button>
-  <div class="gmm"><button class="btn alt" onclick="tyTap('K')">Miss (kort)</button><button class="btn alt" onclick="tyTap('L')">Miss (lang)</button></div></div>
-  <button class="btn alt" onclick="tyUndo()" ${n?'':'disabled'}>Fortryd sidste</button>
-  ${D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Afbryd øvelsen?</b></p><p class="hint" style="margin:0">De ${n} slag, du har registreret, bliver ikke gemt.</p><button class="btn red" onclick="tyCancel(false)">Ja, afbryd</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:`<button class="btn alt" onclick="tyCancel(true)">Afbryd</button>`}`;
+  <div class="gmq" style="margin-top:8px">Stiplet: flyvning · Fuld streg: rul · Ring: landing</div>${tyMap(f.ty,'play')}
+  <div class="tyn cp"><small style="margin:0">${x[2]}</small></div>
+  <div class="ksa one"><button class="ok" onclick="tyTap('I')">Succes</button></div>
+  <div class="ksa" style="margin-top:8px"><button onclick="tyTap('K')">Miss (kort)</button><button onclick="tyTap('L')">Miss (lang)</button></div>
+  <div class="fxr act"><button onclick="tyUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="tyRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="tyCancel(true)">Afslut øvelse</button></div>${conf}</div>`;
 }
 function tyResult(){
   const f=D.ty,t=S.tr.find(x=>x.id==f.sid),p=t&&tyP(t);
@@ -2616,16 +2639,15 @@ function tyResult(){
   const all=tySess(),prior=all.filter(x=>x.id!=t.id),al=tyAgg(all),w=wkInfo();
   const grp=prior.filter(x=>x.ty===p.ty);
   const tag=!grp.length?'Første med dette slag':p.i>Math.max(...grp.map(x=>tyP(x).i))?'Ny rekord!':'';
-  return `<div class="card fsr"><div class="run" style="margin:0">Denne session</div>
-  <div class="fsbig">${p.i}<small> af 10</small></div>
-  <p class="fsc" style="font-size:16px;margin-bottom:4px">${p.i*10} % succes<br>${esc(tyN(p.ty))}${p.sk+p.sl?`<br>Miss: ${p.sk} kort · ${p.sl} lang`:''}</p>
-  ${tag?`<p class="fstag${tag[0]==='N'?' gold':''}">${tag}</p>`:''}
+  const avgP=grp.length?Math.round(grp.reduce((a,x)=>a+tyP(x).i,0)/grp.length*10):null,pcS=p.i*10,d=avgP==null?null:pcS-avgP,best=Math.max(p.i,...grp.map(x=>tyP(x).i))*10;
+  const chip=d==null?'':d>0?`<span class="chip">↑ ${d} point over dit snit</span>`:d<0?`<span class="chip dn">↓ ${-d} point under dit snit</span>`:`<span class="chip eq">→ På niveau med dit snit</span>`;
+  return `<div class="card fxc"><h2 class="fxtt">Different shots</h2><div class="fxst"><b>${p.i} af 10 · Gennemført</b><span>${pcS} % succes · ${esc(tyN(p.ty))}${p.sk+p.sl?`<br>Miss: ${p.sk} kort · ${p.sl} lang`:''}${tag?` · <b class="${tag[0]==='N'?'gld':''}">${tag}</b>`:''}</span></div>
   ${fsDots(p.s.split('').map(c=>c==='I'?'F':'M'),-1)}
-  <div class="avg" style="margin-top:16px;text-align:left">Alle sessioner</div>${tyAllBlock(al,p.ty)}${tyCurve(all,p.ty)}
+  <div class="fxr act two" style="margin-top:12px"><button class="on" onclick="tyAgain()">Spil igen</button><button class="go" onclick="tyAgain();go('train','indspil')">Afslut øvelse</button></div></div>
+  <div class="card fxh"><div class="hh"><h2>Din session</h2>${chip}</div><div class="fxs"><div><b>${pcS} %</b><small>Succes</small></div><div><b>${avgP!=null?avgP+' %':'–'}</b><small>Dit snit</small></div><div><b>${best} %</b><small>Rekord</small></div></div></div>
+  <div class="card fxh"><h2>Historik</h2>${tyAllBlock(al,p.ty)}${tyCurve(all,p.ty)}
   <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
-  <button class="btn" onclick="tyAgain()">Spil igen</button>
-  <button class="btn alt" onclick="tyAgain();go('train','indspil')">Tilbage til Indspil</button>
-  ${D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Slet denne session?</b></p><p class="hint" style="margin:0">Den tæller så ikke med i dine tal eller ugens mål.</p><button class="btn red" onclick="tyDel(false)">Ja, slet</button><button class="btn alt" onclick="D.fq=false;render()">Behold</button></div>`:`<button class="linkb" onclick="tyDel(true)">Slet denne session</button>`}`;
+  ${rsBlock('typ')}`;
 }
 /* Indspil, øvelse 3 Wedge challenge: 10-15-20-25-30-40 m, op til 3 bolde pr. trin. Mindst 1 inden for gimme = ét trin op, 0 af 3 = ét trin ned (på 10 m bliver du). Sejr = 1 inden for gimme fra 40 m. Session: S.tr {drill:'lad', ft:3, res:'KLIIKI...'} (I=succes, K=kort, L=lang; trin udledes ved afspilning) */
 const LD=[10,15,20,25,30,40];
@@ -4000,7 +4022,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'||S.show==='typ'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'||S.show==='typ'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6405,7 +6427,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 21:12';
+const BUILD_ID='13.12 21:30';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
