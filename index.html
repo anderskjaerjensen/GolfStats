@@ -5130,6 +5130,12 @@ function rmSaveLater(){
   try{queueSync()}catch(e){}
   D.rmn=null;D.rmErr=null;go('home');
 }
+/* Afslut fra Rundemenu: ufuldstændig runde slettes, komplet runde gemmes og tæller med; begge ender på forsiden */
+function rmFinish(){
+  const c=S.cur;if(!c)return;
+  D.rmn=null;D.rmErr=null;
+  if(c.holes.some(x=>x.s==null))drop();else finish(true,true);
+}
 function rmRng(a){const o=[];for(let i=0;i<a.length;){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?a[i]+'–'+a[j]:String(a[i]));i=j+1}return o.join(', ')}
 function rmEnd(c){
   const n=c.pars.length,done=c.holes.filter(x=>x.s!=null).length,d=rvs(c),ms=[],mu=[],mg=[];
@@ -5140,8 +5146,8 @@ function rmEnd(c){
   <div class="rsm"><div class="n"><b>${tot(c)}</b><span>slag</span><em class="${cl(d)}">${vs(d)}</em></div><div class="s">${done} af ${n} huller færdige</div></div>
   ${ms.length?`<div class="rmi w"><b>Mangler score</b><span>Hul ${rmRng(ms)}</span></div>`:''}
   ${st?`<div class="rmi"><b>Mangler statistikdata</b><span>${st}</span><small>Det påvirker kun statistikken, ikke scoren.</small></div>`:''}
-  <p class="rmn">${ms.length?'Runden er ikke fuldført, så den slettes og tæller ikke med.':'Du kan gemme og tælle runden med på næste side.'}</p>
-  <div class="rbt"><button class="warn" onclick="stopGo()">Ja, afslut runden</button><button onclick="rmClose()">Fortsæt runden</button></div>`;
+  <p class="rmn">${ms.length?'Runden er ikke fuldført, så den slettes og tæller ikke med.':'Runden gemmes og tæller med i din statistik.'}</p>
+  <div class="rbt"><button class="warn" onclick="rmFinish()">Ja, afslut runden</button><button onclick="rmClose()">Fortsæt runden</button></div>`;
 }
 function rmBody(c){
   const h=c.holes[c.h];
@@ -5164,10 +5170,10 @@ function rmSheet(){
   const ani=D.rmA;D.rmA=false;
   return `<div class="rmw${ani?' ani':''}" onclick="if(event.target===this)rmClose()"><div class="rms" role="dialog" aria-label="Rundemenu"><i class="gr"></i>${rmBody(c)}</div></div>`;
 }
-function finish(count){
+function finish(count,toHome){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
   if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(nc)r.nc=true;S.rounds.push(r)}
-  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go('stats');
+  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go(toHome?'home':'stats');
 }
 
 
@@ -6008,7 +6014,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 11:37';
+const BUILD_ID='13.12 11:51';
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
