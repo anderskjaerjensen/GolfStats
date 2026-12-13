@@ -2474,7 +2474,7 @@ function gmMap(f,mode){
   const len=Math.max(12*u,Math.min(34*u,dRing-16*u)),ex=sx+ux*len,ey=sy+uy*len,hl=9*u,ca=Math.cos(.5),sa=Math.sin(.5);
   const h1=[ex-(ux*ca-uy*sa)*hl,ey-(uy*ca+ux*sa)*hl],h2=[ex-(ux*ca+uy*sa)*hl,ey-(uy*ca-ux*sa)*hl];
   const MINT='#8fe3a4';
-  const svg=`<svg viewBox="0 0 ${GMW} ${GMH}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${GMF[0]}" cy="${GMF[1]}" rx="${GMRX}" ry="${GMRY}" fill="rgba(125,211,160,.10)" stroke="${MINT}" stroke-width="${2.6*u}"/><ellipse cx="${GMF[0]}" cy="${GMF[1]}" rx="${GMRX}" ry="${GMRY}" fill="none" stroke="${MINT}" stroke-opacity=".28" stroke-width="${7*u}"/>${mode==='pick'?`<path d="M${GMF[0]+GMRX-2} ${GMF[1]+12}L${GMF[0]+GMRX+26*u} ${GMF[1]+2}" stroke="#fff" stroke-width="${1.6*u}" fill="none" stroke-linecap="round"/>`:''}<path d="M${r1(sx)} ${r1(sy)}L${r1(ex)} ${r1(ey)}M${r1(h1[0])} ${r1(h1[1])}L${r1(ex)} ${r1(ey)}L${r1(h2[0])} ${r1(h2[1])}" stroke="${MINT}" stroke-width="${2*u}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const svg=`<svg viewBox="0 0 ${GMW} ${GMH}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${GMF[0]}" cy="${GMF[1]}" rx="${GMRX}" ry="${GMRY}" fill="rgba(125,211,160,.10)" stroke="${MINT}" stroke-width="${2.6*u}"/><ellipse cx="${GMF[0]}" cy="${GMF[1]}" rx="${GMRX}" ry="${GMRY}" fill="none" stroke="${MINT}" stroke-opacity=".28" stroke-width="${7*u}"/>${mode==='pick'?`<path d="M${GMF[0]+GMRX-2} ${GMF[1]+12}L${GMF[0]+GMRX+26*u} ${GMF[1]+2}" stroke="#fff" stroke-width="${1.6*u}" fill="none" stroke-linecap="round"/>`:''}</svg>`;
   const pc=(x,y)=>`left:${r1(x/GMW*100)}%;top:${r1(y/GMH*100)}%`;
   const pills=mode==='pick'?Object.keys(GM_L).map(k=>`<button class="gmp${k===lie?' on':''}" style="${pc(GMLP[k][0],GMLP[k][1])}" aria-pressed="${k===lie}" onclick="event.stopPropagation();gmSet('lie','${k}')">${GM_L[k]}</button>`).join(''):`<span class="gmp on" style="${pc(p[0],p[1])}">${GM_L[lie]}</span>`;
   const pts=(f&&f.pts)||[];
@@ -2518,11 +2518,10 @@ function gmSetup(){
 }
 function gmPlay(){
   const f=D.gm,n=f.res.length,ok=f.res.filter(c=>c==='I').length;
-  const q=D.fq?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>Afslutte øvelsen?</b></p><p class="hint" style="margin:0">Kun sessioner med 10 bolde gemmes. Dine ${n} bolde bliver ikke gemt.</p><button class="btn red" onclick="gmCancel(false)">Ja, afslut</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
   return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2><p class="fxex">Slå ti bolde og marker på kortet, hvor hver bold endte.</p><div class="fxst"><b>${n} af 10 markeret</b><span>${n?ok+' i zonen · ':''}${f.dist} m · ${GM_L[f.lie]} · 5 ft</span></div>
   ${gmMap(f,'play')}
   <div class="ksa one"><button class="ok" onclick="gmSave()" ${n===10?'':'disabled'}>Gem 10 bolde</button></div>
-  <div class="fxr act two"><button onclick="gmUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="gmCancel(${n>0})">Afslut øvelse</button></div>${q}</div>`;
+  <div class="fxr act two"><button onclick="gmUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="gmCancel(false)">Afslut øvelse</button></div></div>`;
 }
 function gmResult(){
   const f=D.gm,t=S.tr.find(x=>x.id==f.sid),p=t&&gmP(t);
@@ -2615,9 +2614,9 @@ function tySetup(){
   <p class="fxex">10 slag med samme teknik. Vælg slaget på kortet, og se din succes for hver type.</p>
   <div class="gmq">${TYS?'Stiplet: flyvning · Fuld streg: rul · Ring: landing':'Vælg slag på kortet'}</div>${tyMap(TYS,'pick')}
   <div class="tyn">${TYS?`<b>${tyN(TYS)}</b><small>${(TY.find(t=>t[0]===TYS)||['','',''])[2]}</small>`:`<small>Tryk på et slag for at se, hvordan bolden flyver og ruller.</small>`}</div>
-  <div class="ksa one"><button class="ok" onclick="tyStart()"${TYS?'':' disabled'}>Start 10 slag</button></div></div>
+  <div class="ksa one"><button class="ok" onclick="tyStart()"${TYS?'':' disabled'}>Start 10 slag</button></div>
+  <div class="fxr act" style="grid-template-columns:1fr"><button class="go" onclick="tyCancel(false)">Afslut øvelse</button></div></div>
   <div class="card fxh"><h2>Historik</h2>${al.n?`${tyAllBlock(al,TYS)}${tyCurve(ss,TYS)}`:`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 slag for at se din historik.</p>`}</div>
-  <button class="btn alt" onclick="go('train','indspil')">Tilbage</button>
   ${rsBlock('typ')}`;
 }
 function tyPlay(){
@@ -6427,7 +6426,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 21:37';
+const BUILD_ID='13.12 21:43';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
