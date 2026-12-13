@@ -2178,12 +2178,12 @@ function ksPage(){
   const ok=done?ksAgg([t]).ok:f.res.reduce((a,b)=>a+b,0),k=live?f.deck[n]:null;
   const h=ksHist();
   let head;
-  if(done)head=`<div class="cap">Call your shot · Gennemført</div><div class="big">${ok} af 10</div><div class="sub">${ksPct(10,ok)} % lykkedes</div>`;
-  else head=`<div class="cap">Call your shot</div><div class="big">Bold ${n+1} af 10 · ${ok} lykkedes</div>`;
+  if(done)head=`<h2 class="fxtt">Call your shot</h2><div class="fxst"><b>${ok} af 10 · Gennemført</b><span>${ksPct(10,ok)} % lykkedes</span></div>`;
+  else head=`<h2 class="fxtt">Call your shot</h2><p class="fxex">Slå 10 bolde på rangen. Hver bold har en opgave med kurve, højde og længde. Marker bagefter, om du lykkedes.</p><div class="fxst"><b>Bold ${n+1} af 10</b><span>${ok} lykkedes</span></div>`;
   const task=live?`<div class="ksT" aria-live="polite"><small>Dit næste slag</small><b>${ksCall(k)} · ${+k.slice(2)} m</b></div>`:'';
   const btns=live?`<div class="ksa"><button class="ok" onclick="ksTap(true)">Succes</button><button onclick="ksTap(false)">Miss</button></div>`:'';
   const act=live?`<div class="fxr act"><button onclick="ksUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="ksRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="ksEnd(true)">Afslut øvelse</button></div>`
-    :`<div class="fxr act two"><button class="on" onclick="ksAgain()">Prøv igen</button><button onclick="ksBack()">Afslut øvelse</button></div>`;
+    :`<div class="fxr act two"><button class="on" onclick="ksAgain()">Prøv igen</button><button class="go" onclick="ksBack()">Afslut øvelse</button></div>`;
   const q=D.fq==='restart'?['Starte forfra?',`De ${n} resultater, du har registreret, bliver slettet. Tidligere sessioner bevares.`,'Ja, start forfra','ksRestart(false)']
     :D.fq==='end'||D.fq===true?['Afslutte øvelsen?',`Kun sessioner med 10 slag gemmes. Dine ${n} slag bliver ikke gemt.`,'Ja, afslut','ksEnd(false)']:null;
   const conf=q&&live?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
@@ -3927,7 +3927,7 @@ function fsPage(){
   ${fa.k?`<div class="fxs"><div><b>${fa.avg} %</b><small>Fairway i snit</small></div><div><b>${fa.last} %</b><small>Seneste</small></div><div><b>${fa.best} %</b><small>Rekord</small></div></div>
   <div class="fxs fx2"><div><b>${fa.cp!=null?fa.cp+' %':'–'}</b><small>${fa.tops.length===1?fsIco(fa.tops[0],h):''}Kurve${fa.tops.length?' · '+fa.topTxt:''}</small></div><div><b>${fa.ml!=null?fa.ml+' %':'–'}</b><small>Miss venstre</small></div><div><b>${fa.mr!=null?fa.mr+' %':'–'}</b><small>Miss højre</small></div></div>
   <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'session':'sessioner'}</h3><div class="fxb">${bars}</div>`
-  :`<p class="hint" style="margin:6px 0 0">Spil din første session på 10 drives for at se din historik.</p>`}</div>`;
+  :`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 drives for at se din historik.</p>`}</div>`;
   return `<div class="card fxc">${head}${fsGrid(f,live)}${note}${curveRow}${act}${conf}</div>${sess}${hist}${rsBlock('fair')}`;
 }
 function fsDots(res,cur,len){return `<div class="fsd" aria-hidden="true">${Array.from({length:len||10},(_,i)=>{const c=res[i];return `<i class="${c?(c==='F'?'hit':'miss'):''}${i===cur?' cur':''}"></i>`}).join('')}</div>`}
@@ -3994,7 +3994,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'||S.show==='kald'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6399,7 +6399,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 20:30';
+const BUILD_ID='13.12 20:37';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
