@@ -1610,6 +1610,8 @@ body.rrp #syn{display:none}
 body.fsx .rrw{background:var(--bg);border:1px solid #2f4236}
 body.fsx .rrl>div{background:var(--bg);border-color:#2f4236}
 body.fsx .rrl small{color:var(--mute)}
+body.fsx .gm .gmv{background:var(--bg);border-color:#2f4236}
+body.fsx .gmw{border-color:#2f4236}
 
 .gm .gmg{margin:4px 0 12px;line-height:1.35}
 .fxr.gmd{grid-template-columns:72px 1fr 72px;gap:8px;margin:0 0 14px}
@@ -2499,8 +2501,8 @@ function gmSave(){
 }
 function gmSetup(){
   const ss=gmSess(),al=gmAgg(ss);
-  return `<div class="card fxc gm"><div class="cap">Indspil</div><div class="big">The gimme zone</div>
-  <div class="sub gmg">Slå ti bolde fra den valgte afstand og lie. Marker resultatet på kortet.</div>
+  return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2>
+  <p class="fxex">Slå ti bolde fra den valgte afstand og lie. Marker resultatet på kortet.</p>
   <div class="fxr gmd"><button onclick="gmSet('dist',-1)" aria-label="Mindre" ${GMS.dist<=5?'disabled':''}>−</button><div class="gmv"><b>${GMS.dist} m</b><small>Afstand til flaget</small></div><button onclick="gmSet('dist',1)" aria-label="Mere" ${GMS.dist>=40?'disabled':''}>+</button></div>
   <div class="gmq">Vælg lie på kortet</div>${gmMap(null,'pick')}
   <div class="ksa one"><button class="ok" onclick="gmStart()">Start 10 bolde</button></div></div>
@@ -2511,7 +2513,7 @@ function gmSetup(){
 function gmPlay(){
   const f=D.gm,n=f.res.length,ok=f.res.filter(c=>c==='I').length;
   const q=D.fq?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>Afslutte øvelsen?</b></p><p class="hint" style="margin:0">Kun sessioner med 10 bolde gemmes. Dine ${n} bolde bliver ikke gemt.</p><button class="btn red" onclick="gmCancel(false)">Ja, afslut</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
-  return `<div class="card fxc gm"><div class="cap">The gimme zone · ${f.dist} m · ${GM_L[f.lie]} · 5 ft</div><div class="big">Markér dine bolde</div><div class="sub gmc">${n} / 10 markeret${n?` · ${ok} i zonen`:''}</div>
+  return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2><p class="fxex">Slå ti bolde og marker på kortet, hvor hver bold endte.</p><div class="fxst"><b>${n} af 10 markeret</b><span>${n?ok+' i zonen · ':''}${f.dist} m · ${GM_L[f.lie]} · 5 ft</span></div>
   ${gmMap(f,'play')}
   <div class="ksa one"><button class="ok" onclick="gmSave()" ${n===10?'':'disabled'}>Gem 10 bolde</button></div>
   <div class="fxr act two"><button onclick="gmUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="gmCancel(true)">Afslut øvelse</button></div>${q}</div>`;
@@ -2523,12 +2525,10 @@ function gmResult(){
   const grp=prior.filter(x=>{const q=gmP(x);return q.lie===p.lie&&gmBand(q.d)===gmBand(p.d)});
   const tag=!prior.length?'Første session':grp.length&&p.i>Math.max(...grp.map(x=>gmP(x).i))?'Ny rekord!':'';
   const miss=[['kort',p.sk],['lang',p.sl],['venstre',p.sv],['højre',p.sh]].filter(x=>x[1]).map(x=>x[1]+' '+x[0]).join(' · ');
-  const conf=D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Slet denne session?</b></p><p class="hint" style="margin:0">Den tæller så ikke med i dine tal eller ugens mål.</p><button class="btn red" onclick="gmDel(false)">Ja, slet</button><button class="btn alt" onclick="D.fq=false;render()">Behold</button></div>`:'';
-  return `<div class="card fxc gm"><div class="cap">The gimme zone · Gennemført</div><div class="big">${p.i} af 10</div><div class="sub">${p.i*10} % inden for ${p.ft} ft · ${p.d} m · ${GM_L[p.lie]}${miss?`<br>Miss: ${miss}`:''}${tag?`<br><b style="color:var(--green)">${tag}</b>`:''}</div>
+  return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2><div class="fxst"><b>${p.i} af 10 · Gennemført</b><span>${p.i*10} % inden for ${p.ft} ft · ${p.d} m · ${GM_L[p.lie]}${miss?`<br>Miss: ${miss}`:''}${tag?` · <b class="${tag==='Ny rekord!'?'gld':''}">${tag}</b>`:''}</span></div>
   ${p.pts.length===10?gmMap({lie:p.lie,pts:p.pts,res:p.s.split('')},'view'):''}
-  <div class="fxr act two"><button class="on" onclick="gmAgain()">Prøv igen</button><button onclick="gmAgain();go('train','indspil')">Afslut øvelse</button></div></div>
+  <div class="fxr act two"><button class="on" onclick="gmAgain()">Prøv igen</button><button class="go" onclick="gmAgain();go('train','indspil')">Afslut øvelse</button></div></div>
   ${gmHistCard(al)}
-  ${conf||`<button class="linkb" onclick="gmDel(true)">Slet denne session</button>`}
   ${rsBlock('gim')}`;
 }
 
@@ -3996,7 +3996,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6401,7 +6401,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 20:45';
+const BUILD_ID='13.12 21:02';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
