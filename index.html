@@ -1435,6 +1435,21 @@ body.nodock #syn{display:none}
 .cdhs circle{fill:#fff;stroke:#000;stroke-opacity:.5;stroke-width:4}
 .cdhs .in{flex:1;min-width:0}.cdhs .in b{display:block;font-size:15px}.cdhs .in span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .cdhs .sc{text-align:right}.cdhs .sc b{font-size:26px;font-weight:800;display:block;line-height:1}.cdhs .sc small{color:var(--mute);font-size:12.5px;font-weight:700}
+.dn .scb{border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;margin-top:8px}
+.dn .scb .dns{align-items:baseline;gap:10px}
+.dn .scb .dns .sm b{font-size:22px;font-weight:700;color:var(--ink)}
+.dn .scv{margin-top:6px;font-size:20px;font-weight:800}.dn .scv b{font-weight:800}
+.dn .scd{margin-top:2px;font-size:15px;color:var(--ink)}
+.dn .scl{margin:12px 4px 8px;font-size:14.5px;color:var(--mute)}
+.dnk.scg>div{padding:12px 14px}
+.dnk.scg .t span{font-size:15px}
+.dnk.scg .v{font-size:34px}
+.dnk.scg .v small.pc{color:var(--green);font-size:19px;font-weight:700;margin-left:10px}
+.dnk.scg .dl{margin-top:6px;font-size:14.5px;font-weight:600;line-height:1.2}
+.dnk.scg .dl.g{color:var(--green)}.dnk.scg .dl.r{color:var(--red);opacity:.9}.dnk.scg .dl.n{color:var(--ink);opacity:.8}
+.dnk.scg .dl.n:not(:first-child){}
+@media (max-height:860px){.dn .scb{padding:11px 14px 9px}.dn .scv{font-size:18px}.dn .scd{font-size:14px}.dn .scl{margin:8px 4px 6px;font-size:13.5px}.dnk.scg>div{padding:9px 12px}.dnk.scg .v{font-size:28px}.dnk.scg .v small.pc{font-size:16px}.dnk.scg .dl{font-size:13px;margin-top:3px}}
+@media (max-height:700px){.dn .scb{padding:8px 12px 7px}.dn .scv{margin-top:3px;font-size:16px}.dn .scd{font-size:13px}.dn .scl{margin:6px 4px 4px;font-size:12.5px}.dnk.scg>div{padding:7px 10px}.dnk.scg .v{font-size:24px}.dnk.scg .dl{font-size:12px}.dnk.scg .t span{font-size:12.5px}}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -5009,7 +5024,7 @@ function card(){
   const c=S.cur,miss=c.holes.filter(x=>x.s==null).length,ml=missList(c),tab=D.ct==='sc'?'sc':'res';
   const ea=!!c.early;
   const head=`<div class="dnh">${ea?'<b style="font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);white-space:nowrap">Runde stoppet</b>':'<button class="chip" onclick="go(\'play\')">‹ Tilbage til runden</button>'}<div class="cs"><span class="n">${esc(c.course||'')}${c.tee?' · tee '+esc(String(c.tee)):''}</span></div></div>
-  <div class="dnt" role="tablist"><button role="tab" aria-selected="${tab=='res'}" onclick="D.ct='res';render()">Resultat</button><button role="tab" aria-selected="${tab=='sc'}" onclick="D.ct='sc';render()">Scorekort</button></div>
+  <div class="dnt" role="tablist"><button role="tab" aria-selected="${tab=='res'}" onclick="D.ct='res';render()">Statistik</button><button role="tab" aria-selected="${tab=='sc'}" onclick="D.ct='sc';render()">Scorekort</button></div>
   ${ea&&tab=='res'?`<p class="dnw">Runden er ikke fuldført og tæller ikke med. Den slettes, når du går til forsiden.</p>`:''}
   ${!ea&&miss&&tab=='res'?`<p class="dnw">${miss==1?'Der mangler 1 hul':'Der mangler '+miss+' huller'}, så runden tæller ikke med i statistikken.</p>`:''}`;
   const d=rvs(c);
@@ -5269,27 +5284,40 @@ function doneFocus(r,m){
   c.sort((a,b)=>b.sev-a.sev);return c[0]||null;
 }
 function dnBody(r,ro){
-  const m=rdm(r),cnt=true,d=rvs(r),f1=v=>v.toFixed(1).replace('.',','),pc=v=>Math.round(v)+'%';
+  const m=rdm(r),d=rvs(r),f1=v=>v.toFixed(1).replace('.',',');
   const bk=[0,0,0,0];r.holes.forEach((x,i)=>{if(x.s==null)return;const v=x.s-r.pars[i];bk[v<=-1?0:v==0?1:v==1?2:3]++});
   const pp=r.sph?r.holes.reduce((a,x,i)=>a+(x.s!=null?pts(x.s,r.pars[i],r.sph[i]):0),0):null;
-  /* snit i sæsonen (uden denne runde) */
-  const O=cnt?crS().filter(o=>o.id!=r.id&&seasonOf(o.date)===seasonOf(r.date)&&tc(o)):[];
-  const mo=O.map(rdm);
-  const avgP=(n,h,min)=>{const a=mo.filter(x=>x[n]>0);const N=a.reduce((t,x)=>t+x[n],0);return N>=min?a.reduce((t,x)=>t+x[h],0)/N*100:null};
-  const aF=avgP('fwN','fwH',20),aG=avgP('grN','grH',30),aU=avgP('udN','udH',8);
-  const pr=mo.map(x=>x.pRound).filter(v=>v!=null),aP=pr.length>=3?pr.reduce((a,b)=>a+b,0)/pr.length:null;
-  const tag=(v,a,low)=>{if(v==null||a==null)return '';const x=v-a;if(Math.abs(x)<(low?.05:.5))return '';const good=low?x<0:x>0;return `<em class="${good?'g':'r'}">${x>0?'▲':'▼'} ${low?f1(Math.abs(x)):Math.round(Math.abs(x))}</em>`};
-  const kc=(l,v,sub,tg)=>`<div><div class="t"><span>${l}</span>${tg}</div><div class="v">${v}${sub?`<small>${sub}</small>`:''}</div></div>`;
-  const tg=[tag(m.fwP,aF),tag(m.grP,aG),tag(m.pRound,aP,true),tag(m.udP,aU)];
-  const anyTag=tg.some(Boolean);
+  const done=r.holes.filter(x=>x.s!=null).length;
+  /* historik: de seneste 10 afsluttede runder før denne */
+  const all=CR().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const ix=all.findIndex(o=>o.id==r.id),hist=(ix>=0?all.slice(0,ix):all).slice(-10),hn=hist.length;
+  const hm=hist.map(rdm),sum=k=>hm.reduce((t,x)=>t+x[k],0);
+  const H={fwN:sum('fwN'),fwH:sum('fwH'),grN:sum('grN'),grH:sum('grH'),udN:sum('udN'),udH:sum('udH'),pN:sum('pN'),pT:sum('pT')};
+  const cap=hn==0?'Ingen tidligere afsluttede runder at sammenligne med':hn==1?'Mod din seneste afsluttede runde':`Mod dine seneste ${hn} afsluttede runder`;
   const dash='<span style="color:var(--mute)">–</span>';
+  const none='<div class="dl n">For tidligt at sammenligne</div>';
+  /* sammenligningslinje: dir>0 = højere end historikken; goodUp = højere er bedre */
+  const dl=(x,unit,goodUp,dec)=>{
+    const ab=Math.abs(x),sh=dec?f1(ab):String(Math.round(ab));
+    if(+(dec?ab.toFixed(1):Math.round(ab))===0)return '<div class="dl n">→ På niveau</div>';
+    const up=x>0,good=up===goodUp;
+    return `<div class="dl ${good?'g':'r'}">${up?'↑':'↓'} ${sh} ${unit}</div>`;
+  };
+  const pct=(cH,cN,hH,hN,lbl)=>{
+    const v=cN?`${cH}/${cN}<small class="pc">${Math.round(cH/cN*100)} %</small>`:dash;
+    const c=cN&&hN?dl(cH/cN*100-hH/hN*100,'procentpoint',true,false):none;
+    return `<div><div class="t"><span>${lbl}</span></div><div class="v">${v}</div>${c}</div>`;
+  };
+  const pu=m.pN?`${m.pT}`:dash;
+  const pc=m.pN&&H.pN?dl(m.pT/m.pN-H.pT/H.pN,'putts pr. hul',false,true):none;
   const tl=(c,n,l)=>`<div style="border-top-color:${c}"><b>${n}</b><span>${l}</span></div>`;
-  const fo=doneFocus(r,m);
-  const cap=anyTag?'Forskel til dit snit i sæsonen, procentpoint og slag.':'';
-  return `<div class="card"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b class="${cl(d)}">${vs(d)}</b><span>mod par</span></div>${pp!=null?`<div class="sm pt"><b>${pp}</b><span>point</span></div>`:''}</div>
-  <div class="sct">${tl('var(--green)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('var(--gold)',bk[2],'Bogey')}${tl('var(--red)',bk[3],'Dobbelt+')}</div></div>
-  <div class="card"><div class="dnk">${kc('Fairways',m.fwN?pc(m.fwP):dash,m.fwN?m.fwH+'/'+m.fwN:'',tg[0])}${kc('Greens',m.grN?pc(m.grP):dash,m.grN?m.grH+'/'+m.grN:'',tg[1])}${kc('Putts',m.pN?(m.pRound!=null?Math.round(m.pRound):m.pT):dash,'',tg[2])}${kc('Scrambling',m.udN?pc(m.udP):dash,m.udN?m.udH+'/'+m.udN:'',tg[3])}</div>${cap?`<p class="cap">${cap}</p>`:''}</div>
-  ${ro?'':`<div class="card"><h2 style="margin:0 0 6px">Næste fokus</h2>${fo?`<div class="dnf"><p>${fo.t}</p><button class="chip" onclick="go('drill','${fo.id}')">${esc(DRN[fo.id]||'Træn')} →</button></div>`:`<p style="margin:0;font-size:14px;line-height:1.35;color:var(--mute)">${m.fwN+m.grN+m.pN?'Ingen tydelige svage punkter i denne runde.':'Tast udslag, green og putts på hullerne for at få et fokus efter runden.'}</p>`}</div>`}`;
+  const fo=doneFocus(r,m),fin=done==r.pars.length;
+  return `<div class="card"><h2>${esc(r.course||'Runden')}</h2><div class="scb"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b>slag</b></div>${pp!=null?`<div class="sm pt"><b>${pp}</b><span>point</span></div>`:''}</div>
+  <div class="scv"><b class="${cl(d)}">${vs(d)}</b> mod par</div><div class="scd">${done} af ${r.pars.length} huller færdige</div>
+  <div class="sct">${tl('var(--green)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('var(--gold)',bk[2],'Bogey')}${tl('var(--red)',bk[3],'Dobbelt+')}</div></div></div>
+  <p class="scl">${cap}</p>
+  <div class="dnk scg">${pct(m.fwH,m.fwN,H.fwH,H.fwN,'Fairways')}${pct(m.grH,m.grN,H.grH,H.grN,'GIR')}<div><div class="t"><span>Putts</span></div><div class="v">${pu}</div>${pc}</div>${pct(m.udH,m.udN,H.udH,H.udN,'Scrambling')}</div>
+  ${ro||!fin?'':`<div class="card" style="margin-top:8px"><h2 style="margin:0 0 6px">Næste fokus</h2>${fo?`<div class="dnf"><p>${fo.t}</p><button class="chip" onclick="go('drill','${fo.id}')">${esc(DRN[fo.id]||'Træn')} →</button></div>`:`<p style="margin:0;font-size:14px;line-height:1.35;color:var(--mute)">${m.fwN+m.grN+m.pN?'Ingen tydelige svage punkter i denne runde.':'Tast udslag, green og putts på hullerne for at få et fokus efter runden.'}</p>`}</div>`}`;
 }
 
 /* Statistik */
@@ -5853,7 +5881,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 11:02';
+const BUILD_ID='13.12 11:19';
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
