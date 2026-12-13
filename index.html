@@ -2319,7 +2319,8 @@ function rrNext(){
   }
   rrKeep();render();window.scrollTo(0,0);
 }
-function rrCancel(ask){if(ask){D.fq=true;render();return}D.rr=null;D.fq=false;rrKeep();go('train','range')}
+function rrCancel(ask){const f=D.rr;if(ask&&f&&f.ans&&f.ans.length&&!f.sid){D.fq=true;render();return}D.rr=null;D.fq=false;rrKeep();go('train','range')}
+function rrRestart(ask){const f=D.rr;if(!f||f.sid||!f.ans.length)return;if(ask){D.fq='restart';render();return}f.ans=[];f.out=[];f.adv=0;f.holes.forEach(h=>{delete h.r});D.fq=false;rrKeep();render();window.scrollTo(0,0)}
 function rrAgain(){D.rr=null;D.fq=false;rrKeep();rrStart()}
 function rrBack(){D.rr=null;D.fq=false;rrKeep();go('train','range')}
 function rrNoHome(){
@@ -2388,11 +2389,12 @@ function rrMap(f,pos,h,G,P,mh,cw0){
 function rrPlay(){
   const f=D.rr,pos=rrPos(f),h=f.holes[pos.i],G=rrGeo(gk(f.course),h.n,h.len),mh=Math.max(300,Math.min(600,innerHeight-356));
   setTimeout(rrAfter,0);
-  const q=D.fq?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>Afslutte øvelsen?</b></p><p class="hint" style="margin:0">Quick holes bliver ikke gemt.</p><button class="btn red" onclick="rrCancel(false)">Ja, afslut</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
+  const qq=D.fq==='restart'?['Starte forfra?','Dine registrerede slag på de fem huller bliver slettet.','Ja, start forfra','rrRestart(false)']:D.fq?['Afslutte øvelsen?','Quick holes bliver ikke gemt.','Ja, afslut','rrCancel(false)']:null;
+  const q=qq?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${qq[0]}</b></p><p class="hint" style="margin:0">${qq[1]}</p><button class="btn red" onclick="${qq[3]}">${qq[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
   return `<div class="card fxc"><h2 class="fxtt">Quick holes</h2><p class="fxex">Fem huller fra din hjemmebane. Marker, om du ramte hvert slag, og se din score.</p><div class="fxst"><b>Træningshul ${pos.i+1} af 5</b><span>${esc(f.course)} · Hul ${h.n} · Par ${h.par} · Tee ${esc(f.tee)}</span></div>
   ${G?rrMap(f,pos,h,G,null,mh):''}
   ${pos.done?`<div class="ksa one"><button class="ok" onclick="rrNext()">${pos.i>=4?'Se resultat':'Næste hul'}</button></div>`:`<div class="ksa"><button class="ok" onclick="rrTap(true)">Succes</button><button onclick="rrTap(false)">Miss</button></div>`}
-  <div class="fxr act two"><button onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="rrCancel(true)">Afslut øvelse</button></div>${q}</div>`;
+  <div class="fxr act"><button onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Fortryd sidste</button><button onclick="rrRestart(true)" ${f.ans.length?'':'disabled'}>Start forfra</button><button class="go" onclick="rrCancel(true)">Afslut øvelse</button></div>${q}</div>`;
 }
 function rrFinal(){
   const f=D.rr;if(!f)return rrNoHome();
@@ -3265,6 +3267,7 @@ function lnEnd(ask){
   if(ask){D.fq=true;render();return}
   D.ls=null;D.fq=false;lnKeep();go('train',D.lmFrom?'lm':'range')
 }
+function lnRestart(ask){const f=D.ls;if(!f||f.sid||!f.res.length)return;if(ask){D.fq='restart';render();return}D.ls={res:[]};D.fq=false;D.lerr='';lnKeep();render();window.scrollTo(0,0)}
 function lnBack(){D.ls=null;D.fq=false;D.lerr='';lnKeep();go('train',D.lmFrom?'lm':'range')}
 function dsHist(){
   const ss=lnSess().slice().sort((x,y)=>(+x.id||0)-(+y.id||0)),al=lnAll(ss),bars=ss.slice(-6).map(t=>cv(lnStat(lnPairs(t)).avg));
@@ -3283,9 +3286,10 @@ function lnPage(){
   const form=live?`<form onsubmit="lnAdd();return false" class="dsfm"><div class="dsf"><div><label for="lni">Carry (m)</label><input id="lni" class="dsi" type="number" inputmode="decimal" step="any" min="50" max="400" autocomplete="off" placeholder="265" oninput="lnAdv(this)"></div><div><label for="lns">Clubspeed (mph)</label><input id="lns" class="dsi" type="number" inputmode="decimal" step="any" min="40" max="200" autocomplete="off" placeholder="112"></div></div>
   ${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}
   <button class="dsb" type="submit">${n==9?'Gem resultat':'Næste slag'}</button></form>`:'';
-  const act=live?`<div class="fxr act two"><button onclick="lnUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="lnEnd(true)">Afslut øvelse</button></div>`
+  const act=live?`<div class="fxr act"><button onclick="lnUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="lnRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="lnEnd(true)">Afslut øvelse</button></div>`
     :`<div class="fxr act two"><button class="on" onclick="lnAgain()">Prøv igen</button><button class="go" onclick="lnBack()">Afslut øvelse</button></div>`;
-  const conf=D.fq&&live?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>Afslutte øvelsen?</b></p><p class="hint" style="margin:0">Kun sessioner med 10 drives gemmes. Dine ${n} drives bliver ikke gemt.</p><button class="btn red" onclick="lnEnd(false)">Ja, afslut</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
+  const q=D.fq==='restart'?['Starte forfra?',`De ${n} drives, du har registreret, bliver slettet. Tidligere sessioner bevares.`,'Ja, start forfra','lnRestart(false)']:D.fq?['Afslutte øvelsen?',`Kun sessioner med 10 drives gemmes. Dine ${n} drives bliver ikke gemt.`,'Ja, afslut','lnEnd(false)']:null;
+  const conf=q&&live?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
   let sess='';
   if(done){const st=lnStat(rs),pr=lnSess().filter(x=>x.id!=t.id),pa=lnAll(pr),d=pr.length?Math.round(cv(st.avg)-cv(pa.avg)):null;
     const chip=d==null?'':d>0?`<span class="chip">↑ ${d} m over dit snit</span>`:d<0?`<span class="chip dn">↓ ${-d} m under dit snit</span>`:`<span class="chip eq">→ På niveau med dit snit</span>`;
@@ -6401,7 +6405,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 21:02';
+const BUILD_ID='13.12 21:12';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
