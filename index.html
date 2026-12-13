@@ -1357,6 +1357,7 @@ body.nodock main{padding-top:calc(10px + env(safe-area-inset-top,0px))!important
 .x10 .x1bar .x1a{grid-template-columns:1.4fr 1fr 1.3fr;gap:8px}
 .x10 .x1bar .x1a button{white-space:nowrap;font-size:14px;padding:0 6px;gap:6px}
 .x10 .x1bar .x1b2 button{height:36px}
+.x10 .x1n.fl{width:28px;height:28px;background:var(--green);color:#0b1d12;border:2px solid #fff;font-size:14px;font-weight:800;z-index:3}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -4368,12 +4369,14 @@ function mxBcfPos(){
   const ln=c.lens&&c.lens[c.h]||400,d=Math.max(6,Math.min(20,P.H*.9*(v.b-v.c)/ln));
   const rows=[['B',v.b,-1],['C',v.c,0],['F',v.f,1]],on=gx>10&&gx<cw-10&&gy>10&&gy<ch-10;
   if(!on){e.innerHTML=rows.map((r,k)=>`<div class="x1l f${r[0]==='C'?' c':''}" style="top:${54+k*30}px">${r[0]} <b>${r[1]}</b> m</div>`).join('');return}
-  const left=gx+120>cw,lx=left?gx-34:gx+34,gap=Math.max(28,d);
+  const bl=xBall(c.holes[c.h]),bx=bl&&bl.x!=null?P.L+bl.x*P.W:null;
+  let left=gx+120>cw;if(!left&&bx!=null&&bx>gx-6&&gx-120>0)left=true;
+  const lx=left?gx-34:gx+34,gap=Math.max(28,d);
   let svg='',h='';
   rows.forEach(r=>{
     const dy=gy+r[2]*d,ly=Math.max(14,Math.min(ch-14,gy+r[2]*gap));
     svg+=`<line x1="${R(gx)}" y1="${R(dy)}" x2="${R(lx)}" y2="${R(ly)}"/>`;
-    h+=`<i class="x1gd${r[0]==='C'?' c':''}" style="left:${R(gx)}px;top:${R(dy)}px"></i><div class="x1l${left?' l':''}${r[0]==='C'?' c':''}" style="left:${R(lx)}px;top:${R(ly)}px">${r[0]} <b>${r[1]}</b> m</div>`;
+    h+=`${r[0]==='C'&&xHoled(c,c.holes[c.h])?'':`<i class="x1gd${r[0]==='C'?' c':''}" style="left:${R(gx)}px;top:${R(dy)}px"></i>`}<div class="x1l${left?' l':''}${r[0]==='C'?' c':''}" style="left:${R(lx)}px;top:${R(ly)}px">${r[0]} <b>${r[1]}</b> m</div>`;
   });
   e.innerHTML=`<svg width="${cw}" height="${ch}" aria-hidden="true">${svg}</svg>${h}`;
 }
@@ -4388,9 +4391,16 @@ async function xCls(P,x,y){
 function xNext(c,h){
   const sh=h.shots||[],par=c.pars[c.h];
   if(!sh.length)return 't';
-  if(sh[sh.length-1].lie==='G')return 'p';
+  const last=sh[sh.length-1];
+  if(last.lie==='G')return 'p';
   const done=sh.some(s=>s.t==='a')||(par===3&&sh.length>0);
-  return done?'s':'a';
+  if(!done)return 'a';
+  /* Layup eller dårligt approach langt fra green: endnu et approach, ikke scrambling */
+  if(last.x!=null&&(last.t==='a'||par===3)){
+    const rm=xRem(c,c.h,{x:last.x,y:last.y},D.m9&&D.m9.r);
+    if(rm!=null&&rm>45)return 'a';
+  }
+  return 's';
 }
 /* Gamle felter (fairway, GIR, approach, scrambling) udledes af slagene, så statistik og Caddie virker uændret */
 function xRebuild(c,i){
@@ -4405,7 +4415,7 @@ function xRebuild(c,i){
   let A=aS[aS.length-1];if(!A&&par===3&&t1)A=t1;
   if(A){
     if(A.x!=null)h.ap=pt(A);
-    if(A.g!=null){h.g=A.g;h.gs=1;if(!A.g&&A.gm)h.gm=A.gm}
+    if(A.g!=null){h.g=!!A.g&&(A.n==null||A.n<=par-2);h.gs=1;if(!A.g&&A.gm)h.gm=A.gm}
     if(A.len)h.d=A.len;
   }
   const S2=sS[sS.length-1];
@@ -4417,6 +4427,9 @@ function xRebuild(c,i){
   }
   xRecS(c,h);
 }
+/* Antal putts: det valgte i putting-fanen (før gem), ellers det gemte */
+const xPutsEff=h=>{const R=D.rx;return R&&R.open&&R.tab==='p'&&R.put&&R.put.p!=null?R.put.p:(h&&h.p)||0};
+const xHoled=(c,h)=>!!h&&xPutsEff(h)>0&&(h.shots||[]).some(s=>s.x!=null);
 function xRecS(c,h){
   if(h.sm)return;
   const sh=h.shots||[];if(!sh.length||h.p==null)return;
@@ -4523,6 +4536,7 @@ function mxDots(){
   const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl;
   const pts=[];if(cl&&cl.length)pts.push(cl[0]);
   sh.forEach(s=>{if(s.x!=null)pts.push([s.x,s.y])});
+  const holed=xHoled(c,h)&&cl&&cl.length,fg=holed?cl[cl.length-1]:null;if(fg)pts.push(fg);
   let html='';
   if(pts.length>1)html+=`<svg class="x1s" viewBox="0 0 1000 ${Math.round(1000*r)}" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke" points="${pts.map(p=>Math.round(p[0]*1000)+','+Math.round(p[1]*1000*r)).join(' ')}"/></svg>`;
   if(D.xs){
@@ -4538,6 +4552,7 @@ function mxDots(){
     const lb=R&&R.cls&&R.cls.x===P.x&&R.cls.y===P.y?R.cls.label:'';
     if(lb)html+=`<span class="x1c lb${P.x>.6?' l':''}" style="left:${f(P.x)}%;top:${f(P.y)}%">${esc(lb)}</span>`;
   }
+  if(fg)html+=`<i class="x1n fl" style="left:${f(fg[0])}%;top:${f(fg[1])}%" aria-label="Hullet: slag ${sh.length+xPutsEff(h)}">${sh.length+xPutsEff(h)}</i>`;
   e.innerHTML=html;
 }
 async function mxTap(nx,ny){
@@ -4561,7 +4576,7 @@ function xSelHtml(c){
   return `<div class="x1sb"><span><b>Slag ${s.n}</b> · ${t}${s.k?' · '+esc(s.k):''}${s.len?' · '+s.len+' m':''}</span><button onclick="xEdit()">Ret</button><button class="dl" onclick="xDel()">${D.delq?'Bekræft slet':'Slet'}</button></div>`;
 }
 function xPutInit(h){const R=xR();R.put={p:h.p==null?null:h.p,fp:h.fp==null?null:h.fp,pv:h.pv||null,pb:h.pb||null}}
-function xPP(dl){const u=xR().put;if(u.p==null)u.p=2;else u.p=Math.max(0,Math.min(9,u.p+dl));if(u.p===0){u.fp=null;u.pv=null;u.pb=null}xR().hint=false;xRefP()}
+function xPP(dl){const u=xR().put;if(u.p==null)u.p=2;else u.p=Math.max(0,Math.min(9,u.p+dl));if(u.p===0){u.fp=null;u.pv=null;u.pb=null}xR().hint=false;xRefP();mxDots();mxBcfPos()}
 function xPF(dl){
   const u=xR().put;if(u.p===0)return;
   if(u.fp==null){u.fp=10}else{let i=FPL.indexOf(u.fp);if(i<0)i=FPL.reduce((b,v,j)=>Math.abs(v-u.fp)<Math.abs(FPL[b]-u.fp)?j:b,0);u.fp=FPL[Math.max(0,Math.min(FPL.length-1,i+dl))]}
@@ -5541,7 +5556,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 10:03';
+const BUILD_ID='13.12 10:15';
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
