@@ -2310,7 +2310,7 @@ function rrMap(f,pos,h,G,P,mh,cw0){
   const vx=Math.max(0,Math.min(IW-vw,(x0+x1)/2-vw/2)),vy=Math.max(0,Math.min(IH-vh,(y0+y1)/2-vh/2)),u=vw/cw;
   const f1=n=>Math.round(n*10)/10,gx=g0[0]*IW,gy=g0[1]*IH,gz=D.gz&&D.gz[ck+'|'+h.n];
   const gr=gz?Math.max(18,Math.max(gz.hw/gz.w*IW,gz.hh/gz.h*IH)*1.12):34*u;
-  const path=(a,b)=>{const pts=[];const n=Math.max(2,Math.round((b-a)/G.T*40));for(let k=0;k<=n;k++){const p=rrAt(G,a+(b-a)*k/n);pts.push(f1(p.x*IW)+' '+f1(p.y*IH))}return 'M'+pts.join('L')};
+  const path=(a,b)=>{const p0=rrAt(G,a),p1=rrAt(G,b);return 'M'+f1(p0.x*IW)+' '+f1(p0.y*IH)+'L'+f1(p1.x*IW)+' '+f1(p1.y*IH)};
   const dots=d=>`<path d="${d}" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="${5.4*u}" stroke-linecap="round" stroke-dasharray="0 ${9*u}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${3.4*u}" stroke-linecap="round" stroke-dasharray="0 ${9*u}"/>`;
   const ring=(x,y,c,r0)=>[1,1.65,2.3].map((m,i)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r0*m*u)}" fill="${i?'none':c+'22'}" stroke="${c}" stroke-opacity="${[.95,.6,.32][i]}" stroke-width="${(i?1.8:2.6)*u}"/>`).join('');
   const pill=(x,y,txt,kind,anch)=>{const w=(txt.length*7.6+24)*u,hh=27*u;let px=anch==='l'?x-w:x;px=Math.max(vx+6*u,Math.min(vx+vw-6*u-w,px));
@@ -6327,7 +6327,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 19:22';
+const BUILD_ID='13.12 19:30';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
