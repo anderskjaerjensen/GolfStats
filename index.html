@@ -6163,9 +6163,9 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 17:06';
+const BUILD_ID='13.12 17:20';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
-const MP_NUM='';
+const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
  dl:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 16v3h16v-3"/></svg>',
@@ -6210,6 +6210,7 @@ function profilV(){
    <div class="prow"><span>Spiller med</span><em>${hand}</em>${PFI.ch}<select aria-label="Spiller med" onchange="setHand(this.value)"><option value="R"${fsHand()!=='L'?' selected':''}>Højre hånd</option><option value="L"${fsHand()==='L'?' selected':''}>Venstre hånd</option></select></div>
    ${mine.length?`<button class="prow${D.pfMine?' op':''}" onclick="pfTog('pfMine')" aria-expanded="${!!D.pfMine}"><span>Mine baner</span><em>${mine.length} ${mine.length==1?'bane':'baner'}</em>${PFI.ch}</button>${D.pfMine?`<div class="pfx"><p class="pfm" style="margin:0 0 4px">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}`:''}
   </div>
+  ${sup}
   <div class="pfc"><h2>Træning og mål</h2>
    ${stp('Rangebolde','Tillæg til længde v. rangebolde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,true)}
    <hr class="pfr"><div class="pfsub" style="margin-top:0">Mål til Coach</div>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}${g('p3','3-putts højst',' %')}
@@ -6223,7 +6224,6 @@ function profilV(){
    ${bst&&!D.pfMore?`<p class="pfm${od?' od':''}" style="margin:0 0 10px">${esc(bst)}</p>`:''}${S.msg&&!D.pfMore?`<p class="pfm" style="margin:0 0 10px" role="status">${esc(S.msg)}</p>`:''}</div>
   ${D.pfSh?shCard():''}
   ${D.pfMore?bk():''}
-  ${sup}
   ${admin}
   <p class="pfv">Version ${BUILD_ID}</p></div>`;
 }
