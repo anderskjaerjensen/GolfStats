@@ -1625,6 +1625,20 @@ body.rrp #syn{display:none}
 .gmw .gmk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:800;line-height:1;pointer-events:none;box-shadow:0 1px 6px rgba(0,0,0,.55)}
 .gmw .gmk.ok{background:#7DD3A0;color:#0b1d12}.gmw .gmk.no{background:#E0786B;color:#fff}
 .gm .ksa.one button:disabled{opacity:.4}.fxh .gmfx b{font-size:22px;white-space:nowrap}
+
+/* Hitting fairways: samme baggrund og kort som resten af appen */
+body.nobar.fsx{background:var(--bg);min-height:100vh}
+body.fsx .fxc,body.fsx .fxh{--line:#2a3b30;--mute:#9DB3A5;--ink:#EAF2EC;background:var(--card);border:1px solid #243329;border-radius:22px;box-shadow:none}
+body.fsx .fxc{padding:16px}body.fsx .fxh{padding:16px}
+body.fsx .fxr button{background:var(--bg);border-color:#2f4236}
+body.fsx .fxr button.on{background:#7DD3A0;border-color:#7DD3A0}
+body.fsx .fxr button:disabled{opacity:.4}
+.fxc .fxtt{margin:0;text-align:left;font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.fxc .fxex{margin:6px 0 12px;text-align:left;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.fxc .fxst{display:flex;flex-direction:column;align-items:flex-start;gap:1px;margin:0 0 10px;text-align:left}
+.fxc .fxst b{font-size:18px;font-weight:800;line-height:1.2}.fxc .fxst span{font-size:13px;color:var(--mute);line-height:1.25}.fxc .fxst span b{font-size:13px;color:var(--green)}
+.fxc .fxtt+.fxst{margin-top:8px}
+.fxr.act button.go,body.fsx .fxr.act button.go{color:#E0786B;border-color:rgba(224,120,107,.6);background:rgba(224,120,107,.1)}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -3895,24 +3909,24 @@ function fsPage(){
   const cur=f.cur;
   let head;
   if(done){const t=S.tr.find(x=>x.id==f.sid);const pr=fSess().filter(x=>x.id!=f.sid);const pb=pr.length?Math.max(...pr.map(x=>fHits(x))):null;const tag=pb==null?'Første session':hits>pb?'Ny rekord!':hits==pb?'Lige med din rekord':'';
-    head=`<div class="cap">Hitting fairways · Gennemført</div><div class="big">${hits} af 10</div><div class="sub">${pct(hits,10)} % fairway${tag?` · <b class="${hits>pb&&pb!=null?'gld':''}">${tag}</b>`:''}</div>`}
-  else if(part){head=`<div class="cap">Hitting fairways · Afsluttet</div><div class="big">${hits} af ${n}</div><div class="sub">${pct(hits,n)} % fairway · ikke gemt, kun 10 drives tæller</div>`}
-  else head=`<div class="cap">Hitting fairways</div><div class="big">Drive ${n+1} af 10</div><div class="sub">${hits} ${hits==1?'fairway':'fairways'} ramt</div>`;
+    head=`<h2 class="fxtt">Hitting fairways</h2><div class="fxst"><b>${hits} af 10 · Gennemført</b><span>${pct(hits,10)} % fairway${tag?` · <b class="${hits>pb&&pb!=null?'gld':''}">${tag}</b>`:''}</span></div>`}
+  else if(part){head=`<h2 class="fxtt">Hitting fairways</h2><div class="fxst"><b>${hits} af ${n} · Afsluttet</b><span>${pct(hits,n)} % fairway · ikke gemt, kun 10 drives tæller</span></div>`}
+  else head=`<h2 class="fxtt">Hitting fairways</h2><p class="fxex">Slå 10 drives på rangen og udvælg to mål, der definerer bredden. Marker på kortet, hvor du ramte. Du kan vælge at træne en kurve (valgfrit).</p><div class="fxst"><b>Drive ${n+1} af 10</b><span>${hits} ${hits==1?'fairway':'fairways'} ramt</span></div>`;
   const curveRow=live?`<div class="fxr" role="group" aria-label="Boldkurve, valgfri">${[['F','Fade'],['S','Straight'],['D','Draw']].map(([k,t])=>`<button class="${cur===k?'on':''}" ${cur===k?'aria-current="true"':''} onclick="fsCurve('${k}')">${fsIco(k,h)}<span>${t}</span></button>`).join('')}</div>`:'';
   const act=live?`<div class="fxr act"><button onclick="fsUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="fsRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="fsEnd(true)">Afslut øvelse</button></div>`
-    :done?`<div class="fxr act two"><button class="on" onclick="fsAgain()">Prøv igen</button><button onclick="fsBack()">Afslut øvelse</button></div>`
-    :`<div class="fxr act two"><button class="go" onclick="fsAgain()">Ny session</button><button onclick="fsBack()">Tilbage</button></div>`;
+    :done?`<div class="fxr act two"><button class="on" onclick="fsAgain()">Prøv igen</button><button class="go" onclick="fsBack()">Afslut øvelse</button></div>`
+    :`<div class="fxr act two"><button class="on" onclick="fsAgain()">Ny session</button><button onclick="fsBack()">Tilbage</button></div>`;
   const q=D.fq==='restart'?['Starte forfra?',`De ${n} drives, du har registreret, bliver slettet. Tidligere sessioner bevares.`,'Ja, start forfra','fsRestart(false)']
     :D.fq==='end'?['Afslutte øvelsen?',`Kun sessioner med 10 drives gemmes. Dine ${n} drives vises som resultat, men tæller ikke med i historikken.`,'Ja, afslut','fsEnd(false)']
     :D.fq==='del'?['Slet denne session?','Den tæller så ikke med i historikken.','Ja, slet','fsDel(false)']:null;
   const conf=q?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
   const sel=f.sel!=null&&f.pt[f.sel]?f.sel:null,sk=sel!=null?f.cv[sel]:null;
-  const note=sel!=null?`<p class="fxn">Drive ${sel+1} · ${f.res[sel]==='F'?'Fairway':f.res[sel]==='L'?'Venstre':'Højre'} · ${sk&&sk!=='-'?({F:'Fade',S:'Straight',D:'Draw'})[sk]:'ingen boldkurve registreret'}</p>`:(n===0&&live?`<p class="fxn">Vælg selv fairwaybredde på rangen. Tryk, hvor bolden landede. Vælg boldkurve først, hvis du vil.</p>`:'');
+  const note=sel!=null?`<p class="fxn">Drive ${sel+1} · ${f.res[sel]==='F'?'Fairway':f.res[sel]==='L'?'Venstre':'Højre'} · ${sk&&sk!=='-'?({F:'Fade',S:'Straight',D:'Draw'})[sk]:'ingen boldkurve registreret'}</p>`:'';
   const bars=fa.bars.map((p,i)=>`<div class="fxbc${i===fa.bars.length-1?' now':''}"><span>${p} %</span><i style="height:${Math.max(6,p*.9)}px"></i></div>`).join('');
   const hist=`<div class="card fxh"><h2>Historik</h2>
   ${fa.k?`<div class="fxs"><div><b>${fa.avg} %</b><small>Fairway i snit</small></div><div><b>${fa.last} %</b><small>Seneste</small></div><div><b>${fa.best} %</b><small>Rekord</small></div></div>
   <div class="fxs fx2"><div><b>${fa.cp!=null?fa.cp+' %':'–'}</b><small>${fa.tops.length===1?fsIco(fa.tops[0],h):''}Kurve${fa.tops.length?' · '+fa.topTxt:''}</small></div><div><b>${fa.ml!=null?fa.ml+' %':'–'}</b><small>Miss venstre</small></div><div><b>${fa.mr!=null?fa.mr+' %':'–'}</b><small>Miss højre</small></div></div>
-  <h3 class="fxbt">Fairway · Seneste ${fa.bars.length} ${fa.bars.length==1?'session':'sessioner'}</h3><div class="fxb">${bars}</div>`
+  <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'session':'sessioner'}</h3><div class="fxb">${bars}</div>`
   :`<p class="hint" style="margin:6px 0 0">Spil din første session på 10 drives for at se din historik.</p>`}</div>`;
   return `<div class="card fxc">${head}${fsGrid(f,live)}${note}${curveRow}${act}${conf}</div>${sess}${hist}${rsBlock('fair')}`;
 }
@@ -3980,7 +3994,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'));document.body.classList.toggle('fsx',S.view==='drill'&&S.show==='fair');document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6385,7 +6399,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 20:04';
+const BUILD_ID='13.12 20:17';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
