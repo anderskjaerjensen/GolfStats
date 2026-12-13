@@ -1596,6 +1596,16 @@ body.nobar{background:#07190c linear-gradient(180deg,#08200f 0%,#05170b 100%);mi
 .ksiv i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}.ksiv u{display:block;height:100%;border-radius:6px;background:rgba(125,211,160,.45)}
 .ksiv .best u{background:#7DD3A0}.ksiv .weak u{background:#E0786B}.ksiv b{text-align:right;font-size:15px}.ksiv .weak b{color:#E0786B}.ksiv .best b{color:#7DD3A0}
 .ksnote{margin:10px 0 0;text-align:center;color:#b9c9b0;font-size:13px}
+
+.rrw{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(125,211,160,.35);background:#06140b;margin-top:10px}
+.rrw svg{display:block;width:100%;height:100%}
+.rrT{position:absolute;left:0;top:0;right:0;padding:12px 16px 26px;background:linear-gradient(rgba(2,18,8,.78),rgba(2,18,8,0));text-align:left;pointer-events:none}
+.rrT b{display:block;font-size:22px;line-height:1.2;color:#f4f8f5;text-shadow:0 1px 4px rgba(0,0,0,.7)}.rrT small{display:block;font-size:15px;color:#e5ede2;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ksa.one{grid-template-columns:1fr}
+.rrbig{text-align:center;font-size:96px;line-height:1.05;font-weight:800;color:#7DD3A0;margin:6px 0 0}.rrbig.bad{color:#7DD3A0}
+.rrl{display:grid;gap:8px;margin-top:14px}.rrl>div{display:flex;align-items:center;gap:14px;padding:11px 16px;border:1px solid rgba(130,190,150,.35);border-radius:16px;background:rgba(2,18,8,.45)}
+.rrl i{font-style:normal;font-weight:700;width:14px;text-align:center}.rrl span{flex:1;font-size:19px;font-weight:600}.rrl small{display:block;font-size:12px;font-weight:400;color:#b9c9b0;margin-top:1px}.rrl b{font-size:18px}
+.rrl .g span,.rrl .g b{color:#7DD3A0}.rrl .r span,.rrl .r b{color:#E0786B}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -2159,119 +2169,210 @@ ${h.bt?`<div class="ksty">${ty('Stærkeste slag',h.bt)}${ty('Træningsfokus',h.w
   :`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 slag for at se din historik.</p>`}</div>`;
   return `<div class="card fxc">${head}<div class="ksw">${ksGrid(k,hand)}${task}</div>${btns}${act}${conf}</div>${sess}${hist}${rsBlock('kald')}`;
 }
-/* Range runde: 5 tilfældige par 3/4-huller fra en bane. Par 4: tee + indspil, hvert miss +1. Par 3: ram green = par, ellers redningsslag (succes = par, miss = bogey). Session: S.tr {drill:'rr', course, tee, res:'7-4-372-1-0,12-3-165-0-1,...'} (hul-par-meter-tee-indspil/redning; x = intet redningsslag) */
+/* Quick holes: 5 forskellige par 3/4-huller fra en bane med baneguide. Par 4: fairwaymål fra tee + indspil til green. Par 3: ét slag til green. Hulscoren simuleres (se rrDraw), gemmes straks og vises ved flaget. Session: S.tr {drill:'rr', course, tee, res:'hul-par-meter-tee-indspil-score,...'} (indspil x = par 3). */
 let RRP={c:'Hornbæk Golfklub',t:''};try{const o=JSON.parse(localStorage.getItem('golfstats-rrp')||'null');if(o&&o.c)RRP={c:OLDN[o.c]||o.c,t:o.t||''}}catch(e){}
 const rrSave=()=>{try{localStorage.setItem('golfstats-rrp',JSON.stringify(RRP))}catch(e){}};
-const rrB=()=>{const b=builtOf(RRP.c)||allB()[0];return b};
+const rrEl=(b,L)=>{const g=GBUN[gk(b.name)];if(!g||!g.z)return[];const ix=[];b.pars.forEach((p,i)=>{if((p===3||p===4)&&g.h.includes(i+1)&&g.z[i+1]&&g.z[i+1].cl&&g.z[i+1].cl.length>1&&L[i]>0)ix.push(i)});return ix};
+const rrOk=b=>{if(!b||!b.tees||!b.order||!b.pars)return false;const t=b.order[1]||b.order[0];return !!(b.tees[t]&&rrEl(b,b.tees[t]).length>=5)};
+const rrCs=()=>allB().filter(rrOk);
+const rrB=()=>{const b=builtOf(RRP.c);return rrOk(b)?b:(rrCs()[0]||allB()[0])};
 const rrTee=b=>(b.order&&b.order.includes(RRP.t))?RRP.t:(b.order?(b.order[1]||b.order[0]):Object.keys(b.tees)[0]);
-const sg=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
-const sgd=v=>(v>0.049?'+':v<-0.049?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
-const rrSc=h=>h.par===4?(h.t?0:1)+(h.a?0:1):(h.t?0:(h.a?0:1));
-const rrNm=n=>n<=0?'Par':n===1?'Bogey':'Dobbelt bogey';
-try{const f=JSON.parse(localStorage.getItem('golfstats-rr')||'null');if(f&&Array.isArray(f.holes)&&f.holes.length===5&&f.holes.every(h=>h&&(h.par===3||h.par===4)&&h.n>=1&&h.n<=18)&&Array.isArray(f.ans)&&f.ans.every(x=>x===0||x===1)&&rrPos({holes:f.holes,ans:f.ans}))D.rr={holes:f.holes,ans:f.ans,course:f.course,tee:f.tee}}catch(e){}
-const rrKeep=()=>{try{if(D.rr&&!D.rr.sid)localStorage.setItem('golfstats-rr',JSON.stringify({holes:D.rr.holes,ans:D.rr.ans,course:D.rr.course,tee:D.rr.tee}));else localStorage.removeItem('golfstats-rr')}catch(e){}};
+const rrSg=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'E';
+const rrName=o=>o<0?'Birdie':o===0?'Par':o===1?'Bogey':'Dobbeltbogey';
+const rrN=h=>h.par===4?2:1;
+/* Udfald trækkes, når hullets sidste slag er registreret */
+function rrDraw(par,t,a){
+  const r=Math.random();
+  if(par===3)return t?(r<.75?0:-1):(r<.2?0:1);
+  if(t&&a)return r<.75?0:-1;
+  if(t||a)return r<.2?0:1;
+  return 2;
+}
+/* Position: {i,sh,k} = aktuelt slag på hul i (k = første slag på hullet i ans); {i,done,k} = hullet er færdigt og resultatet vises; null = alle fem huller er færdige */
 function rrPos(f){
   let k=0;
-  for(let i=0;i<f.holes.length;i++){const h=f.holes[i];
-    if(h.par===4){if(f.ans.length<=k)return{i,sh:0};if(f.ans.length<=k+1)return{i,sh:1};k+=2}
-    else{if(f.ans.length<=k)return{i,sh:0};if(f.ans[k]===1){k+=1;continue}if(f.ans.length<=k+1)return{i,sh:1};k+=2}}
+  for(let i=0;i<f.holes.length;i++){const n=rrN(f.holes[i]);
+    if(f.ans.length<k+n)return{i,sh:f.ans.length-k,k};
+    if(i>=f.adv)return{i,done:true,k};
+    k+=n}
   return null;
 }
 function rrBuild(f){
   const out=[];let k=0;
-  for(const h of f.holes){
-    if(h.par===4){if(f.ans.length<k+2)break;out.push({...h,t:f.ans[k],a:f.ans[k+1]});k+=2}
-    else{if(f.ans.length<k+1)break;if(f.ans[k]===1){out.push({...h,t:1,a:'x'});k+=1}else{if(f.ans.length<k+2)break;out.push({...h,t:0,a:f.ans[k+1]});k+=2}}
-  }
+  for(let i=0;i<f.holes.length;i++){const h=f.holes[i],n=rrN(h);if(f.ans.length<k+n||f.out[i]==null)break;out.push({...h,t:f.ans[k],a:h.par===4?f.ans[k+1]:null,o:f.out[i]});k+=n}
   return out;
 }
-const rrParse=t=>String(t.res).split(',').map(x=>{const m=/^(\d+)-([34])-(\d+)-([01])-([01x])$/.exec(x);return m?{n:+m[1],par:+m[2],len:+m[3],t:+m[4],a:m[5]==='x'?'x':+m[5]}:null}).filter(Boolean);
-const rrSess=()=>S.tr.filter(t=>t.drill==='rr'&&rrParse(t).length>0);
-function rrAgg(ss){
-  const a={k:ss.length,sc:[],fw:[0,0],gr:[0,0],ud:[0,0],par:0};
-  ss.forEach(t=>{const hs=rrParse(t);let sc=0;hs.forEach(h=>{sc+=rrSc(h);a.par+=h.par;
-    if(h.par===4){a.fw[0]++;if(h.t)a.fw[1]++;a.gr[0]++;if(h.a)a.gr[1]++}
-    else{a.gr[0]++;if(h.t)a.gr[1]++;else{a.ud[0]++;if(h.a)a.ud[1]++}}});a.sc.push(sc)});
-  return a;
-}
-const rrP=(x)=>x[0]?Math.round(x[1]/x[0]*100)+' %':'–';
-function rrStats(a){return `<div class="fsk" style="margin-top:14px"><span>${rrP(a.fw)}<small>fairways · ${a.fw[1]}/${a.fw[0]}</small></span><span>${rrP(a.gr)}<small>greens · ${a.gr[1]}/${a.gr[0]}</small></span><span>${rrP(a.ud)}<small>op og ned · ${a.ud[1]}/${a.ud[0]}</small></span></div>`}
-function rrV(){const f=D.rr;if(!f)return rrSetup();if(f.sid)return rrResult();return rrPlay()}
+const rrValid=f=>{if(!f||!Array.isArray(f.holes)||f.holes.length!==5||!f.holes.every(h=>h&&(h.par===3||h.par===4)&&h.n>=1&&h.n<=18&&h.len>0&&(h.par===3||h.ad>0)))return false;
+  if(!Array.isArray(f.ans)||!f.ans.every(x=>x===0||x===1)||!Array.isArray(f.out)||!f.out.every(x=>x===-1||x===0||x===1||x===2))return false;
+  if(!Number.isInteger(f.adv)||f.adv<0||f.adv>4||typeof f.course!=='string')return false;
+  let k=0,c=0;for(const h of f.holes){const n=rrN(h);if(f.ans.length>=k+n){c++;k+=n}else break}
+  return f.out.length===c&&f.adv<=c&&k<=f.ans.length};
+try{const f=JSON.parse(localStorage.getItem('golfstats-rr')||'null');if(rrValid(f)&&rrPos(f))D.rr={holes:f.holes,ans:f.ans,out:f.out,adv:f.adv,course:f.course,tee:f.tee}}catch(e){}
+const rrKeep=()=>{try{if(D.rr&&!D.rr.sid)localStorage.setItem('golfstats-rr',JSON.stringify({holes:D.rr.holes,ans:D.rr.ans,out:D.rr.out,adv:D.rr.adv,course:D.rr.course,tee:D.rr.tee}));else localStorage.removeItem('golfstats-rr')}catch(e){}};
+function rrV(){const f=D.rr;if(!f)return rrSetup();if(f.sid||!rrPos(f))return rrFinal();return rrPlay()}
 function rrCourse(n){RRP.c=n;RRP.t='';rrSave();render()}
 function rrTeeSet(t){RRP.t=t;rrSave();render()}
 function rrStart(){
-  const b=rrB(),tee=rrTee(b),L=b.tees[tee];
-  const ix=[];b.pars.forEach((p,i)=>{if(p===3||p===4)ix.push(i)});
+  const b=rrB(),tee=rrTee(b),L=b.tees[tee],ix=rrEl(b,L);
+  if(ix.length<5)return;
   for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
-  const holes=ix.slice(0,5).map(i=>({n:i+1,par:b.pars[i],len:L[i]||0,cd:b.pars[i]===3?8+Math.floor(Math.random()*23):0}));
-  RRP.t=tee;rrSave();D.rr={holes,ans:[],course:b.name,tee};D.fq=false;rrKeep();render();window.scrollTo(0,0);
+  const holes=ix.slice(0,5).map(i=>{const par=b.pars[i],len=L[i];return{n:i+1,par,len,ad:par===4?Math.max(40,Math.min(200,Math.round((len-240)/5)*5)):0,side:Math.random()<.5?-1:1,dv:Math.round(Math.random()*20-12)}});
+  RRP.t=tee;rrSave();D.rr={holes,ans:[],out:[],adv:0,course:b.name,tee};D.fq=false;rrKeep();render();window.scrollTo(0,0);
 }
+/* Banegeometri: midterlinjen fra tee til green (normaliserede billedkoordinater, y skaleres med billedets 1,5 i højden/bredden) */
+function rrGeo(ck,hole,len){
+  const b=GBUN[ck],cl=b&&b.z&&b.z[hole]&&b.z[hole].cl;if(!cl||cl.length<2||!len)return null;
+  const Q=cl.map(q=>[q[0],q[1]*1.5]);let T=0;const cu=[0];
+  for(let k=0;k<Q.length-1;k++){T+=Math.hypot(Q[k+1][0]-Q[k][0],Q[k+1][1]-Q[k][1]);cu.push(T)}
+  return T?{cl,Q,cu,T,sc:len/T}:null;
+}
+function rrAt(G,s){
+  s=Math.max(0,Math.min(G.T,s));let k=0;while(k<G.Q.length-2&&G.cu[k+1]<s)k++;
+  const a=G.Q[k],b=G.Q[k+1],d=G.cu[k+1]-G.cu[k]||1e-9,t=(s-G.cu[k])/d,tx=b[0]-a[0],ty=b[1]-a[1],n=Math.hypot(tx,ty)||1;
+  return{x:a[0]+t*tx,y:(a[1]+t*ty)/1.5,tx:tx/n,ty:ty/n};
+}
+function rrDist(G,x,y){
+  const px=x,py=y*1.5;let best=1e9,s=0,l=0;
+  for(let k=0;k<G.Q.length-1;k++){
+    const a=G.Q[k],b=G.Q[k+1],dx=b[0]-a[0],dy=b[1]-a[1],sl=dx*dx+dy*dy||1e-9;
+    let t=((px-a[0])*dx+(py-a[1])*dy)/sl;t=Math.max(0,Math.min(1,t));
+    const qx=a[0]+t*dx,qy=a[1]+t*dy,d=Math.hypot(px-qx,py-qy);
+    if(d<best){best=d;s=G.cu[k]+t*Math.sqrt(sl);l=(dx*(py-qy)-dy*(px-qx))/Math.sqrt(sl)}
+  }
+  return Math.max(1,Math.round(Math.hypot(Math.max(0,G.T-s)*G.sc,l*G.sc)));
+}
+const rrZk=(z,x,y)=>{const px=Math.min(z.w-1,Math.max(0,Math.floor(x*z.w))),py=Math.min(z.h-1,Math.max(0,Math.floor(y*z.h))),g=z.d[(py*z.w+px)*4];return g<21?0:g<64?4:g<128?1:g<213?2:3};
+/* Simuleret startpunkt i rough efter et misset teeslag: tæt på landingsområdet, sidelæns fra fairway */
+function rrRough(f,i){
+  const h=f.holes[i],ck=gk(f.course),G=rrGeo(ck,h.n,h.len);if(!G)return null;
+  const sP=G.T*(h.len-h.ad)/h.len,z=D.zm&&D.zm[ck+'|'+h.n];
+  const at=(sd,dm)=>{
+    const A=rrAt(G,Math.max(0,Math.min(G.T*.97,sP+dm/G.sc))),nx=-A.ty*sd,ny=A.tx*sd;
+    if(!z){const o=.085;return[A.x+nx*o,A.y+ny*o/1.5]}
+    let edge=false;
+    for(let o=.02;o<=.24;o+=.006){
+      const k=rrZk(z,A.x+nx*o,A.y+ny*o/1.5);if(k===1)edge=true;
+      if(edge&&k===0){const o2=o+.014,x2=A.x+nx*o2,y2=A.y+ny*o2/1.5,x3=A.x+nx*(o2+.012),y3=A.y+ny*(o2+.012)/1.5;
+        if(x2>.02&&x2<.98&&y2>.02&&y2<.98&&rrZk(z,x2,y2)===0&&rrZk(z,x3,y3)===0)return[x2,y2]}
+    }
+    return null;
+  };
+  for(const [sd,dm] of [[h.side,h.dv],[-h.side,h.dv],[h.side,h.dv-15],[-h.side,h.dv-15],[h.side,h.dv+15],[-h.side,h.dv+15],[h.side,h.dv-30],[-h.side,h.dv-30]]){
+    const r=at(sd,dm);if(r)return r.map(v=>Math.round(v*1e4)/1e4);
+  }
+  const A=rrAt(G,sP);return[Math.round((A.x+.085*h.side)*1e4)/1e4,Math.round(A.y*1e4)/1e4];
+}
+let RRT=0;
 function rrTap(ok){
-  const f=D.rr;if(!f||f.sid)return;if(!rrPos(f))return;
-  f.ans.push(ok?1:0);
-  if(!rrPos(f)){const hs=rrBuild(f);const t={id:Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1),drill:'rr',course:f.course,tee:f.tee,date:ymd(new Date()),res:hs.map(h=>[h.n,h.par,h.len,h.t,h.a].join('-')).join(',')};S.tr.push(t);f.sid=t.id;save()}
-  rrKeep();render();window.scrollTo(0,0)
+  const f=D.rr;if(!f||f.sid)return;const pos=rrPos(f);if(!pos||pos.done)return;
+  if(Date.now()-RRT<450)return;RRT=Date.now();
+  const h=f.holes[pos.i];f.ans.push(ok?1:0);
+  if(h.par===4&&pos.sh===0&&!ok&&!h.r){const r=rrRough(f,pos.i);if(r)h.r=r}
+  if(f.ans.length===pos.k+rrN(h)){const t=f.ans[pos.k],a=h.par===4?f.ans[pos.k+1]:null;f.out[pos.i]=rrDraw(h.par,t,a)}
+  D.fq=false;rrKeep();render();window.scrollTo(0,0);
 }
-function rrUndo(){const f=D.rr;if(!f||f.sid||!f.ans.length)return;f.ans.pop();rrKeep();render()}
+function rrUndo(){
+  const f=D.rr;if(!f||f.sid||!f.ans.length)return;
+  f.ans.pop();let k=0;
+  for(let i=0;i<f.holes.length;i++){const n=rrN(f.holes[i]);if(f.ans.length<k+n){f.out.length=Math.min(f.out.length,i);f.adv=Math.min(f.adv,i);break}k+=n}
+  D.fq=false;rrKeep();render();window.scrollTo(0,0);
+}
+function rrNext(){
+  const f=D.rr;if(!f||f.sid)return;const pos=rrPos(f);if(!pos||!pos.done)return;
+  f.adv++;
+  if(!rrPos(f)){
+    const hs=rrBuild(f),t={id:Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1),drill:'rr',course:f.course,tee:f.tee,date:ymd(new Date()),res:hs.map(h=>[h.n,h.par,h.len,h.t,h.a==null?'x':h.a,h.o].join('-')).join(',')};
+    S.tr.push(t);f.sid=t.id;save();
+  }
+  rrKeep();render();window.scrollTo(0,0);
+}
 function rrCancel(ask){if(ask){D.fq=true;render();return}D.rr=null;D.fq=false;rrKeep();go('train','range')}
-function rrAgain(){D.rr=null;D.fq=false;rrKeep();render();window.scrollTo(0,0)}
-function rrDel(ask){
-  if(ask){D.fq=true;render();return}
-  const id=String(D.rr&&D.rr.sid);S.tr=S.tr.filter(t=>String(t.id)!==id);if(!S.tdel.includes(id))S.tdel.push(id);
-  D.rr=null;D.fq=false;rrKeep();save();go('train','range')
-}
+function rrAgain(){D.rr=null;D.fq=false;rrKeep();rrStart()}
+function rrBack(){D.rr=null;D.fq=false;rrKeep();go('train','range')}
 function rrSetup(){
-  const b=rrB(),tee=rrTee(b),ss=rrSess(),al=rrAgg(ss),avg=al.k?al.sc.reduce((x,y)=>x+y,0)/al.k:0;
+  const cs=rrCs(),b=rrB(),tee=rrTee(b);
+  if(!cs.length)return `<div class="card"><h2 style="margin-bottom:4px">Quick holes</h2><p class="hint" style="margin:0">Der er ingen baner med baneguide og mindst fem par 3- og par 4-huller endnu.</p></div><button class="btn alt" onclick="go('train','range')">Tilbage</button>`;
   return `<div class="card"><h2 style="margin-bottom:4px">Quick holes</h2>
-  <p class="hint" style="margin:0">5 tilfældige par 3- og par 4-huller fra banen. Én bold pr. slag, ingen omslag.</p>
+  <p class="hint" style="margin:0">5 forskellige par 3- og par 4-huller fra banen. Én bold pr. slag, ingen omslag.</p>
   <label class="fwl" for="rrc" style="margin:14px 0 6px;text-align:left">Bane</label>
-  <select id="rrc" onchange="rrCourse(this.value)">${allB().map(x=>`<option value="${esc(x.name)}"${x.name===b.name?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+  <select id="rrc" onchange="rrCourse(this.value)">${cs.map(x=>`<option value="${esc(x.name)}"${x.name===b.name?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
   ${b.order&&b.order.length>1?`<div class="seg" style="margin-top:10px">${b.order.map(t=>`<button aria-pressed="${tee===t}" onclick="rrTeeSet('${t}')">${t}</button>`).join('')}</div>`:''}
-  ${al.k?`<div class="fsk" style="margin-top:14px"><span>${sgd(avg)}<small>snit mod par · alle sessioner (${al.k})</small></span><span>${sg(Math.min(...al.sc))}<small>bedste session</small></span></div>${rrStats(al)}`:''}
   <button class="btn" onclick="rrStart()">Start quick holes</button></div>
-  <button class="btn alt" onclick="go('train','range')">Tilbage</button>
-  ${rsBlock('rr')}`;
+  <button class="btn alt" onclick="go('train','range')">Tilbage</button>`;
+}
+function rrAfter(){
+  const f=D.rr;if(!f||f.sid)return;const ck=gk(f.course);
+  f.holes.forEach(h=>{zLoad(ck,h.n).catch(()=>{});gzLoad(ck,h.n).catch(()=>{})});
+  const pos=rrPos(f);if(!pos)return;const h=f.holes[pos.i],key=ck+'|'+h.n;
+  D.rru=D.rru||{};
+  if(!D.rru[key])gUrl(ck,gv(f.course,h.n),h.n).then(u=>{D.rru[key]=u;const e=document.getElementById('rrim');if(e&&D.rr===f)e.setAttribute('href',u)}).catch(()=>{});
+}
+function rrMap(f,pos,h,G,P,mh){
+  const IW=1024,IH=1536,ck=gk(f.course),cl=G.cl,g0=cl[cl.length-1],cw=Math.min(innerWidth,616)-56;
+  const lastOk=f.ans[pos.k+rrN(h)-1]===1,tOk=f.ans[pos.k]===1;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const ext=(x,y)=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)};
+  cl.forEach(q=>ext(q[0]*IW,q[1]*IH));if(h.r)ext(h.r[0]*IW,h.r[1]*IH);
+  const mx=Math.max(120,(x1-x0)*.3);x0-=mx;x1+=mx;y0-=150;y1+=60;
+  const AR=cw/mh;let vw=Math.max(x1-x0,(y1-y0)*AR),vh=vw/AR;
+  if(vw>IW){vw=IW;vh=vw/AR}if(vh>IH){vh=IH;vw=vh*AR}
+  const vx=Math.max(0,Math.min(IW-vw,(x0+x1)/2-vw/2)),vy=Math.max(0,Math.min(IH-vh,(y0+y1)/2-vh/2)),u=vw/cw;
+  const f1=n=>Math.round(n*10)/10,gx=g0[0]*IW,gy=g0[1]*IH,gz=D.gz&&D.gz[ck+'|'+h.n];
+  const gr=gz?Math.max(18,Math.max(gz.hw/gz.w*IW,gz.hh/gz.h*IH)*1.12):34*u;
+  const path=(a,b)=>{const pts=[];const n=Math.max(2,Math.round((b-a)/G.T*40));for(let k=0;k<=n;k++){const p=rrAt(G,a+(b-a)*k/n);pts.push(f1(p.x*IW)+' '+f1(p.y*IH))}return 'M'+pts.join('L')};
+  const dots=d=>`<path d="${d}" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="${5.4*u}" stroke-linecap="round" stroke-dasharray="0 ${9*u}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${3.4*u}" stroke-linecap="round" stroke-dasharray="0 ${9*u}"/>`;
+  const ring=(x,y,c,r0)=>[1,1.65,2.3].map((m,i)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r0*m*u)}" fill="${i?'none':c+'22'}" stroke="${c}" stroke-opacity="${[.95,.6,.32][i]}" stroke-width="${(i?1.8:2.6)*u}"/>`).join('');
+  const pill=(x,y,txt,kind,anch)=>{const w=(txt.length*7.6+24)*u,hh=27*u;let px=anch==='l'?x-w:x;px=Math.max(vx+6*u,Math.min(vx+vw-6*u-w,px));
+    const fill=kind==='m'?'#8fe3a4':'rgba(6,20,11,.88)',st=kind==='c'?'#E0786B':kind==='m'?'#d6f7dd':'rgba(125,211,160,.7)',tc=kind==='m'?'#0b1d12':'#f4f8f5';
+    return `<g><rect x="${f1(px)}" y="${f1(y-hh/2)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(hh/2)}" fill="${fill}" stroke="${st}" stroke-width="${1.8*u}"/><text x="${f1(px+w/2)}" y="${f1(y+5*u)}" text-anchor="middle" font-size="${f1(14.5*u)}" font-weight="700" fill="${tc}">${esc(txt)}</text></g>`};
+  const flag=`<g pointer-events="none"><line x1="${f1(gx)}" y1="${f1(gy)}" x2="${f1(gx)}" y2="${f1(gy-36*u)}" stroke="#f4f8f5" stroke-width="${2.6*u}" stroke-linecap="round"/><path d="M${f1(gx)} ${f1(gy-36*u)}l${f1(20*u)} ${f1(8*u)}l${f1(-20*u)} ${f1(8*u)}z" fill="#E0786B"/><circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(4.4*u)}" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width="${1.2*u}"/></g>`;
+  const glow=c=>`<ellipse cx="${f1(gx)}" cy="${f1(gy)}" rx="${f1(gr)}" ry="${f1(gr*.82)}" fill="${c}26" stroke="${c}" stroke-opacity=".85" stroke-width="${2.4*u}"/>`;
+  const MINT='#7DD3A0',COR='#E0786B';
+  let svg='',title,sub;
+  if(pos.done){
+    const o=f.out[pos.i],hit=f.ans.slice(pos.k,pos.k+rrN(h)).every(x=>x===1),c=lastOk?MINT:COR;
+    title=lastOk?'Green ramt':'Green misset';sub='';
+    svg+=glow(c)+ring(gx,gy,c,17)+flag;
+    svg+=pill(gx+24*u,gy-10*u,(o===0&&!hit?'Par reddet':rrName(o))+' · '+rrSg(o),o<=0?'m':'c','r');
+  }else if(h.par===3){
+    title='Teeslag · '+h.len+' m';sub='Ram green';
+    svg+=dots(path(0,G.T))+glow(MINT)+flag;
+  }else if(pos.sh===0){
+    const sP=G.T*(h.len-h.ad)/h.len,A=rrAt(G,sP);
+    title='Teeslag · '+(h.len-h.ad)+' m';sub='Ram fairway';
+    svg+=dots(path(0,sP))+ring(A.x*IW,A.y*IH,MINT,13)+`<circle cx="${f1(A.x*IW)}" cy="${f1(A.y*IH)}" r="${f1(4.6*u)}" fill="#fff" stroke="${MINT}" stroke-width="${2*u}"/>`+pill(A.x*IW+30*u,A.y*IH-16*u,(h.len-h.ad)+' m','m','r');
+  }else{
+    const sP=G.T*(h.len-h.ad)/h.len,A=rrAt(G,sP);
+    if(tOk){
+      title='Indspil · '+h.ad+' m';sub='Ram green';
+      svg+=dots(path(sP,G.T))+glow(MINT)+flag+ring(A.x*IW,A.y*IH,MINT,10)+`<circle cx="${f1(A.x*IW)}" cy="${f1(A.y*IH)}" r="${f1(4.6*u)}" fill="#fff" stroke="${MINT}" stroke-width="${2*u}"/>`+pill(A.x*IW+22*u,A.y*IH+4*u,'Fairway ramt','d','r');
+    }else{
+      const r=h.r||[A.x+.08*h.side,A.y],rx=r[0]*IW,ry=r[1]*IH,d=rrDist(G,r[0],r[1]);
+      title='Indspil · '+d+' m';sub='Ram green';
+      svg+=dots(`M${f1(rx)} ${f1(ry)}L${f1(gx)} ${f1(gy)}`)+glow(MINT)+flag;
+      const left=rx>vx+vw*.5;
+      svg+=`<line x1="${f1(rx)}" y1="${f1(ry)}" x2="${f1(rx+(left?-26:26)*u)}" y2="${f1(ry+22*u)}" stroke="${COR}" stroke-width="${2*u}"/><circle cx="${f1(rx)}" cy="${f1(ry)}" r="${f1(12*u)}" fill="rgba(224,120,107,.18)" stroke="${COR}" stroke-width="${2.6*u}"/><circle cx="${f1(rx)}" cy="${f1(ry)}" r="${f1(4.4*u)}" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width="${1.2*u}"/>`+pill(rx+(left?-26:26)*u,ry+22*u,'Fairway misset · red par','c',left?'l':'r');
+    }
+  }
+  const key=ck+'|'+h.n,href=(D.rru&&D.rru[key])||'';
+  return `<div class="rrw" style="height:${mh}px"><svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Banekort hul ${h.n}"><image id="rrim" href="${href}" x="0" y="0" width="${IW}" height="${IH}"/>${svg}</svg><div class="rrT" aria-live="polite"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
 }
 function rrPlay(){
-  const f=D.rr,pos=rrPos(f),h=f.holes[pos.i],done=rrBuild(f);
-  const sc=done.reduce((a,x)=>a+rrSc(x),0);
-  const ad=h.par===4?Math.max(40,Math.min(200,Math.round((h.len-240)/5)*5)):0;
-  let lab,sub;
-  if(h.par===4){if(pos.sh===0){lab='Teeslag';sub='Ram fairway'}else{lab='Indspil';sub=`ca. ${ad} m til flaget · ram green`}}
-  else{if(pos.sh===0){lab='Teeslag til green';sub=h.len?h.len+' m · ram green':'Ram green'}else{lab='Redningsslag';sub=`Chip eller pitch · ${h.cd||15} m til flaget<br>Succes: inden for 2 m af hullet`}}
-  const dots=f.holes.map((x,i)=>{const d=done[i];return `<i class="${d?(rrSc(d)<=0?'hit':'miss'):''}${i===pos.i?' cur':''}"></i>`}).join('');
-  return `<div class="card fsp"><div class="run" style="margin:0">Quick holes</div>
-  <div class="fsn">Hul <b>${pos.i+1}</b> af 5</div>
-  <div class="fsd" aria-hidden="true">${dots}</div>
-  <p class="fsc" style="margin:10px 0 0">Hul ${h.n} · Par ${h.par}${h.len?' · '+h.len+' m':''}</p>
-  <div class="ksc" style="font-size:34px;margin-top:10px">${lab}</div>
-  <p class="fsc" style="margin:0 0 14px">${sub}</p>
-  <button class="btn" onclick="rrTap(true)">Succes</button>
-  <button class="btn alt" onclick="rrTap(false)">Miss</button>
-  ${done.length?`<p class="fsc" style="margin:12px 0 0">Score hidtil: <b>${sg(sc)}</b></p>`:''}</div>
-  <button class="btn alt" onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Fortryd sidste</button>
-  ${D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Afbryd øvelsen?</b></p><p class="hint" style="margin:0">Runden bliver ikke gemt.</p><button class="btn red" onclick="rrCancel(false)">Ja, afbryd</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:`<button class="btn alt" onclick="rrCancel(true)">Afbryd</button>`}`;
+  const f=D.rr,pos=rrPos(f),h=f.holes[pos.i],G=rrGeo(gk(f.course),h.n,h.len),mh=Math.max(300,Math.min(600,innerHeight-356));
+  setTimeout(rrAfter,0);
+  const q=D.fq?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>Afslutte øvelsen?</b></p><p class="hint" style="margin:0">Quick holes bliver ikke gemt.</p><button class="btn red" onclick="rrCancel(false)">Ja, afslut</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
+  return `<div class="card fxc"><div class="cap">Quick holes</div><div class="big" style="font-size:26px">Træningshul ${pos.i+1} af 5</div><div class="sub">${esc(f.course)} · Hul ${h.n} · Par ${h.par} · Tee ${esc(f.tee)}</div>
+  ${G?rrMap(f,pos,h,G,null,mh):''}
+  ${pos.done?`<div class="ksa one"><button class="ok" onclick="rrNext()">${pos.i>=4?'Se resultat':'Næste hul'}</button></div>`:`<div class="ksa"><button class="ok" onclick="rrTap(true)">Succes</button><button onclick="rrTap(false)">Miss</button></div>`}
+  <div class="fxr act two"><button onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="rrCancel(true)">Afslut øvelse</button></div>${q}</div>`;
 }
-function rrResult(){
-  const f=D.rr,t=S.tr.find(x=>x.id==f.sid);
-  if(!t){D.rr=null;return rrSetup()}
-  const hs=rrParse(t),sc=hs.reduce((a,x)=>a+rrSc(x),0),parT=hs.reduce((a,x)=>a+x.par,0);
-  const all=rrSess(),prior=all.filter(x=>x.id!=t.id),al=rrAgg(all),st=rrAgg([t]);
-  const best=prior.length?Math.min(...rrAgg(prior).sc):null;
-  const tag=!prior.length?'Første session':sc<best?'Ny rekord!':'';
-  const avg=al.sc.reduce((x,y)=>x+y,0)/al.k,w=wkInfo();
-  const sm=x=>x?'Succes':'Miss';
-  return `<div class="card fsr"><div class="run" style="margin:0">Denne session</div>
-  <div class="fsbig">${sg(sc)}</div>
-  <p class="fsc" style="font-size:16px;margin-bottom:4px">mod par · ${parT+sc} slag på 5 huller</p>
-  ${tag?`<p class="fstag${tag[0]==='N'?' gold':''}">${tag}</p>`:''}
-  ${hs.map(h=>{const n=rrSc(h);return `<div class="rrr"><span class="tx"><b>Hul ${h.n} · Par ${h.par}${h.len?' · '+h.len+' m':''}</b><small>${h.par===4?`Tee: ${sm(h.t)} · Indspil: ${sm(h.a)}`:(h.t?'Tee: Succes':`Tee: Miss · Redning: ${sm(h.a)}`)}</small></span><span class="rrs${n>0?' bad':''}">${rrNm(n)}</span></div>`}).join('')}
-  ${rrStats(st)}
-  <div class="fsk" style="margin-top:18px"><span>${sgd(avg)}<small>snit mod par · alle sessioner (${al.k})</small></span><span>${sg(Math.min(...al.sc))}<small>bedste session</small></span></div>
-  <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
-  <button class="btn" onclick="rrAgain()">Spil igen</button>
-  <button class="btn alt" onclick="rrAgain();go('train','range')">Tilbage til Driving range</button>
-  ${D.fq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Slet denne session?</b></p><p class="hint" style="margin:0">Den tæller så ikke med i dine tal eller ugens mål.</p><button class="btn red" onclick="rrDel(false)">Ja, slet</button><button class="btn alt" onclick="D.fq=false;render()">Behold</button></div>`:`<button class="linkb" onclick="rrDel(true)">Slet denne session</button>`}`;
+function rrFinal(){
+  const f=D.rr;if(!f)return rrSetup();
+  const hs=rrBuild(f),tot=hs.reduce((a,x)=>a+x.o,0);
+  return `<div class="card fxc"><div class="cap">Quick holes</div><div class="big" style="font-size:26px">Simuleret score</div>
+  <div class="rrbig${tot>0?' bad':''}">${rrSg(tot)}</div><div class="sub" style="text-align:center">${tot===0?'på par':'mod par'}</div>
+  <div class="rrl">${hs.map((h,i)=>`<div class="${h.o<0?'g':h.o>0?'r':''}"><i>${i+1}</i><span>${rrName(h.o)}<small>Hul ${h.n} · Par ${h.par}</small></span><b>${rrSg(h.o)}</b></div>`).join('')}</div>
+  <div class="sub" style="text-align:center;margin-top:10px">${esc(f.course)} · Tee ${esc(f.tee)}</div>
+  <div class="ksa" style="margin-top:12px"><button class="ok" onclick="rrAgain()">Spil igen</button><button onclick="rrBack()">Tilbage</button></div></div>`;
 }
 /* Nulstil træning: sletter sessioner for en øvelse (key) eller alle ('all'). Sletningen sendes som tombstones (S.tdel) og gælder på alle enheder */
 const RSN={fair:'Hitting fairways',len:'Distance & speed',avst:'Mine afstande',kald:'Call your shot',rr:'Quick holes',gim:'The gimme zone',typ:'Different shots',lad:'Wedge challenge',five:'Ram 5 i træk',game:'Saving par',hp:'Get in the hole',ps:'Putting ladder',lp:'Lag putting',pr:'9 holes of putting'};
@@ -3829,7 +3930,7 @@ function render(){
   document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
-  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'));
+  document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'));
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
@@ -6234,7 +6335,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 17:54';
+const BUILD_ID='13.12 19:08';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
