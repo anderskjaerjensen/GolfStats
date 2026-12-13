@@ -5030,12 +5030,10 @@ function card(){
   const d=rvs(c);
   const main=tab=='res'?dnBody(c,ea):`<div class="card"><h2>${esc(c.course||'Scorekort')}</h2><p class="hint">${dt(c.date)}, ${tot(c)} slag, <b class="${cl(d)}">${vs(d)}</b> mod par</p>${tbl(c,!ea)}${ea?'':'<p class="hint" style="margin:8px 0 0">Tryk på et hul for at rette det.</p>'}</div>
   ${!ea&&ml.length?`<div class="card"><h2>${ml.length==1?'1 hul mangler data':ml.length+' huller mangler data'}</h2><p class="hint" style="margin:0">Udslag eller green er ikke registreret. Det påvirker kun statistikken.</p><div class="mis">${ml.map(i=>`<button class="chip" onclick="jumpTo(${i})">Hul ${i+1}</button>`).join('')}</div></div>`:''}`;
-  const act=ea?'':S.confirm==='del'
-    ?`<div class="dna"><p class="hint" style="text-align:center;margin:0">Runden slettes uden at blive gemt.</p><div class="nav2"><button class="btn alt" onclick="S.confirm=false;render()">Annuller</button><button class="btn warn" onclick="drop()">Ja, slet runden</button></div></div>`
-    :`<div class="dna">${miss==0?`<button class="btn" onclick="finish(true)">Gem og tæl med</button>`:''}<div class="nav2"><button class="btn${miss==0?' alt':''}" style="flex:1.7;white-space:nowrap" onclick="finish(false)">Gem uden statistik</button><button class="btn alt" style="flex:1" onclick="S.confirm='del';render()">Slet</button></div></div>`;
+  const act=ea||miss?'':`<div class="dna"><button class="btn" onclick="finish(true)">Gem og tæl med</button></div>`;
   if(ea)return `<div class="dn">${head}${main}</div><button class="dke" onclick="drop()">Til forsiden</button>`;
   if(tab=='sc')return `<div class="dn">${head}${main}</div>`;
-  return `<div class="dn f">${head}${main}</div>${act}`;
+  return act?`<div class="dn f">${head}${main}</div>${act}`:`<div class="dn">${head}${main}</div>`;
 }
 function finish(count){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
@@ -5881,7 +5879,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 11:19';
+const BUILD_ID='13.12 11:23';
 function profilV(){
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
   const mine=S.cus.map(c=>({n:c.name,k:c.key,u:1})).concat(S.courses.filter(c=>!isHB(c.name)).map(c=>({n:c.name,k:c.name,u:0}))).sort((a,b)=>a.n.localeCompare(b.n,'da'));
