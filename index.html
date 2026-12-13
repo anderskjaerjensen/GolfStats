@@ -2511,9 +2511,9 @@ function gmSetup(){
   <p class="fxex">Slå ti bolde fra den valgte afstand og lie. Marker resultatet på kortet.</p>
   <div class="fxr gmd"><button onclick="gmSet('dist',-1)" aria-label="Mindre" ${GMS.dist<=5?'disabled':''}>−</button><div class="gmv"><b>${GMS.dist} m</b><small>Afstand til flaget</small></div><button onclick="gmSet('dist',1)" aria-label="Mere" ${GMS.dist>=40?'disabled':''}>+</button></div>
   <div class="gmq">Vælg lie på kortet</div>${gmMap(null,'pick')}
-  <div class="ksa one"><button class="ok" onclick="gmStart()">Start 10 bolde</button></div></div>
+  <div class="ksa one"><button class="ok" onclick="gmStart()">Start 10 bolde</button></div>
+  <div class="fxr act" style="grid-template-columns:1fr"><button class="go" onclick="gmCancel(false)">Afslut øvelse</button></div></div>
   ${gmHistCard(al)}
-  <button class="btn alt" onclick="go('train','indspil')">Tilbage</button>
   ${rsBlock('gim')}`;
 }
 function gmPlay(){
@@ -2522,7 +2522,7 @@ function gmPlay(){
   return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2><p class="fxex">Slå ti bolde og marker på kortet, hvor hver bold endte.</p><div class="fxst"><b>${n} af 10 markeret</b><span>${n?ok+' i zonen · ':''}${f.dist} m · ${GM_L[f.lie]} · 5 ft</span></div>
   ${gmMap(f,'play')}
   <div class="ksa one"><button class="ok" onclick="gmSave()" ${n===10?'':'disabled'}>Gem 10 bolde</button></div>
-  <div class="fxr act two"><button onclick="gmUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="gmCancel(true)">Afslut øvelse</button></div>${q}</div>`;
+  <div class="fxr act two"><button onclick="gmUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="gmCancel(${n>0})">Afslut øvelse</button></div>${q}</div>`;
 }
 function gmResult(){
   const f=D.gm,t=S.tr.find(x=>x.id==f.sid),p=t&&gmP(t);
@@ -6427,7 +6427,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='13.12 21:30';
+const BUILD_ID='13.12 21:37';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
