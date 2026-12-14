@@ -3453,7 +3453,7 @@ function lmV(){
   const al=lnAll(lnSess()),nCl=CLUBS.filter(c=>avSess(c).length).length;
   const nOf=t=>t.drill==='len'?lnPairs(t).length:avShots(t).length;
   const row=(n,t,sm,rt,go_)=>`<button class="dr" onclick="${go_}"><span class="no">${n}</span><span class="tx"><b>${t}</b><small>${sm}</small></span>${rt?`<span class="rt"><i style="font-size:15px;color:var(--ink);font-weight:700">${rt}</i></span>`:''}</button>`;
-  return `<div class="card"><h2 style="margin-bottom:4px">Launch monitor</h2>
+  return `<div class="card"><h2 style="margin-bottom:4px">Map my bag</h2>
   <p class="hint" style="margin:0">Importér data fra Trackman, Shot Scope m.fl.</p>
   ${D.lmMsg?`<p class="lmok" role="status">${esc(D.lmMsg)}</p>`:''}${D.lmErr?`<p class="lmerr" role="alert">${esc(D.lmErr)}</p>`:''}
   <button class="btn lmb" style="margin:12px 0 8px" onclick="$('#lmf').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importér data</button>
@@ -4029,7 +4029,7 @@ function pgaLen(al){
   return pgaGen({sub:'Carry distance med driver',min:PGL.min,max:PGL.max,t:PGL.t,n:al.n,v:cv(al.avg),fmt:v=>Math.round(v)+'',dfmt:v=>Math.max(1,Math.ceil(v))+'',unit:'m',dunit:'m',note:'Sammenlignet med PGA Tours carry distance. Rangen og touren er ikke direkte sammenlignelige, så placeringen er vejledende.'});
 }
 const TRI=d=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const TR=[['range','Driving range',TRI('<path d="M3 20h18"/><path d="M4 16Q9 3 19 7" stroke-dasharray="0.1 3.3"/><circle cx="20" cy="8" r="1.7" fill="currentColor"/>')],['app','Indspil',TRI('<path d="M9 21h13"/><path d="M17 21V5"/><path d="M17 5l5 2.2-5 2.2z" fill="currentColor"/><path d="M2 17Q6 5 14 17" stroke-dasharray="0.1 3.3"/>')],['putt','Putting',TRI('<ellipse cx="19" cy="16" rx="3.4" ry="1.3"/><circle cx="5" cy="15" r="2.2"/><path d="M9 15.6h6" stroke-dasharray="0.1 3.2"/>')],['lm','Launch monitor',TRI('<rect x="4" y="14" width="16" height="6.5" rx="2"/><circle cx="12" cy="17.2" r="1.3" fill="currentColor"/><path d="M8.6 10.6a4.9 4.9 0 0 1 6.8 0"/><path d="M6 7.9a8.6 8.6 0 0 1 12 0"/>')]];
+const TR=[['range','Driving range',TRI('<path d="M3 20h18"/><path d="M4 16Q9 3 19 7" stroke-dasharray="0.1 3.3"/><circle cx="20" cy="8" r="1.7" fill="currentColor"/>')],['app','Indspil',TRI('<path d="M9 21h13"/><path d="M17 21V5"/><path d="M17 5l5 2.2-5 2.2z" fill="currentColor"/><path d="M2 17Q6 5 14 17" stroke-dasharray="0.1 3.3"/>')],['putt','Putting',TRI('<ellipse cx="19" cy="16" rx="3.4" ry="1.3"/><circle cx="5" cy="15" r="2.2"/><path d="M9 15.6h6" stroke-dasharray="0.1 3.2"/>')],['lm','Map my bag',TRI('<rect x="4" y="14" width="16" height="6.5" rx="2"/><circle cx="12" cy="17.2" r="1.3" fill="currentColor"/><path d="M8.6 10.6a4.9 4.9 0 0 1 6.8 0"/><path d="M6 7.9a8.6 8.6 0 0 1 12 0"/>')]];
 const vs=d=>d>0?'+'+d:d<0?'\u2212'+(-d):'\u00B10';
 const cl=d=>d>0?'pos':d<0?'neg':'';
 function cls(s,p){const d=s-p;return d<=-2?'eagle':d==-1?'birdie':d==0?'even':d==1?'bogey':'dbl'}
@@ -4261,7 +4261,7 @@ function heroHtml(){
 }
 function trainSec(){
   const w=wkInfo();
-  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':t[0]==='lm'?'lm':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>${t[0]==='lm'?'Import og afstande':'4 øvelser'}</small></span></button>`).join('')}</div>`;
+  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':t[0]==='lm'?'lm':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>${t[0]==='lm'?'Kræver launch monitor':'4 øvelser'}</small></span></button>`).join('')}</div>`;
 }
 function setN(n){D.n=n;D.pars=mk(n);render()}
 function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
@@ -6500,7 +6500,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 21:00';
+const BUILD_ID='14.12 21:10';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
