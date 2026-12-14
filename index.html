@@ -6393,7 +6393,7 @@ function demoCard(){
 function rmcName(n){if(D.rm!==n){D.rm=n;render();return}D.rm=null;S.courses=S.courses.filter(c=>c.name!==n);if(!S.cdel.includes(n))S.cdel.push(n);if(HC===n){HC='';svHC()}save();render()}
 function rmcusP(k){if(D.rm!==k){D.rm=k;render();return}D.rm=null;const b=S.cus.find(c=>c.key===k);if(b&&HC===b.name){HC='';svHC()}rmcus(k)}
 /* Del appen */
-const SHARE_URL='https://anderskjaerjensen.github.io/GolfStats/';
+const SHARE_URL='https://app.golfstats.dk/';
 const shText=()=>'Prøv GolfStats, en simpel golfapp til scorekort og statistik. Åbn linket i Safari og vælg Del › Føj til hjemmeskærm, så ligger den som en app: '+SHARE_URL;
 function shMailUrl(e){return 'mailto:'+String(e||'').trim()+'?subject='+encodeURIComponent('GolfStats, scorekort og statistik til golf')+'&body='+encodeURIComponent(shText())}
 function shMail(){
@@ -6530,7 +6530,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 22:15';
+const BUILD_ID='14.12 22:39';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
