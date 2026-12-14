@@ -623,6 +623,15 @@ body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .fmr svg{width:20px;height:20px;max-width:none;flex:none}
 .crow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .csel{grid-column:span 3;min-width:0;height:48px;margin:0;border-radius:14px;background-color:var(--s2);font-size:15px;font-weight:600;padding:0 36px 0 12px;text-align:left}
+.csel.csb{display:flex;align-items:center;justify-content:space-between;gap:8px;background-image:none;padding:0 14px 0 14px;border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.csel.csb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.csel.csb.em span{color:var(--mute);font-weight:600}.csel.csb svg{flex:none;width:12px;height:8px;color:#7A8A80}
+.cpk .cpl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.cpk .cpr{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 14px;border-radius:16px;border:1px solid var(--line);background:var(--s2);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.cpk .cpr .cpn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cpk .cpr b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpk .cpr small{font-size:12.5px;color:var(--mute);font-weight:600}
+.cpk .cpr .cpg{flex:none;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--green);background:rgba(125,211,160,.12);border:1px solid rgba(125,211,160,.3);border-radius:999px;padding:4px 9px}
+.cpk .cpr.cpsl{background:rgba(125,211,160,.14);border-color:rgba(125,211,160,.55)}.cpk .cpr .cpc{flex:none;width:20px;height:20px;color:var(--green)}
+.cpk .cpn2{border-style:dashed;background:transparent}.cpk .cpp{flex:none;width:30px;height:30px;border-radius:50%;background:var(--s2);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.cpk .shp{max-height:80vh;max-height:80dvh}
 .crow .dgo{height:48px;padding:0 4px;gap:4px;font-size:16px;border-radius:14px;justify-content:center;min-width:0}
 .teer{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .teer::-webkit-scrollbar{display:none}
@@ -4130,7 +4139,7 @@ function homeOv(){
 function home(){
   if(S.cur){return `<div class="card"><h2>Runde i gang</h2><p>${isT(S.cur.fmt)?fnm(S.cur.fmt)+', ':''}${esc(S.cur.course||'Runde uden banenavn')}, hul ${S.cur.h+1} af ${S.cur.pars.length}</p><button class="btn" onclick="go('play')">Fortsæt runden</button>${S.confirm?`<button class="btn warn" onclick="drop()">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}</div>`}
 
-  return `${heroHtml()}${newSec()}${trainSec()}${D.sheet?sheetHtml():''}`;
+  return `${heroHtml()}${newSec()}${trainSec()}${D.sheet?sheetHtml():''}${D.cpick?cpickHtml():''}`;
 }
 
 /* Forside (design B, Caddie) */
@@ -4138,6 +4147,16 @@ const f1c=v=>v.toFixed(1).replace('.',',');
 const CANIMP=!!(window.claude&&window.claude.use);
 function bList(){
   return allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${builtOf(D.course)===b?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${D.course===o.c.name?' selected':''}>${esc(o.c.name)}</option>`).join('');
+}
+function cpOpen(){D.cpick=true;render()}
+function cpClose(){D.cpick=false;render()}
+function cpSel(v){D.cpick=false;selBane(v)}
+function cpickHtml(){
+  const cur=builtOf(D.course),chk='<svg class="cpc" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const row=(v,name,sub,on,guide)=>`<button type="button" class="cpr${on?' cpsl':''}" role="option" aria-selected="${on}" onclick="cpSel('${v}')"><span class="cpn"><b>${esc(name)}</b><small>${esc(sub)}</small></span>${guide?'<em class="cpg">Baneguide</em>':''}${on?chk:''}</button>`;
+  const bs=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>row(b.key,b.name,(b.pars?b.pars.length:18)+' huller',cur===b,1)).join('');
+  const os=S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>row(o.i,o.c.name,(o.c.pars?o.c.pars.length:18)+' huller',!cur&&D.course===o.c.name,0)).join('');
+  return `<div class="sheet cpk" role="dialog" aria-modal="true" aria-label="Vælg bane"><div class="bd" onclick="cpClose()"></div><div class="shp"><div class="shp-in"><div class="sh2"><h2>Vælg bane</h2><button class="x" onclick="cpClose()" aria-label="Luk">×</button></div><div class="cpl" role="listbox">${bs}${os}${CANIMP?`<button type="button" class="cpr cpn2" onclick="cpSel('__new')"><span class="cpp">+</span><span class="cpn"><b>Ny bane</b><small>Importér en bane</small></span></button>`:''}</div></div></div></div>`;
 }
 function selBane(v){if(v==='__new'){go('import');return}D.nrErr=false;favPick(v)}
 function newSec(){
@@ -4147,7 +4166,7 @@ function newSec(){
   const tee=b?`<div class="teer" role="group" aria-label="Vælg tee">${b.order.map(t=>`<button aria-pressed="${D.tee===t}" onclick="D.tee='${t}';D.err=false;render()">${esc(String(t))}</button>`).join('')}</div>`:'';
   return `<div class="sh"><h2>Ny runde</h2>${hint?`<span class="wr">${hint}</span>`:''}</div><div class="nrc2">
   <div class="fmr" role="group" aria-label="Vælg format">${FMT.map(f=>`<button aria-pressed="${D.fmt===f[0]}" onclick="D.nrErr=false;setFmt('${f[0]}')">${FI[f[0]]||''}<span>${f[1]}</span></button>`).join('')}</div>
-  <div class="crow"><select class="csel" aria-label="Vælg bane" onchange="selBane(this.value)"><option value="">Vælg bane</option>${bList()}${CANIMP?'<option value="__new">+ Ny bane</option>':''}</select><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>${tee}</div>`;
+  <div class="crow"><button type="button" class="csel csb${c?'':' em'}" aria-haspopup="dialog" onclick="cpOpen()"><span>${c?esc(D.course):'Vælg bane'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>${tee}</div>`;
 }
 function openSheet(m){D.sheet=m||'opts';render()}
 function closeSheet(){D.sheet=false;render()}
@@ -6443,7 +6462,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 20:05';
+const BUILD_ID='14.12 20:15';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
