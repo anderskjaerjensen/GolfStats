@@ -1783,7 +1783,7 @@ const clean=v=>JSON.parse(JSON.stringify(v));
 function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Noter din gendannelseskode øverst i Profil.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden.'})[SY.st]||''}
 function setSt(st){SY.st=st;const e=$('#syn');if(e){e.textContent=synText();e.className='syn'+(st=='err'||st=='stop'||st=='na'?' bad':'')}}
 function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,gl:GL,glt:GLT,hc:HC,hct:HCT}}
-function queueSync(){rcQueue();if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
+function queueSync(){rcQueue();try{rdQueue()}catch(e){}if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
 async function push(){
   if(!DB||!synced)return;
   if(syBusy){syAgain=true;return}
@@ -4315,7 +4315,7 @@ function start(){if(D.fmt!=='slag'&&!isT(D.fmt))return;const b=builtOf(D.course)
   const cn=S.cur.course;if(cn){S.cdel=S.cdel.filter(n=>n!==cn);const c=S.courses.find(c=>c.name.toLowerCase()==cn.toLowerCase());if(c){c.name=cn;c.pars=S.cur.pars.slice()}else S.courses.push({name:cn,pars:S.cur.pars.slice()})}
   save();go('play');
 }
-function drop(){if(S.cur)S.del.push(String(S.cur.id));S.cur=null;save();go('home')}
+function drop(){if(S.cur){try{rdDrop(S.cur)}catch(e){}S.del.push(String(S.cur.id))}S.cur=null;save();go('home')}
 
 /* Spil */
 const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -4362,7 +4362,7 @@ function stbl8(c,h){const sp=c.sph[c.h];return `<div class="p8hs">${sp>0?'Du få
 /* Hul der er gået forbi uden udslag (par 4/5) eller green er rødt. Approach, pin og 1. putt kan aldrig gøre et hul rødt. */
 function holeMissing(c,i){const x=c.holes[i],par=c.pars[i];if(i==c.h)return false;if(!(i<=(c.mx||0)||x.s!=null))return false;return (par>3&&x.f==null)||x.g==null}
 function missList(c){const m=Math.max(c.mx||0,c.h);const o=[];c.holes.forEach((x,i)=>{if(!(i<=m||x.s!=null))return;if((c.pars[i]>3&&x.f==null)||x.g==null)o.push(i)});return o}
-function seen(c){c.mx=Math.max(c.mx||0,c.h)}
+function seen(c){c.mx=Math.max(c.mx||0,c.h);if(!c.ht)c.ht={};if(!c.ht[c.h])c.ht[c.h]=Date.now()}
 const FPL=[2,3,4,5,6,8,10,12,15,20,25,30,40,50];
 /* ===== Rundeside, slagspil (v3) ===== */
 const ARW9=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -5688,7 +5688,7 @@ function rmSheet(){
 }
 function finish(count,toHome){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
-  if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(nc)r.nc=true;S.rounds.push(r)}
+  if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(c.ht)r.ht=c.ht;if(c.mx!=null)r.mx=c.mx;r.et=Date.now();if(nc)r.nc=true;S.rounds.push(r)}
   S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go(toHome?'home':'stats');
 }
 
@@ -6157,7 +6157,7 @@ function show(){
   ${S.confirm?`<button class="btn warn" onclick="del(${r.id})">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}`;
 }
 function setNc(id,off){const r=S.rounds.find(r=>r.id==id);if(!r)return;if(off)r.nc=true;else delete r.nc;save();render()}
-function del(id){S.rounds=S.rounds.filter(r=>r.id!=id);if(!S.del.includes(String(id)))S.del.push(String(id));save();go('stats')}
+function del(id){try{const r=S.rounds.find(x=>x.id==id);if(r)rdDel(r)}catch(e){}S.rounds=S.rounds.filter(r=>r.id!=id);if(!S.del.includes(String(id)))S.del.push(String(id));save();go('stats')}
 
 /* Sæson */
 const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -6449,7 +6449,7 @@ async function sbCheck(){
     const u=await sbReq('/auth/v1/user',{m:'GET',auth:1});
     if(u&&u.email&&SB.ses)SB.ses.email=u.email;
     const a=await sbReq('/rest/v1/rpc/is_admin',{auth:1,b:{}});
-    SB.adm=a===true;sbStore();
+    SB.adm=a===true;sbStore();try{rdQueue(3000)}catch(e){}
   }catch(e){
     if(e&&e.status===401){SB.ses=null;SB.adm=false;sbStore()}
   }
@@ -6531,7 +6531,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 22:50';
+const BUILD_ID='14.12 23:18';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -6548,7 +6548,7 @@ function rcLoad(){
   if(RC.code)rcQueue();
 }
 async function rcHash(c){const b=new TextEncoder().encode('golfstats-rc-v1:'+c);const d=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function bkData(){return{app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,cus:S.cus,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,gl:GL,hi:HI,sx:SX,hc:HC,tees:LT}}
+function bkData(){return{app:'GolfStats',version:1,exported:new Date().toISOString(),pid:RD.pid,rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,cus:S.cus,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,gl:GL,hi:HI,sx:SX,hc:HC,tees:LT}}
 function rcQueue(delay){if(!RC.code||RC.fails>=6)return;clearTimeout(RC.t);RC.t=setTimeout(rcPush,delay||5000)}
 async function rcPush(){
   if(RC.busy||!RC.code||RC.fails>=6)return;
@@ -6566,6 +6566,66 @@ async function rcPush(){
 }
 addEventListener('online',()=>{RC.fails=0;rcQueue(2000)});
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&RC.code&&!RC.busy)rcPush()});
+/* Rundedata: slagspil sendes løbende til Supabase (også uafsluttede og slettede runder).
+   Indtil privatlivstekst og samtykke er på plads sendes kun fra administratorens egen enhed. Sæt RD_ALL=true for at åbne for alle. */
+const RD_ALL=false;
+const RD={pid:'',sent:{},q:{},t:0,at:0,busy:false,fails:0,wait:0,err:'',ok:0};
+function rdUuid(){
+  try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+  const b=new Uint8Array(16);try{crypto.getRandomValues(b)}catch(e){for(let i=0;i<16;i++)b[i]=Math.floor(Math.random()*256)}
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>('0'+x.toString(16)).slice(-2)).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+function rdStore(){try{localStorage.setItem('golfstats-rd',JSON.stringify({p:RD.pid,s:RD.sent,q:RD.q}))}catch(e){}}
+(function(){
+  try{const o=JSON.parse(localStorage.getItem('golfstats-rd')||'null');
+    if(o&&typeof o==='object'){RD.pid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(o.p||'')?o.p:'';
+      RD.sent=o.s&&typeof o.s==='object'&&!Array.isArray(o.s)?o.s:{};RD.q=o.q&&typeof o.q==='object'&&!Array.isArray(o.q)?o.q:{}}}catch(e){}
+  if(!RD.pid){RD.pid=rdUuid();rdStore()}
+})();
+function rdOn(){try{return !!SB_OK&&(RD_ALL||!!(SB.adm&&SB.ses))}catch(e){return false}}
+function rdSig(p){const t=JSON.stringify(p);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return t.length+':'+h}
+function rdBuild(c,status){
+  const n=c.pars.length;let played=0,ls=-1;
+  c.holes.forEach((h,i)=>{if(h&&h.s!=null){played++;ls=i}});
+  const last=Math.max(c.mx||0,c.h||0,ls<0?0:ls);
+  return{id:String(c.id),fmt:'slag',status,course:c.course||'',tee:c.tee||null,date:c.date||null,started:Number(c.id)||null,
+    ended:status==='live'?null:(c.et||null),hp:n,played,last,pars:c.pars,holes:c.holes,ht:c.ht||{},
+    hi:c.hi==null?null:c.hi,sx:c.sx||null,ph:c.ph==null?null:c.ph,app:BUILD_ID};
+}
+function rdEnq(p){RD.q[p.id]=p;rdStore();rdQueue(1500)}
+function rdDrop(c){if(c.fmt)return;if(!(c.h>0||c.holes.some(h=>h&&h.s!=null)))return;const p=rdBuild(c,'early');p.ended=Date.now();rdEnq(p)}
+function rdDel(r){if(r.fmt||r.demo)return;rdEnq(rdBuild(r,'deleted'))}
+function rdQueue(delay){if(!rdOn())return;const d=delay||5000,at=Date.now()+d;if(RD.t&&RD.at>Date.now()&&RD.at<=at)return;clearTimeout(RD.t);RD.at=at;RD.t=setTimeout(()=>{RD.at=0;rdFlush()},d)}
+async function rdFlush(){
+  if(RD.busy||!rdOn())return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  const items=new Map(),c=S.cur;
+  if(c&&!c.fmt&&(c.h>0||c.holes.some(h=>h&&h.s!=null)))items.set(String(c.id),rdBuild(c,c.early?'early':'live'));
+  S.rounds.forEach(r=>{if(r.fmt||r.demo)return;items.set(String(r.id),rdBuild(r,r.nc?'early':'done'))});
+  Object.keys(RD.q).forEach(id=>items.set(id,RD.q[id]));
+  const todo=[];items.forEach((p,id)=>{const sg=rdSig(p);if(RD.sent[id]!==sg)todo.push([id,p,sg])});
+  RD.wait=todo.length;if(!todo.length)return;
+  RD.busy=true;
+  try{
+    for(const [id,p,sg] of todo.slice(0,15)){
+      const r=await fetch(SB_URL+'/rest/v1/rpc/rd_upsert',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_player:RD.pid,p_round:p})});
+      if(r.status===400||r.status===409||r.status===422){RD.sent[id]=sg;delete RD.q[id];rdStore();RD.wait--;continue}
+      if(!r.ok)throw new Error('http '+r.status);
+      RD.sent[id]=sg;delete RD.q[id];rdStore();RD.wait--;RD.ok++;
+    }
+    RD.fails=0;RD.err='';RD.busy=false;if(RD.wait>0)rdQueue(1000);
+  }catch(e){RD.fails++;RD.err=String(e&&e.message||e).slice(0,60);RD.busy=false;rdQueue(Math.min(300000,15000*Math.pow(2,Math.min(RD.fails,5))))}
+  try{if(S.view==='profil')render()}catch(e){}
+}
+function rdStatus(){
+  if(!SB_OK)return 'Slået fra her. Rundedata sendes kun fra app.golfstats.dk.';
+  const sent=Object.keys(RD.sent).length,q=Object.keys(RD.q).length;
+  return 'Sendt: '+sent+' '+(sent==1?'runde':'runder')+' · Venter: '+Math.max(RD.wait,q)+(RD.err?' · Fejl: '+RD.err:'');
+}
+addEventListener('online',()=>{RD.fails=0;rdQueue(2000)});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')rdQueue(300)});
+setTimeout(()=>rdQueue(4000),0);
 async function rcCopy(){
   try{await navigator.clipboard.writeText(rcFmt(RC.code));RC.cp=1}catch(e){RC.cp=2}
   render();clearTimeout(RC.cpT);RC.cpT=setTimeout(()=>{RC.cp=0;if(S.view==='profil')render()},5000);
@@ -6597,7 +6657,7 @@ async function rcRestore(){
       RC.tries++;if(RC.tries>=5){RC.lock=Date.now()+60000;RC.tries=0}
       RC.err='Vi kunne ikke finde den kode. Tjek, at du har skrevet den rigtigt.';
     }else{
-      addData(o);
+      addData(o);try{if(typeof o.pid==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(o.pid)&&RD.pid!==o.pid){RD.pid=o.pid;rdStore()}}catch(e){}
       RC.code=c;RC.sent='';RC.fails=0;RC.last=new Date().toISOString();rcStore();rcQueue(4000);
       const rs=Array.isArray(o.rounds)?o.rounds:[];
       RC.done={r:rs.length,t:(Array.isArray(o.tr)?o.tr:[]).length,b:new Set(rs.map(x=>x&&x.course).filter(Boolean)).size};
@@ -6633,7 +6693,8 @@ function profilV(){
   const bst=bd?`Sidste kopi: ${dt(bd)} (${agoTxt(bn)}).${od?' Det er over 30 dage siden, så tag en ny.':''}`:S.rounds.some(r=>!r.demo)?'Du har ikke taget en kopi endnu.':'';
   const adminOn=adm&&(!SB_OK||SB.adm);
   const admin=adminOn?`<h2 class="pfh2">Administrator</h2><div class="pfc">
-   <h2>Demodata</h2>${dm?`<p class="d">${nr} fiktive runder · ${nt} træningssessioner</p><p class="d s">Gemmes på enheden og udelades fra backup.</p>${D.demoQ?`<button class="pfb red" onclick="demoClear()">Ja, fjern demodata</button><button class="pfb" onclick="D.demoQ=false;render()">Behold</button>`:`<button class="pfb red" onclick="demoClear()">Fjern demodata</button>`}`:`<p class="d">Ingen demodata indlæst.</p><button class="pfb" onclick="demoLoad()">Indlæs demodata</button>`}
+   <h2>Rundedata</h2><p class="d">${esc(rdStatus())}</p><p class="d s">Slagspil sendes løbende, også uafsluttede og slettede runder.</p>
+   <hr class="pfr"><h2>Demodata</h2>${dm?`<p class="d">${nr} fiktive runder · ${nt} træningssessioner</p><p class="d s">Gemmes på enheden og udelades fra backup.</p>${D.demoQ?`<button class="pfb red" onclick="demoClear()">Ja, fjern demodata</button><button class="pfb" onclick="D.demoQ=false;render()">Behold</button>`:`<button class="pfb red" onclick="demoClear()">Fjern demodata</button>`}`:`<p class="d">Ingen demodata indlæst.</p><button class="pfb" onclick="demoLoad()">Indlæs demodata</button>`}
    <hr class="pfr"><h2>Tjek banezoner</h2>${D.pfZc?`<div class="pfnest">${zcCard()}</div>`:`<select aria-label="Vælg bane" onchange="pfZc(this.value)"><option value="">Vælg bane</option>${zopts}</select>`}
    ${SB_OK&&SB.ses?`<hr class="pfr" style="margin-top:14px"><button class="pfb" style="margin-top:0" onclick="sbOut()">Log ud</button>`:''}</div>`:(SB_OK?sbCard():'');
   return `<div class="pf">
