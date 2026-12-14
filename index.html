@@ -1420,6 +1420,7 @@ body.nodock #syn{display:none}
 .x10 .cdlg{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .x10 .cdlg{flex-direction:column;align-items:flex-start;gap:5px;bottom:12px}.x10 .cdlg span{display:flex;align-items:center;gap:5px}
 .x10 .cdlg i{width:11px;height:11px;border-radius:50%;background:#B3261E;border:1.5px solid #fff}
+.x10 .cdlg i.rg{flex:none;width:15px;height:10px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid #fff}
 .x10 .cdlg i.p{flex:none;width:10px;height:10px;background:#7DD3A0;border:1.5px solid #0c1612}
 .x10 .cdlg i.mi{flex:none;width:8px;height:8px;background:rgba(255,255,255,.75);border:0;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
 .x10 .cdu{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
@@ -5234,7 +5235,7 @@ function cadSide(G,pt,green){
 }
 /* Modellen bag Caddie for det aktive hul: visning (tee, andet slag, næste slag, green), anbefaling, sigtepunkt og oval */
 function cadModel(c){
-  const i=c.h,par=c.pars[i],h=c.holes[i],v=gv(c.course,i+1),per=D.cper||'ten',sh=h.shots||[];
+  const i=c.h,par=c.pars[i],h=c.holes[i],v=gv(c.course,i+1),per='all',sh=h.shots||[];
   const key=[c.id,i,per,S.rounds.length,D.m9&&D.m9.r,sh.map(s=>s.t+s.x+','+s.y+s.len).join(';')].join('|');
   if(D.cadM&&D.cadM.key===key)return D.cadM;
   const r=(D.m9&&D.m9.r)||1.5,G=xGeo(c,i,r),b=GBUN[gk(c.course)],cl=b&&b.z&&b.z[i+1]&&b.z[i+1].cl,A=cadRounds(c,per);
@@ -5297,6 +5298,7 @@ function cadModel(c){
     else M.big='For lidt historik';
     M.legend='';
   }
+  if(M.n<5){M.big='For lidt historik';M.sub='Caddie kræver mindst 5 runder på hullet. Du har '+M.n+'.';M.cells=[];M.aim=null;M.ell=null;M.rec=null;M.adv=null;if(M.mode==='tee')M.kick='Teeslag'}
   M.hasData=M.cells.some(q=>q.p!=null);
   return D.cadM=M;
 }
@@ -5343,20 +5345,19 @@ function cadPanel(c){
   const M=cadModel(c),w=cadWind(c,M);
   const sel=`<label class="cdper"><select onchange="cadPer(this.value)" aria-label="Periode">${CADP.map(q=>`<option value="${q[0]}"${M.per===q[0]?' selected':''}>${q[1]}</option>`).join('')}</select><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`;
   const hist=M.mode==='green'?'Putts historisk':'Par eller bedre historisk';
-  const st=M.hasData?`<div class="cdst">${M.cells.map(q=>`<div><span>${esc(q.l)}</span><b>${q.p==null?'–':q.p+' %'}</b></div>`).join('')}</div>`:`<p class="cdnh">For lidt historik</p>`;
+  const st=M.hasData?`<div class="cdst">${M.cells.map(q=>`<div><span>${esc(q.l)}</span><b>${q.p==null?'–':q.p+' %'}</b></div>`).join('')}</div>`:(M.n<5?'':`<p class="cdnh">For lidt historik</p>`);
   const wl=w?`<div class="cdhr"></div><div class="cdwl"><span class="ar" style="transform:rotate(${Math.round(w.trav)}deg)">${CADAR}</span>${esc(cadWindTxt(w))}</div>`:'';
-  return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}<div class="cdhr"></div><div class="cdrow"><span>${hist}</span>${sel}</div>${st}${wl}<div class="cdhr"></div><button class="cdlk" onclick="cadHist()">Se tidligere runder <span aria-hidden="true">→</span></button></div>`;
+  return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}${M.n<5?'':`<div class="cdhr"></div><div class="cdrow"><span>${hist}</span></div>`}${st}${wl}</div>`;
 }
 function cadUsed(c,M){
   if(M.mode==='green')return [];
   const key=M.mode==='tee'?'tp':'ap',v=gv(c.course,c.h+1),o={mi:0,p:1,b:2};
-  return (M.A||[]).filter(q=>q.h[key]&&q.h[key].v===v).map(q=>({x:q.h[key].x,y:q.h[key].y,c:q.bi?'b':q.ok?'p':'mi'})).sort((a,b)=>o[a.c]-o[b.c]);
+  return (M.A||[]).filter(q=>q.h[key]&&q.h[key].v===v).filter(q=>q.bi).map(q=>({x:q.h[key].x,y:q.h[key].y,c:'b'})).sort((a,b)=>o[a.c]-o[b.c]);
 }
 function cadMapHtml(c,P){
   const M=cadModel(c),f=n=>Math.round(n*10000)/100;let h='';
   if(M.ell){const e=M.ell;h+=`<svg class="x1s cde" viewBox="0 0 1000 ${Math.round(1000*M.r)}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" transform="rotate(${e.ang} ${e.cx} ${e.cy})"/></svg>`}
   cadUsed(c,M).forEach(u=>{h+=`<i class="cdu ${u.c}" style="left:${f(u.x)}%;top:${f(u.y)}%"></i>`});
-  if(M.aim)h+=`<i class="cdaim" style="left:${f(M.aim.x)}%;top:${f(M.aim.y)}%"></i>`;
   return h;
 }
 /* Skærmlag: forklaring og vindpile. Pilene ligger i kortets mørke kant, på den side vinden kommer fra. */
@@ -5365,7 +5366,7 @@ function cadLay(){
   const c=S.cur;if(!D.cad||!c){o.innerHTML='';return}
   const pw=document.querySelector('#x1pw .x1p');o.style.bottom=(pw?pw.offsetHeight+8:0)+'px';
   const M=cadModel(c),w=cadWind(c,M);let h='';
-  {const U=cadUsed(c,M);if(U.length)h+=`<div class="cdlg">${['b','p','mi'].filter(k=>U.some(u=>u.c===k)).map(k=>`<span><i class="${k==='b'?'':k}"></i>${k==='b'?'Birdie':k==='p'?'Par':'Øvrige'}</span>`).join('')}</div>`}
+  {const U=cadUsed(c,M);if(U.length)h+=`<div class="cdlg"><span><i></i>${esc(M.legend||'Teeslag ved birdie')}</span>${M.ell?'<span><i class="rg"></i>Optimal landing zone</span>':''}</div>`}
   if(w&&w.sp>=1&&ML.wind!==false){
     const fr=(w.dir-w.rho)*Math.PI/180,sx=Math.sin(fr),cy=Math.cos(fr),W=o.clientWidth,H=o.clientHeight,left=sx<0?12:88,pref=Math.max(15,Math.min(78,50-38*cy)),trav=w.dir-w.rho+180;
     const ob=o.getBoundingClientRect(),bx=[...document.querySelectorAll('#m9d .cdaim,#m9d .cdbd,#m9d .cdu.b,#m9d .cdu.p,#m9d .x1n,#m9d .x1tee')].map(e=>{const r=e.getBoundingClientRect();return[r.left-ob.left-8,r.top-ob.top-8,r.right-ob.left+8,r.bottom-ob.top+8]});
@@ -6441,7 +6442,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 19:23';
+const BUILD_ID='14.12 19:39';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
