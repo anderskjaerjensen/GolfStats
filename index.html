@@ -1590,6 +1590,36 @@ body.nobar{background:#07190c linear-gradient(180deg,#08200f 0%,#05170b 100%);mi
 .stp{display:flex;align-items:center;gap:6px;flex:none}.stp button{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:#0e1612;color:var(--ink);font-size:22px;font-weight:700;padding:0;line-height:1;cursor:pointer}.stp button:disabled{opacity:.35}.stp b{min-width:56px;text-align:center;font-size:17px;font-weight:700}
 .pfsub{font-size:18px;font-weight:700;margin:12px 0 2px}
 .pfr{border:0;border-top:1px solid var(--line);margin:12px 0}
+/* Gendannelseskode */
+.rcc{padding:14px 16px 12px;border-color:rgba(125,211,160,.45);background:linear-gradient(180deg,#1b2c22,#17241c)}
+.rcc .r1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rcc .r1 b.t{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:700;white-space:nowrap}
+.rcc .r1 b.t svg{width:18px;height:18px;color:var(--green)}
+.rcc .lk{background:none;border:0;color:var(--green);font:600 14.5px/1 inherit;text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer;white-space:nowrap}
+.rcc .cd{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0e1612;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px}
+.rcc .cd b{font:700 19px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rcc .pcp{border:0;background:var(--green);color:#0b1d12;border-radius:10px;padding:11px 15px;font:800 15px/1 inherit;cursor:pointer}
+.rcc .pcp.ok{background:transparent;border:1px solid var(--green);color:var(--green)}
+.rcc .nt{margin-top:9px;font-size:13px;color:var(--mute);line-height:1.35}
+.rcov{position:fixed;inset:0;z-index:200;background:rgba(4,10,7,.62);backdrop-filter:blur(3px);display:flex;align-items:flex-end}
+.rcsh{width:100%;max-height:92vh;overflow:auto;background:#131d17;border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.rcsh .hd{display:block;width:40px;height:5px;border-radius:3px;background:#2c3d33;margin:0 auto 16px}
+.rcsh h3{font-size:24px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.rcsh h3 svg{width:26px;height:26px;color:var(--green);flex:none}
+.rcsh p{margin:8px 0 0;font-size:16px;line-height:1.45;color:var(--mute)}
+.rcsh .rcin{display:block;width:100%;margin-top:18px;background:#0e1612;border:1px solid var(--green);border-radius:16px;padding:18px 14px;text-align:center;color:var(--ink);font:700 25px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;box-shadow:0 0 0 3px rgba(125,211,160,.18);outline:0}
+.rcsh .rcin::placeholder{color:#3c5246;font-weight:600}
+.rcsh p.er{color:var(--red);font-size:15px;margin-top:10px}
+.rcsh .btn{margin-top:12px}
+.rcsh .btn[disabled]{opacity:.55}
+.rcsh .btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink);margin-top:10px}
+.rcsh .ok{margin:6px auto 0;width:68px;height:68px;border-radius:50%;background:rgba(125,211,160,.14);border:1px solid rgba(125,211,160,.4);display:flex;align-items:center;justify-content:center;color:var(--green)}
+.rcsh .ok svg{width:34px;height:34px}
+.rcsh.dn{text-align:center}.rcsh.dn h3{justify-content:center;margin-top:16px}
+.rcsh .st{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rcsh .st div{background:#0e1612;border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.rcsh .st b{display:block;font-size:24px;font-weight:700}.rcsh .st small{font-size:12.5px;color:var(--mute)}
+
 .pfh2{font-size:26px;font-weight:800;margin:24px 4px 10px;letter-spacing:-.01em}
 .sup{background:linear-gradient(180deg,#14221b,#0f1a14);border:1px solid rgba(125,211,160,.28)}
 .sup h2{display:flex;align-items:center;gap:10px}.sup h2 svg{width:22px;height:22px;color:var(--green)}
@@ -1753,7 +1783,7 @@ const clean=v=>JSON.parse(JSON.stringify(v));
 function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Hent en kopi under Profil.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden. Hent en kopi under Profil.'})[SY.st]||''}
 function setSt(st){SY.st=st;const e=$('#syn');if(e){e.textContent=synText();e.className='syn'+(st=='err'||st=='stop'||st=='na'?' bad':'')}}
 function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,gl:GL,glt:GLT,hc:HC,hct:HCT}}
-function queueSync(){if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
+function queueSync(){rcQueue();if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
 async function push(){
   if(!DB||!synced)return;
   if(syBusy){syAgain=true;return}
@@ -6500,10 +6530,81 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 21:10';
+const BUILD_ID='14.12 22:15';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
-/* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
-const MP_NUM='9904PD';
+
+/* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
+const RC={code:'',last:'',sent:'',t:0,busy:false,busy2:false,fails:0,cp:0,inp:'',err:'',done:null,tries:0,lock:0};
+const RCA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const RCI={key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+function rcFmt(c){return String(c).replace(/(.{4})(?=.)/g,'$1-')}
+function rcNorm(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function rcMake(){const a=new Uint8Array(12);crypto.getRandomValues(a);let s='';for(const v of a)s+=RCA[v%32];return s}
+function rcStore(){try{localStorage.setItem('golfstats-rc',JSON.stringify({c:RC.code,l:RC.last}))}catch(e){}}
+function rcLoad(){
+  try{const o=JSON.parse(localStorage.getItem('golfstats-rc')||'null');if(o&&/^[A-HJ-NP-Z2-9]{12}$/.test(o.c)){RC.code=o.c;RC.last=o.l||''}}catch(e){}
+  if(!RC.code){try{RC.code=rcMake();rcStore()}catch(e){RC.code=''}}
+  if(RC.code)rcQueue();
+}
+async function rcHash(c){const b=new TextEncoder().encode('golfstats-rc-v1:'+c);const d=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function bkData(){return{app:'GolfStats',version:1,exported:new Date().toISOString(),rounds:S.rounds.filter(r=>!r.demo),courses:S.courses,cus:S.cus,tr:S.tr.filter(t=>!t.demo),bag:BAG,rb:RB,gl:GL,hi:HI,sx:SX,hc:HC,tees:LT}}
+function rcQueue(delay){if(!RC.code||RC.fails>=6)return;clearTimeout(RC.t);RC.t=setTimeout(rcPush,delay||5000)}
+async function rcPush(){
+  if(RC.busy||!RC.code||RC.fails>=6)return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  const d=bkData();if(!d.rounds.length&&!d.tr.length)return;
+  delete d.exported;const sig=JSON.stringify(d);if(sig===RC.sent)return;
+  RC.busy=true;
+  try{
+    const h=await rcHash(RC.code);
+    const r=await fetch(SB_URL+'/rest/v1/rpc/rs_save',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_hash:h,p_payload:d})});
+    if(!r.ok)throw new Error('http '+r.status);
+    RC.sent=sig;RC.fails=0;RC.last=new Date().toISOString();rcStore();
+  }catch(e){RC.fails++;RC.busy=false;rcQueue(Math.min(300000,30000*RC.fails));return}
+  RC.busy=false;
+}
+addEventListener('online',()=>{RC.fails=0;rcQueue(2000)});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&RC.code&&!RC.busy)rcPush()});
+async function rcCopy(){
+  try{await navigator.clipboard.writeText(rcFmt(RC.code));RC.cp=1}catch(e){RC.cp=2}
+  render();clearTimeout(RC.cpT);RC.cpT=setTimeout(()=>{RC.cp=0;if(S.view==='profil')render()},5000);
+}
+function rcCard(){
+  if(!RC.code)return '';
+  return `<div class="pfc rcc"><div class="r1"><b class="t">${RCI.key}Gendannelseskode</b><button class="lk" onclick="rcOpen()">Gendan med kode</button></div><div class="cd"><b>${rcFmt(RC.code)}</b><button class="pcp${RC.cp===1?' ok':''}" onclick="rcCopy()">${RC.cp===1?'Kopieret ✓':'Kopiér'}</button></div><div class="nt" role="status">${RC.cp===2?'Kunne ikke kopiere. Skriv koden af.':'Notér koden. Den gendanner din historik, hvis du mister telefonen.'}</div></div>`;
+}
+function rcOpen(){D.rcs=true;RC.inp='';RC.err='';RC.done=null;RC.busy2=false;render();setTimeout(()=>{const e=document.getElementById('rci');if(e)e.focus()},60)}
+function rcClose(){D.rcs=false;RC.done=null;RC.err='';render()}
+function rcIn(el){const c=rcNorm(el.value).slice(0,12);RC.inp=c;el.value=rcFmt(c)}
+function rcSheet(){
+  if(!D.rcs)return '';
+  if(RC.done){const d=RC.done;return `<div class="rcov" onclick="if(event.target===this)rcClose()"><div class="rcsh dn" role="dialog" aria-label="Historik gendannet"><i class="hd"></i><div class="ok">${RCI.ok}</div><h3>Historik gendannet</h3><p>Velkommen tilbage. Her er det, vi fandt.</p><div class="st"><div><b>${d.r}</b><small>runder</small></div><div><b>${d.t}</b><small>træninger</small></div><div><b>${d.b}</b><small>baner</small></div></div><button class="btn" onclick="rcClose()">Fortsæt</button></div></div>`}
+  return `<div class="rcov" onclick="if(event.target===this)rcClose()"><div class="rcsh" role="dialog" aria-label="Gendan din historik"><i class="hd"></i><h3>${RCI.key}Gendan din historik</h3><p>Indtast din gendannelseskode, så henter vi dine gemte runder og træning.</p><input id="rci" class="rcin" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="14" aria-label="Gendannelseskode" placeholder="XXXX-XXXX-XXXX" value="${esc(rcFmt(RC.inp))}" oninput="rcIn(this)" onkeydown="if(event.key==='Enter')rcRestore()">${RC.err?`<p class="er" role="alert">${esc(RC.err)}</p>`:''}<button class="btn" onclick="rcRestore()"${RC.busy2?' disabled':''}>${RC.busy2?'Henter…':'Gendan'}</button><button class="btn sec" onclick="rcClose()">Annullér</button></div></div>`;
+}
+async function rcRestore(){
+  if(RC.busy2)return;
+  const c=rcNorm(RC.inp);
+  if(Date.now()<RC.lock){RC.err='For mange forsøg. Prøv igen om lidt.';render();return}
+  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(c)){RC.err='Koden skal være 12 tegn.';render();return}
+  RC.busy2=true;RC.err='';render();
+  try{
+    const h=await rcHash(c);
+    const r=await fetch(SB_URL+'/rest/v1/rpc/rs_load',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_hash:h})});
+    if(!r.ok)throw new Error('http '+r.status);
+    const o=await r.json();
+    if(!o||typeof o!=='object'||Array.isArray(o)){
+      RC.tries++;if(RC.tries>=5){RC.lock=Date.now()+60000;RC.tries=0}
+      RC.err='Vi kunne ikke finde den kode. Tjek, at du har skrevet den rigtigt.';
+    }else{
+      addData(o);
+      RC.code=c;RC.sent='';RC.fails=0;RC.last=new Date().toISOString();rcStore();rcQueue(4000);
+      const rs=Array.isArray(o.rounds)?o.rounds:[];
+      RC.done={r:rs.length,t:(Array.isArray(o.tr)?o.tr:[]).length,b:new Set(rs.map(x=>x&&x.course).filter(Boolean)).size};
+    }
+  }catch(e){RC.err='Kunne ikke hente. Tjek din internetforbindelse og prøv igen.'}
+  RC.busy2=false;render();
+}
+/* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). */
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
  dl:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 16v3h16v-3"/></svg>',
@@ -6518,10 +6619,6 @@ function pfSave(){const e=document.getElementById('pfni');const v=String(e?e.val
 function pfEdit(){if(D.pfEdit){pfSave();return}D.pfEdit=true;render();const e=document.getElementById('pfni');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 function pfTog(k){D[k]=!D[k];render()}
 function pfZc(k){if(!k)return;if(!D.zc)D.zc={ck:k,h:1,on:{g:1,f:1,b:1,w:1,p:1}};D.zc.ck=k;D.zc.h=1;D.pfZc=1;render()}
-async function pfCopy(){
-  try{await navigator.clipboard.writeText(MP_NUM);D.pfCp=1}catch(e){D.pfCp=2}
-  render();clearTimeout(D.pfCpT);D.pfCpT=setTimeout(()=>{D.pfCp=0;if(S.view==='profil')render()},6000);
-}
 function profilV(){
   const nm=pfName(),hand=fsHand()==='L'?'Venstre hånd':'Højre hånd',hv=HI==null?'Ikke angivet':String(HI<0?'+'+(-HI):HI).replace('.',',')+' · '+(SX=='H'?'Herre':'Dame');
   const opts=allB().slice().sort((a,b)=>a.name.localeCompare(b.name,'da')).map(b=>`<option value="${b.key}"${HC&&b.name===HC?' selected':''}>${esc(b.name)}</option>`).join('')+S.courses.map((c,i)=>({c,i})).filter(o=>!isHB(o.c.name)).sort((a,b)=>a.c.name.localeCompare(b.c.name,'da')).map(o=>`<option value="${o.i}"${HC&&o.c.name===HC?' selected':''}>${esc(o.c.name)}</option>`).join('');
@@ -6533,8 +6630,6 @@ function profilV(){
   const zopts=Object.keys(GBUN).map(k=>`<option value="${k}">${esc(ZCN[k]||((allB().find(c=>gk(c.name)===k)||{}).name)||k)}</option>`).join('');
   const bd=lastBk(),bn=bd?daysSince(bd):null,od=bkOverdue();
   const bst=bd?`Sidste kopi: ${dt(bd)} (${agoTxt(bn)}).${od?' Det er over 30 dage siden, så tag en ny.':''}`:S.rounds.some(r=>!r.demo)?'Du har ikke taget en kopi endnu.':'';
-  const cpTxt=D.pfCp===1?'Kopieret ✓':'Kopiér';
-  const sup=MP_NUM?`<div class="pfc sup"><h2>${PFI.ht}Støt GolfStats</h2><p>GolfStats er gratis. Vil du støtte udviklingen, kan du sende et valgfrit beløb med MobilePay.</p><div class="pmp"><div><small>MobilePay</small><b>${esc(MP_NUM)}</b></div><button class="pcp${D.pfCp===1?' ok':''}" onclick="pfCopy()">${cpTxt}</button></div>${D.pfCp===1?'<small class="hint" role="status">Åbn MobilePay og send et valgfrit beløb. Tak!</small>':D.pfCp===2?'<small class="hint" role="status">Kunne ikke kopiere. Skriv nummeret af.</small>':'<small class="n">Frivilligt – alt i appen virker uanset</small>'}</div>`:'';
   const adminOn=adm&&(!SB_OK||SB.adm);
   const admin=adminOn?`<h2 class="pfh2">Administrator</h2><div class="pfc">
    <h2>Demodata</h2>${dm?`<p class="d">${nr} fiktive runder · ${nt} træningssessioner</p><p class="d s">Gemmes på enheden og udelades fra backup.</p>${D.demoQ?`<button class="pfb red" onclick="demoClear()">Ja, fjern demodata</button><button class="pfb" onclick="D.demoQ=false;render()">Behold</button>`:`<button class="pfb red" onclick="demoClear()">Fjern demodata</button>`}`:`<p class="d">Ingen demodata indlæst.</p><button class="pfb" onclick="demoLoad()">Indlæs demodata</button>`}
@@ -6542,13 +6637,13 @@ function profilV(){
    ${SB_OK&&SB.ses?`<hr class="pfr" style="margin-top:14px"><button class="pfb" style="margin-top:0" onclick="sbOut()">Log ud</button>`:''}</div>`:(SB_OK?sbCard():'');
   return `<div class="pf">
   <div class="pfh"><div class="pfav" aria-hidden="true">${esc(pfIni(nm))}</div><div class="pfn">${D.pfEdit?`<input id="pfni" aria-label="Dit navn" maxlength="40" autocomplete="name" placeholder="Dit navn" value="${esc(nm)}" onkeydown="if(event.key==='Enter')pfSave()">`:`<b>${nm?esc(nm):'Tilføj navn'}</b><span>${HC?esc(HC):'Ingen hjemmebane'}</span>`}</div><button class="pfe" onclick="pfEdit()">${D.pfEdit?'Gem':PFI.pen+'Redigér'}</button></div>
-  <div class="pfc"><h2>Spillerprofil</h2>
+  ${rcCard()}<div class="pfc"><h2>Spillerprofil</h2>
    <div class="prow"><span>Hjemmebane</span><em>${HC?esc(HC):'Ingen'}</em>${PFI.ch}<select aria-label="Hjemmebane" onchange="setHome(this.value)"><option value="">Ingen hjemmebane</option>${opts}</select></div>
    <button class="prow${D.pfHcp?' op':''}" onclick="pfTog('pfHcp')" aria-expanded="${!!D.pfHcp}"><span>Handicap</span><em>${hv}</em>${PFI.ch}</button>${D.pfHcp?`<div class="pfx">${hcpUI(true)}</div>`:''}
    <div class="prow"><span>Spiller med</span><em>${hand}</em>${PFI.ch}<select aria-label="Spiller med" onchange="setHand(this.value)"><option value="R"${fsHand()!=='L'?' selected':''}>Højre hånd</option><option value="L"${fsHand()==='L'?' selected':''}>Venstre hånd</option></select></div>
    ${mine.length?`<button class="prow${D.pfMine?' op':''}" onclick="pfTog('pfMine')" aria-expanded="${!!D.pfMine}"><span>Mine baner</span><em>${mine.length} ${mine.length==1?'bane':'baner'}</em>${PFI.ch}</button>${D.pfMine?`<div class="pfx"><p class="pfm" style="margin:0 0 4px">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}`:''}
   </div>
-  ${sup}
+  ${rcSheet()}
   <div class="pfc"><h2>Træning og mål</h2>
    ${stp('Rangebolde','Tillæg til længde v. rangebolde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,true)}
    <hr class="pfr"><div class="pfsub" style="margin-top:0">Mål til Coach</div>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}${g('p3','3-putts højst',' %')}
@@ -6994,6 +7089,7 @@ if(!S.cur&&!D.course&&HC)applyHome();
 sbInit();
 zsLoad();
 dbInit();
+rcLoad();
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 </script>
