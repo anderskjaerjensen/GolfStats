@@ -1394,7 +1394,7 @@ body.nodock #syn{display:none}
 /* ---- Caddie v2: kort først, kompakt panel ---- */
 .x10.cdm .x1a,.x10.cdm .x1ctl,.x10.cdm .x1cnt,.x10.cdm #x1sel{display:none}
 .x10 .x1b2 button.on{border-color:var(--green);color:var(--green);background:rgba(125,211,160,.12)}
-.x10 .cdp{padding:14px 16px 12px;background:rgba(14,26,19,.93);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.x10 .cdp{border:0;background:transparent;box-shadow:none;margin:0;padding:14px 16px 12px}
 .x10 .cdk{font-size:14.5px;font-weight:600;color:#cfd8d3}
 .x10 .cdbig{font-size:25px;font-weight:800;line-height:1.15;margin-top:3px;letter-spacing:-.01em}
 .x10 .cdsub{font-size:14.5px;color:#cfd8d3;margin-top:3px}
@@ -1419,14 +1419,14 @@ body.nodock #syn{display:none}
 .x10 #cdo{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:2;overflow:hidden}
 .x10 .cdlg{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .x10 .cdlg{flex-direction:column;align-items:flex-start;gap:5px;bottom:12px}.x10 .cdlg span{display:flex;align-items:center;gap:5px}
-.x10 .cdlg i{width:11px;height:11px;border-radius:50%;background:#B3261E;border:1.5px solid #fff}
+.x10 .cdlg i{width:10px;height:10px;border-radius:50%;background:#C9CFCB;border:1.5px solid #3a443e}
 .x10 .cdlg i.rg{flex:none;width:15px;height:10px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid #fff}
 .x10 .cdlg i.p{flex:none;width:10px;height:10px;background:#7DD3A0;border:1.5px solid #0c1612}
 .x10 .cdlg i.mi{flex:none;width:8px;height:8px;background:rgba(255,255,255,.75);border:0;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
 .x10 .cdu{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
 .x10 .cdu.mi{width:8px;height:8px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
 .x10 .cdu.p{width:10px;height:10px;background:#7DD3A0;border:1.5px solid #0c1612;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
-.x10 .cdu.b{width:11px;height:11px;background:#B3261E;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.x10 .cdu.b{width:10px;height:10px;background:#C9CFCB;border:1.5px solid #3a443e;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .x10 .cdwa{position:absolute;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .x10 .cde ellipse{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.9);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .x10 .cdbd{position:absolute;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:#B3261E;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
@@ -5209,7 +5209,8 @@ function cadRounds(c,per){
   let a=S.rounds.filter(r=>r&&r.id!==c.id&&!isT(r.fmt)&&r.fmt!=='b50'&&!r.early&&gk(r.course)===ck&&String(r.tee||'')===tee&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&r.pars[i]!=null);
   a.sort((x,y)=>String(x.date).localeCompare(String(y.date))||((+x.id||0)-(+y.id||0)));
   if(per==='ten')a=a.slice(-10);else if(per==='sea'){const y=seasonOf(c.date||ymd(new Date()));a=a.filter(r=>seasonOf(r.date)===y)}
-  return a.map(r=>({r,h:r.holes[i],par:r.pars[i],ok:r.holes[i].s<=r.pars[i],bi:r.holes[i].s<r.pars[i]}));
+  const sc=a.map(r=>r.holes[i].s).sort((x,y)=>x-y),thr=sc.length?sc[Math.floor((sc.length-1)/3)]:0;
+  return a.map(r=>({r,h:r.holes[i],par:r.pars[i],ok:r.holes[i].s<=thr,bi:r.holes[i].s<=thr}));
 }
 /* Spredningsoval: dækker ca. 70 % af slagene, drejet efter spredningens hovedretning */
 function cadEll(P,cx,cy,r){
@@ -5260,7 +5261,7 @@ function cadModel(c){
     const len=par===3?dv:(M.aim&&G?xLen(c,i,h,M.aim.x,M.aim.y,1):null);
     M.kick=len?'Teeslag - '+len+' m til '+(par===3?'green':'landing zone'):'Teeslag';
     M.big=rec?(par===3?cadK(rec.k):cadK(rec.k)+' fra tee'):'For lidt historik';
-    M.sub=M.aim?'Sigt '+cadSide(G,M.aim,par===3):'';
+    M.sub='';
     M.cells=M.clubs.map(q=>({l:cadK(q.k),p:q.p,n:q.n}));
   }else if(M.mode==='second'){
     const rem=ball?xRem(c,i,{x:ball.x,y:ball.y},r):(sh[0].len&&dv?Math.max(0,dv-sh[0].len):null);M.rem=rem;
@@ -5270,22 +5271,22 @@ function cadModel(c){
     const bd=ly.filter(o=>o.ok).map(o=>o.h.d);let lo=null,hi=null,tgt=null;
     if(bd.length>=3){lo=cad5(cadQ(bd,.25));hi=cad5(cadQ(bd,.6));if(hi-lo<10){lo=Math.max(10,lo-5);hi=hi+5}tgt=cad5((lo+hi)/2)}
     const goOk=rem!=null&&rem<=230,gp=M.cells[1].p,lp=M.cells[0].p;let adv=null;
-    if(goOk&&gp!=null&&lp!=null&&gp>lp)adv={t:'Gå efter green',s:'Du scorer par eller bedre '+gp+' % af gangene, når du går efter green.',go:1};
+    if(goOk&&gp!=null&&lp!=null&&gp>lp)adv={t:'Gå efter green',s:'Du scorer godt '+gp+' % af gangene, når du går efter green.',go:1};
     else if(tgt!=null&&rem!=null&&rem>tgt)adv={t:'Læg op til ca. '+tgt+' m',s:'Dit indspil er oftest tættere fra '+lo+'–'+hi+' m.',tgt};
     else if(tgt!=null&&rem!=null)adv={t:'Gå efter green',s:'',go:1};
     M.adv=adv;M.kick=CADN[sh.length]+' · '+(rem!=null?rem+' m til center':'til center');
     M.big=adv?adv.t:'For lidt historik';M.sub=adv?adv.s:'';
     if(adv&&adv.go&&gc)M.aim=gc;else if(adv&&adv.tgt&&G)M.aim=cadAlong(G,Math.max(0,G.T-adv.tgt/G.sc));
-    M.legend='Approach ved birdie';M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);
+    M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);
   }else if(M.mode==='next'){
     const rem=ball?xRem(c,i,{x:ball.x,y:ball.y},r):null;M.rem=rem;
     const okP=A.filter(o=>o.ok&&valid(o,'ap')).map(o=>o.h.ap),allP=A.filter(o=>valid(o,'ap')).map(o=>o.h.ap);
     M.aim=okP.length>=3?{x:cadMed(okP.map(p=>p.x)),y:cadMed(okP.map(p=>p.y))}:gc;
     if(M.aim&&allP.length>=4)M.ell=cadEll(allP,M.aim.x,M.aim.y,r);
-    M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);M.legend='Approach ved birdie';
+    M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);
     M.kick=CADN[Math.min(sh.length,CADN.length-1)]+' · '+(rem!=null?rem+' m til center':'til center');
     M.big=M.aim?'Sigt '+cadSide(G,M.aim,true):'Sigt midt på green';
-    M.sub=okP.length>=3?'Her scorer du oftest par eller bedre.':'';
+    M.sub=okP.length>=3?'Her scorer du oftest bedst.':'';
     const wd=A.filter(o=>o.h.d!=null&&o.h.d>0&&!gfg(par,o.h)),bf=x=>BD.find(q=>x>=q[0]&&x<q[1]);
     const st=BD.map(q=>{const a=wd.filter(o=>o.h.d>=q[0]&&o.h.d<q[1]);return a.length>=3?{l:q[2].replace(/ m$/,''),p:cadPc(a.filter(o=>o.ok).length,a.length),n:a.length}:null}).filter(Boolean);
     const here=rem!=null?bf(rem):null,hv=here?st.find(q=>q.l===here[2].replace(/ m$/,'')):null,bs=st.slice().sort((a,b)=>b.p-a.p||b.n-a.n)[0];
@@ -5344,7 +5345,7 @@ const CADAR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke=
 function cadPanel(c){
   const M=cadModel(c),w=cadWind(c,M);
   const sel=`<label class="cdper"><select onchange="cadPer(this.value)" aria-label="Periode">${CADP.map(q=>`<option value="${q[0]}"${M.per===q[0]?' selected':''}>${q[1]}</option>`).join('')}</select><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`;
-  const hist=M.mode==='green'?'Putts historisk':'Par eller bedre historisk';
+  const hist=M.mode==='green'?'Putts historisk':M.mode==='tee'?'Anbefalet fra tee':'Anbefalet';
   const st=M.hasData?`<div class="cdst">${M.cells.map(q=>`<div><span>${esc(q.l)}</span><b>${q.p==null?'–':q.p+' %'}</b></div>`).join('')}</div>`:(M.n<5?'':`<p class="cdnh">For lidt historik</p>`);
   const wl=w?`<div class="cdhr"></div><div class="cdwl"><span class="ar" style="transform:rotate(${Math.round(w.trav)}deg)">${CADAR}</span>${esc(cadWindTxt(w))}</div>`:'';
   return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}${M.n<5?'':`<div class="cdhr"></div><div class="cdrow"><span>${hist}</span></div>`}${st}${wl}</div>`;
@@ -5352,7 +5353,7 @@ function cadPanel(c){
 function cadUsed(c,M){
   if(M.mode==='green')return [];
   const key=M.mode==='tee'?'tp':'ap',v=gv(c.course,c.h+1),o={mi:0,p:1,b:2};
-  return (M.A||[]).filter(q=>q.h[key]&&q.h[key].v===v).filter(q=>q.bi).map(q=>({x:q.h[key].x,y:q.h[key].y,c:'b'})).sort((a,b)=>o[a.c]-o[b.c]);
+  return (M.A||[]).filter(q=>q.h[key]&&q.h[key].v===v).filter(q=>q.ok).map(q=>({x:q.h[key].x,y:q.h[key].y,c:'b'})).sort((a,b)=>o[a.c]-o[b.c]);
 }
 function cadMapHtml(c,P){
   const M=cadModel(c),f=n=>Math.round(n*10000)/100;let h='';
@@ -5366,7 +5367,7 @@ function cadLay(){
   const c=S.cur;if(!D.cad||!c){o.innerHTML='';return}
   const pw=document.querySelector('#x1pw .x1p');o.style.bottom=(pw?pw.offsetHeight+8:0)+'px';
   const M=cadModel(c),w=cadWind(c,M);let h='';
-  {const U=cadUsed(c,M);if(U.length)h+=`<div class="cdlg"><span><i></i>${esc(M.legend||'Teeslag ved birdie')}</span>${M.ell?'<span><i class="rg"></i>Optimal landing zone</span>':''}</div>`}
+  {const U=cadUsed(c,M);if(U.length)h+=`<div class="cdlg">${M.ell?'<span><i class="rg"></i>Optimal landing zone</span>':''}</div>`}
   if(w&&w.sp>=1&&ML.wind!==false){
     const fr=(w.dir-w.rho)*Math.PI/180,sx=Math.sin(fr),cy=Math.cos(fr),W=o.clientWidth,H=o.clientHeight,left=sx<0?12:88,pref=Math.max(15,Math.min(78,50-38*cy)),trav=w.dir-w.rho+180;
     const ob=o.getBoundingClientRect(),bx=[...document.querySelectorAll('#m9d .cdaim,#m9d .cdbd,#m9d .cdu.b,#m9d .cdu.p,#m9d .x1n,#m9d .x1tee')].map(e=>{const r=e.getBoundingClientRect();return[r.left-ob.left-8,r.top-ob.top-8,r.right-ob.left+8,r.bottom-ob.top+8]});
@@ -6442,7 +6443,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 19:39';
+const BUILD_ID='14.12 20:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
