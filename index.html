@@ -1418,7 +1418,14 @@ body.nodock #syn{display:none}
 .x10 .cdlk{display:flex;align-items:center;gap:6px;width:100%;height:auto;background:transparent;border:0;color:#fff;font-size:15px;font-weight:700;padding:2px 0;text-align:left;justify-content:flex-start}
 .x10 #cdo{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:2;overflow:hidden}
 .x10 .cdlg{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.x10 .cdlg{flex-direction:column;align-items:flex-start;gap:5px;bottom:12px}.x10 .cdlg span{display:flex;align-items:center;gap:5px}
 .x10 .cdlg i{width:11px;height:11px;border-radius:50%;background:#B3261E;border:1.5px solid #fff}
+.x10 .cdlg i.p{flex:none;width:10px;height:10px;background:#7DD3A0;border:1.5px solid #0c1612}
+.x10 .cdlg i.mi{flex:none;width:8px;height:8px;background:rgba(255,255,255,.75);border:0;box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
+.x10 .cdu{position:absolute;transform:translate(-50%,-50%);border-radius:50%}
+.x10 .cdu.mi{width:8px;height:8px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}
+.x10 .cdu.p{width:10px;height:10px;background:#7DD3A0;border:1.5px solid #0c1612;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.x10 .cdu.b{width:11px;height:11px;background:#B3261E;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .x10 .cdwa{position:absolute;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .x10 .cde ellipse{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.9);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .x10 .cdbd{position:absolute;width:11px;height:11px;transform:translate(-50%,-50%);border-radius:50%;background:#B3261E;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
@@ -5339,10 +5346,15 @@ function cadPanel(c){
   const wl=w?`<div class="cdhr"></div><div class="cdwl"><span class="ar" style="transform:rotate(${Math.round(w.trav)}deg)">${CADAR}</span>${esc(cadWindTxt(w))}</div>`:'';
   return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}<div class="cdhr"></div><div class="cdrow"><span>${hist}</span>${sel}</div>${st}${wl}<div class="cdhr"></div><button class="cdlk" onclick="cadHist()">Se tidligere runder <span aria-hidden="true">→</span></button></div>`;
 }
+function cadUsed(c,M){
+  if(M.mode==='green')return [];
+  const key=M.mode==='tee'?'tp':'ap',v=gv(c.course,c.h+1),o={mi:0,p:1,b:2};
+  return (M.A||[]).filter(q=>q.h[key]&&q.h[key].v===v).map(q=>({x:q.h[key].x,y:q.h[key].y,c:q.bi?'b':q.ok?'p':'mi'})).sort((a,b)=>o[a.c]-o[b.c]);
+}
 function cadMapHtml(c,P){
   const M=cadModel(c),f=n=>Math.round(n*10000)/100;let h='';
   if(M.ell){const e=M.ell;h+=`<svg class="x1s cde" viewBox="0 0 1000 ${Math.round(1000*M.r)}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" transform="rotate(${e.ang} ${e.cx} ${e.cy})"/></svg>`}
-  h+=M.bird.map(p=>`<i class="cdbd" style="left:${f(p.x)}%;top:${f(p.y)}%"></i>`).join('');
+  cadUsed(c,M).forEach(u=>{h+=`<i class="cdu ${u.c}" style="left:${f(u.x)}%;top:${f(u.y)}%"></i>`});
   if(M.aim)h+=`<i class="cdaim" style="left:${f(M.aim.x)}%;top:${f(M.aim.y)}%"></i>`;
   return h;
 }
@@ -5352,10 +5364,10 @@ function cadLay(){
   const c=S.cur;if(!D.cad||!c){o.innerHTML='';return}
   const pw=document.querySelector('#x1pw .x1p');o.style.bottom=(pw?pw.offsetHeight+8:0)+'px';
   const M=cadModel(c),w=cadWind(c,M);let h='';
-  if(M.bird.length&&M.legend)h+=`<div class="cdlg"><i></i>${esc(M.legend)}</div>`;
+  {const U=cadUsed(c,M);if(U.length)h+=`<div class="cdlg">${['b','p','mi'].filter(k=>U.some(u=>u.c===k)).map(k=>`<span><i class="${k==='b'?'':k}"></i>${k==='b'?'Birdie':k==='p'?'Par':'Øvrige'}</span>`).join('')}</div>`}
   if(w&&w.sp>=1&&ML.wind!==false){
     const fr=(w.dir-w.rho)*Math.PI/180,sx=Math.sin(fr),cy=Math.cos(fr),W=o.clientWidth,H=o.clientHeight,left=sx<0?12:88,pref=Math.max(15,Math.min(78,50-38*cy)),trav=w.dir-w.rho+180;
-    const ob=o.getBoundingClientRect(),bx=[...document.querySelectorAll('#m9d .cdaim,#m9d .cdbd,#m9d .x1n,#m9d .x1tee')].map(e=>{const r=e.getBoundingClientRect();return[r.left-ob.left-8,r.top-ob.top-8,r.right-ob.left+8,r.bottom-ob.top+8]});
+    const ob=o.getBoundingClientRect(),bx=[...document.querySelectorAll('#m9d .cdaim,#m9d .cdbd,#m9d .cdu.b,#m9d .cdu.p,#m9d .x1n,#m9d .x1tee')].map(e=>{const r=e.getBoundingClientRect();return[r.left-ob.left-8,r.top-ob.top-8,r.right-ob.left+8,r.bottom-ob.top+8]});
     const hit=t=>{const X=left/100*W,Y=t/100*H,q=[X-30,Y-32,X+30,Y+32];return bx.some(r=>q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1])};
     let top=pref;const cand=[];for(let t=15;t<=78;t+=4)cand.push(t);cand.sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));
     top=cand.find(t=>!hit(t));if(top==null)top=pref;
@@ -6141,7 +6153,7 @@ function demoBanner(){return hasDemo()?`<div class="card" style="padding:12px 16
 
 /* Demodata: placeringer på hulkortet (teeslag og approach) til Hornbæk, så Caddie har prikker at vise */
 const DGZ={1:[.3605,.1273,.0449,.0299],2:[.4595,.1243,.0527,.026],3:[.4324,.1102,.0371,.0326],4:[.4811,.1433,.0684,.043],5:[.4855,.1034,.0508,.0286],6:[.5738,.1626,.0684,.0521],7:[.4427,.1267,.0371,.0312],8:[.4675,.1117,.0391,.0365],9:[.4894,.1176,.0449,.0299],10:[.4891,.1263,.0449,.0312],11:[.4124,.118,.0566,.0326],12:[.5031,.1144,.0293,.0247],13:[.5337,.1065,.043,.026],14:[.5564,.1641,.0684,.0521],15:[.5505,.1117,.041,.0299],16:[.4752,.1288,.0488,.0326],17:[.3878,.183,.0801,.0456],18:[.608,.1112,.0449,.0286]};
-const DGZS={'hornbæk golfklub':DGZ,'los moriscos':{1:[0.426,0.1436,0.0527,0.0312],2:[0.3984,0.1642,0.0898,0.0508],3:[0.4904,0.2182,0.0898,0.0547],4:[0.3721,0.1035,0.041,0.0326],5:[0.4263,0.1314,0.0488,0.0352],6:[0.5091,0.1258,0.0703,0.0326],7:[0.4171,0.141,0.0605,0.0469],8:[0.4687,0.1871,0.0664,0.0469],9:[0.4646,0.1464,0.041,0.0326],10:[0.4972,0.1051,0.0703,0.0312],11:[0.5363,0.1675,0.0566,0.0391],12:[0.4814,0.1627,0.0625,0.0352],13:[0.3333,0.0875,0.043,0.0273],14:[0.434,0.153,0.0703,0.0417],15:[0.4602,0.1104,0.0371,0.0247],16:[0.4944,0.1274,0.0547,0.0391],17:[0.4692,0.1286,0.0586,0.0482],18:[0.3271,0.1239,0.0371,0.0443]},'kokkedal golfklub':{1:[0.3592,0.1202,0.041,0.0391],2:[0.3683,0.1173,0.0391,0.0352],3:[0.4758,0.1974,0.0703,0.056],4:[0.4612,0.1262,0.0371,0.0339],5:[0.5098,0.1259,0.0547,0.0273],6:[0.3049,0.1348,0.0469,0.0339],7:[0.474,0.1434,0.043,0.0352],8:[0.4512,0.1131,0.041,0.0273],9:[0.4894,0.2399,0.1348,0.1042],10:[0.4473,0.116,0.0469,0.0378],11:[0.4745,0.1961,0.0684,0.0404],12:[0.5574,0.1053,0.041,0.026],13:[0.4014,0.121,0.043,0.0365],14:[0.4598,0.1225,0.0605,0.0365],15:[0.3617,0.1203,0.043,0.0352],16:[0.3737,0.1285,0.0449,0.0352],17:[0.4458,0.1672,0.0859,0.0443],18:[0.4746,0.1202,0.0488,0.0312]},'elisefarm golf club':{1:[0.4915,0.1189,0.0527,0.0326],2:[0.4,0.104,0.043,0.0365],3:[0.5006,0.2105,0.0742,0.0573],4:[0.4888,0.1189,0.0449,0.0339],5:[0.3864,0.1183,0.043,0.0352],6:[0.4221,0.1632,0.0879,0.0521],7:[0.3934,0.1277,0.0527,0.0378],8:[0.4291,0.1315,0.0508,0.0299],9:[0.4429,0.1065,0.0449,0.0312],10:[0.4629,0.1082,0.0508,0.0326],11:[0.4989,0.1078,0.0488,0.0299],12:[0.5093,0.0837,0.043,0.026],13:[0.467,0.1896,0.0703,0.0508],14:[0.4763,0.0975,0.0449,0.0247],15:[0.4765,0.1152,0.041,0.0378],16:[0.4854,0.1168,0.0605,0.0365],17:[0.4741,0.1717,0.0684,0.0456],18:[0.4198,0.1373,0.043,0.0417]}};
+const DGZS={'san roque new course':{1:[0.4863,0.0938,0.0527,0.0286],2:[0.4238,0.1276,0.0645,0.0312],3:[0.4883,0.1029,0.043,0.043],4:[0.375,0.181,0.082,0.0664],5:[0.5059,0.1133,0.0605,0.0378],6:[0.582,0.1224,0.0547,0.0365],7:[0.4102,0.1302,0.0547,0.0286],8:[0.4648,0.1628,0.1133,0.056],9:[0.6055,0.1185,0.0625,0.0326],10:[0.4551,0.1107,0.0605,0.0326],11:[0.3828,0.1315,0.0586,0.0273],12:[0.5801,0.1211,0.0684,0.0378],13:[0.4941,0.1602,0.0879,0.0638],14:[0.3887,0.1315,0.0566,0.0299],15:[0.3848,0.1315,0.0566,0.0299],16:[0.3828,0.1302,0.0469,0.0286],17:[0.5215,0.1367,0.0801,0.0482],18:[0.3906,0.1094,0.0586,0.0339]},'hornbæk golfklub':DGZ,'los moriscos':{1:[0.426,0.1436,0.0527,0.0312],2:[0.3984,0.1642,0.0898,0.0508],3:[0.4904,0.2182,0.0898,0.0547],4:[0.3721,0.1035,0.041,0.0326],5:[0.4263,0.1314,0.0488,0.0352],6:[0.5091,0.1258,0.0703,0.0326],7:[0.4171,0.141,0.0605,0.0469],8:[0.4687,0.1871,0.0664,0.0469],9:[0.4646,0.1464,0.041,0.0326],10:[0.4972,0.1051,0.0703,0.0312],11:[0.5363,0.1675,0.0566,0.0391],12:[0.4814,0.1627,0.0625,0.0352],13:[0.3333,0.0875,0.043,0.0273],14:[0.434,0.153,0.0703,0.0417],15:[0.4602,0.1104,0.0371,0.0247],16:[0.4944,0.1274,0.0547,0.0391],17:[0.4692,0.1286,0.0586,0.0482],18:[0.3271,0.1239,0.0371,0.0443]},'kokkedal golfklub':{1:[0.3592,0.1202,0.041,0.0391],2:[0.3683,0.1173,0.0391,0.0352],3:[0.4758,0.1974,0.0703,0.056],4:[0.4612,0.1262,0.0371,0.0339],5:[0.5098,0.1259,0.0547,0.0273],6:[0.3049,0.1348,0.0469,0.0339],7:[0.474,0.1434,0.043,0.0352],8:[0.4512,0.1131,0.041,0.0273],9:[0.4894,0.2399,0.1348,0.1042],10:[0.4473,0.116,0.0469,0.0378],11:[0.4745,0.1961,0.0684,0.0404],12:[0.5574,0.1053,0.041,0.026],13:[0.4014,0.121,0.043,0.0365],14:[0.4598,0.1225,0.0605,0.0365],15:[0.3617,0.1203,0.043,0.0352],16:[0.3737,0.1285,0.0449,0.0352],17:[0.4458,0.1672,0.0859,0.0443],18:[0.4746,0.1202,0.0488,0.0312]},'elisefarm golf club':{1:[0.4915,0.1189,0.0527,0.0326],2:[0.4,0.104,0.043,0.0365],3:[0.5006,0.2105,0.0742,0.0573],4:[0.4888,0.1189,0.0449,0.0339],5:[0.3864,0.1183,0.043,0.0352],6:[0.4221,0.1632,0.0879,0.0521],7:[0.3934,0.1277,0.0527,0.0378],8:[0.4291,0.1315,0.0508,0.0299],9:[0.4429,0.1065,0.0449,0.0312],10:[0.4629,0.1082,0.0508,0.0326],11:[0.4989,0.1078,0.0488,0.0299],12:[0.5093,0.0837,0.043,0.026],13:[0.467,0.1896,0.0703,0.0508],14:[0.4763,0.0975,0.0449,0.0247],15:[0.4765,0.1152,0.041,0.0378],16:[0.4854,0.1168,0.0605,0.0365],17:[0.4741,0.1717,0.0684,0.0456],18:[0.4198,0.1373,0.043,0.0417]}};
 function demoPts(r){
   const ck=r&&gk(r.course),DG=DGZS[ck];
   if(!r||!r.demo||!DG)return false;
@@ -6167,8 +6179,8 @@ function demoPts(r){
         let i=1;while(i<L.length-1&&L[i]<T)i++;
         const u=(T-L[i-1])/Math.max(1e-6,L[i]-L[i-1]),px=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*u,py=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*u;
         const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1],dl=Math.hypot(dx,dy)||1,nx=dy/dl,ny=-dx/dl;
-        const o=h.f==='F'||h.f===true?gs()*.016:(h.f==='L'?-(.04+rnd()*.05):(.04+rnd()*.05));
-        t={x:cl(px+nx*o+gs()*.004),y:cl(py+ny*o+gs()*.012)};
+        const o=h.f==='F'||h.f===true?gs()*.03:(h.f==='L'?-(.05+rnd()*.07):(.05+rnd()*.07));
+        t={x:cl(px+nx*o+gs()*.006),y:cl(py+ny*o+gs()*.024)};
       }
       h.tp={x:Math.round(t.x*1e4)/1e4,y:Math.round(t.y*1e4)/1e4,v,at:r.id};ch=true;
     }
@@ -6249,14 +6261,15 @@ function demoLoad(){
   for(let i=0;i<18;i++){const d=new Date(2026,3,4+Math.round(i*10.6));dts.push(ymd(d))}
   for(let i=0;i<18;i++){const d=new Date(2026,3,8+Math.round(i*13.2));dts.push(ymd(d))}
   ['2026-11-04','2026-11-14','2026-11-28','2026-12-06'].forEach(x=>dts.push(x));
+  for(let i=0;i<8;i++){const d=new Date(2026,3,20+Math.round(i*25));dts.push(ymd(d))}
   dts.sort();
-  /* Fire baner med baneguide: Hornbæk 16 runder, de tre andre 8 hver, så Caddie har data (mindst 6 slag pr. hul giver spredningsellipsen) */
-  const hb=builtOf('Hornbæk Golfklub'),CY=[hb,builtOf('Kokkedal Golfklub'),builtOf('Los Moriscos'),builtOf('Elisefarm Golf Club'),hb];
+  /* Fem baner med baneguide: Hornbæk 16 runder, de fire andre 8 hver, så Caddie har data (mindst 6 slag pr. hul giver spredningsellipsen) */
+  const hb=builtOf('Hornbæk Golfklub'),CY=[hb,builtOf('Kokkedal Golfklub'),builtOf('Los Moriscos'),builtOf('Elisefarm Golf Club'),builtOf('San Roque New Course'),hb];
   const hiv=HI!=null?HI:1.0,sx=SX||'H';
   let nR=0;
   dts.forEach((ds,i)=>{
     const t=Math.min(1,i/(dts.length-1));
-    const b=CY[i%5]||hb;if(!b)return;
+    const b=CY[i%6]||hb;if(!b)return;
     const tee=backTee(b),rt=rating(b,sx,tee);
     const ph=rt?calcPH(b,hiv,sx,tee):null;
     const holes=b.pars.map((par,j)=>hole(par,b.tees[tee][j],t));
@@ -6427,7 +6440,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 19:07';
+const BUILD_ID='14.12 19:21';
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
