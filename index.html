@@ -1667,6 +1667,7 @@ body.fsx .fxr button:disabled{opacity:.4}
 #intro .in-r{position:absolute;width:132px;height:132px;border-radius:30px;border:2px solid #E3B84A;animation:in-pulse 1300ms ease-out 650ms both}
 #intro h1{margin:0;font-size:34px;letter-spacing:-.02em;font-weight:800;animation:in-up 700ms ease 900ms both}
 #intro h1 span{color:#7DD3A0}
+#intro .in-v{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;font:600 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;color:rgba(234,242,236,.6);z-index:3;pointer-events:none}
 #intro .in-t{margin:12px 0 0;font-size:15px;font-weight:600;color:#EAF2EC;letter-spacing:.01em;text-align:center;animation:in-up 700ms ease 1300ms both}
 #intro .in-d{position:absolute;bottom:30%;display:flex;gap:7px;animation:in-fade 500ms ease 1700ms both}
 #intro .in-d i{width:6px;height:6px;border-radius:50%;background:#7DD3A0;opacity:.35;animation:in-dot 1000ms ease-in-out infinite}
@@ -1689,7 +1690,7 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 </style>
 </head>
 <body>
-<div id="intro" role="presentation"><div class="in-h"><svg viewBox="0 0 390 290" preserveAspectRatio="none"><path d="M0 120 C 90 60, 190 70, 390 130 L390 290 L0 290Z" fill="#2A4636"/><path d="M0 170 C 120 110, 250 130, 390 175 L390 290 L0 290Z" fill="#2F5640"/><path d="M0 220 C 130 175, 260 190, 390 225 L390 290 L0 290Z" fill="#3D7552"/></svg></div><div class="in-c"><div class="in-s"><div class="in-r"></div><img class="in-i" src="icon-512.png" alt="" width="132" height="132"></div><h1>Golf<span>Stats</span></h1><p class="in-t">Learn from your data &amp; improve</p></div><div class="in-d"><i></i><i></i><i></i></div></div>
+<div id="intro" role="presentation"><div class="in-v"></div><div class="in-h"><svg viewBox="0 0 390 290" preserveAspectRatio="none"><path d="M0 120 C 90 60, 190 70, 390 130 L390 290 L0 290Z" fill="#2A4636"/><path d="M0 170 C 120 110, 250 130, 390 175 L390 290 L0 290Z" fill="#2F5640"/><path d="M0 220 C 130 175, 260 190, 390 225 L390 290 L0 290Z" fill="#3D7552"/></svg></div><div class="in-c"><div class="in-s"><div class="in-r"></div><img class="in-i" src="icon-512.png" alt="" width="132" height="132"></div><h1>Golf<span>Stats</span></h1><p class="in-t">Learn from your data &amp; improve</p></div><div class="in-d"><i></i><i></i><i></i></div></div>
 <script>(function(){var el=document.getElementById('intro');if(!el)return;
 var skip=(window.claude&&window.claude.use)||(navigator.webdriver&&!/[?&]splash=1/.test(location.search));
 if(skip){el.remove();return}
@@ -6440,7 +6441,8 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='14.12 19:21';
+const BUILD_ID='14.12 19:23';
+try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 /* Profil: ét samlet, scrollbart billede. Navn gemmes lokalt (golfstats-name). MP_NUM er MobilePay-nummeret til støtte; tomt = kortet skjules. */
 const MP_NUM='9904PD';
 const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
