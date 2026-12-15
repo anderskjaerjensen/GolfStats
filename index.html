@@ -1591,7 +1591,11 @@ table.ret tr.sub td{height:36px;font-weight:800;font-size:15px;background:var(--
 @media (max-height:700px){.dn.f{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}.dn .scl{display:none}.dn .scb.cp .dns .bg1{font-size:42px}.dn .scb.cp .sct{margin-top:6px}.dnk.scg.cp .v{font-size:23px}.dnk.scg.cp>div{padding:6px 11px}.dn .rsmk{padding:9px 0 8px}.rsmv{display:none}.rsmt{font-size:13px}.rsmu{font-size:14.5px}.rsmh{margin-bottom:4px}}
 @media (max-height:860px){.dn .scb{padding:11px 14px 9px}.dn .scv{font-size:18px}.dn .scd{font-size:14px}.dn .scl{margin:8px 4px 6px;font-size:13.5px}.dnk.scg>div{padding:9px 12px}.dnk.scg .v{font-size:28px}.dnk.scg .v small.pc{font-size:16px}.dnk.scg .dl{font-size:13px;margin-top:3px}}
 @media (max-height:700px){.dn .scb{padding:8px 12px 7px}.dn .scv{margin-top:3px;font-size:16px}.dn .scd{font-size:13px}.dn .scl{margin:6px 4px 4px;font-size:12.5px}.dnk.scg>div{padding:7px 10px}.dnk.scg .v{font-size:24px}.dnk.scg .dl{font-size:12px}.dnk.scg .t span{font-size:12.5px}}
-.sksh{position:fixed;inset:0 0 var(--skb,0px) 0;z-index:55;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+.sksh{position:fixed;inset:var(--skt,0px) 0 var(--skb,0px) 0;z-index:55;background:rgba(10,18,13,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+.x10.skm .x1a{display:none}
+.sksh .dnh{display:none}
+.sksh .dnt{background:rgba(24,35,28,.6)}
+.sksh .card{background:rgba(22,33,26,.66);border-color:rgba(255,255,255,.08)}
 .sksh>.dn{max-width:520px;margin:0 auto}
 .sksh.ani{animation:skin .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes skin{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
@@ -6364,7 +6368,7 @@ function play10(){
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
   :`<div class="x1a"><button class="pri" onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
   <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
-  return `<div class="r9 x10${D.cad?' cdm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${skSheet()}${rmSheet()}`;
+  return `<div class="r9 x10${D.cad?' cdm':''}${D.sk?' skm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${skSheet()}${rmSheet()}`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -6465,7 +6469,9 @@ function xSk(){
 }
 function skFit(){
   const b=document.querySelector('.x1bar'),v=b?Math.max(0,Math.round(innerHeight-b.getBoundingClientRect().top))+'px':'0px';
+  const m=document.querySelector('.x1m'),t=m?Math.max(0,Math.round(m.getBoundingClientRect().top))+'px':'0px';
   document.querySelectorAll('.sksh,.rmw').forEach(e=>e.style.setProperty('--skb',v));
+  document.querySelectorAll('.sksh').forEach(e=>e.style.setProperty('--skt',t));
 }
 function xSkClose(){D.sk=false;D.skA=false;if(D.m9)D.m9.init=false;render()}
 /* ===== Rundemenu ===== */
@@ -7583,7 +7589,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 23:06';
+const BUILD_ID='15.12 23:11';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
