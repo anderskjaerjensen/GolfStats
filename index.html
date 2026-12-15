@@ -1857,7 +1857,7 @@ body.fsx .fxr button:disabled{opacity:.4}
 .fxr.act button.go,body.fsx .fxr.act button.go{color:#E0786B;border-color:rgba(224,120,107,.6);background:rgba(224,120,107,.1)}
 /* Fortæl */
 .x10 .x1fw{position:absolute;left:10px;bottom:10px;z-index:2}
-.ftb{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:17px;background:rgba(10,18,14,.72);border:1px solid rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:700;-webkit-tap-highlight-color:transparent}
+.ftb{display:flex;align-items:center;gap:7px;height:34px;white-space:nowrap;padding:0 13px 0 10px;border-radius:17px;background:rgba(10,18,14,.72);border:1px solid rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:700;-webkit-tap-highlight-color:transparent}
 .ftb svg{color:var(--green)}
 #m9d:has(.ftmask) .x1n:not(.ftn),#m9d:has(.ftmask) .x1tee,#m9d:has(.ftmask) .x1s:not(.ftl),#m9d:has(.ftmask) .x1c:not(.ftc){display:none}
 .x10 .x1s.ftl polyline{fill:none;stroke:#7dd3a0;stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
@@ -5926,13 +5926,13 @@ const ftLieHtml=s=>s&&s.lb?`<i class="lie" style="--c:${FT_LC[s.lie]||'#7dd6a1'}
 const ftClubS=s=>s&&s.k?esc(String(s.k).replace('-jern',' jern').replace(/^(\d)W$/,'$1 træ').replace(/^(\d)H$/,'$1 hybrid')):(s&&s._lab?esc(s._lab):'');
 const ftLabHtml=s=>{const a=ftClubS(s),b=ftLieHtml(s);return a+(a&&b?' · ':'')+b};
 const ftMic=s=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>`;
-function ftBtn(c){return (c.holes[c.h].shots||[]).length?`<div class="x1fw"><button class="ftb" onclick="ftOpen()" aria-label="AI Notes">${ftMic(16)}<span>AI Notes</span></button></div>`:''}
+function ftBtn(c){return `<div class="x1fw"><button class="ftb" onclick="ftOpen()" aria-label="AI Notes">${ftMic(16)}<span>AI Notes</span></button></div>`}
 function ftRoot(){let e=document.getElementById('ftx');if(!e){e=document.createElement('div');e.id='ftx';document.body.appendChild(e)}return e}
 function ftOpen(){
   const c=S.cur;if(!c)return;
-  const sh=c.holes[c.h].shots||[];if(!sh.length)return;
+  const h0=c.holes[c.h],sh=h0.shots||[];
   if(D.ft)ftClose(true);
-  const s=sh[sh.length-1];
+  const s=sh.length?sh[sh.length-1]:(h0.an||{});
   D.ft={step:FT_SR?'in':'sh',mode:'shot',txt:'',hole:c.h,msg:'',busy:false,listening:false,base:'',ti:sh.length-1,add:false,rmv:[],
     dr:{k:s.k||null,cv:s.cv||null,kt:s.kt||null,ul:s.ul||null},wn:s.wd?Object.assign({},s.wd):null};
   D.cad=false;D.sk=false;D.rmn=null;
@@ -6085,7 +6085,7 @@ async function ftReclass(){
 function ftApprove(){
   const F=D.ft,c=S.cur;if(!F||!c)return;
   ftStopRec();
-  const h=c.holes[c.h],s=(h.shots||[])[F.ti];
+  const h=c.holes[c.h],s=F.ti>=0?(h.shots||[])[F.ti]:(h.an=h.an||{});
   if(!s){ftClose();return}
   ['k','cv','kt','ul'].forEach(k=>{if(F.dr[k])s[k]=F.dr[k];else delete s[k]});
   if(F.wn){s.wd=Object.assign({},F.wn);h.wn=Object.assign({},F.wn)}else delete s.wd;
@@ -6141,8 +6141,8 @@ function ftChipsUi(){
   e.dataset.h=h;e.innerHTML=h;ftChipFit();try{fit9()}catch(x){}
 }
 function ftInHtml(c){
-  const F=D.ft,s=(c.holes[c.h].shots||[])[F.ti],lie=s?ftLieHtml(s):'';
-  const ttl='Slag '+(F.ti+1)+(lie?' · '+lie:'');
+  const F=D.ft,s=F.ti>=0?(c.holes[c.h].shots||[])[F.ti]:null,lie=s?ftLieHtml(s):'';
+  const ttl=F.ti>=0?'Slag '+(F.ti+1)+(lie?' · '+lie:''):'Hul '+(c.h+1);
   const rt=F.listening?`<button class="ftlis on" id="ftlis" onclick="ftStop()" aria-label="Stop indtaling"><i></i>LYTTER…</button>`:(FT_SR?`<button class="ftmc" onclick="ftListen()" aria-label="Tal igen">${ftMic(18)}</button>`:'');
   const head=`<div class="ftph"><b>${ttl}</b>${rt}</div>`;
   if(F.add){
@@ -7668,7 +7668,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 00:33';
+const BUILD_ID='16.12 00:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
