@@ -5416,6 +5416,8 @@ function mxFrame(P){
   P.s=Math.min(M9.max,Math.max(D.cad?.04:.2,raw));P.cx=(a[0]+g[0])/2;P.cy=(a[1]+g[1])/2;
   if(raw<smin){P.s=smin;P.cy=D.cad?.5:g[1]+.36*ch/(k*smin*P.r)}
   if(ph){const Hh=k*P.s*P.r;P.cy+=(ph/2)/Hh}
+  /* Caddie ved teeslag: zoom ind på den optimale landing zone */
+  if(D.cad){try{const M=cadModel(c);if(M.mode==='tee'&&M.ell){const e=M.ell,mr=M.r||P.r||1.5,sm=Math.min(cw/k,H0/(k*P.r)),a=Math.max(e.rx,e.ry);P.s=Math.max(sm*1.4,Math.min(M9.max,sm*3,29/a));P.cx=e.cx/1000;P.cy=e.cy/(1000*mr)}}catch(_){}}
 }
 function mxInit(){
   const el=document.getElementById('m9s'),c=S.cur;if(!el||!c)return;
@@ -6304,7 +6306,7 @@ function cadLay(){
   const M=cadModel(c),w=cadWind(c,M);let h='';
   {const U=cadUsed(c,M);if(U.length)h+=`<div class="cdlg">${M.ell?'<span><i class="rg"></i>Optimal landing zone</span>':''}</div>`}
   if(w&&w.sp>=1&&ML.wind!==false){
-    const fr=(w.dir-w.rho)*Math.PI/180,sx=Math.sin(fr),cy=Math.cos(fr),W=o.clientWidth,H=o.clientHeight,left=sx<0?12:88,pref=Math.max(15,Math.min(78,50-38*cy)),trav=w.dir-w.rho+180;
+    const fr=(w.dir-w.rho)*Math.PI/180,sx=Math.sin(fr),cy=Math.cos(fr),W=o.clientWidth,H=o.clientHeight,left=88,pref=Math.max(15,Math.min(78,50-38*cy)),trav=w.dir-w.rho+180;
     const ob=o.getBoundingClientRect(),bx=[...document.querySelectorAll('#m9d .cdaim,#m9d .cdbd,#m9d .cdu.b,#m9d .cdu.p,#m9d .x1n,#m9d .x1tee')].map(e=>{const r=e.getBoundingClientRect();return[r.left-ob.left-8,r.top-ob.top-8,r.right-ob.left+8,r.bottom-ob.top+8]});
     const hit=t=>{const X=left/100*W,Y=t/100*H,q=[X-30,Y-32,X+30,Y+32];return bx.some(r=>q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1])};
     let top=pref;const cand=[];for(let t=15;t<=78;t+=4)cand.push(t);cand.sort((a,b)=>Math.abs(a-pref)-Math.abs(b-pref));
@@ -7587,7 +7589,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 23:19';
+const BUILD_ID='15.12 23:26';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
