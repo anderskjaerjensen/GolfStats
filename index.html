@@ -1735,6 +1735,7 @@ body.fsx .fxr button:disabled{opacity:.4}
 #ftx .ft-sg{display:flex;gap:6px;padding:4px;border-radius:14px;background:var(--bg);border:1px solid var(--line);margin-top:12px}
 #ftx .ft-sg button{flex:1;border:0;border-radius:11px;padding:9px 0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--mute)}
 #ftx .ft-sg button.on{background:var(--s2);color:var(--ink)}
+#ftx .ft-tg{margin-top:8px}
 #ftx .ft-mic{position:relative;display:flex;align-items:center;justify-content:center;width:84px;height:84px;margin:16px auto 6px;border-radius:50%;border:0;background:var(--green);color:#0b1a10;box-shadow:0 0 0 10px rgba(125,211,160,.16),0 0 0 22px rgba(125,211,160,.08)}
 #ftx .ft-mic:disabled{opacity:.45;box-shadow:none}
 #ftx .ft-mic.on{animation:ftp 1.4s ease-in-out infinite}
@@ -5563,12 +5564,34 @@ function ftPlace(F,sp,prev,cx){
   return ftAt(G,s,l);
 }
 /* ---- Byg forslaget ---- */
-async function ftPlaceAll(c,sp){
+async function ftClsInto(c,P,o,t,par){
+  ['lie','lb','f','g','gm','prox'].forEach(k=>{delete o[k]});
+  if(o.x==null||!P)return;
+  let cls=null;try{cls=await xCls(P,o.x,o.y)}catch(e){}
+  if(cls){o.lie=cls.lie||null;o.lb=cls.label||null;const app=t==='a'||(t==='t'&&par===3);
+    if(t==='t'&&par>=4)o.f=cls.f;
+    if(app){o.g=!!cls.g;if(!cls.g&&cls.gm)o.gm=cls.gm;if(cls.g){const rm=xRem(c,c.h,{x:o.x,y:o.y},P.r);if(rm!=null)o.prox=rm}}}
+}
+async function ftPlaceAll(c,sp,corr){
   const h=c.holes[c.h],par=c.pars[c.h],F=D.ft,P=D.m9,geo=await ftGeo(c);
   const keep=F.mode==='shot'?(h.shots||[]).map(s=>Object.assign({},s)):[];
+  let base0=null;if(corr&&keep.length)base0=keep.pop();
   const acc=keep.slice(),out=[];
   let prev={s:0,l:0};
   if(geo&&acc.length){const lb=[...acc].reverse().find(s=>s.x!=null);if(lb)prev=xPos(geo.G,lb.x,lb.y)}
+  if(base0){
+    const s0=sp.shots[0]||{lms:[]},t=xNext(c,{shots:acc}),o=Object.assign({},base0);o.t=t;
+    if(s0.k){o.k=s0.k;delete o._lab}else if(s0.label&&!o.k)o._lab=s0.label;
+    if(s0.cv)o.cv=s0.cv;
+    if(s0.len){o.len=s0.len;o._lenSet=1}
+    if(geo&&P&&(s0.zone||(s0.lms&&s0.lms.length)||s0.len||s0.side)){
+      const spc={k:o.k,label:o._lab||null,len:s0.len||null,cv:o.cv||null,zone:s0.zone||null,side:s0.side||null,miss:s0.miss||null,lms:s0.lms||[],tee:false};
+      const pt=ftPlace(geo,spc,prev,{par,t,putts:sp.p,isLast:false});
+      if(pt){o.x=Math.round(pt.x*1e4)/1e4;o.y=Math.round(pt.y*1e4)/1e4;o.v=P.v;if(!s0.len){delete o._lenSet;const ln=xLen(c,c.h,{shots:acc},o.x,o.y,null);if(ln)o.len=ln}}
+    }
+    await ftClsInto(c,P,o,t,par);
+    return{shots:[o],keep,p:sp.p,pen:sp.pen,wn:sp.wn,autoPen:0,mis:null,fixScore:false,geo:!!geo,corr:true};
+  }
   for(let q=0;q<sp.shots.length;q++){
     const spc=sp.shots[q];let t=xNext(c,{shots:acc});if(t==='p')t='s';
     const o={t,k:spc.k||null,len:spc.len||null,at:Date.now()};
@@ -5602,7 +5625,7 @@ function ftRoot(){let e=document.getElementById('ftx');if(!e){e=document.createE
 function ftOpen(){
   const c=S.cur;if(!c)return;
   if(D.ft)ftClose(true);
-  D.ft={step:'in',mode:'hole',txt:'',hole:c.h,msg:'',busy:false,listening:false,sel:-1,ed:null,base:''};
+  D.ft={step:'in',mode:ftModeGet(),txt:'',hole:c.h,msg:'',busy:false,listening:false,sel:-1,ed:null,base:'',tgt:null};
   D.cad=false;D.sk=false;D.rmn=null;
   ftRender();
   try{window.visualViewport&&window.visualViewport.addEventListener('resize',ftKb)}catch(e){}
@@ -5618,8 +5641,20 @@ function ftClose(keep){
   D.ft=null;const e=document.getElementById('ftx');if(e)e.remove();
   if(!keep){try{mxDots()}catch(x){}}
 }
-function ftMode(m){const F=D.ft;if(!F)return;F.mode=m;ftRender()}
-function ftTx(v){if(D.ft)D.ft.txt=v}
+const ftModeGet=()=>{try{return localStorage.getItem('golfstats-ftmode')==='shot'?'shot':'hole'}catch(e){return 'hole'}};
+function ftMode(m){const F=D.ft;if(!F)return;F.mode=m;F.tgt=null;try{localStorage.setItem('golfstats-ftmode',m)}catch(e){}ftRender()}
+const ftExist=()=>{const c=S.cur;return c?(c.holes[c.h].shots||[]).length:0};
+function ftAutoCorr(sp,txt){
+  const t=' '+String(txt||'').toLowerCase()+' ';
+  if(sp.shots.length!==1)return false;
+  const s=sp.shots[0],hasClub=!!(s.k||s.label);
+  if(/ (?:rettelse|faktisk|egentlig|nej|jeg mente|ret slag|ændre|ændret|glem det|det var ikke) /.test(t))return true;
+  return !hasClub&&!s.tee&&!!(s.zone||s.cv||s.len||s.lms.length||s.side);
+}
+function ftCorrNow(){const F=D.ft;if(!F||F.mode!=='shot'||!ftExist())return false;if(F.tgt)return F.tgt==='corr';const ta=document.getElementById('ftta'),t=ta?ta.value:F.txt;return ftAutoCorr(ftParse(t),t)}
+function ftTgt(k){const F=D.ft;if(!F)return;F.tgt=k;ftTgtUi()}
+function ftTgtUi(){const e=document.getElementById('fttg');if(!e)return;const c=ftCorrNow();e.querySelectorAll('button').forEach(b=>{const on=(b.dataset.k==='corr')===c;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))})}
+function ftTx(v){if(D.ft){D.ft.txt=v;ftTgtUi()}}
 function ftListen(){
   const F=D.ft;if(!F||!FT_SR)return;
   if(F.listening){ftStopRec();return}
@@ -5627,7 +5662,7 @@ function ftListen(){
     const r=new FT_SR();r.lang='da-DK';r.continuous=true;r.interimResults=true;
     const ta=document.getElementById('ftta');F.base=(ta?ta.value:F.txt||'').trim();F.fin='';
     r.onresult=ev=>{let fin='',itm='';for(let i=0;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)fin+=t+' ';else itm+=t}
-      F.fin=fin;const txt=((F.base?F.base+' ':'')+fin+itm).replace(/\s+/g,' ').trim();F.txt=txt;const e=document.getElementById('ftta');if(e)e.value=txt};
+      F.fin=fin;const txt=((F.base?F.base+' ':'')+fin+itm).replace(/\s+/g,' ').trim();F.txt=txt;const e=document.getElementById('ftta');if(e)e.value=txt;ftTgtUi()};
     r.onerror=ev=>{const er=ev&&ev.error;if(er==='no-speech'||er==='aborted')return;
       F.msg=er==='not-allowed'||er==='service-not-allowed'?'Mikrofonen er ikke tilladt her. Brug mikrofonen på tastaturet i stedet.':'Mikrofonen kunne ikke starte. Brug mikrofonen på tastaturet i stedet.';F.listening=false;ftMicUi()};
     r.onend=()=>{if(D.ft===F){F.listening=false;F.rec=null;ftMicUi()}};
@@ -5649,7 +5684,8 @@ async function ftDone(){
   try{
     const sp=ftParse(F.txt),h=c.holes[c.h];
     if(!sp.shots.length&&sp.p==null&&!sp.pen&&!sp.wn){F.busy=false;F.msg='Jeg fandt ingen slag i teksten. Prøv fx: "4 jern fra tee, fairway, wedge på green, to putts".';ftRender();return}
-    const pr=await ftPlaceAll(c,sp);if(D.ft!==F)return;
+    const corr=F.mode==='shot'&&ftExist()>0&&(F.tgt?F.tgt==='corr':ftAutoCorr(sp,F.txt));
+    const pr=await ftPlaceAll(c,sp,corr);if(D.ft!==F)return;
     F.pr=pr;F.busy=false;F.ed=null;F.sel=-1;
     const tot=ftTot(pr),manual=F.mode==='hole'&&(h.sm||(!(h.shots||[]).length&&h.s!=null))&&pr.p!=null&&h.s!=null;
     if(manual&&tot!==h.s){pr.mis={have:tot,want:h.s};F.step='mm';F.fix=null}else F.step='pv';
@@ -5762,6 +5798,7 @@ function ftRender(){
     <div class="ft-top"><h3>Fortæl om hullet</h3><button class="ft-x" onclick="ftClose()" aria-label="Luk">×</button></div>
     <div class="sub">${F.mode==='hole'?`Tal frit, når du er færdig med hul ${c.h+1}. Vi laver det om til slag.`:'Fortæl om dit næste slag. Vi føjer det til hullet.'}</div>
     <div class="ft-sg" role="tablist"><button role="tab" aria-selected="${F.mode==='hole'}" class="${F.mode==='hole'?'on':''}" onclick="ftMode('hole')">Efter hullet</button><button role="tab" aria-selected="${F.mode==='shot'}" class="${F.mode==='shot'?'on':''}" onclick="ftMode('shot')">Efter hvert slag</button></div>
+    ${F.mode==='shot'&&ftExist()?`<div class="ft-sg ft-tg" id="fttg" role="tablist"><button role="tab" data-k="new" onclick="ftTgt('new')">Nyt slag ${ftExist()+1}</button><button role="tab" data-k="corr" onclick="ftTgt('corr')">Ret slag ${ftExist()}</button></div>`:''}
     <button class="ft-mic${F.listening?' on':''}" id="ftmic" onclick="ftListen()" ${FT_SR?'':'disabled'} aria-label="Mikrofon">${ftMic(34)}</button>
     <div class="ft-wave${F.listening?' on':''}" id="ftwv" aria-hidden="true">${[8,14,22,12,26,16,9,20,24,11,17,7,13,21,10].map((v,i)=>`<i style="height:${v}px;animation-delay:${(i%5)*.12}s"></i>`).join('')}</div>
     <div class="ft-lbl" id="ftlbl">${F.listening?'Lytter…':FT_SR?'Tryk for at tale':'Brug mikrofonen på tastaturet'}</div>
@@ -5783,7 +5820,7 @@ function ftRender(){
     if(F.step==='mv'){html=`<div class="ft-peek"><b style="font-size:16px">Tryk på kortet, hvor slag ${pr.keep.length+F.mv+1} endte</b><div class="ft-btn"><button onclick="ftDet()">Annullér</button></div></div>`}
     else{
       const tot=ftTot(pr),nS=pr.keep.length+pr.shots.length,okS=h.s!=null&&pr.p!=null&&h.s===tot&&!pr.fixScore,one=F.mode==='shot';
-      const left=one?(pr.shots.length===1?`Slag ${nS}`:`Slag ${pr.keep.length+1}–${nS}`)+(pr.p!=null?` + ${pr.p} putts`:''):pr.p==null?`${nS} slag + ? putts`:`${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}`;
+      const left=one?(pr.corr?`Ret slag ${nS}`:pr.shots.length===1?`Slag ${nS}`:`Slag ${pr.keep.length+1}–${nS}`)+(pr.p!=null?` + ${pr.p} putts`:''):pr.p==null?`${nS} slag + ? putts`:`${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}`;
       const sub=one?'Forslag fra din fortælling · tryk på en prik for at rette':pr.p==null?'Putts mangler · se detaljer':'Forslag fra din fortælling · tryk på en prik for at rette';
       html=`<div class="ft-peek"><div class="ft-ph"><b>${left}</b>${!one&&pr.p!=null?`<span>${ftVs(tot-par)}${okS?' ✓':''}</span>`:''}</div><div class="ft-sub">${sub}</div><div class="ft-btn"><button onclick="ftDet()">Se detaljer</button><button class="pri" onclick="ftApprove()">Godkend</button></div></div>`;
     }
@@ -5799,7 +5836,7 @@ function ftRender(){
     <div class="ft-btn"><button onclick="ftAgain()">Fortæl igen</button><button class="pri" onclick="ftApprove()">${F.mode==='shot'?'Godkend':'Godkend og gem'}</button></div></div>`;
   }
   root.innerHTML=html;
-  if(F.step==='in'){ftMicUi()}
+  if(F.step==='in'){ftMicUi();ftTgtUi()}
 }
 
 /* ===== Caddie (v2): kort først, kompakt panel, historik og vind ===== */
@@ -7051,7 +7088,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 07:13';
+const BUILD_ID='15.12 07:27';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
