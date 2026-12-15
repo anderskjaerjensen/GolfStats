@@ -1254,6 +1254,25 @@ body.sp9.q3 .r9 .pn.pt .res{padding:6px 12px;margin-top:4px}
 .x10 .x1bcf span b{color:#fff;font-size:13px}
 .x10 .x1bcf span.c{border-color:var(--green)}.x10 .x1bcf span.c b{color:var(--green)}
 .x10 .x1cnt{position:absolute;left:10px;top:10px;pointer-events:none;z-index:2}
+.x10 .x1a,.x10 .x1bar .x1a{display:flex;gap:8px}.x10 .x1a button,.x10 .x1bar .x1a button{flex:1 1 0}
+.x10 .x1m:has(.x1fw) .x1lg{bottom:60px}
+.x10 .x1ht{position:absolute;left:10px;top:12px;z-index:2;max-width:min(176px,calc(100% - 128px));display:flex;align-items:center;gap:9px;padding:9px 13px 9px 11px;border-radius:16px;background:rgba(10,18,12,.62);border:1px solid rgba(128,205,154,.42);color:#cdeed7;font-size:13.5px;font-weight:600;line-height:1.2;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.x10 .x1ht svg{width:20px;height:20px;flex:none}
+.x10 .x1ht:empty{display:none}
+.x10 .x1sg{position:absolute;right:10px;top:12px;z-index:3;width:84px;box-sizing:border-box;border-radius:14px;padding:3px 4px;background:rgba(10,18,12,.5);-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);border:1px solid rgba(255,255,255,.15);color:#eef6f0;box-shadow:0 6px 22px rgba(0,0,0,.25);cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.x10 .x1sg:empty{display:none}
+.x10 .x1sg>div{padding:8px 0 7px}.x10 .x1sg>div+div{border-top:1px solid rgba(255,255,255,.13)}
+.x10 .x1sg b{display:block;font-size:19px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.x10 .x1sg i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:rgba(214,230,219,.78);margin-top:3px}
+.x10 .x1sg.big{left:12px;right:12px;width:auto;border-radius:18px;padding:12px;cursor:default;text-align:left}
+.x10 .x1sg.big .sgh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.x10 .x1sg.big .sgh>span{font-size:14.5px;font-weight:700;min-width:0}.x10 .x1sg.big .sgh>span small{font-size:inherit;font-weight:500;color:rgba(214,230,219,.75)}
+.x10 .x1sg.big .sgh .x1sel{margin:0;flex:none}
+.x10 .x1sg.big .sgh .x1sel select{background:rgba(255,255,255,.1);border:0;border-radius:999px;color:#eef6f0;font-size:13px;font-weight:600;padding:6px 10px;min-height:0;height:auto;width:auto}
+.x10 .x1sg.big .sgx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#eef6f0;font-size:20px;line-height:1;padding:0}
+.x10 .x1sg.big .sgk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.x10 .x1sg.big .sgk>div{padding:10px 4px;background:rgba(255,255,255,.08);border-radius:12px;text-align:center;border:0}
+.x10.cdm .x1sg,.x10.cdm .x1ht{display:none}
 .x10 .x1cnt:not(:empty){padding:5px 11px;border-radius:12px;background:rgba(10,18,14,.82);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:800}
 .x10 .x1sp{position:absolute;right:10px;bottom:10px;z-index:2;height:32px;padding:0 13px;border-radius:16px;background:rgba(10,18,14,.82);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700}
 .x10 .x1sp[aria-pressed="true"]{border-color:var(--green);color:var(--green)}
@@ -2192,7 +2211,7 @@ function favSel(){return isHB(D.course)||S.courses.some(c=>c.name===D.course)}
 function undo(){D.course='';D.n=18;D.pars=mk(18);D.tee=null;D.err=false;render();window.scrollTo(0,0)}
 function backTee(b){const L=t=>b.tees[t].reduce((a,x)=>a+x,0);return b.order.slice().sort((x,y)=>L(y)-L(x))[0]||null}
 function pickb(b){D.course=b.name;D.n=18;D.pars=b.pars.slice();D.tee=backTee(b);D.err=false;render()}
-let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:''};
+let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:'',xs:true};
 try{const a=JSON.parse(localStorage.getItem('golfstats-p5')||'null');if(Array.isArray(a))D.p5=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 try{const a=JSON.parse(localStorage.getItem('golfstats-pl')||'null');if(Array.isArray(a))D.pl=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 let ARTP=false;
@@ -5310,8 +5329,23 @@ function xRefP(){
   e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):'';
   if(D.rx&&D.rx.open&&D.rx.tab==='p')xWhInit();
 }
-function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c)}
+function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c);const hh=document.getElementById('x1ht');if(c&&hh)hh.innerHTML=xHintHtml(c)}
 function xRefSel(){const c=S.cur,e=document.getElementById('x1sel');if(c&&e)e.innerHTML=xSelHtml(c)}
+const xHintHtml=c=>{const h=c.holes[c.h];if((h.shots||[]).length||(D.rx&&D.rx.open)||D.cad)return '';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Tryk på kortet, hvor bolden endte</span>'};
+function xSgHtml(c){
+  if(ML.sg===false)return '';
+  const per=D.xsp||'all',st=xStatsData(c,per),pc=v=>v==null?'–':Math.round(v)+'%',f1=v=>v==null?'–':m1(v);
+  if(!D.xsm)return [[f1(st.sc),'Gns. slag'],[pc(st.fir),'FIR'],[pc(st.gir),'GIR'],[f1(st.pu),'Putts']].map(x=>`<div><b>${x[0]}</b><i>${x[1]}</i></div>`).join('');
+  const ss=[...new Set(S.rounds.filter(r=>r&&!isT(r.fmt)&&r.fmt!=='b50'&&gk(r.course)===gk(c.course)&&r.id!==c.id).map(r=>seasonOf(r.date)))].sort().reverse();
+  const sel=`<label class="x1sel"><select onchange="D.xsp=this.value;xRefSg()" aria-label="Periode"><option value="all"${per==='all'?' selected':''}>Alle runder</option>${ss.map(y=>`<option value="${y}"${per===y?' selected':''}>Sæson ${y}</option>`).join('')}</select></label>`;
+  const T=(v,l)=>`<div><b>${v}</b><i>${l}</i></div>`;
+  return `<div class="sgh"><span>Hul ${c.h+1} stats <small>· ${st.n} ${st.n===1?'tidligere runde':'tidligere runder'}</small></span>${sel}<button class="sgx" onclick="event.stopPropagation();xSgT(0)" aria-label="Luk">×</button></div><div class="sgk">${T(f1(st.sc),'Gns. slag')}${T(pc(st.fir),'FIR')}${T(pc(st.gir),'GIR')}${T(f1(st.pu),'Putts i snit')}${T(pc(st.scr),'Scramble')}${T(st.prox==null?'–':Math.round(st.prox)+' m','Proximity · GIR')}</div>`;
+}
+function xRefSg(){const c=S.cur,e=document.getElementById('x1sg');if(!c||!e)return;e.innerHTML=xSgHtml(c);
+  e.className='x1sg'+(D.xsm?' big':'');
+  if(D.xsm){e.removeAttribute('role');e.removeAttribute('tabindex');e.removeAttribute('aria-label');e.onclick=null;e.onkeydown=null}
+  else{e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','Vis stats for hullet');e.onclick=()=>xSgT(1);e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();xSgT(1)}}}}
+function xSgT(v){D.xsm=!!v;xRefSg()}
 const xCntHtml=c=>{const h=c.holes[c.h],n=(h.shots||[]).length;return n?`Slag ${n+(h.p||0)+(h.pen||0)}`:''};
 /* Gem slag */
 async function xSave(){
@@ -5447,7 +5481,11 @@ async function mxTap(nx,ny){
   const sh=(h.shots||[]).filter(s=>s.x!=null);let hit=null,bd=24;
   sh.forEach(s=>{const d=Math.hypot((s.x-nx)*P.W,(s.y-ny)*P.H);if(d<bd){bd=d;hit=s}});
   if(hit){if(!(R&&R.open))xSel(hit.n);return}
-  if(!R||!R.open){if(D.sel!=null){D.sel=null;D.delq=false;mxDots();xRefSel()}return}
+  if(!R||!R.open){
+    if(D.sel!=null){D.sel=null;D.delq=false;mxDots();xRefSel();return}
+    if(D.cad||D.sk||D.rmn||D.stq||D.xv)return;
+    xOpen();await mxTap(nx,ny);return
+  }
   if(R.tab==='p')return;
   P.x=Math.round(nx*1e4)/1e4;P.y=Math.round(ny*1e4)/1e4;R.hint=false;
   if(!R.man)R.len=xLen(c,P.i,h,P.x,P.y,R.edit);
@@ -6321,9 +6359,9 @@ function play10(){
   try{const _c=S.cur;if(_c&&!GPS.on&&!gpsOff()&&gpsData(_c))setTimeout(()=>{try{if(!GPS.on&&!gpsOff())gpsStart()}catch(e){}},0)}catch(e){}
   const c=S.cur,n=c.pars.length,last=c.h>=n-1,h=c.holes[c.h],R=D.rx,open=!!(R&&R.open);
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
-  :`<div class="x1a"><button class="pri" onclick="xOpen()"><span aria-hidden="true">+</span> Registrér slag</button><button onclick="xStats()" aria-pressed="${D.xv==='st'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-6"/></svg>Stats</button><button onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
+  :`<div class="x1a"><button class="pri" onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
   <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
-  return `<div class="r9 x10${D.cad?' cdm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${skSheet()}${rmSheet()}`;
+  return `<div class="r9 x10${D.cad?' cdm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):''}</div></div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${skSheet()}${rmSheet()}`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -6428,9 +6466,9 @@ function skFit(){
 }
 function xSkClose(){D.sk=false;D.skA=false;if(D.m9)D.m9.init=false;render()}
 /* ===== Rundemenu ===== */
-const ML=(()=>{let o={wind:true,tr:true,dm:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
+const ML=(()=>{let o={wind:true,tr:true,dm:true,sg:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
 const mlSave=()=>{try{localStorage.setItem('golfstats-ml',JSON.stringify(ML))}catch(e){}};
-const rmOn=k=>k==='gps'?!!(GPS.on&&!GPS.err):k==='disp'?!!D.xs:k==='wind'?ML.wind!==false:k==='dm'?ML.dm!==false:ML.tr!==false;
+const rmOn=k=>k==='gps'?!!(GPS.on&&!GPS.err):k==='disp'?!!D.xs:k==='sg'?ML.sg!==false:k==='wind'?ML.wind!==false:k==='dm'?ML.dm!==false:ML.tr!==false;
 const rmI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||26}" height="${w||26}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RMI={layers:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',disk:'<path d="M5 4h11l3 3v13H5Z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/>',flag:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/>'};
 function xRm(){
@@ -6443,7 +6481,7 @@ function rmGo(v){D.rmn=v;D.rmErr=null;render()}
 function rmTog(k){
   if(k==='gps')gpsTog();
   else if(k==='disp')xSp();
-  else{ML[k]=ML[k]===false;mlSave();if(k==='tr'||k==='dm')mxDots();else{try{cadLay()}catch(e){}}}
+  else{ML[k]=ML[k]===false;mlSave();if(k==='tr'||k==='dm')mxDots();else if(k==='sg')xRefSg();else{try{cadLay()}catch(e){}}}
   document.querySelectorAll('.rmw [data-k]').forEach(b=>b.setAttribute('aria-checked',String(rmOn(b.dataset.k))));
 }
 function rmSaveLater(){
@@ -6476,7 +6514,7 @@ function rmBody(c){
   if(D.rmn==='k'){
     const t=(k,l,sm)=>`<button class="rt" role="switch" data-k="${k}" aria-checked="${rmOn(k)}" onclick="rmTog('${k}')"><span><b>${l}</b><small>${sm}</small></span><i class="rsw"></i></button>`;
     return `<div class="rmh"><button class="rb" onclick="rmGo('m')" aria-label="Tilbage">${rmI('<path d="m15 5-7 7 7 7"/>',22)}</button><b>Kortindstillinger</b><button class="rx" onclick="rmClose()" aria-label="Luk">×</button></div>
-    ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
+    ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
   }
   return `<div class="rmh"><b>Rundemenu</b><button class="rx" onclick="rmClose()" aria-label="Luk">×</button></div>
   <div class="rsc"><span><b>Score på hullet</b><small>${h.sm?'Rettet manuelt':'Udregnes af slag, putts og straf'}</small></span>${h.sm?`<button class="au" onclick="xScAuto()">Auto</button>`:''}<button onclick="xSc(-1)" aria-label="Færre slag på hullet">−</button><b class="v">${h.s==null?'–':h.s}</b><button onclick="xSc(1)" aria-label="Flere slag på hullet">+</button></div>
@@ -7542,7 +7580,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 21:31';
+const BUILD_ID='15.12 22:32';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
