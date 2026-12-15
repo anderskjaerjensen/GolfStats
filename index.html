@@ -5370,9 +5370,12 @@ async function xSave(){
   if(R.edit){const j=h.shots.findIndex(s=>s.n===R.edit);if(j>=0){const old=h.shots[j];h.shots[j]=Object.assign({},o,{n:old.n})}}
   else{o.n=h.shots.length+1;h.shots.push(o)}
   xRebuild(c,c.h);
+  const wasEdit=!!R.edit,onGreen=o.lie==='G';
   R.open=false;R.club=null;R.len=null;R.man=false;R.edit=null;R.cls=null;R.hint=false;
   P.x=null;P.y=null;P.init=false;D.sel=null;
   save();render();
+  /* Bolden ligger på green: åbn Putting med det samme */
+  if(!wasEdit&&onGreen)xOpen('p');
 }
 /* Vælg, ret og slet et gemt slag */
 function xSel(n){D.sel=D.sel===n?null:n;D.delq=false;mxDots();xRefSel()}
@@ -7580,7 +7583,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 22:54';
+const BUILD_ID='15.12 23:02';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
