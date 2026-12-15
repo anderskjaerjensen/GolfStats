@@ -1533,7 +1533,7 @@ table.ret tr.sub td{height:36px;font-weight:800;font-size:15px;background:var(--
 @media (max-height:700px){.dna .btn.sec{padding:8px}.dna .btn{padding:9px}.dna .btn.txt{padding:5px}.dna{gap:5px;padding-top:8px}.dn.f{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}.re.dn.f{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}.dn .rsmk{padding:7px 0 6px;margin-bottom:6px}.dn .scb.cp{padding:9px 14px 7px;margin:4px 0 6px}table.ret td{height:38px}.rst{height:32px}.rst button{width:30px;height:30px}}
 .dn .scb.cp{padding:12px 14px 10px;margin:6px 0 8px}
 .dn .scb.cp .dns{align-items:flex-end;gap:8px}
-.dn .scb.cp .dns .bg1{font-size:50px}
+.dn .scb.cp .dns .bg1{font-size:44px}
 .dn .scb.cp .dns .sm b{font-size:20px}
 .dn .scb.cp .scv{margin:0 0 0 auto;text-align:right;font-size:19px;line-height:1.05;padding-bottom:2px}
 .dn .scb.cp .scv small{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:2px}
@@ -1549,7 +1549,7 @@ table.ret tr.sub td{height:36px;font-weight:800;font-size:15px;background:var(--
 .rsml{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;padding:0 14px;display:flex;flex-direction:column}
 .rsmu{margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rsmt{margin:0;font-size:13.5px;line-height:1.38;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(3*1.38em)}
-.rsmv{height:58px;margin-top:9px;display:flex;flex-direction:column;justify-content:flex-end}
+.rsmv{height:62px;padding-bottom:4px;box-sizing:border-box;margin-top:9px;display:flex;flex-direction:column;justify-content:flex-end}
 .rsms1{display:flex;align-items:center;justify-content:space-between;gap:0;height:26px}
 .rsms1 span{flex:none;width:30px;font-size:12px;font-weight:600;color:var(--mute)}
 .rsms1 i{flex:none;display:flex;align-items:center;justify-content:center;width:25px;height:24px;font-style:normal;font-size:13px;font-weight:700;border-radius:50%;border:1.5px solid transparent;box-sizing:border-box}
@@ -1975,7 +1975,7 @@ function save(){persist();queueSync()}
 const SY={st:'off'};let DB=null,DLC=null,synced=false,SYN={},syT=null,syBusy=false,syAgain=false,connecting=false;
 const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,q)=>(o[q]=x[q],o),{}):x);
 const clean=v=>JSON.parse(JSON.stringify(v));
-function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'Runderne gemmes kun på denne enhed. Noter din gendannelseskode øverst i Profil.',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden.'})[SY.st]||''}
+function synText(){const n=S.rounds.length;return({off:'',wait:'Gemmer på din konto…',ok:'Gemt på din konto'+(n?' · '+n+(n==1?' runde':' runder'):''),err:'Ingen forbindelse til kontoen. Runderne er gemt på enheden og sendes senere.',na:'',stop:'Kunne ikke gemme på kontoen. Runderne er gemt på enheden.'})[SY.st]||''}
 function setSt(st){SY.st=st;const e=$('#syn');if(e){e.textContent=synText();e.className='syn'+(st=='err'||st=='stop'||st=='na'?' bad':'')}}
 function metaDoc(){return{courses:S.courses,cus:S.cus,del:S.del.slice(-300),cdel:S.cdel,tdel:S.tdel.slice(-300),hi:HI,sx:SX,hat:HAT,tees:LT,bag:BAG,bat:BAT,rb:RB,rbt:RBT,gl:GL,glt:GLT,hc:HC,hct:HCT}}
 function queueSync(){rcQueue();try{rdQueue()}catch(e){}if(!DB||!synced)return;setSt('wait');clearTimeout(syT);syT=setTimeout(push,1200)}
@@ -6822,7 +6822,7 @@ function dnBody(r,ro){
   const pc=m.pN&&H.pN?dl(m.pT/m.pN-H.pT/H.pN,'putts pr. hul',false,true):none;
   const tl=(c,n,l)=>`<div style="border-top-color:${c}"><b>${n}</b><span>${l}</span></div>`;
   const fo=doneFocus(r,m),fin=done==r.pars.length;
-  return `<div class="card scb cp"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b>slag</b></div>${pp!=null?`<div class="sm pt"><b>${pp}</b><span>point</span></div>`:''}<div class="scv"><b class="${cl(d)}">${vs(d)}</b><small>mod par</small></div></div>${fin?'':`<div class="scd">${done} af ${r.pars.length} huller færdige</div>`}
+  return `<div class="card scb cp"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b>slag</b></div>${pp!=null?`<div class="bg1">${pp}</div><div class="sm"><b>point</b></div>`:''}<div class="scv"><b class="${cl(d)}">${vs(d)}</b><small>mod par</small></div></div>${fin?'':`<div class="scd">${done} af ${r.pars.length} huller færdige</div>`}
   <div class="sct">${tl('var(--green)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('var(--gold)',bk[2],'Bogey')}${tl('var(--red)',bk[3],'Dobbelt+')}</div></div>
   ${ro||!fin?'':rsmHtml(r,m,H,hist.filter(x=>x.pars.length==r.pars.length),fo)}
   <p class="scl">${cap}</p>
@@ -7416,7 +7416,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 20:40';
+const BUILD_ID='15.12 20:52';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
