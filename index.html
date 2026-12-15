@@ -1483,6 +1483,9 @@ body.nodock #syn{display:none}
 .x10 .ftp .ft-btn button.gh{flex:0 0 32%;background:transparent;border-color:rgba(255,255,255,.22);color:#cfd8d3}
 .x10 .ftp .ft-btn button.pri{background:var(--green);color:#0b1a10;border-color:var(--green)}
 .x10 .ftp .ft-btn button:disabled{opacity:.45}
+.x10 .ftp .ft-btn button.stp{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#E0786B;border-color:rgba(224,120,107,.6);background:rgba(224,120,107,.12)}
+.x10 .ftp .ft-sub1{margin-top:6px;font-size:14px;line-height:1.4;color:#cfd8d3}
+.x10 .ftp .ftmc{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--green);display:grid;place-items:center;padding:0}
 .x10.cdm .cdp{box-shadow:none;background:rgba(10,18,13,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,.08);border-radius:18px}
 .x10 .x1b2 button.on{background:rgba(125,211,160,.12)!important;color:var(--green)!important;border-color:var(--green)!important}
 .x10 .cdst{display:flex;align-items:center;margin-top:8px}
@@ -4897,7 +4900,7 @@ function m9Init(){
 }
 /* Caddie: ligger landing zonen bag panelet (lille skærm), løftes kortet lige nok til at den kommer fri */
 function cadNudge(){
-  const P=D.m9;if(!(D.cad||(D.ft&&FT_SR))||!P||P.kd!=='x'||!P.H||!P.el)return;
+  const P=D.m9;if(!(D.cad||D.ft)||!P||P.kd!=='x'||!P.H||!P.el)return;
   const e=document.querySelector('.cde ellipse'),pn=document.querySelector('#x1pw .cdp');if(!pn)return;
   const lim=pn.getBoundingClientRect().top-10;let low=e?e.getBoundingClientRect().bottom:-1e9;
   /* bolden (sidste slag) skal også kunne ses over panelet */
@@ -4911,7 +4914,7 @@ function cadPb(){const e=document.querySelector('#x1pw .x1p,#x1pw .ftp');return 
 function m9Lay(){
   const P=D.m9;if(!P||!P.el||!P.el.isConnected)return;
   const cw=P.el.clientWidth,ch=P.el.clientHeight;if(!cw||!ch)return;
-  const cad=(D.cad||(D.ft&&FT_SR))&&P.kd==='x',k=cw/M9.win,chv=ch-(cad?cadPb():0),smin=Math.max(cw/k,ch/(k*P.r));
+  const cad=(D.cad||D.ft)&&P.kd==='x',k=cw/M9.win,chv=ch-(cad?cadPb():0),smin=Math.max(cw/k,ch/(k*P.r));
   P.s=Math.max(smin,Math.min(M9.max,P.s));
   const W=k*P.s,H=W*P.r;
   let L=cw/2-P.cx*W,T=ch/2-P.cy*H;
@@ -5923,17 +5926,20 @@ const ftLieHtml=s=>s&&s.lb?`<i class="lie" style="--c:${FT_LC[s.lie]||'#7dd6a1'}
 const ftClubS=s=>s&&s.k?esc(String(s.k).replace('-jern',' jern').replace(/^(\d)W$/,'$1 træ').replace(/^(\d)H$/,'$1 hybrid')):(s&&s._lab?esc(s._lab):'');
 const ftLabHtml=s=>{const a=ftClubS(s),b=ftLieHtml(s);return a+(a&&b?' · ':'')+b};
 const ftMic=s=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>`;
-function ftBtn(c){return `<div class="x1fw"><button class="ftb" onclick="ftOpen()" aria-label="Fortæl om slaget">${ftMic(16)}<span>Fortæl</span></button></div>`}
+function ftBtn(c){return (c.holes[c.h].shots||[]).length?`<div class="x1fw"><button class="ftb" onclick="ftOpen()" aria-label="AI Notes">${ftMic(16)}<span>AI Notes</span></button></div>`:''}
 function ftRoot(){let e=document.getElementById('ftx');if(!e){e=document.createElement('div');e.id='ftx';document.body.appendChild(e)}return e}
 function ftOpen(){
   const c=S.cur;if(!c)return;
+  const sh=c.holes[c.h].shots||[];if(!sh.length)return;
   if(D.ft)ftClose(true);
-  D.ft={step:'in',mode:ftModeGet(),txt:'',hole:c.h,msg:'',busy:false,listening:false,sel:-1,ed:null,base:'',tgt:null};
+  const s=sh[sh.length-1];
+  D.ft={step:FT_SR?'in':'sh',mode:'shot',txt:'',hole:c.h,msg:'',busy:false,listening:false,base:'',ti:sh.length-1,add:false,rmv:[],
+    dr:{k:s.k||null,cv:s.cv||null,kt:s.kt||null,ul:s.ul||null},wn:s.wd?Object.assign({},s.wd):null};
   D.cad=false;D.sk=false;D.rmn=null;
-  if(FT_SR){const R=xR();R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;D.sel=null;D.delq=false;D.xm=false;D.stq=false;if(D.m9){D.m9.x=null;D.m9.y=null}}
+  {const R=xR();R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;D.sel=null;D.delq=false;D.xm=false;D.stq=false;if(D.m9){D.m9.x=null;D.m9.y=null}}
   render();ftRender();
   try{window.visualViewport&&window.visualViewport.addEventListener('resize',ftKb)}catch(e){}
-  D.ft.iv=setInterval(()=>{if(D.ft&&!document.getElementById('m9d'))ftClose()},700);
+  D.ft.iv=setInterval(()=>{if(D.ft&&(!document.getElementById('m9d')||(S.cur&&S.cur.h!==D.ft.hole)))ftClose()},700);
   if(FT_SR)setTimeout(ftListen,50);
   else{const e=document.getElementById('ftta');if(e)e.focus()}
 }
@@ -5975,9 +5981,9 @@ function ftListen(){
 }
 function ftStopRec(){const F=D.ft;if(!F)return;try{if(F.rec)F.rec.stop()}catch(e){}F.listening=false;ftMicUi()}
 function ftSubUi(){
-  const F=D.ft;if(!F)return;const sb=document.getElementById('ftsub'),go=document.getElementById('ftgo');
-  if(sb){const t=(F.txt||'').trim();sb.textContent=t||(F.listening?'Fortæl om slaget: kølle, hvor den landede og hvordan den ligger.':'Tryk på mikrofonen og fortæl om slaget.');sb.classList.toggle('ph',!t)}
-  if(go)go.disabled=!!F.busy||!(F.txt||'').trim();
+  const F=D.ft;if(!F)return;
+  if(F.step==='in'){ftLive();ftChipsUi();return}
+  const go=document.getElementById('ftgo');if(go)go.disabled=!!F.busy||!(F.txt||'').trim();
 }
 function ftClear(){
   const F=D.ft;if(!F)return;ftStopRec();
@@ -5987,26 +5993,15 @@ function ftClear(){
 }
 function ftMicUi(){
   const F=D.ft;if(!F)return;
-  {const li=document.getElementById('ftlis');if(li){li.classList.toggle('on',!!F.listening);li.innerHTML=F.listening?'<i></i>LYTTER…':ftMic(14)+'<span>TRYK FOR AT TALE</span>'}ftSubUi()}const b=document.getElementById('ftmic'),l=document.getElementById('ftlbl'),w=document.getElementById('ftwv'),m=document.getElementById('ftmsg');
-  if(b)b.classList.toggle('on',!!F.listening);if(w)w.classList.toggle('on',!!F.listening);
-  if(l)l.textContent=F.listening?'Lytter…':FT_SR?'Tryk for at tale':'Brug mikrofonen på tastaturet';
-  if(m){m.textContent=F.msg||'';m.hidden=!F.msg}
+  if(F.step==='in'){ftRender();return}
+  const m=document.getElementById('ftmsg');if(m){m.textContent=F.msg||'';m.hidden=!F.msg}
 }
 function ftType(){const F=D.ft;if(!F)return;ftStopRec();const e=document.getElementById('ftta');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}
-async function ftDone(){
-  const F=D.ft,c=S.cur;if(!F||!c)return;
-  ftStopRec();const ta=document.getElementById('ftta');if(ta)F.txt=ta.value;
-  F.busy=true;F.msg='';ftRender();
-  try{
-    const sp=ftParse(F.txt),h=c.holes[c.h];
-    if(!sp.shots.length&&sp.p==null&&!sp.pen&&!sp.wn){F.busy=false;F.msg='Jeg fandt ingen slag i teksten. Prøv fx: "4 jern fra tee, fairway, wedge på green, to putts".';ftRender();return}
-    const corr=F.mode==='shot'&&ftExist()>0&&(F.tgt?F.tgt==='corr':ftAutoCorr(sp,F.txt));
-    const pr=await ftPlaceAll(c,sp,corr);if(D.ft!==F)return;
-    pr.nt=String(F.txt||'').trim().slice(0,300);F.pr=pr;F.busy=false;F.ed=null;F.sel=-1;F.add=false;
-    const tot=ftTot(pr),manual=F.mode==='hole'&&(h.sm||(!(h.shots||[]).length&&h.s!=null))&&pr.p!=null&&h.s!=null;
-    if(manual&&tot!==h.s){pr.mis={have:tot,want:h.s};F.step='mm';F.fix=null}else F.step='pv';
-    ftRender();try{mxDots()}catch(e){}try{fit9()}catch(e){}
-  }catch(e){F.busy=false;F.msg='Noget gik galt. Prøv igen eller skriv det anderledes.';ftRender()}
+function ftDone(){
+  const F=D.ft;if(!F)return;
+  const ta=document.getElementById('ftta');if(ta)F.txt=ta.value;
+  if(!(F.txt||'').trim()){F.msg='Skriv noget om slaget først.';ftMicUi();return}
+  ftLive();F.step='in';F.msg='';ftRender();
 }
 const ftTot=pr=>pr.keep.length+pr.shots.length+(pr.p||0)+(pr.pen||0);
 const ftVs=d=>d<=-3?'Albatros':d===-2?'Eagle':d===-1?'Birdie':d===0?'Par':d===1?'Bogey':d===2?'Dobbelt bogey':'+'+d;
@@ -6088,18 +6083,14 @@ async function ftReclass(){
   if(D.ft!==F)return;ftRender();try{mxDots()}catch(e){}
 }
 function ftApprove(){
-  const F=D.ft,c=S.cur;if(!F||!F.pr||!c)return;
-  const h=c.holes[c.h],pr=F.pr;
-  pr.shots.forEach((s,i)=>{if(pr.wn)s.wd=Object.assign({},pr.wn);else delete s.wd;if(i===0&&pr.nt)s.nt=pr.nt});
-  const sh=pr.keep.concat(pr.shots).map((s,j)=>{const o={};Object.keys(s).forEach(k=>{if(k[0]!=='_')o[k]=s[k]});o.n=j+1;return o});
-  h.shots=sh;
-  if(pr.p!=null)h.p=pr.p;
-  if(pr.pen)h.pen=pr.pen;else delete h.pen;
-  if(pr.wn)h.wn=pr.wn;
-  if(pr.fixScore)delete h.sm;
-  xRebuild(c,c.h);
-  D.sel=null;D.delq=false;
-  const P=D.m9;if(P){P.x=null;P.y=null}
+  const F=D.ft,c=S.cur;if(!F||!c)return;
+  ftStopRec();
+  const h=c.holes[c.h],s=(h.shots||[])[F.ti];
+  if(!s){ftClose();return}
+  ['k','cv','kt','ul'].forEach(k=>{if(F.dr[k])s[k]=F.dr[k];else delete s[k]});
+  if(F.wn){s.wd=Object.assign({},F.wn);h.wn=Object.assign({},F.wn)}else delete s.wd;
+  const t=String(F.txt||'').trim().slice(0,300);
+  if(t)s.nt=((s.nt?s.nt+' · ':'')+t).slice(-500);
   save();ftClose(true);render();
 }
 function ftDots(c,P){
@@ -6121,65 +6112,75 @@ function ftDots(c,P){
   return html;
 }
 
-/* ===== Fortæl: gennemsigtigt panel (som Caddie), ord med × ===== */
+/* ===== AI Notes: noter til det seneste slag (flytter aldrig markøren) ===== */
 const FT_KT={ren:'Ren kontakt',tynd:'Tynd',fed:'Fed',top:'Top',hael:'Hæl',taa:'Tå'};
 const FT_UL={flat:'Fladt',op:'Op ad bakke',ned:'Ned ad bakke',over:'Bold over fødder',under:'Bold under fødder'};
 const FT_CV={fade:'Fade',draw:'Draw',straight:'Lige',slice:'Slice',hook:'Hook'};
 const FT_WD=[['mod','Modvind'],['med','Medvind'],['hø','Fra højre'],['ve','Fra venstre'],['ingen','Stille']];
-function ftOnP(){const F=D.ft;return !!(FT_SR&&F&&F.mode==='shot'&&(F.step==='in'||(F.step==='pv'&&F.pr)))}
-function ftPanelHtml(c){const F=D.ft;if(!ftOnP()||!c)return '';return F.step==='in'?ftInHtml(c):ftPvHtml(c)}
-function ftInHtml(c){
-  const F=D.ft,n=ftExist(),corr=n>0&&ftCorrNow(),ttl=corr?'Ret slag '+n:'Slag '+(n+1);
-  return `<div class="cdp ftp ftin"><div class="ftph"><b>${ttl}</b><button class="ftlis${F.listening?' on':''}" id="ftlis" onclick="ftListen()" aria-label="Mikrofon"></button><button class="xb" onclick="ftClose()" aria-label="Luk">×</button></div><div class="ft-sub" id="ftsub"></div><div class="ft-err" id="ftmsg" ${F.msg?'':'hidden'}>${esc(F.msg||'')}</div><div class="ft-btn"><button class="gh" onclick="ftClear()">Fortryd</button><button class="pri" id="ftgo" onclick="ftDone()">${F.busy?'Læser…':'Godkend'}</button></div></div>`;
+function ftOnP(){const F=D.ft;return !!(F&&F.step==='in')}
+function ftPanelHtml(c){return ftOnP()&&c?ftInHtml(c):''}
+/* Ord fra det, du siger, lægges oven i det slaget allerede har */
+function ftLive(){
+  const F=D.ft;if(!F)return;
+  const sp=ftParse(F.txt||''),d=F.dr,ok=(k,v)=>v&&!F.rmv.includes(k+':'+v);
+  sp.shots.forEach(s=>{['k','cv','kt','ul'].forEach(k=>{if(ok(k,s[k]))d[k]=s[k]})});
+  if(sp.wn&&ok('wn',sp.wn.d||''))F.wn=Object.assign({},F.wn||{},sp.wn);
 }
-function ftChipsOf(pr){
-  const s=pr.shots[pr.shots.length-1],o=[];
-  if(s){const k=ftClubS(s);if(k)o.push(['k',k]);if(s.cv)o.push(['cv',FT_CV[s.cv]||s.cv]);if(s.kt)o.push(['kt',FT_KT[s.kt]||s.kt]);if(s.ul)o.push(['ul',FT_UL[s.ul]||s.ul])}
-  if(pr.wn){const w=ftWind(pr.wn);if(w)o.push(['wn',esc(w)])}
+function ftChipsOf(F){
+  const o=[],d=F.dr,k=ftClubS({k:d.k});
+  if(k)o.push(['k',k]);if(d.cv)o.push(['cv',FT_CV[d.cv]||d.cv]);if(d.kt)o.push(['kt',FT_KT[d.kt]||d.kt]);if(d.ul)o.push(['ul',FT_UL[d.ul]||d.ul]);
+  if(F.wn){const w=ftWind(F.wn);if(w)o.push(['wn',esc(w)])}
   return o;
 }
-function ftPvHtml(c){
-  const F=D.ft,pr=F.pr,s=pr.shots[pr.shots.length-1],n=pr.keep.length+pr.shots.length;
-  const nm=pr.corr?'Ret slag '+n:pr.shots.length===1?'Slag '+n:'Slag '+(pr.keep.length+1)+'–'+n,lie=s?ftLieHtml(s):'';
-  const ttl=nm+(lie?' · '+lie:'')+(pr.p!=null?' + '+pr.p+' putts':'');
-  const txt=String(pr.nt||F.txt||'').trim();
-  const head=`<div class="ftph"><b>${ttl}</b>${F.add?'':'<button class="xb" onclick="ftClose()" aria-label="Luk">×</button>'}</div>`;
-  if(F.add){
-    const set=(k,v)=>`onclick="ftSet('${k}','${v}')"`,on=(k,v)=>k==='wn'?(pr.wn&&pr.wn.d===v):s&&s[k]===v;
-    const grp=(t,k,o)=>`<div class="g"><small>${t}</small><div class="obc">${o.map(a=>`<button class="ob${on(k,a[0])?' on':''}" ${set(k,a[0])}>${a[1]}</button>`).join('')}</div></div>`;
-    const list=BAG&&BAG.length?BAG:CLUBS;
-    const sel=`<div class="g"><small>Kølle</small><select onchange="ftSet('k',this.value)" aria-label="Kølle"><option value="">Vælg kølle</option>${CLUBS.map(k=>`<option value="${esc(k)}"${s&&s.k===k?' selected':''}>${esc(k)}${list.includes(k)?'':' (ikke i bag)'}</option>`).join('')}</select></div>`;
-    return `<div class="cdp ftp">${head}<div class="fted">${sel}${grp('Kontakt','kt',Object.entries(FT_KT))}${grp('Underlag','ul',Object.entries(FT_UL))}${grp('Form','cv',Object.entries(FT_CV))}${grp('Vind','wn',FT_WD)}</div><div class="ft-btn"><button class="pri" onclick="ftAdd(0)">Færdig</button></div></div>`;
-  }
-  const ch=ftChipsOf(pr).map(a=>`<button class="ob on" data-c="1" onclick="ftRm('${a[0]}')">${a[1]}<b aria-hidden="true">×</b></button>`).join('');
-  return `<div class="cdp ftp">${head}<div class="ft-sub">${txt?esc(txt):'Træk markøren for at flytte den'}</div><div class="obc" id="ftch">${ch}<button class="ob add" onclick="ftAdd(1)">+ Tilføj</button><button class="ob more" hidden onclick="ftAdd(1)"></button></div><div class="ft-btn"><button class="gh" onclick="ftClear()">Fortryd</button><button class="pri" onclick="ftApprove()">Godkend</button></div></div>`;
+function ftChipsHtml(F){
+  return ftChipsOf(F).map(a=>`<button class="ob on" data-c="1" onclick="ftRm('${a[0]}')">${a[1]}<b aria-hidden="true">×</b></button>`).join('')+'<button class="ob add" onclick="ftAdd(1)">+ Tilføj</button><button class="ob more" hidden onclick="ftAdd(1)"></button>';
 }
-function ftAdd(v){const F=D.ft;if(!F)return;F.add=!!v;ftRender()}
+function ftChipsUi(){
+  const F=D.ft,e=document.getElementById('ftch');if(!F||!e)return;
+  const h=ftChipsHtml(F);if(e.dataset.h===h)return;
+  e.dataset.h=h;e.innerHTML=h;ftChipFit();try{fit9()}catch(x){}
+}
+function ftInHtml(c){
+  const F=D.ft,s=(c.holes[c.h].shots||[])[F.ti],lie=s?ftLieHtml(s):'';
+  const ttl='Slag '+(F.ti+1)+(lie?' · '+lie:'');
+  const rt=F.listening?`<button class="ftlis on" id="ftlis" onclick="ftStop()" aria-label="Stop indtaling"><i></i>LYTTER…</button>`:(FT_SR?`<button class="ftmc" onclick="ftListen()" aria-label="Tal igen">${ftMic(18)}</button>`:'');
+  const head=`<div class="ftph"><b>${ttl}</b>${rt}</div>`;
+  if(F.add){
+    const on=(k,v)=>k==='wn'?(F.wn&&F.wn.d===v):F.dr[k]===v;
+    const grp=(t,k,o)=>`<div class="g"><small>${t}</small><div class="obc">${o.map(a=>`<button class="ob${on(k,a[0])?' on':''}" onclick="ftSet('${k}','${a[0]}')">${a[1]}</button>`).join('')}</div></div>`;
+    const list=BAG&&BAG.length?BAG:CLUBS;
+    const sel=`<div class="g"><small>Kølle</small><select onchange="ftSet('k',this.value)" aria-label="Kølle"><option value="">Vælg kølle</option>${CLUBS.map(k=>`<option value="${esc(k)}"${F.dr.k===k?' selected':''}>${esc(k)}${list.includes(k)?'':' (ikke i bag)'}</option>`).join('')}</select></div>`;
+    return `<div class="cdp ftp"><div class="ftph"><b>${ttl}</b></div><div class="fted">${sel}${grp('Kontakt','kt',Object.entries(FT_KT))}${grp('Underlag','ul',Object.entries(FT_UL))}${grp('Form','cv',Object.entries(FT_CV))}${grp('Vind','wn',FT_WD)}</div><div class="ft-btn"><button class="pri" onclick="ftAdd(0)">Færdig</button></div></div>`;
+  }
+  return `<div class="cdp ftp">${head}<div class="ft-sub1">Fortæl os lidt mere om det seneste slag.</div><div class="ft-err" id="ftmsg" ${F.msg?'':'hidden'}>${esc(F.msg||'')}</div><div class="obc" id="ftch">${ftChipsHtml(F)}</div><div class="ft-btn"><button class="gh" onclick="ftClose()">Fortryd</button>${F.listening?'<button class="stp" onclick="ftStop()">Stop indtaling</button>':'<button class="pri" onclick="ftApprove()">Godkend</button>'}</div></div>`;
+}
+function ftStop(){ftStopRec()}
+function ftAdd(v){const F=D.ft;if(!F)return;if(v)ftStopRec();F.add=!!v;ftRender()}
 function ftRm(k){
-  const F=D.ft;if(!F||!F.pr)return;const pr=F.pr,s=pr.shots[pr.shots.length-1];
-  if(k==='wn')pr.wn=null;else if(s){if(k==='k'){s.k=null;delete s._lab}else delete s[k]}
+  const F=D.ft;if(!F)return;
+  if(k==='wn'){if(F.wn)F.rmv.push('wn:'+(F.wn.d||''));F.wn=null}
+  else{if(F.dr[k])F.rmv.push(k+':'+F.dr[k]);F.dr[k]=null}
   ftRender();
 }
 function ftSet(k,v){
-  const F=D.ft;if(!F||!F.pr)return;const pr=F.pr,s=pr.shots[pr.shots.length-1];
-  if(k==='wn')pr.wn=pr.wn&&pr.wn.d===v?null:{d:v};
-  else if(s){if(k==='k'){s.k=v||null;delete s._lab}else if(s[k]===v)delete s[k];else s[k]=v}
+  const F=D.ft;if(!F)return;
+  F.rmv=F.rmv.filter(x=>x!==k+':'+v);
+  if(k==='wn')F.wn=F.wn&&F.wn.d===v?null:{d:v};
+  else if(k==='k')F.dr.k=v||null;
+  else F.dr[k]=F.dr[k]===v?null:v;
   ftRender();
 }
-/* Højst to rækker ord: resten samles i "+N" */
+/* Højst tre rækker ord: resten samles i "+N" */
 function ftChipFit(){
   const box=document.getElementById('ftch');if(!box)return;
   const cs=[...box.querySelectorAll('.ob[data-c]')],add=box.querySelector('.add'),more=box.querySelector('.more');if(!add||!more)return;
   cs.forEach(c=>{c.hidden=false});more.hidden=true;
   const rows=()=>{const t=new Set();[...cs,add,more].forEach(e=>{if(!e.hidden)t.add(e.offsetTop)});return t.size};
-  if(rows()<=2)return;
+  if(rows()<=3)return;
   more.hidden=false;let n=0;
-  for(let i=cs.length-1;i>=0&&rows()>2;i--){cs[i].hidden=true;n++;more.textContent='+'+n}
+  for(let i=cs.length-1;i>=0&&rows()>3;i--){cs[i].hidden=true;n++;more.textContent='+'+n}
 }
-function ftPost(){
-  const F=D.ft;if(!F||!ftOnP())return;
-  if(F.step==='in'){ftMicUi();ftSubUi()}else if(!F.add)ftChipFit();
-}
+function ftPost(){const F=D.ft;if(!F||!ftOnP())return;if(!F.add)ftChipFit()}
 function ftRowHtml(s,i,base){
   const F=D.ft,open=F.ed===i;
   const ch=[];
@@ -6193,58 +6194,18 @@ function ftRowHtml(s,i,base){
 }
 function ftRender(){
   const F=D.ft,c=S.cur;if(!F||!c)return;
-  const root=ftRoot(),h=c.holes[c.h],par=c.pars[c.h];root.style.setProperty('--ftk',ftVV()+'px');
-  let html='';
-  {const pw=document.getElementById('x1pw');
-   if(ftOnP()){root.innerHTML='';if(pw)pw.innerHTML=ftPanelHtml(c);ftPost();try{fit9()}catch(e){}return}
-   if(pw&&pw.querySelector('.ftp'))pw.innerHTML=''}
-  if(F.step==='in'&&F.mode==='shot'&&FT_SR){
-    const corr=ftExist()>0&&ftCorrNow(),ttl=corr?'Ret slag '+ftExist():'Slag '+(ftExist()+1);
-    html=`<div class="ft-peek ftin"><div class="ft-ph"><b>${ttl}</b><button class="ftlis${F.listening?' on':''}" id="ftlis" onclick="ftListen()" aria-label="Mikrofon"></button></div><div class="ft-sub" id="ftsub"></div><div class="ft-err" id="ftmsg" ${F.msg?'':'hidden'}>${esc(F.msg||'')}</div><div class="ft-btn"><button onclick="ftClear()">Slet</button><button class="pri" id="ftgo" onclick="ftDone()">${F.busy?'Læser…':'Godkend'}</button></div><button class="ftmm" onclick="ftMode('hole')">Fortæl efter hullet i stedet</button></div>`;
-  }else if(F.step==='in'){
-    html=`<div class="ft-dim" onclick="ftClose()"></div><div class="ft-sheet" role="dialog" aria-label="Fortæl om hullet"><div class="hd"></div>
-    <div class="ft-top"><h3>Fortæl om slaget</h3><button class="ft-x" onclick="ftClose()" aria-label="Luk">×</button></div>
-    <div class="sub">${F.mode==='hole'?`Tal frit, når du er færdig med hul ${c.h+1}. Vi laver det om til slag.`:'Fortæl om dit næste slag. Vi føjer det til hullet.'}</div>
-    ${F.mode==='shot'&&ftExist()?`<div class="ft-sg ft-tg" id="fttg" role="tablist"><button role="tab" data-k="new" onclick="ftTgt('new')">Nyt slag ${ftExist()+1}</button><button role="tab" data-k="corr" onclick="ftTgt('corr')">Ret slag ${ftExist()}</button></div>`:''}
-    <button class="ft-mic${F.listening?' on':''}" id="ftmic" onclick="ftListen()" ${FT_SR?'':'disabled'} aria-label="Mikrofon">${ftMic(34)}</button>
-    <div class="ft-wave${F.listening?' on':''}" id="ftwv" aria-hidden="true">${[8,14,22,12,26,16,9,20,24,11,17,7,13,21,10].map((v,i)=>`<i style="height:${v}px;animation-delay:${(i%5)*.12}s"></i>`).join('')}</div>
-    <div class="ft-lbl" id="ftlbl">${F.listening?'Lytter…':FT_SR?'Tryk for at tale':'Brug mikrofonen på tastaturet'}</div>
-    <textarea class="ft-tx" id="ftta" rows="4" placeholder="${F.mode==='hole'?'fx: Slog 4 jern fra tee, sikkert kort af søen og højre om bunkeren med en fade. Så 7 jern op ad fairwayen. Wedge ind på green. To putts.':'fx: 7 jern på green, lidt kort'}" oninput="ftTx(this.value)" autocapitalize="sentences" aria-label="Det du fortæller">${esc(F.txt||'')}</textarea>
+  const root=ftRoot();root.style.setProperty('--ftk',ftVV()+'px');
+  const pw=document.getElementById('x1pw');
+  if(F.step==='in'){root.innerHTML='';if(pw)pw.innerHTML=ftInHtml(c);ftPost();try{fit9()}catch(e){}return}
+  if(pw&&pw.querySelector('.ftp'))pw.innerHTML='';
+  root.innerHTML=`<div class="ft-dim" onclick="ftClose()"></div><div class="ft-sheet" role="dialog" aria-label="AI Notes"><div class="hd"></div>
+    <div class="ft-top"><h3>AI Notes</h3><button class="ft-x" onclick="ftClose()" aria-label="Luk">×</button></div>
+    <div class="sub">Fortæl os lidt mere om det seneste slag.</div>
+    <textarea class="ft-tx" id="ftta" rows="4" placeholder="fx: Driver, ren kontakt, lidt fade, modvind" oninput="ftTx(this.value)" autocapitalize="sentences" aria-label="Det du fortæller">${esc(F.txt||'')}</textarea>
     <div class="ft-err" id="ftmsg" ${F.msg?'':'hidden'}>${esc(F.msg||'')}</div>
-    <div class="ft-hint">Nævn køller, hvor bolden endte, kurve, vind og putts.</div>
-    <div class="ft-btn"><button onclick="ftType()">Skriv i stedet</button><button class="pri" onclick="ftDone()" ${F.busy?'disabled':''}>${F.busy?'Læser…':'Færdig'}</button></div>
-    <div class="ft-note">Lyden gemmes ikke, kun teksten bruges.</div></div>`;
-  }else if(F.step==='mm'){
-    const pr=F.pr,m=pr.mis,low=m.have<m.want,diff=Math.abs(m.want-m.have),nS=pr.shots.length,nP=pr.p||0;
-    const opt=(k,t,s)=>`<button class="ft-opt${F.fix===k?' on':''}" onclick="ftFixPick('${k}')" role="radio" aria-checked="${F.fix===k}"><span class="r"></span><div>${t}<small>${s}</small></div></button>`;
-    html=`<div class="ft-dim"></div><div class="ft-sheet" role="dialog" aria-label="${low?'Der mangler et slag':'Der er for mange slag'}"><div class="hd"></div><h3>${low?(diff===1?'Der mangler et slag':'Der mangler '+diff+' slag'):'Der er for mange slag'}</h3>
-    <div class="sub">Du fortalte om ${nS} ${nS===1?'slag':'slag'} og ${nP} ${nP===1?'putt':'putts'}${pr.pen?' og '+pr.pen+' straf':''}, men scoren på hullet er ${m.want}. ${low?'Hvad skete der?':'Hvad vil du gøre?'}</div>
-    ${low?opt('more',diff===1?'Et slag mere fra fairwayen':diff+' slag mere','Tilføj slaget, så rækkefølgen passer')+opt('pen','Straffeslag','For eksempel vand eller out of bounds'):''}
-    ${opt('score','Scoren skal være '+m.have,'Ret scoren til slag, putts og straf fra forslaget')}
-    <div class="ft-btn"><button onclick="ftAgain()">Fortæl igen</button><button class="pri" onclick="ftFixGo()" ${F.fix?'':'disabled'}>Fortsæt</button></div></div>`;
-  }else if(F.step==='pv'||F.step==='mv'){
-    const pr=F.pr;
-    if(F.step==='mv'){html=`<div class="ft-peek"><b style="font-size:16px">Tryk på kortet, hvor slag ${pr.keep.length+F.mv+1} endte</b><div class="ft-btn"><button onclick="ftDet()">Annullér</button></div></div>`}
-    else{
-      const tot=ftTot(pr),nS=pr.keep.length+pr.shots.length,okS=h.s!=null&&pr.p!=null&&h.s===tot&&!pr.fixScore,one=F.mode==='shot';
-      const left=one?(pr.corr?`Ret slag ${nS}`:pr.shots.length===1?`Slag ${nS}`:`Slag ${pr.keep.length+1}–${nS}`)+(pr.p!=null?` + ${pr.p} putts`:''):pr.p==null?`${nS} slag + ? putts`:`${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}`;
-      const lastS=pr.shots[pr.shots.length-1],lieT=lastS?ftLieHtml(lastS):'';
-      const sub=one?(F.txt&&F.txt.trim()?esc(F.txt.trim()):'Træk markøren for at flytte den'):pr.p==null?'Putts mangler · se detaljer':'Forslag fra din fortælling · tryk på en prik for at rette';
-      html=`<div class="ft-peek"><div class="ft-ph"><b>${one&&lieT?left.replace(/( \+ \d+ putts)?$/,m=>' · '+lieT+m):left}</b>${!one&&pr.p!=null?`<span>${ftVs(tot-par)}${okS?' ✓':''}</span>`:''}</div><div class="ft-sub${one?' clamp':''}">${sub}</div><div class="ft-btn">${one&&FT_SR?`<button onclick="ftClear()">Slet</button>`:`<button onclick="ftDet()">Se detaljer</button>`}<button class="pri" onclick="ftApprove()">Godkend</button></div></div>`;
-    }
-  }else if(F.step==='ls'){
-    const pr=F.pr,base=pr.keep.length,tot=ftTot(pr),nS=base+pr.shots.length,notes=[];
-    const okS=h.s!=null&&pr.p!=null&&h.s===tot&&!pr.fixScore;
-    const repl=F.mode==='hole'&&(h.shots||[]).length;
-    html=`<div class="ft-dim light" onclick="ftPeek()"></div><div class="ft-sheet" role="dialog" aria-label="Forslag til hul ${c.h+1}"><div class="hd"></div><div class="ft-top"><h3>Forslag til hul ${c.h+1}</h3><button class="ft-x" onclick="ftPeek()" aria-label="Til kortet">×</button></div><div class="sub">Intet gemmes, før du godkender.${repl?` Forslaget erstatter de ${(h.shots||[]).length} slag, du har registreret.`:''}</div>
-    <div class="ft-rows">${pr.shots.map((s,i)=>ftRowHtml(s,i,base)).join('')}${F.mode==='hole'||pr.p!=null?`<div class="ft-r"><div class="n p">P</div><div class="t"><b>Putts</b></div><div class="ft-st"><button onclick="ftPP(-1)" aria-label="Færre putts">−</button><b>${pr.p==null?'–':pr.p}</b><button onclick="ftPP(1)" aria-label="Flere putts">+</button></div></div>`:''}
-    ${pr.pen||pr.autoPen?`<div class="ft-r"><div class="n p">S</div><div class="t"><b>Straf</b>${pr.autoPen?'<div class="c"><span>Vand giver et straffeslag</span></div>':''}</div><div class="ft-st"><button onclick="ftPen(-1)" aria-label="Færre strafslag">−</button><b>${pr.pen||0}</b><button onclick="ftPen(1)" aria-label="Flere strafslag">+</button></div></div>`:''}</div>
-    ${pr.wn?`<div class="ft-ok"><span><b>${esc(ftWind(pr.wn))}</b> gemmes som note på hullet</span></div>`:''}
-    ${F.mode==='shot'?'':`<div class="ft-ok${pr.p==null?' w':''}" style="margin-top:8px"><span>${pr.p==null?'<b>Putts mangler</b> · scoren sættes, når du vælger putts':`<b>${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}</b> · ${h.s==null||okS?'stemmer med scoren':'scoren ændres til '+tot}`}</span></div>`}
-    <div class="ft-btn"><button onclick="ftAgain()">Fortæl igen</button><button class="pri" onclick="ftApprove()">${F.mode==='shot'?'Godkend':'Godkend og gem'}</button></div></div>`;
-  }
-  root.innerHTML=html;
-  if(F.step==='in'){ftMicUi();ftTgtUi();ftSubUi()}
+    <div class="ft-hint">Nævn kølle, kontakt, underlag, kurve og vind.</div>
+    <div class="ft-btn"><button onclick="ftClose()">Fortryd</button><button class="pri" id="ftgo" onclick="ftDone()">Færdig</button></div></div>`;
+  ftSubUi();
 }
 
 /* ===== Caddie (v2): kort først, kompakt panel, historik og vind ===== */
@@ -6485,7 +6446,7 @@ function play10(){
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
   :`<div class="x1a"><button class="pri" onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
   <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
-  return `<div class="r9 x10${D.cad?' cdm':''}${D.sk?' skm':''}${D.ft&&FT_SR?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad||D.ft?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${rmSheet()}`;
+  return `<div class="r9 x10${D.cad?' cdm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad||D.ft?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${rmSheet()}`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -6495,7 +6456,7 @@ function fit10(){
   const gap=nd?0:innerHeight<640?6:12,lastEl=r.lastElementChild,bot=nd?innerHeight:bar.getBoundingClientRect().top,free=bot-gap-lastEl.getBoundingClientRect().bottom;
   const mh=Math.max(220,Math.floor(200+free));r.style.setProperty('--mh',mh+'px');
   try{ftPost()}catch(e){}
-  const fx=!!(D.cad||(D.ft&&FT_SR));
+  const fx=!!(D.cad||D.ft);
   const P=D.m9;if(P&&P.kd==='x'&&P.el&&P.fr!==mh){const cs=P.fr!=null&&!!P.frc!==fx;P.fr=mh;P.frc=fx;if(!cs){try{mxFrame(P)}catch(e){}}}
   m9Lay();
   try{cadNudge()}catch(e){}
@@ -7707,7 +7668,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 00:12';
+const BUILD_ID='16.12 00:33';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
