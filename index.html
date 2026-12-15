@@ -2124,9 +2124,39 @@ const LH={key:'lh',name:'La Hacienda Links',pars:[5,3,4,4,5,3,5,3,4,4,4,3,4,4,4,
 'Silver':[384,157,388,285,447,121,434,103,298,286,329,136,301,240,235,362,117,429],
 'Red':[372,142,336,270,437,111,412,87,295,276,315,112,257,216,190,342,99,405]},
 rt:{H:{'White':[71.0,133],'Yellow':[69.7,128],'Silver':[66.9,124],'Red':[65.3,121]},D:{'White':[77.6,141],'Yellow':[75.3,134],'Silver':[72.1,129],'Red':[70.1,122]}}};
-const BUILTIN=[HB,LM,FG,KO,AN,EF,AL,SR,LH];const allB=()=>BUILTIN.concat(S.cus);
+let DBC=[];const CXR={};
+const BUILTIN=[HB,LM,FG,KO,AN,EF,AL,SR,LH];const allB=()=>BUILTIN.concat(DBC,S.cus);
 const OLDN={'Hornbæk Golfbane':'Hornbæk Golfklub','Fredensborg Golf Club':'Fredensborg Golfklub','San Roque Club New':'San Roque New Course'};
 const newName=n=>OLDN[n]||n;
+function dbcMake(j){
+  const out=[],seen=new Set(BUILTIN.map(b=>b.name.toLowerCase()));
+  (Array.isArray(j)?j:[]).forEach(c=>{try{
+    if(!c||!c.key||!c.name||!Array.isArray(c.holes)||c.holes.length!==18)return;
+    const nm=String(c.name).trim(),lk=newName(nm).toLowerCase();if(seen.has(lk))return;
+    const hs=c.holes.slice().sort((a,b)=>a.hole-b.hole);
+    if(hs.some((h,i)=>h.hole!==i+1||!(h.par>=3&&h.par<=6)||!(h.si>=1&&h.si<=18)))return;
+    const names=[];hs.forEach(h=>Object.keys(h.len||{}).forEach(t=>{if(!names.includes(t))names.push(t)}));
+    const tees={};names.forEach(t=>{const a=hs.map(h=>Number(h.len&&h.len[t]));if(a.every(v=>v>0))tees[t]=a});
+    const sum=a=>a.reduce((x,v)=>x+v,0),order=Object.keys(tees).sort((x,y)=>sum(tees[y])-sum(tees[x]));
+    if(!order.length)return;
+    seen.add(lk);
+    out.push({key:'db_'+String(c.key).normalize('NFD').replace(/[^a-z0-9]+/gi,'_').toLowerCase(),name:nm,region:c.region==='dk'?'DK':'EU',pars:hs.map(h=>+h.par),idx:hs.map(h=>+h.si),order,tees,rt:{H:{},D:{}},db:true});
+  }catch(e){}});
+  return out;
+}
+function dbcSet(a){DBC=a;Object.keys(CXR).forEach(k=>delete CXR[k]);a.forEach(b=>{CXR[b.name]=b.region})}
+try{const a=JSON.parse(localStorage.getItem('golfstats-dbc')||'null');if(Array.isArray(a))dbcSet(a)}catch(e){}
+async function dbcLoad(){
+  if(typeof SB_OK==='undefined'||!SB_OK)return;
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/courses_public',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});
+    if(!r.ok)return;const j=await r.json();if(!Array.isArray(j))return;
+    const a=dbcMake(j),t=JSON.stringify(a);
+    if(t===JSON.stringify(DBC))return;
+    dbcSet(a);try{localStorage.setItem('golfstats-dbc',t)}catch(e){}
+    const ae=document.activeElement;if(!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render();
+  }catch(e){}
+}
 const builtOf=n=>{n=newName(String(n||'').trim()).toLowerCase();return allB().find(b=>b.name.toLowerCase()==n)};
 const par0=b=>b.pars.reduce((a,x)=>a+x,0);
 let HI=null,SX='H',HAT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-hcp')||'null');if(o){HI=o.hi;SX=o.sx||'H';HAT=o.at||0}}catch(e){}
@@ -4402,7 +4432,7 @@ function cpCty(c){D.cpc=c;D.cpall=false;render()}
 function cpClose(){D.cpick=false;render()}
 function cpSel(v){const h=D.cpick==='home';D.cpick=false;if(h)setHome(v);else selBane(v)}
 const CTRY={'Hornbæk Golfklub':'DK','Kokkedal Golfklub':'DK','Fredensborg Golfklub':'DK','Elisefarm Golf Club':'DK','Añoreta Golf':'EU','La Hacienda Links':'EU','Los Moriscos':'EU','San Roque New Course':'EU','The Alto Club':'EU'},CTN={DK:'Danmark',EU:'Europa'};
-const cyOf=n=>n?(CTRY[n]||'EU'):'';
+const cyOf=n=>n?(CTRY[n]||CXR[n]||'EU'):'';
 const DKL=["Trehøje Golfklub", "Holstebro Golfklub", "Ledreborg Palace Golf", "Københavns Golf Klub", "Ærø Golf Klub", "Holbæk Golfklub", "Nordvestjysk Golfklub", "Great Northern Golf & Spa Resort", "Øland Golfklub", "Silkeborg Ry Golfklub", "Royal Oak Golf Club", "Sindal Golf Klub", "Vejle Golf Club", "Blåvandshuk Golfbaner", "Kalundborg Golfklub", "Holmsland Klit Golfklub - Søndervig", "Korsør Golf Klub", "Varde Golfklub", "Samsø Golfklub", "Hjarbæk Fjord Golf Klub", "Helsingør Golf Club", "REE GOLF A/S", "Faaborg Golfklub", "Juelsminde Golfklub", "Lemvig Golfklub", "Stensballegaard Golf", "Skærbæk Mølle Golfklub", "Simon's Golf Club", "Dragsholm Golf Club", "Aarhus Golf Club", "Odder Golfklub", "Aarhus Aadal Golf Club", "Himmelbjerg Golf Club", "Randers Golf Klub", "Rold Skov Golfklub", "Passebækgård Golf Klub", "Odsherred Golfklub", "Barløseborg Golfbane", "Lyngbygaard Golf", "Horsens Golfklub", "Søhøjlandet Golf Resort", "Løkken Golfklub", "Jammerbugtens Golfklub", "Frederikshavn Golfklub", "Gilleleje Golfklub", "Møn Golfklub", "Struer Golfklub", "Esbjerg Golfklub", "Henne Golfklub", "Tønder Golf Klub", "Dejbjerg Golf Klub", "Nivå Golf Center", "Golfklubben Lillebælt", "Royal Golf Club", "Bogense Golfklub", "Langesø Golf", "Blokhus Golfcenter", "Hirtshals Golfklub", "Frederikssund Golfklub", "Langelands Golf Klub", "Haderslev Golfklub", "Herning Golf Klub", "Hørsholm Golfklub", "Mølleåens Golf Klub", "Bornholms Golf Klub", "Næstved Golfklub", "Falster Golfklub", "Vestfyns Golfklub", "Fredericia Golf Club", "Brande Golfklub", "Harre Vig Golfklub", "Ebeltoft Golf Club", "Lübker Golf Resort", "Aalborg Golf Klub", "Golfklubben Storstrømmen", "CGC - Copenhagen Golf Center", "Asserbo Golf Club", "Værløse Golfklub", "Nexø Golfklub", "Nordbornholms Golfklub", "Roskilde Golf Klub", "Midtsjællands Golfklub", "Odense Golfklub", "Blommenslyst Golfklub", "Sct. Knuds Golfklub", "Vejen Golfklub", "Kaj Lykke Golfklub", "Kellers Park Golf Club", "Jelling Golfklub", "Give Golfklub", "Skive Golfklub", "Mollerup Golf Club", "Hedensted Golfklub", "Viborg Golfklub", "Tange Sø Golfklub", "Norddjurs Golfklub", "Aabybro Golfklub", "Hjørring Golfklub", "Rungsted Golf Klub", "Nordborg Golfklub", "Breinholtgård Golf Klub", "Sønderjyllands Golfklub", "Hjortespring Golfklub", "Skovbo Golfklub", "Svendborg Golf Klub", "Kalø Golf Club", "Himmerland Golf & Country Club", "Golfklubben Hvide Klit", "Benniksgaard Golf Course, Golf & Hotel", "Hedeland Golfklub", "Dragør Golfklub", "Søllerød Golfklub", "Golfklubben Maribo Sø", "Odense Eventyr Golf Klub", "Ishøj Golf Center", "Smørum Golfcenter - Copenhagen Pay & Play", "Rønnede Golfklub", "Sydsjællands Golfklub", "Sæby Golfklub", "Marielyst Golf Klub", "Fanø Vesterhavsbads Golfklub", "The Scandinavian", "Sorø Golfklub", "Kolding Golf Club", "Ikast Golf Klub", "Aabenraa Golfklub", "Brøndby Golfklub", "Furesø Golfklub", "Birkemose Golf Club", "Alssund Golfklub", "Ribe Golf Klub", "Arrild Golfklub", "Rømø Golf Links", "Randers Fjord Golfklub", "Køge Golf Klub", "Læsø Seaside Golf Klub", "Albertslund Golfklub", "Greve Golfklub", "Solrød Golfklub", "Hillerød Golf Klub", "Trelleborg Golfklub", "Mensalgaard Golfklub", "Golf Club Harekær", "Vallø Golfklub", "Halsted Kloster Golfklub", "Holsted Golfklub", "Gyttegård Golf Klub", "Åskov Golfklub", "Haunstrup Golfklub", "Tullamore Golf Club", "Morsø Golfklub", "Hammel Golf Klub", "Markusminde Golf Club", "Grenaa Golfklub", "Skanderborg Golf Klub", "Sebber Kloster Golf Klub", "Ørnehøj Golfklub", "Hals Golf Klub", "Volstrup Golfklub", "Aars Golfklub", "Brønderslev Golfklub"];
 function cpPin(n){const i=S.pins.indexOf(n);if(i>=0)S.pins.splice(i,1);else S.pins.push(n);persist();const l=document.querySelector('.cpk .cpl'),t=l?l.scrollTop:0;render();const l2=document.querySelector('.cpk .cpl');if(l2)l2.scrollTop=t}
 function cpAll(){D.cpall=!D.cpall;render()}
@@ -6708,24 +6738,108 @@ function doneFocus(r,m){
   if(m.udN>=3&&m.udP<GL.ud)c.push({sev:(GL.ud-m.udP)/10,id:'game',t:`<b>Scrambling:</b> par reddet ${m.udH} af ${m.udN} gange.`});
   c.sort((a,b)=>b.sev-a.sev);return c[0]||null;
 }
+const TX0={
+'lead.s':{g:'Slide 1 · Overskrift',l:'Overskrift, stærk runde (uden historik)',v:['Stærk runde.','Flot runde.'],ex:[{},{}]},
+'lead.o':{g:'Slide 1 · Overskrift',l:'Overskrift, solid runde (uden historik)',v:['Solid runde.','Rolig og solid runde.'],ex:[{},{}]},
+'lead.k':{g:'Slide 1 · Overskrift',l:'Overskrift, okay runde (uden historik)',v:['Okay runde.','En runde med både op- og nedture.'],ex:[{},{}]},
+'lead.t':{g:'Slide 1 · Overskrift',l:'Overskrift, tung runde (uden historik)',v:['Tung runde.','En tung dag på banen.'],ex:[{},{}]},
+'ld.s':{g:'Slide 1 · Overskrift',l:'Åbning, over dit snit',v:['Stærk runde','Flot runde'],ex:[{},{}]},
+'ld.o':{g:'Slide 1 · Overskrift',l:'Åbning, på dit snit',v:['Solid runde','Fin runde'],ex:[{},{}]},
+'ld.t':{g:'Slide 1 · Overskrift',l:'Åbning, under dit snit',v:['Tung dag','Svær dag'],ex:[{},{}]},
+'head.under':{g:'Slide 1 · Overskrift',l:'Under dit snit',v:['{ld}: {n} slag under dit snit på {avg}.','{ld}. Du var {n} slag under dit snit på {avg}.'],ex:[{ld:'Stærk runde',n:3,avg:'77,2'},{ld:'Flot runde',n:5,avg:'80,0'}]},
+'head.over':{g:'Slide 1 · Overskrift',l:'Over dit snit',v:['{ld}: {n} slag over dit snit på {avg}.','{ld}. Du var {n} slag over dit snit på {avg}.'],ex:[{ld:'Tung dag',n:4,avg:'77,2'},{ld:'Svær dag',n:6,avg:'80,0'}]},
+'head.even':{g:'Slide 1 · Overskrift',l:'På niveau med dit snit',v:['{ld}: på niveau med dit snit på {avg}.','{ld}. Du spillede, som du plejer: snit {avg}.'],ex:[{ld:'Solid runde',avg:'77,2'},{ld:'Jævn runde',avg:'80,0'}]},
+'st.fair.hist':{g:'Slide 1 · Styrke',l:'Udslag, med historik',v:['Fairways i dag: {h} af {n} ramt ({p} %), {dp} procentpoint over dit snit.','Du ramte {h} af {n} fairways ({p} %), {dp} procentpoint bedre end dit snit.'],ex:[{h:11,n:14,p:79,dp:12},{h:9,n:14,p:64,dp:8}]},
+'st.fair.goal':{g:'Slide 1 · Styrke',l:'Udslag, uden historik',v:['Fairways i dag: {h} af {n} ramt ({p} %).','Du ramte {h} af {n} fairways ({p} %).'],ex:[{h:11,n:14,p:79},{h:9,n:14,p:64}]},
+'st.kald.hist':{g:'Slide 1 · Styrke',l:'Indspil, med historik',v:['Greens i dag: {h} af {n} ramt i regulation ({p} %), {dp} procentpoint over dit snit.','Du ramte {h} af {n} greens i regulation ({p} %), {dp} procentpoint over dit snit.'],ex:[{h:12,n:18,p:67,dp:14},{h:10,n:18,p:56,dp:9}]},
+'st.kald.goal':{g:'Slide 1 · Styrke',l:'Indspil, uden historik',v:['Greens i dag: {h} af {n} ramt i regulation ({p} %).','Du ramte {h} af {n} greens i regulation ({p} %).'],ex:[{h:12,n:18,p:67},{h:10,n:18,p:56}]},
+'st.game.hist':{g:'Slide 1 · Styrke',l:'Nærspil, med historik',v:['Nærspillet holdt: par reddet {h} af {n} gange ({p} %), {dp} procentpoint over dit snit.','Du reddede par {h} af {n} gange ({p} %), {dp} procentpoint over dit snit.'],ex:[{h:5,n:7,p:71,dp:18},{h:4,n:6,p:67,dp:11}]},
+'st.game.goal':{g:'Slide 1 · Styrke',l:'Nærspil, uden historik',v:['Nærspillet holdt: par reddet {h} af {n} gange ({p} %).','Du reddede par {h} af {n} gange ({p} %).'],ex:[{h:5,n:7,p:71},{h:4,n:6,p:67}]},
+'st.lp':{g:'Slide 1 · Styrke',l:'Putting',v:['Putting: {t} putts, {d} færre pr. hul end dit snit.','Du brugte {t} putts, {d} færre pr. hul end du plejer.'],ex:[{t:30,d:'0,4'},{t:31,d:'0,3'}]},
+'wk.lp':{g:'Slide 1 · Svaghed',l:'Putting',v:['Putting tabte slag: {th} treputt.','Du havde {th} treputt, og det var her, slagene røg.'],ex:[{th:3},{th:4}]},
+'wk.fair':{g:'Slide 1 · Svaghed',l:'Udslag',v:['Udslagene var svagest: {h} af {n} fairways.','Færrest fairways ramt: {h} af {n}.'],ex:[{h:6,n:14},{h:5,n:14}]},
+'wk.kald':{g:'Slide 1 · Svaghed',l:'Indspil',v:['Indspillene var svagest: {h} af {n} greens i regulation.','Få greens ramt i regulation: {h} af {n}.'],ex:[{h:6,n:18},{h:5,n:18}]},
+'wk.game':{g:'Slide 1 · Svaghed',l:'Nærspil',v:['Nærspillet var svagest: par reddet {h} af {n} gange.','Få pars reddet omkring green: {h} af {n}.'],ex:[{h:2,n:7},{h:1,n:6}]},
+'b1.none1':{g:'Slide 1 · Mangler data',l:'Mangler registrering, første sætning',v:['Tast udslag, green og putts på hullerne for at få et resume.'],ex:[{},{}]},
+'b1.none2':{g:'Slide 1 · Mangler data',l:'Mangler registrering, anden sætning',v:['Så viser appen dine styrker og svagheder og giver dig et fokus til næste runde.'],ex:[{},{}]},
+'b1.flat':{g:'Slide 1 · Mangler data',l:'Ingen tydelige styrker',v:['Ingen tydelige styrker eller svagheder i denne runde.'],ex:[{},{}]},
+'x1.putts':{g:'Slide 1 · Ekstra',l:'Putts i alt',v:['Puttsnittet blev {a} pr. hul.','{t} putts i alt, {a} pr. hul.'],ex:[{t:31,a:'1,7'},{t:36,a:'2,0'}]},
+'x1.b0':{g:'Slide 1 · Ekstra',l:'Ingen birdies',v:['Ingen birdies.'],ex:[{},{}]},
+'x1.b1':{g:'Slide 1 · Ekstra',l:'Én birdie',v:['Du fik 1 birdie.'],ex:[{},{}]},
+'x1.bn':{g:'Slide 1 · Ekstra',l:'Flere birdies',v:['Du fik {n} birdies.'],ex:[{n:4},{n:2}]},
+'x1.dbl':{g:'Slide 1 · Ekstra',l:'Dobbelt bogey eller værre',v:['{n} {hul} med dobbelt bogey eller værre.'],ex:[{n:1,hul:'hul'},{n:3,hul:'huller'}]},
+'x1.fg':{g:'Slide 1 · Ekstra',l:'Fairways og greens',v:['Fairways {fh}/{fn} og greens {gh}/{gn}.'],ex:[{fh:11,fn:14,gh:12,gn:18},{fh:7,fn:14,gh:7,gn:18}]},
+'x1.scr':{g:'Slide 1 · Ekstra',l:'Par reddet',v:['Par reddet {h} af {n} gange.'],ex:[{h:5,n:7},{h:2,n:7}]},
+'x1.par':{g:'Slide 1 · Ekstra',l:'Pars og bogeys',v:['{p} pars og {b} bogeys i alt.'],ex:[{p:9,b:5},{p:5,b:8}]},
+'x1.putt2':{g:'Slide 1 · Ekstra',l:'Etputt og treputt',v:['Etputt: {a}. Treputt: {b}.'],ex:[{a:4,b:1},{a:2,b:4}]},
+'s2.def':{g:'Slide 2 · Forløb',l:'Underoverskrift, standard',v:['Rundens forløb.'],ex:[{},{}]},
+'s2.a':{g:'Slide 2 · Forløb',l:'Stærkere på sidste ni',v:['Stærkere på sidste ni.','Du kom stærkt hjem.'],ex:[{},{}]},
+'s2.b':{g:'Slide 2 · Forløb',l:'Stærkere på første ni',v:['Stærkere på første ni.','Du kom godt fra start.'],ex:[{},{}]},
+'s2.c':{g:'Slide 2 · Forløb',l:'Jævn runde',v:['Jævn runde fra start til slut.','Du holdt niveauet hele runden.'],ex:[{},{}]},
+'b2.ni':{g:'Slide 2 · Forløb',l:'Ud og ind',v:['Du gik ud i {f} og ind i {b}.'],ex:[{f:'+3',b:'−1'},{f:'+2',b:'+6'}]},
+'b2.best':{g:'Slide 2 · Forløb',l:'Bedste stræk',v:['Bedste stræk: hul {a}–{b}, {v} under par.','Hul {a}–{b} var rundens bedste, {v} under par.'],ex:[{a:14,b:17,v:3},{a:3,b:6,v:2}]},
+'b2.worst':{g:'Slide 2 · Forløb',l:'Tungeste stræk',v:['Tungeste stræk: hul {a}–{b}, {v} over par.','Hul {a}–{b} kostede mest, {v} over par.'],ex:[{a:7,b:10,v:3},{a:10,b:13,v:6}]},
+'b2.none':{g:'Slide 2 · Forløb',l:'Ingen udsving',v:['Ingen tydelige udsving i runden.'],ex:[{},{}]},
+'x2.par':{g:'Slide 2 · Ekstra',l:'Fordelt på par',v:['Fordelt på par: par 3 {a}, par 4 {b}, par 5 {c}.'],ex:[{a:'E',b:'+1',c:'−3'},{a:'+3',b:'+4',c:'+2'}]},
+'x2.b1':{g:'Slide 2 · Ekstra',l:'Bedste hul, birdie',v:['Bedste hul: hul {h}, birdie.'],ex:[{h:15},{h:4}]},
+'x2.b2':{g:'Slide 2 · Ekstra',l:'Bedste hul, eagle eller bedre',v:['Bedste hul: hul {h}, eagle eller bedre.'],ex:[{h:5},{h:13}]},
+'x2.w':{g:'Slide 2 · Ekstra',l:'Dyreste hul',v:['Dyreste hul: hul {h}, {v} over par.'],ex:[{h:9,v:2},{h:11,v:4}]},
+'s3.flat':{g:'Slide 3 · Fokus',l:'Underoverskrift, intet fokus',v:['Fokus: fortsæt som nu.'],ex:[{},{}]},
+'s3.fo':{g:'Slide 3 · Fokus',l:'Underoverskrift, med fokus',v:['Fokus: {ft}.'],ex:[{ft:'flere greens i regulation'},{ft:'færre treputt'}]},
+'ft.lp':{g:'Slide 3 · Fokus',l:'Fokusnavn, putting',v:['færre treputt'],ex:[{},{}]},
+'ft.fair':{g:'Slide 3 · Fokus',l:'Fokusnavn, udslag',v:['flere fairways'],ex:[{},{}]},
+'ft.kald':{g:'Slide 3 · Fokus',l:'Fokusnavn, indspil',v:['flere greens i regulation'],ex:[{},{}]},
+'ft.game':{g:'Slide 3 · Fokus',l:'Fokusnavn, nærspil',v:['redd flere pars omkring green'],ex:[{},{}]},
+'sl.fair':{g:'Slide 3 · Fokus',l:'Styrkenavn, udslag',v:['udslag'],ex:[{},{}]},
+'sl.kald':{g:'Slide 3 · Fokus',l:'Styrkenavn, indspil',v:['indspil'],ex:[{},{}]},
+'sl.game':{g:'Slide 3 · Fokus',l:'Styrkenavn, nærspil',v:['nærspil'],ex:[{},{}]},
+'sl.lp':{g:'Slide 3 · Fokus',l:'Styrkenavn, putting',v:['putting'],ex:[{},{}]},
+'b3.flat':{g:'Slide 3 · Fokus',l:'Intet fokus',v:['Ingen tydelige svage punkter i dag. Fortsæt, som du spiller.'],ex:[{},{}]},
+'b3.fair':{g:'Slide 3 · Fokus',l:'Mål, udslag',v:['Du ramte {p} % fairways mod dit mål på {g} %.'],ex:[{p:64,g:60},{p:43,g:60}]},
+'b3.kald':{g:'Slide 3 · Fokus',l:'Mål, indspil',v:['Du ramte {p} % greens mod dit mål på {g} %.'],ex:[{p:44,g:50},{p:33,g:50}]},
+'b3.game':{g:'Slide 3 · Fokus',l:'Mål, nærspil',v:['Du reddede par {p} % af gangene mod dit mål på {g} %.'],ex:[{p:29,g:50},{p:17,g:50}]},
+'b3.drill':{g:'Slide 3 · Fokus',l:'Anbefalet øvelse',v:['Prøv {d} inden næste runde.','Tag {d} på rangen, før du spiller igen.'],ex:[{d:'Call your shot'},{d:'Quick holes'}]},
+'b3.keep':{g:'Slide 3 · Fokus',l:'Hold fast i styrke',v:['Det gik godt i dag: {sl}.','Hold niveauet fra i dag: {sl}.'],ex:[{sl:'udslag'},{sl:'putting'}]},
+'x3.goals':{g:'Slide 3 · Ekstra',l:'Dine mål',v:['Dine mål: {f} % fairways, {g} % greens og {u} % par reddet.'],ex:[{f:60,g:50,u:50},{f:60,g:50,u:50}]},
+'x3.again':{g:'Slide 3 · Ekstra',l:'Gentag øvelsen',v:['Gentag øvelsen og se fremgangen næste runde.'],ex:[{},{}]},
+'x3.follow':{g:'Slide 3 · Ekstra',l:'Følg udviklingen',v:['Følg med i, om tallene holder sig over flere runder.'],ex:[{},{}]}
+};
+const TXG=[['kostede slag','tabte slag'],['bar dig','gik godt'],['Short game','nærspil'],['approach','indspil'],['3-putt','treputt'],['Hold fast i det, der virker','Fortsæt, som du spiller']];
+let TXR=null;try{TXR=JSON.parse(localStorage.getItem('golfstats-tx')||'null')}catch(e){}
+function rtx(k,v,seed){
+  const d=TX0[k],a=(TXR&&TXR.texts&&Array.isArray(TXR.texts[k])&&TXR.texts[k].length?TXR.texts[k]:d?d.v:['']);
+  let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;
+  const s=String(a[(Math.abs(seed|0)+Math.abs(h))%a.length]);
+  return s.replace(/\{(\w+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m)
+}
+async function txLoad(){
+  if(typeof SB_OK==='undefined'||!SB_OK)return;
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/app_text_release?id=eq.1&select=version,payload',{headers:{apikey:SB_KEY}});
+    if(!r.ok)return;const j=await r.json();if(!j||!j[0]||!j[0].payload)return;
+    const o={version:j[0].version,texts:(j[0].payload&&j[0].payload.texts)||{}};
+    if(!TXR||TXR.version!==o.version){TXR=o;try{localStorage.setItem('golfstats-tx',JSON.stringify(o))}catch(e){}}
+  }catch(e){}
+}
 function rsmHtml(r,m,H,hist,fo){
   const hn=hist.length,d=rvs(r),t=tot(r),f1=v=>v.toFixed(1).replace('.',','),pr=v=>Math.round(v),n18=r.pars.length;
-  const lead=d<=-1?'Stærk runde':d<=2?'Solid runde':d<=6?'Okay runde':'Tung runde';
-  let head=lead+'.';
-  if(hn>=3){const avg=hist.reduce((a,x)=>a+tot(x),0)/hn,df=t-avg,n=Math.round(Math.abs(df)),ld=df<=-2?'Stærk runde':df<2?'Solid runde':'Tung dag';
-    head=`${ld}: ${n<1?'på niveau med':`${n} slag ${df<0?'under':'over'}`} dit snit på ${f1(avg)}.`}
+  const sd=(()=>{let h=0;const s=String(r.id||r.t0||r.start||'')+'|'+tot(r);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)})(),T=(k,v)=>rtx(k,v,sd);
+  const lk=d<=-1?'s':d<=2?'o':d<=6?'k':'t';
+  let head=T('lead.'+lk);
+  if(hn>=3){const avg=hist.reduce((a,x)=>a+tot(x),0)/hn,df=t-avg,n=Math.round(Math.abs(df)),ld=T('ld.'+(df<=-2?'s':df<2?'o':'t'));
+    head=T(n<1?'head.even':df<0?'head.under':'head.over',{ld,n,avg:f1(avg)})}
   /* styrke */
   const c=[],add=(k,sc,x)=>{if(sc>=.5&&!(fo&&fo.id===k))c.push({sc,x,k})};
-  const pc=(k,pre,unit,N,Hh,HN,HH,goal,min)=>{if(N<min)return;const p=Hh/N*100,tx=`${pre} i dag: ${Hh} af ${N} ${unit} (${pr(p)} %)`;
-    if(hn>=3&&HN){const dp=p-HH/HN*100;add(k,dp/10,`${tx}, ${pr(dp)} procentpoint over dit snit.`)}else add(k,(p-goal)/10+.5,`${tx}.`)};
-  pc('fair','Driving bar dig','fairways',m.fwN,m.fwH,H.fwN,H.fwH,GL.fw,5);pc('kald','Approach bar dig','greens',m.grN,m.grH,H.grN,H.grH,GL.gir,9);pc('game','Short game bar dig','pars reddet',m.udN,m.udH,H.udN,H.udH,GL.ud,3);
-  if(m.pN>=n18-2&&hn>=3&&H.pN){const dp=H.pT/H.pN-m.pT/m.pN;add('lp',dp/.15,`Putting bar dig i dag: ${m.pT} putts, ${f1(dp)} færre pr. hul end dit snit.`)}
+  const pc=(k,N,Hh,HN,HH,goal,min)=>{if(N<min)return;const p=Hh/N*100,v={h:Hh,n:N,p:pr(p)};
+    if(hn>=3&&HN){const dp=p-HH/HN*100;v.dp=pr(dp);add(k,dp/10,T('st.'+k+'.hist',v))}else add(k,(p-goal)/10+.5,T('st.'+k+'.goal',v))};
+  pc('fair',m.fwN,m.fwH,H.fwN,H.fwH,GL.fw,5);pc('kald',m.grN,m.grH,H.grN,H.grH,GL.gir,9);pc('game',m.udN,m.udH,H.udN,H.udH,GL.ud,3);
+  if(m.pN>=n18-2&&hn>=3&&H.pN){const dp=H.pT/H.pN-m.pT/m.pN;add('lp',dp/.15,T('st.lp',{t:m.pT,d:f1(dp)}))}
   c.sort((a,b)=>b.sc-a.sc);const st=c[0];
   /* svaghed + fokus */
   const th=m.three.length;
-  const WK={lp:`Putting kostede slag: ${th} 3-putt${th>1?'s':''}.`,fair:`Driving var svagest: ${m.fwH} af ${m.fwN} fairways.`,kald:`Approach var svagest: ${m.grH} af ${m.grN} greens i regulation.`,game:`Short game var svagest: par reddet ${m.udH} af ${m.udN} gange.`};
-  const FT={lp:'færre 3-putts',fair:'flere fairways',kald:'flere greens i regulation',game:'redd flere pars omkring green'};
-  const GP={fair:()=>`Du ramte ${pr(m.fwP)} % fairways mod dit mål på ${GL.fw} %.`,kald:()=>`Du ramte ${pr(m.grP)} % greens mod dit mål på ${GL.gir} %.`,game:()=>`Du reddede par ${pr(m.udP)} % af gangene mod dit mål på ${GL.ud} %.`,lp:()=>WK.lp};
+  const WK={lp:T('wk.lp',{th}),fair:T('wk.fair',{h:m.fwH,n:m.fwN}),kald:T('wk.kald',{h:m.grH,n:m.grN}),game:T('wk.game',{h:m.udH,n:m.udN})};
+  const FT={lp:T('ft.lp'),fair:T('ft.fair'),kald:T('ft.kald'),game:T('ft.game')};
+  const GP={fair:()=>T('b3.fair',{p:pr(m.fwP),g:GL.fw}),kald:()=>T('b3.kald',{p:pr(m.grP),g:GL.gir}),game:()=>T('b3.game',{p:pr(m.udP),g:GL.ud}),lp:()=>WK.lp};
   const none=!(m.fwN+m.grN+m.pN);
   let b1='';
   /* rundens forløb */
@@ -6733,18 +6847,18 @@ function rsmHtml(r,m,H,hist,fo){
   const sm=(a,b)=>vp.slice(a,b).reduce((x,y)=>x+(y||0),0);
   const fill=(a,lo=118,hi=150)=>{let q='';for(const x of a){if(!x)continue;const t=q?q+' '+x:x;if(q.length>=60&&t.length>hi)continue;q=t;if(q.length>=lo)break}return q};
   const nb=vp.filter(v=>v!=null&&v<=-1).length,nd=vp.filter(v=>v!=null&&v>=2).length;
-  const ex1=[m.pN>=n18-2&&m.pN>0?`Du brugte ${m.pT} putts, ${f1(m.pT/m.pN)} pr. hul.`:'',`${nb?nb+(nb==1?' birdie':' birdies'):'Ingen birdies'}${nd?` og ${nd} ${nd==1?'hul':'huller'} med dobbelt bogey eller værre`:''}.`,m.fwN&&m.grN?`Fairways ${m.fwH}/${m.fwN} og greens ${m.grH}/${m.grN}.`:'',m.udN?`Scrambling ${m.udH} af ${m.udN}.`:'',`${vp.filter(v=>v===0).length} pars og ${vp.filter(v=>v===1).length} bogeys i alt.`,m.pN>0?`Putts: ${r.holes.filter(h=>h.p===1).length} 1-putts og ${r.holes.filter(h=>h.p>=3).length} 3-putts.`:''];
-  b1=none?fill(['Tast udslag, green og putts på hullerne for at få et resume.','Så viser appen dine styrker og svagheder og giver dig et fokus til næste runde.']):fill([st&&st.x,fo&&WK[fo.id],...(st||fo?[]:['Ingen tydelige styrker eller svagheder i denne runde.']),...ex1]);
-  let sub2='Rundens forløb.',b2='';
+  const ex1=[m.pN>=n18-2&&m.pN>0?T('x1.putts',{t:m.pT,a:f1(m.pT/m.pN)}):'',nb?T(nb==1?'x1.b1':'x1.bn',{n:nb}):T('x1.b0'),nd?T('x1.dbl',{n:nd,hul:nd==1?'hul':'huller'}):'',m.fwN&&m.grN?T('x1.fg',{fh:m.fwH,fn:m.fwN,gh:m.grH,gn:m.grN}):'',m.udN?T('x1.scr',{h:m.udH,n:m.udN}):'',T('x1.par',{p:vp.filter(v=>v===0).length,b:vp.filter(v=>v===1).length}),m.pN>0?T('x1.putt2',{a:r.holes.filter(h=>h.p===1).length,b:r.holes.filter(h=>h.p>=3).length}):''];
+  b1=none?fill([T('b1.none1'),T('b1.none2')]):fill([st&&st.x,fo&&WK[fo.id],...(st||fo?[]:[T('b1.flat')]),...ex1]);
+  let sub2=T('s2.def'),b2='';
   const W=n18>=18?4:3;let best=null,worst=null;
   for(let i=0;i+W<=n18;i++){const v=sm(i,i+W);if(!best||v<best.v)best={v,i};if(!worst||v>worst.v)worst={v,i}}
-  if(n18>=18){const f=sm(0,9),b=sm(9,18);sub2=b<=f-2?'Stærkere på sidste ni.':f<=b-2?'Stærkere på første ni.':'Jævn runde fra start til slut.';b2=`Du gik ud i ${vs(f)} og ind i ${vs(b)}. `}
-  if(best&&best.v<0)b2+=`Bedste stræk: hul ${best.i+1}–${best.i+W}, ${-best.v} under par. `;
-  if(worst&&worst.v>0)b2+=`Tungeste: hul ${worst.i+1}–${worst.i+W}, ${worst.v} over par.`;
+  if(n18>=18){const f=sm(0,9),b=sm(9,18);sub2=T(b<=f-2?'s2.a':f<=b-2?'s2.b':'s2.c');b2=T('b2.ni',{f:vs(f),b:vs(b)})+' '}
+  if(best&&best.v<0)b2+=T('b2.best',{a:best.i+1,b:best.i+W,v:-best.v})+' ';
+  if(worst&&worst.v>0)b2+=T('b2.worst',{a:worst.i+1,b:worst.i+W,v:worst.v});
   const tpr=p=>vp.reduce((x,v,i)=>r.pars[i]===p&&v!=null?x+v:x,0);
   const bi=vp.reduce((a,v,i)=>v!=null&&(a<0||v<vp[a])?i:a,-1),wi=vp.reduce((a,v,i)=>v!=null&&(a<0||v>vp[a])?i:a,-1);
-  const ex2=[`Fordelt på par: par 3 ${vs(tpr(3))}, par 4 ${vs(tpr(4))}, par 5 ${vs(tpr(5))}.`,bi>=0&&vp[bi]<0?`Bedste hul: hul ${bi+1}, ${vp[bi]==-1?'birdie':'eagle eller bedre'}.`:'',wi>=0&&vp[wi]>=2?`Dyreste hul: hul ${wi+1}, ${vp[wi]} over par.`:''];
-  b2=fill([b2.trim()||'Ingen tydelige udsving i runden.',...ex2]);
+  const ex2=[T('x2.par',{a:vs(tpr(3)),b:vs(tpr(4)),c:vs(tpr(5))}),bi>=0&&vp[bi]<0?T(vp[bi]==-1?'x2.b1':'x2.b2',{h:bi+1}):'',wi>=0&&vp[wi]>=2?T('x2.w',{h:wi+1,v:vp[wi]}):''];
+  b2=fill([b2.trim()||T('b2.none'),...ex2]);
   const cum=[0];vp.forEach(v=>cum.push(cum[cum.length-1]-(v||0)));
   const mn=Math.min(0,...cum),mx=Math.max(0,...cum),sp=Math.max(2,mx-mn),X=i=>i/(n18)*300,Y=v=>5+(mx-v)/sp*46;
   let seg='',dots='';for(let i=1;i<=n18;i++){const v=vp[i-1],col=v==null||v==0?'var(--mute)':v<0?'var(--green)':'var(--red)';seg+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(cum[i-1]).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(cum[i]).toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`;dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(cum[i]).toFixed(1)}" r="2.3" fill="var(--ink)"/>`}
@@ -6754,9 +6868,9 @@ function rsmHtml(r,m,H,hist,fo){
   const strip=(a,b,l)=>`<div class="rsms1"><span>${l}</span>${r.holes.slice(a,b).map((h,i)=>{const v=vp[a+i];return `<i class="${v==null?'':v<=-2?'e':v==-1?'b':v==1?'k':v>=2?'d':''}">${h.s==null?'–':h.s}</i>`}).join('')}</div>`;
   const sc1=n18>=18?strip(0,9,'Ud')+strip(9,18,'Ind'):strip(0,n18,'Hul');
   /* slide 3 */
-  let sub3='Fokus: fortsæt som nu.',b3='Ingen tydelige svage punkter denne runde. Hold fast i det, der virker.',v3='';
-  if(fo){sub3='Fokus: '+FT[fo.id]+'.';const SL={fair:'driving',kald:'approach',game:'short game',lp:'putting'};b3=`${GP[fo.id]()} Prøv ${DRN[fo.id]||'en øvelse'} inden næste runde.${st?` Hold fast i din ${SL[st.k]}, den bar dig i dag.`:''}`;v3=`<button class="chip rsmb" onclick="go('drill','${fo.id}')">${esc(DRN[fo.id]||'Træn')} →</button>`}
-  b3=fill([b3,`Dine mål: ${GL.fw} % fairways, ${GL.gir} % greens og ${GL.ud} % scrambling.`,fo?'Gentag øvelsen og se fremgangen næste runde.':'Følg med i, om tallene holder sig over flere runder.']);
+  let sub3=T('s3.flat'),b3=T('b3.flat'),v3='';
+  if(fo){sub3=T('s3.fo',{ft:FT[fo.id]});const SL={fair:T('sl.fair'),kald:T('sl.kald'),game:T('sl.game'),lp:T('sl.lp')};b3=`${GP[fo.id]()} ${T('b3.drill',{d:DRN[fo.id]||'en øvelse'})}${st?' '+T('b3.keep',{sl:SL[st.k]}):''}`;v3=`<button class="chip rsmb" onclick="go('drill','${fo.id}')">${esc(DRN[fo.id]||'Træn')} →</button>`}
+  b3=fill([b3,T('x3.goals',{f:GL.fw,g:GL.gir,u:GL.ud}),fo?T('x3.again'):T('x3.follow')]);
   const sl=(sub,b,v)=>`<div class="rsml"><p class="rsmu">${sub}</p><p class="rsmt">${b}</p><div class="rsmv">${v}</div></div>`;
   const S=[sl(head,b1,sc1),sl(sub2,b2,chart),sl(sub3,b3,v3)];
   return `<div class="card rsmk"><div class="rsmh"><h2>Runde resume</h2><div class="rsmd" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div><div class="rsms" onscroll="rsmSc(this)">${S[2]}${S.join('')}${S[0]}</div></div>`;
@@ -7428,7 +7542,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 21:08';
+const BUILD_ID='15.12 21:31';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8042,7 +8156,7 @@ function showX(r){
 }
 
 if(!S.cur&&!D.course&&HC)applyHome();
-sbInit();
+sbInit();try{txLoad()}catch(e){}try{dbcLoad()}catch(e){}
 zsLoad();
 dbInit();
 rcLoad();
