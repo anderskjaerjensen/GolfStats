@@ -6448,6 +6448,7 @@ function rmBody(c){
   <div class="rsc"><span><b>Score på hullet</b><small>${h.sm?'Rettet manuelt':'Udregnes af slag, putts og straf'}</small></span>${h.sm?`<button class="au" onclick="xScAuto()">Auto</button>`:''}<button onclick="xSc(-1)" aria-label="Færre slag på hullet">−</button><b class="v">${h.s==null?'–':h.s}</b><button onclick="xSc(1)" aria-label="Flere slag på hullet">+</button></div>
   <button class="ri" onclick="rmGo('k')">${rmI(RMI.layers)}<span>Kortindstillinger</span></button>
   <button class="ri" onclick="rmSaveLater()">${rmI(RMI.disk)}<span>Gem og fortsæt senere</span></button>
+  ${sbTools()?(()=>{const mx=c.pars.length-1,qn=Math.max(1,Math.min(mx,D.qaN==null?(c.h>0?c.h:9):D.qaN));return `<div class="rsc"><span><b>Test: fyld hul 1–${qn}</b><small>Kun administrator · gemmes som demodata</small></span><button onclick="D.qaN=${Math.max(1,qn-1)};render()" aria-label="Færre huller">−</button><b class="v">${qn}</b><button onclick="D.qaN=${Math.min(mx,qn+1)};render()" aria-label="Flere huller">+</button><button class="au" onclick="qaFill(${qn})">Fyld</button></div>`})():''}
   ${D.rmErr?`<p class="rme" role="alert">${esc(D.rmErr)}</p>`:''}
   <div class="rsp"></div>
   <button class="ri warn" onclick="rmGo('e')">${rmI(RMI.flag)}<span>Afslut runde</span></button>`;
@@ -6459,7 +6460,7 @@ function rmSheet(){
 }
 function finish(count,toHome){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
-  if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(c.ht)r.ht=c.ht;if(c.mx!=null)r.mx=c.mx;r.et=Date.now();if(nc)r.nc=true;S.rounds.push(r)}
+  if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(c.ht)r.ht=c.ht;if(c.mx!=null)r.mx=c.mx;r.et=Date.now();if(nc)r.nc=true;if(c.demo)r.demo=true;S.rounds.push(r)}
   S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go(toHome?'home':'stats');
 }
 
@@ -7238,6 +7239,31 @@ function demoLoad(){
   try{demoFix()}catch(e){}
   save();render();
 }
+/* Administrator: hurtige testværktøjer. Alt gemmes som demodata (tæller i statistik, kommer ikke i backup og sendes ikke) */
+function qaTpl(name,np){
+  const b=name?builtOf(name):null;
+  let L=S.rounds.filter(r=>r.demo&&r.pars.length===np&&r.holes.every(h=>h.s!=null)&&(!b||r.course===b.name));
+  if(!L.length)L=S.rounds.filter(r=>r.demo&&r.pars.length===np&&r.holes.every(h=>h.s!=null));
+  return L.length?L[Math.floor(Math.random()*L.length)]:null;
+}
+function qaRound(){
+  D.qaErr='';
+  if(S.cur&&!S.cur.demo&&(S.cur.h>0||S.cur.holes.some(h=>h&&h.s!=null))){D.qaErr='Der er en rigtig runde i gang. Afslut eller gem den først.';render();return}
+  if(!hasDemo())demoLoad();
+  const nm=HC&&builtOf(HC)?HC:'Hornbæk Golfklub',b=builtOf(nm),t=qaTpl(nm,18);
+  if(!b||!t){D.qaErr='Ingen demodata at bygge testrunden af.';render();return}
+  S.cur=null;D.course=b.name;D.tee=backTee(b);D.fmt='slag';start();
+  const c=S.cur;c.holes=JSON.parse(JSON.stringify(t.holes));if(t.pars.join()!==c.pars.join())c.pars=t.pars.slice();
+  c.demo=true;c.h=c.pars.length-1;c.mx=c.h;save();tocard();
+}
+function qaFill(x){
+  const c=S.cur;if(!c||c.fmt)return;
+  const n=Math.max(1,Math.min(c.pars.length-1,x|0)),t=qaTpl(c.course,c.pars.length);
+  if(!t){D.rmErr='Ingen demodata at fylde med. Indlæs demodata i Profil først.';render();return}
+  for(let i=0;i<n;i++)c.holes[i]=JSON.parse(JSON.stringify(t.holes[i]));
+  for(let i=n;i<c.pars.length;i++){const h=c.holes[i];if(h&&h.s!=null)c.holes[i]={s:null,p:null,f:null,g:null}}
+  c.demo=true;D.qaN=n;jumpTo(n);
+}
 function demoClear(){
   if(!D.demoQ){D.demoQ=true;render();return}
   D.demoQ=false;const n=S.rounds.filter(r=>r.demo).length,m=S.tr.filter(t=>t.demo).length;
@@ -7390,7 +7416,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 20:29';
+const BUILD_ID='15.12 20:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -7453,14 +7479,14 @@ function rdBuild(c,status){
     hi:c.hi==null?null:c.hi,sx:c.sx||null,ph:c.ph==null?null:c.ph,app:BUILD_ID};
 }
 function rdEnq(p){RD.q[p.id]=p;rdStore();rdQueue(1500)}
-function rdDrop(c){if(c.fmt)return;if(!(c.h>0||c.holes.some(h=>h&&h.s!=null)))return;const p=rdBuild(c,'early');p.ended=Date.now();rdEnq(p)}
+function rdDrop(c){if(c.fmt||c.demo)return;if(!(c.h>0||c.holes.some(h=>h&&h.s!=null)))return;const p=rdBuild(c,'early');p.ended=Date.now();rdEnq(p)}
 function rdDel(r){if(r.fmt||r.demo)return;rdEnq(rdBuild(r,'deleted'))}
 function rdQueue(delay){if(!rdOn())return;const d=delay||5000,at=Date.now()+d;if(RD.t&&RD.at>Date.now()&&RD.at<=at)return;clearTimeout(RD.t);RD.at=at;RD.t=setTimeout(()=>{RD.at=0;rdFlush()},d)}
 async function rdFlush(){
   if(RD.busy||!rdOn())return;
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
   const items=new Map(),c=S.cur;
-  if(c&&!c.fmt&&(c.h>0||c.holes.some(h=>h&&h.s!=null)))items.set(String(c.id),rdBuild(c,c.early?'early':'live'));
+  if(c&&!c.fmt&&!c.demo&&(c.h>0||c.holes.some(h=>h&&h.s!=null)))items.set(String(c.id),rdBuild(c,c.early?'early':'live'));
   S.rounds.forEach(r=>{if(r.fmt||r.demo)return;items.set(String(r.id),rdBuild(r,r.nc?'early':'done'))});
   Object.keys(RD.q).forEach(id=>items.set(id,RD.q[id]));
   const todo=[];items.forEach((p,id)=>{const sg=rdSig(p);if(RD.sent[id]!==sg)todo.push([id,p,sg])});
@@ -7554,6 +7580,7 @@ function profilV(){
   const admin=adminOn?`<h2 class="pfh2">Administrator</h2><div class="pfc">
    <h2>Rundedata</h2><p class="d">${esc(rdStatus())}</p><p class="d s">Slagspil sendes løbende, også uafsluttede og slettede runder.</p>
    <hr class="pfr"><h2>Demodata</h2>${dm?`<p class="d">${nr} fiktive runder · ${nt} træningssessioner</p><p class="d s">Gemmes på enheden og udelades fra backup.</p>${D.demoQ?`<button class="pfb red" onclick="demoClear()">Ja, fjern demodata</button><button class="pfb" onclick="D.demoQ=false;render()">Behold</button>`:`<button class="pfb red" onclick="demoClear()">Fjern demodata</button>`}`:`<p class="d">Ingen demodata indlæst.</p><button class="pfb" onclick="demoLoad()">Indlæs demodata</button>`}
+   <hr class="pfr"><h2>Hurtig testrunde</h2><p class="d">Fylder en hel runde med demodata og åbner afslutningsskærmen. Gemmes som demodata.</p>${D.qaErr?`<p class="d s" role="alert" style="color:var(--red)">${esc(D.qaErr)}</p>`:''}<button class="pfb" onclick="qaRound()">Åbn testrunde</button>
    <hr class="pfr"><h2>Tjek banezoner</h2>${D.pfZc?`<div class="pfnest">${zcCard()}</div>`:`<select aria-label="Vælg bane" onchange="pfZc(this.value)"><option value="">Vælg bane</option>${zopts}</select>`}
    ${SB_OK&&SB.ses?`<hr class="pfr" style="margin-top:14px"><button class="pfb" style="margin-top:0" onclick="sbOut()">Log ud</button>`:''}</div>`:(SB_OK?sbCard():'');
   return `<div class="pf">
