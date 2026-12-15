@@ -6723,17 +6723,24 @@ function rsmHtml(r,m,H,hist,fo){
   const FT={lp:'færre 3-putts',fair:'flere fairways',kald:'flere greens i regulation',game:'redd flere pars omkring green'};
   const GP={fair:()=>`Du ramte ${pr(m.fwP)} % fairways mod dit mål på ${GL.fw} %.`,kald:()=>`Du ramte ${pr(m.grP)} % greens mod dit mål på ${GL.gir} %.`,game:()=>`Du reddede par ${pr(m.udP)} % af gangene mod dit mål på ${GL.ud} %.`,lp:()=>WK.lp};
   const none=!(m.fwN+m.grN+m.pN);
-  const b1=(st?st.x+' ':'')+(fo?WK[fo.id]:'')||(none?'Tast udslag, green og putts på hullerne for at få et resume.':'Ingen tydelige styrker eller svagheder i denne runde.');
+  let b1='';
   /* rundens forløb */
   const vp=r.holes.map((h,i)=>h.s==null?null:h.s-r.pars[i]);
   const sm=(a,b)=>vp.slice(a,b).reduce((x,y)=>x+(y||0),0);
+  const fill=(a,lo=118,hi=150)=>{let q='';for(const x of a){if(!x)continue;const t=q?q+' '+x:x;if(q.length>=60&&t.length>hi)continue;q=t;if(q.length>=lo)break}return q};
+  const nb=vp.filter(v=>v!=null&&v<=-1).length,nd=vp.filter(v=>v!=null&&v>=2).length;
+  const ex1=[m.pN>=n18-2&&m.pN>0?`Du brugte ${m.pT} putts, ${f1(m.pT/m.pN)} pr. hul.`:'',`${nb?nb+(nb==1?' birdie':' birdies'):'Ingen birdies'}${nd?` og ${nd} ${nd==1?'hul':'huller'} med dobbelt bogey eller værre`:''}.`,m.fwN&&m.grN?`Fairways ${m.fwH}/${m.fwN} og greens ${m.grH}/${m.grN}.`:'',m.udN?`Scrambling ${m.udH} af ${m.udN}.`:'',`${vp.filter(v=>v===0).length} pars og ${vp.filter(v=>v===1).length} bogeys i alt.`,m.pN>0?`Putts: ${r.holes.filter(h=>h.p===1).length} 1-putts og ${r.holes.filter(h=>h.p>=3).length} 3-putts.`:''];
+  b1=none?fill(['Tast udslag, green og putts på hullerne for at få et resume.','Så viser appen dine styrker og svagheder og giver dig et fokus til næste runde.']):fill([st&&st.x,fo&&WK[fo.id],...(st||fo?[]:['Ingen tydelige styrker eller svagheder i denne runde.']),...ex1]);
   let sub2='Rundens forløb.',b2='';
   const W=n18>=18?4:3;let best=null,worst=null;
   for(let i=0;i+W<=n18;i++){const v=sm(i,i+W);if(!best||v<best.v)best={v,i};if(!worst||v>worst.v)worst={v,i}}
   if(n18>=18){const f=sm(0,9),b=sm(9,18);sub2=b<=f-2?'Stærkere på sidste ni.':f<=b-2?'Stærkere på første ni.':'Jævn runde fra start til slut.';b2=`Du gik ud i ${vs(f)} og ind i ${vs(b)}. `}
   if(best&&best.v<0)b2+=`Bedste stræk: hul ${best.i+1}–${best.i+W}, ${-best.v} under par. `;
   if(worst&&worst.v>0)b2+=`Tungeste: hul ${worst.i+1}–${worst.i+W}, ${worst.v} over par.`;
-  b2=b2.trim()||'Ingen tydelige udsving i runden.';
+  const tpr=p=>vp.reduce((x,v,i)=>r.pars[i]===p&&v!=null?x+v:x,0);
+  const bi=vp.reduce((a,v,i)=>v!=null&&(a<0||v<vp[a])?i:a,-1),wi=vp.reduce((a,v,i)=>v!=null&&(a<0||v>vp[a])?i:a,-1);
+  const ex2=[`Fordelt på par: par 3 ${vs(tpr(3))}, par 4 ${vs(tpr(4))}, par 5 ${vs(tpr(5))}.`,bi>=0&&vp[bi]<0?`Bedste hul: hul ${bi+1}, ${vp[bi]==-1?'birdie':'eagle eller bedre'}.`:'',wi>=0&&vp[wi]>=2?`Dyreste hul: hul ${wi+1}, ${vp[wi]} over par.`:''];
+  b2=fill([b2.trim()||'Ingen tydelige udsving i runden.',...ex2]);
   const cum=[0];vp.forEach(v=>cum.push(cum[cum.length-1]-(v||0)));
   const mn=Math.min(0,...cum),mx=Math.max(0,...cum),sp=Math.max(2,mx-mn),X=i=>i/(n18)*300,Y=v=>5+(mx-v)/sp*46;
   let seg='',dots='';for(let i=1;i<=n18;i++){const v=vp[i-1],col=v==null||v==0?'var(--mute)':v<0?'var(--green)':'var(--red)';seg+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(cum[i-1]).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(cum[i]).toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`;dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(cum[i]).toFixed(1)}" r="2.3" fill="var(--ink)"/>`}
@@ -6745,6 +6752,7 @@ function rsmHtml(r,m,H,hist,fo){
   /* slide 3 */
   let sub3='Fokus: fortsæt som nu.',b3='Ingen tydelige svage punkter denne runde. Hold fast i det, der virker.',v3='';
   if(fo){sub3='Fokus: '+FT[fo.id]+'.';const SL={fair:'driving',kald:'approach',game:'short game',lp:'putting'};b3=`${GP[fo.id]()} Prøv ${DRN[fo.id]||'en øvelse'} inden næste runde.${st?` Hold fast i din ${SL[st.k]}, den bar dig i dag.`:''}`;v3=`<button class="chip rsmb" onclick="go('drill','${fo.id}')">${esc(DRN[fo.id]||'Træn')} →</button>`}
+  b3=fill([b3,`Dine mål: ${GL.fw} % fairways, ${GL.gir} % greens og ${GL.ud} % scrambling.`,fo?'Gentag øvelsen og se fremgangen næste runde.':'Følg med i, om tallene holder sig over flere runder.']);
   const sl=(sub,b,v)=>`<div class="rsml"><p class="rsmu">${sub}</p><p class="rsmt">${b}</p><div class="rsmv">${v}</div></div>`;
   const S=[sl(head,b1,sc1),sl(sub2,b2,chart),sl(sub3,b3,v3)];
   return `<div class="card rsmk"><div class="rsmh"><h2>Runde resume</h2><div class="rsmd" aria-hidden="true"><i class="on"></i><i></i><i></i></div></div><div class="rsms" onscroll="rsmSc(this)">${S[2]}${S.join('')}${S[0]}</div></div>`;
@@ -6823,7 +6831,7 @@ function dnBody(r,ro){
   const tl=(c,n,l)=>`<div style="border-top-color:${c}"><b>${n}</b><span>${l}</span></div>`;
   const fo=doneFocus(r,m),fin=done==r.pars.length;
   return `<div class="card scb cp"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b>slag</b></div>${pp!=null?`<div class="bg1">${pp}</div><div class="sm"><b>point</b></div>`:''}<div class="scv"><b class="${cl(d)}">${vs(d)}</b><small>mod par</small></div></div>${fin?'':`<div class="scd">${done} af ${r.pars.length} huller færdige</div>`}
-  <div class="sct">${tl('var(--green)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('var(--gold)',bk[2],'Bogey')}${tl('var(--red)',bk[3],'Dobbelt+')}</div></div>
+  <div class="sct">${tl('var(--red)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('rgba(127,176,222,.55)',bk[2],'Bogey')}${tl('var(--blue)',bk[3],'Dobbelt+')}</div></div>
   ${ro||!fin?'':rsmHtml(r,m,H,hist.filter(x=>x.pars.length==r.pars.length),fo)}
   <p class="scl">${cap}</p>
   <div class="dnk scg cp">${pct(m.fwH,m.fwN,H.fwH,H.fwN,'Fairways')}${pct(m.grH,m.grN,H.grH,H.grN,'GIR')}<div><div class="t"><span>Putts</span></div><div class="v">${pu}</div>${pc}</div>${pct(m.udH,m.udN,H.udH,H.udN,'Scrambling')}</div>`;
@@ -7416,7 +7424,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 20:52';
+const BUILD_ID='15.12 21:00';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
