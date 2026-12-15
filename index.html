@@ -1794,6 +1794,35 @@ body.fsx .fxr button:disabled{opacity:.4}
 #ftx .ft-opt small{display:block;font-size:12.5px;color:var(--mute);font-weight:500;margin-top:2px}
 #ftx .ft-opt .r{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
 #ftx .ft-opt.on{border-color:var(--green)}#ftx .ft-opt.on .r{border-color:var(--green);background:radial-gradient(var(--green) 45%,transparent 50%)}
+.x10 .x1nb{display:flex;gap:6px;flex:none;max-width:56%;overflow-x:auto;scrollbar-width:none}
+.x10 .x1nb::-webkit-scrollbar{display:none}
+.x10 .x1nbx{flex:none;width:30px;height:30px;border-radius:9px;border:0;background:var(--s2);color:var(--mute);font-size:13.5px;font-weight:800;padding:0}
+.x10 .x1nbx.on{background:#1d3a2b;color:var(--green);box-shadow:inset 0 0 0 1.5px rgba(125,214,161,.6)}
+.x10 .x1r3{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.x10 .x1cb{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:800;padding:0;min-width:0}
+.x10 .x1cb.j{background:#14231c}
+.x10 .x1cb.v{background:#1a2420;color:#cfe9d9}
+.x10 .x1cb.on{background:var(--green);border-color:var(--green);color:#0b1a10}
+.x10 .x1pn{flex:none;height:28px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--s2);color:var(--mute);font-size:12.5px;font-weight:700}
+.x10 .x1pn.on{color:#f0b8b0;border-color:rgba(240,163,155,.5)}
+.x10 .x1l2{display:block;margin:2px 2px 6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.x10 .x1pt .x1r3{margin-bottom:8px}
+.x10 .x1pt .x1dir{margin-top:2px}.x10 .x1pt .x1dir button{height:50px}
+.x10 .x1wh{position:relative;margin-bottom:8px;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:8px 0 0;overflow:hidden}
+.x10 .x1wv{display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--ink)}
+.x10 .x1wv b{font-size:26px;font-weight:800;color:var(--green);line-height:1.1}
+.x10 .x1wv span{font-size:13px;font-weight:700;color:var(--mute)}
+.x10 .x1wv small{font-size:12px;color:var(--mute);margin-left:6px;min-width:44px}
+.x10 .x1wr{height:44px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);outline:none}
+.x10 .x1wr::-webkit-scrollbar{display:none}
+.x10 .x1wt{display:flex;width:max-content;padding:0 calc(50% - 6px);height:100%;align-items:flex-start}
+.x10 .x1wt i{flex:none;width:12px;height:100%;position:relative;scroll-snap-align:center;font-style:normal}
+.x10 .x1wt i::before{content:'';position:absolute;left:5px;top:6px;width:2px;height:12px;border-radius:2px;background:rgba(255,255,255,.28)}
+.x10 .x1wt i.m::before{height:20px;background:rgba(255,255,255,.55)}
+.x10 .x1wt u{position:absolute;left:50%;top:27px;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--mute);text-decoration:none}
+.x10 .x1wn{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:3px;height:36px;border-radius:3px 3px 0 0;background:var(--green);box-shadow:0 0 0 3px rgba(125,214,161,.18);pointer-events:none}
+.x10 .x1wh:focus-within{border-color:rgba(125,214,161,.6)}
+.x10 .x1wh.off{opacity:.4;pointer-events:none}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -4206,7 +4235,7 @@ function fitPlay(){
   PLT={k:key,t:pick,h:hid};
 }
 function fitHome(){
-  fitPlay();fit9();
+  fitPlay();fit9();try{const w=document.getElementById('x1wr');if(w&&!w.dataset.ok)xWhInit()}catch(e){}
   const b=document.body;b.classList.remove('fit','ft1','ft2','ft3');
   if(!b.classList.contains('hd'))return;
   const r=document.querySelector('.t3'),bar=document.querySelector('#bar');
@@ -5145,7 +5174,12 @@ function xClose(){
   render();
 }
 function xTab(k){const R=xR(),c=S.cur;R.tab=k;R.hint=false;if(k==='p')xPutInit(c.holes[c.h]);xRefP();mxDots()}
-function xClub(v){xR().club=v||null}
+function xClub(v){xR().club=v||null;xRefP()}
+function xBox(i){const c=S.cur,h=c.holes[c.h],R=xR(),n=(h.shots||[]).length;
+  if(i>n){if(R.edit)xOpen();return}
+  if(R.edit===i){xOpen();return}
+  D.sel=null;xSel(i);xEdit()}
+function xPenC(){const c=S.cur,h=c.holes[c.h];h.pen=(h.pen||0)>=3?0:(h.pen||0)+1;if(!h.pen)delete h.pen;xRecS(c,h);save();xRefP();xRefCnt()}
 function xLenEd(){const R=xR();R.ed=true;xRefP();const e=document.getElementById('x1li');if(e){e.focus();e.select&&e.select()}}
 function xLenSet(v){const R=xR(),n=parseInt(v,10);R.len=(n>=1&&n<=600)?n:null;R.man=true}
 function xLenDone(){const R=xR();R.ed=false;xRefP()}
@@ -5153,6 +5187,7 @@ function xPen(dl){const c=S.cur,h=c.holes[c.h];h.pen=Math.max(0,(h.pen||0)+dl);i
 function xRefP(){
   const c=S.cur,e=document.getElementById('x1pw');if(!c||!e)return;
   e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):'';
+  if(D.rx&&D.rx.open&&D.rx.tab==='p')xWhInit();
 }
 function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c)}
 function xRefSel(){const c=S.cur,e=document.getElementById('x1sel');if(c&&e)e.innerHTML=xSelHtml(c)}
@@ -5332,23 +5367,54 @@ function xSaveP(){
   save();render();
 }
 function xPutPanel(c,head){
-  const R=xR(),u=R.put,off=u.p===0,ft=u.fp;
+  const R=xR(),u=R.put,off=u.p===0,h=c.holes[c.h],fp=u.fp;
   const dir=(k,v,l)=>`<button aria-pressed="${u[k]===v}" ${off?'disabled':''} onclick="xPD('${k}','${v}')" aria-label="${l}">${PTD[v]}<span>${l}</span></button>`;
-  return `<div class="x1p x1pt">${head}<div class="x1pr"><div><span class="x1l">Antal putts</span><div class="x1st2"><button onclick="xPP(-1)" aria-label="Færre putts">−</button><div class="x1ft"><b>${u.p==null?'–':u.p}</b></div><button onclick="xPP(1)" aria-label="Flere putts">+</button></div></div><div><span class="x1l">Længde på 1. putt</span><div class="x1st2${off?' off':''}"><button ${off?'disabled':''} onclick="xPF(-1)" aria-label="Første putt kortere">−</button><div class="x1ft">${ft==null?'<b>–</b>':`<b>${ft} ft</b><small>${m1(ft*0.3048)} m</small>`}</div><button ${off?'disabled':''} onclick="xPF(1)" aria-label="Første putt længere">+</button></div></div></div><div class="x1dir${off?' off':''}">${dir('pv','D','Downhill')}${dir('pv','U','Uphill')}${dir('pb','RL','R to L')}${dir('pb','S','Straight')}${dir('pb','LR','L to R')}</div><p class="x1hint${R.hint?' err':''}" style="margin:6px 2px 0">${R.hint?'Vælg antal putts, længde eller retning, før du gemmer.':'Vælg op til to: en hældning og en retning.'}</p><button class="x1g" onclick="xSaveP()">Gem slag</button></div>`;
+  const pb=[0,1,2,3,4,5,6].map(n=>`<button class="x1cb${u.p===n?' on':''}" onclick="xPS(${n})" aria-pressed="${u.p===n}" aria-label="${n} putts">${n}</button>`).join('');
+  const tk=Array.from({length:60},(_,k)=>`<i class="${(k+1)%5===0?'m':''}"><u>${(k+1)%5===0?k+1:''}</u></i>`).join('');
+  const pn=`<button class="x1pn${h.pen?' on':''}" onclick="xPenC()" aria-label="Strafslag${h.pen?': '+h.pen:''}">${h.pen?'Straf '+h.pen:'+ Straf'}</button>`;
+  return `<div class="x1p x1pt">${head}<span class="x1l2">Antal putts</span><div class="x1r3">${pb}</div><span class="x1l2">Længde på 1. putt</span><div class="x1wh${off?' off':''}"><div class="x1wv"><b id="x1wb">${fp==null?'–':fp}</b><span>fod</span><small id="x1wm">${fp==null?'':m1(fp*0.3048)+' m'}</small></div><div class="x1wr" id="x1wr" tabindex="${off?-1:0}" role="slider" aria-label="Længde på første putt i fod" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${fp==null?10:fp}" onscroll="xWh(this)" onkeydown="xWhKey(event,this)"><div class="x1wt">${tk}</div></div><i class="x1wn"></i></div><div class="x1dir${off?' off':''}">${dir('pv','D','Downhill')}${dir('pv','U','Uphill')}${dir('pb','RL','R to L')}${dir('pb','S','Straight')}${dir('pb','LR','L to R')}</div><div class="x1row"><p class="x1hint${R.hint?' err':''}">${R.hint?'Vælg putts, længde eller retning, før du gemmer.':'Vælg putts, længde og retning.'}</p>${pn}</div><button class="x1g" onclick="xSaveP()">Gem slag</button></div>`;
 }
+function xPS(n){const R=xR(),u=R.put;u.p=n;if(n===0){u.fp=null;u.pv=null;u.pb=null}R.hint=false;xRefP();mxDots();mxBcfPos()}
+function xWh(e){
+  if(e.dataset.i)return;
+  const u=xR().put;if(!u||u.p===0)return;
+  const ts=e.querySelectorAll('i'),mid=e.scrollLeft+e.clientWidth/2;let v=1,bd=1e9;
+  ts.forEach((t,k)=>{const d=Math.abs(t.offsetLeft+t.offsetWidth/2-mid);if(d<bd){bd=d;v=k+1}});
+  u.fp=v;xR().hint=false;
+  const b=document.getElementById('x1wb'),m=document.getElementById('x1wm');
+  if(b)b.textContent=v;if(m)m.textContent=m1(v*0.3048)+' m';e.setAttribute('aria-valuenow',v);
+}
+function xWhInit(){
+  const e=document.getElementById('x1wr');if(!e)return;e.dataset.ok='1';
+  const u=xR().put,v=(u&&u.fp)||10,t=e.querySelectorAll('i')[Math.max(0,Math.min(59,v-1))];
+  if(t){e.dataset.i='1';e.scrollLeft=t.offsetLeft+t.offsetWidth/2-e.clientWidth/2;setTimeout(()=>{delete e.dataset.i},160)}
+}
+function xWhKey(ev,e){
+  if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;ev.preventDefault();
+  const u=xR().put;if(!u||u.p===0)return;
+  const v=Math.max(1,Math.min(60,(u.fp||10)+(ev.key==='ArrowRight'?1:-1))),t=e.querySelectorAll('i')[v-1];
+  if(t)e.scrollLeft=t.offsetLeft+t.offsetWidth/2-e.clientWidth/2;
+}
+const XDEF=['Driver','3W','5W','4H','5-jern','6-jern','7-jern','8-jern','9-jern','PW','52°','56°','60°'];
 function xPanel(c){
   const R=xR(),h=c.holes[c.h],par=c.pars[c.h];
   const tabs=XT.map(([k,l])=>`<button role="tab" aria-selected="${R.tab===k}" class="${R.tab===k?'on':''}" onclick="xTab('${k}')">${l}</button>`).join('');
-  const pen=`<div class="x1pen"><span>Straf</span><button onclick="xPen(-1)" aria-label="Færre strafslag">−</button><b>${h.pen||0}</b><button onclick="xPen(1)" aria-label="Flere strafslag">+</button></div>`;
-  const head=`<div class="x1h"><b>${R.edit?'Ret slag '+R.edit:'Registrér slag'}</b>${pen}<button class="xb" onclick="xClose()" aria-label="Luk">×</button></div><div class="x1t4" role="tablist">${tabs}</div>`;
+  const nS=(h.shots||[]).length,cur=R.edit||nS+1,bx=[];
+  for(let i=1;i<=Math.max(nS,cur);i++)bx.push(`<button class="x1nbx${i===cur?' on':''}" onclick="xBox(${i})" aria-label="Slag ${i}"${i===cur?' aria-current="true"':''}>${i}</button>`);
+  const head=`<div class="x1h"><b>${R.edit?'Ret slag':'Registrér slag'}</b><div class="x1nb" role="group" aria-label="Slag på hullet">${bx.join('')}</div><button class="xb" onclick="xClose()" aria-label="Luk">×</button></div><div class="x1t4" role="tablist">${tabs}</div>`;
   if(R.tab==='p'){if(!R.put)xPutInit(h);return xPutPanel(c,head)}
-  const list=BAG.length?BAG:CLUBS;
+  const list=BAG.length?BAG:XDEF;
   const opts=`<option value="">Vælg kølle</option>`+list.map(k=>`<option value="${esc(k)}"${R.club===k?' selected':''}>${esc(k)}</option>`).join('');
   const len=R.ed?`<div class="x1len"><input id="x1li" type="number" inputmode="numeric" min="1" max="600" step="1" value="${R.len==null?'':R.len}" oninput="xLenSet(this.value)" onblur="xLenDone()" aria-label="Slaglængde i meter"><small>m</small></div>`
     :`<div class="x1len${R.len==null?' em':''}"><b>${R.len==null?'–':R.len}</b><small>m</small><button onclick="xLenEd()" aria-label="Ret længden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button></div>`;
   const go=R.tab==='a'&&par===5?`<button class="x1go" aria-pressed="${gfg(par,h)}" onclick="togGo();xRefP()">Gik efter green</button>`:'';
   const hint=R.hint?'Tryk på kortet, eller vælg kølle, før du gemmer.':(R.tab==='t'?'Tryk på kortet, hvor bolden endte.':R.tab==='a'?'Tryk på kortet, hvor bolden landede.':'Tryk på kortet, hvor indspillet endte.');
-  return `<div class="x1p">${head}<div class="x1r"><label class="x1sel"><select onchange="xClub(this.value)" aria-label="Kølle">${opts}</select></label>${len}</div><div class="x1row"><p class="x1hint${R.hint?' err':''}">${hint}</p>${go}</div><button class="x1g" onclick="xSave()">Gem slag</button></div>`;
+  const ab=k=>k==='Driver'?'DR':/^\dW$|^\dH$/.test(k)?k:/jern$/.test(k)?parseInt(k)+'i':k==='PW'?'PW':k.replace('°','');
+  const gk=k=>/^(Driver|\dW|\dH)$/.test(k)?'w':/jern$/.test(k)?'j':'v';
+  const chips=list.map(k=>`<button class="x1cb ${gk(k)}${R.club===k?' on':''}" onclick="xClub(this.dataset.k)" data-k="${esc(k)}" aria-label="${esc(k)}" aria-pressed="${R.club===k}">${ab(k)}</button>`).join('');
+  const hint2=R.hint?'Tryk på kortet og vælg kølle, før du gemmer.':(R.tab==='t'?'Tryk hvor bolden endte, og vælg kølle.':R.tab==='a'?'Tryk hvor bolden landede, og vælg kølle.':'Tryk hvor indspillet endte, og vælg kølle.');
+  const pn=`<button class="x1pn${h.pen?' on':''}" onclick="xPenC()" aria-label="Strafslag${h.pen?': '+h.pen:''}">${h.pen?'Straf '+h.pen:'+ Straf'}</button>`;
+  return `<div class="x1p">${head}<div class="x1r3">${chips}</div><div class="x1row"><p class="x1hint${R.hint?' err':''}">${hint2}</p>${pn}</div><button class="x1g" onclick="xSave()">Gem slag</button></div>`;
 }
 /* Stats for hullet */
 function xSc(dl){const c=S.cur,h=c.holes[c.h];h.s=h.s==null?Math.max(1,c.pars[c.h]+dl):Math.max(1,h.s+dl);h.sm=true;save();render()}
@@ -7148,7 +7214,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 17:05';
+const BUILD_ID='15.12 18:12';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
