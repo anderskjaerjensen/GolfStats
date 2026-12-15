@@ -1453,8 +1453,8 @@ body.nodock #syn{display:none}
 .x10 .cdper select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:inherit;font-size:13.5px;font-weight:600;padding:4px 22px 4px 6px;margin:0;height:auto;width:auto;min-height:0;text-align:right;text-align-last:right}
 .x10 .cdper svg{position:absolute;right:2px;top:50%;margin-top:-8px;pointer-events:none;width:16px!important;height:16px!important}
 .x10.cdm .x1c{display:none}
-.x10.cdm #x1pw{position:relative;z-index:5;padding-top:6px}
-.x10.cdm .cdp{box-shadow:none;background:rgba(22,38,29,.96)}
+.x10.cdm #x1pw{position:absolute;left:0;right:0;bottom:0;z-index:5;padding-top:0;border-radius:0 0 22px 22px;overflow:hidden}
+.x10.cdm .cdp{box-shadow:none;background:rgba(10,18,13,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .x10 .x1b2 button.on{background:rgba(125,211,160,.12)!important;color:var(--green)!important;border-color:var(--green)!important}
 .x10 .cdst{display:flex;align-items:center;margin-top:8px}
 .x10 .cdst>div{flex:1;display:flex;align-items:baseline;gap:7px;min-width:0;white-space:nowrap}
@@ -4866,21 +4866,22 @@ function m9Init(){
   m9Box();
   m9Bind(el,P);m9Lay();m9Follow();m9Dots();if(P.kd==='g')gzLoad(P.ck,i+1);else zLoad(P.ck,i+1);
 }
+function cadPb(){const e=document.querySelector('#x1pw .x1p');return e?e.offsetHeight+6:0}
 function m9Lay(){
   const P=D.m9;if(!P||!P.el||!P.el.isConnected)return;
   const cw=P.el.clientWidth,ch=P.el.clientHeight;if(!cw||!ch)return;
-  const cad=D.cad&&P.kd==='x',k=cw/M9.win,smin=cad?Math.min(cw/k,ch/(k*P.r)):Math.max(cw/k,ch/(k*P.r));
+  const cad=D.cad&&P.kd==='x',k=cw/M9.win,cpb=cad?cadPb():0,chv=ch-cpb,smin=cad?Math.min(cw/k,chv/(k*P.r)):Math.max(cw/k,ch/(k*P.r));
   P.s=Math.max(smin,Math.min(M9.max,P.s));
   const W=k*P.s,H=W*P.r;
   let L=cw/2-P.cx*W,T=ch/2-P.cy*H;
-  L=W<=cw?(cw-W)/2:Math.min(0,Math.max(cw-W,L));T=H<=ch?(ch-H)/2:Math.min(0,Math.max(ch-H,T));
+  L=W<=cw?(cw-W)/2:Math.min(0,Math.max(cw-W,L));T=cad&&H<=chv?(chv-H)/2:H<=ch?(ch-H)/2:Math.min(0,Math.max(ch-H,T));
   P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;P.W=W;P.H=H;P.L=L;P.T=T;P.k=k;
   const w=document.getElementById('m9w');if(w)w.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;
   if(P.kd==='x')mxBcfPos();
 }
 function m9Zoom(px,py,f){
   const P=D.m9;if(!P||!P.W)return;
-  const cw=P.el.clientWidth,ch=P.el.clientHeight,smin=D.cad&&P.kd==='x'?Math.min(cw/P.k,ch/(P.k*P.r)):Math.max(cw/P.k,ch/(P.k*P.r));
+  const cw=P.el.clientWidth,ch=P.el.clientHeight,smin=D.cad&&P.kd==='x'?Math.min(cw/P.k,(ch-cadPb())/(P.k*P.r)):Math.max(cw/P.k,ch/(P.k*P.r));
   const nx=(px-P.L)/P.W,ny=(py-P.T)/P.H,s=Math.max(smin,Math.min(M9.max,P.s*f)),W=P.k*s,H=W*P.r;
   const L=px-nx*W,T=py-ny*H;P.s=s;P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;m9Lay();
 }
@@ -5410,14 +5411,14 @@ function mxFrame(P){
   const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl;if(!cl||!cl.length)return;
   const g=cl[cl.length-1],bl=xBall(h),a=bl?[bl.x,bl.y]:cl[0];
   const cw=P.el.clientWidth,H0=P.el.clientHeight;if(!cw||!H0)return;
-  const pe=document.querySelector('#x1pw .x1p'),ph=pe&&!D.cad?pe.offsetHeight+6:0,ch=Math.max(120,H0-ph);
+  const pe=document.querySelector('#x1pw .x1p'),ph=pe?pe.offsetHeight+6:0,ch=Math.max(120,H0-ph);
   const k=cw/M9.win,span=Math.abs(a[1]-g[1])+.14;
-  const raw=ch/(span*k*P.r),smin=D.cad?Math.min(cw/k,H0/(k*P.r)):Math.max(cw/k,H0/(k*P.r));
+  const raw=ch/(span*k*P.r),smin=D.cad?Math.min(cw/k,ch/(k*P.r)):Math.max(cw/k,H0/(k*P.r));
   P.s=Math.min(M9.max,Math.max(D.cad?.04:.2,raw));P.cx=(a[0]+g[0])/2;P.cy=(a[1]+g[1])/2;
   if(raw<smin){P.s=smin;P.cy=D.cad?.5:g[1]+.36*ch/(k*smin*P.r)}
   if(ph){const Hh=k*P.s*P.r;P.cy+=(ph/2)/Hh}
   /* Caddie ved teeslag: zoom ind på den optimale landing zone */
-  if(D.cad){try{const M=cadModel(c);if(M.mode==='tee'&&M.ell){const e=M.ell,mr=M.r||P.r||1.5,sm=Math.min(cw/k,H0/(k*P.r)),a=Math.max(e.rx,e.ry);P.s=Math.max(sm*1.4,Math.min(M9.max,sm*3,29/a));P.cx=e.cx/1000;P.cy=e.cy/(1000*mr)}}catch(_){}}
+  if(D.cad){try{const M=cadModel(c);if(M.mode==='tee'&&M.ell){const e=M.ell,mr=M.r||P.r||1.5,sm=Math.min(cw/k,ch/(k*P.r)),a=Math.max(e.rx,e.ry);P.s=Math.max(sm*1.4,Math.min(M9.max,sm*3,29/a));P.cx=e.cx/1000;P.cy=e.cy/(1000*mr)+(ph/2)/(k*P.s*P.r)}}catch(_){}}
 }
 function mxInit(){
   const el=document.getElementById('m9s'),c=S.cur;if(!el||!c)return;
@@ -7589,7 +7590,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 23:26';
+const BUILD_ID='15.12 23:33';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
