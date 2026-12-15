@@ -2211,7 +2211,7 @@ function favSel(){return isHB(D.course)||S.courses.some(c=>c.name===D.course)}
 function undo(){D.course='';D.n=18;D.pars=mk(18);D.tee=null;D.err=false;render();window.scrollTo(0,0)}
 function backTee(b){const L=t=>b.tees[t].reduce((a,x)=>a+x,0);return b.order.slice().sort((x,y)=>L(y)-L(x))[0]||null}
 function pickb(b){D.course=b.name;D.n=18;D.pars=b.pars.slice();D.tee=backTee(b);D.err=false;render()}
-let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:'',xs:true};
+let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:'',xs:false};
 try{const a=JSON.parse(localStorage.getItem('golfstats-p5')||'null');if(Array.isArray(a))D.p5=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 try{const a=JSON.parse(localStorage.getItem('golfstats-pl')||'null');if(Array.isArray(a))D.pl=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 let ARTP=false;
@@ -7583,7 +7583,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 23:02';
+const BUILD_ID='15.12 23:06';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
