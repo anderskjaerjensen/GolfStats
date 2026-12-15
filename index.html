@@ -5782,21 +5782,21 @@ function ftRender(){
     const pr=F.pr;
     if(F.step==='mv'){html=`<div class="ft-peek"><b style="font-size:16px">Tryk på kortet, hvor slag ${pr.keep.length+F.mv+1} endte</b><div class="ft-btn"><button onclick="ftDet()">Annullér</button></div></div>`}
     else{
-      const tot=ftTot(pr),nS=pr.keep.length+pr.shots.length,okS=h.s!=null&&pr.p!=null&&h.s===tot&&!pr.fixScore;
-      const left=pr.p==null?`${nS} slag + ? putts`:`${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}`;
-      const sub=pr.p==null?'Putts mangler · se detaljer':'Forslag fra din fortælling · tryk på en prik for at rette';
-      html=`<div class="ft-peek"><div class="ft-ph"><b>${left}</b>${pr.p!=null?`<span>${ftVs(tot-par)}${okS?' ✓':''}</span>`:''}</div><div class="ft-sub">${sub}</div><div class="ft-btn"><button onclick="ftDet()">Se detaljer</button><button class="pri" onclick="ftApprove()">Godkend</button></div></div>`;
+      const tot=ftTot(pr),nS=pr.keep.length+pr.shots.length,okS=h.s!=null&&pr.p!=null&&h.s===tot&&!pr.fixScore,one=F.mode==='shot';
+      const left=one?(pr.shots.length===1?`Slag ${nS}`:`Slag ${pr.keep.length+1}–${nS}`)+(pr.p!=null?` + ${pr.p} putts`:''):pr.p==null?`${nS} slag + ? putts`:`${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}`;
+      const sub=one?'Forslag fra din fortælling · tryk på en prik for at rette':pr.p==null?'Putts mangler · se detaljer':'Forslag fra din fortælling · tryk på en prik for at rette';
+      html=`<div class="ft-peek"><div class="ft-ph"><b>${left}</b>${!one&&pr.p!=null?`<span>${ftVs(tot-par)}${okS?' ✓':''}</span>`:''}</div><div class="ft-sub">${sub}</div><div class="ft-btn"><button onclick="ftDet()">Se detaljer</button><button class="pri" onclick="ftApprove()">Godkend</button></div></div>`;
     }
   }else if(F.step==='ls'){
     const pr=F.pr,base=pr.keep.length,tot=ftTot(pr),nS=base+pr.shots.length,notes=[];
     const okS=h.s!=null&&pr.p!=null&&h.s===tot&&!pr.fixScore;
     const repl=F.mode==='hole'&&(h.shots||[]).length;
     html=`<div class="ft-dim light" onclick="ftPeek()"></div><div class="ft-sheet" role="dialog" aria-label="Forslag til hul ${c.h+1}"><div class="hd"></div><div class="ft-top"><h3>Forslag til hul ${c.h+1}</h3><button class="ft-x" onclick="ftPeek()" aria-label="Til kortet">×</button></div><div class="sub">Intet gemmes, før du godkender.${repl?` Forslaget erstatter de ${(h.shots||[]).length} slag, du har registreret.`:''}</div>
-    <div class="ft-rows">${pr.shots.map((s,i)=>ftRowHtml(s,i,base)).join('')}<div class="ft-r"><div class="n p">P</div><div class="t"><b>Putts</b></div><div class="ft-st"><button onclick="ftPP(-1)" aria-label="Færre putts">−</button><b>${pr.p==null?'–':pr.p}</b><button onclick="ftPP(1)" aria-label="Flere putts">+</button></div></div>
+    <div class="ft-rows">${pr.shots.map((s,i)=>ftRowHtml(s,i,base)).join('')}${F.mode==='hole'||pr.p!=null?`<div class="ft-r"><div class="n p">P</div><div class="t"><b>Putts</b></div><div class="ft-st"><button onclick="ftPP(-1)" aria-label="Færre putts">−</button><b>${pr.p==null?'–':pr.p}</b><button onclick="ftPP(1)" aria-label="Flere putts">+</button></div></div>`:''}
     ${pr.pen||pr.autoPen?`<div class="ft-r"><div class="n p">S</div><div class="t"><b>Straf</b>${pr.autoPen?'<div class="c"><span>Vand giver et straffeslag</span></div>':''}</div><div class="ft-st"><button onclick="ftPen(-1)" aria-label="Færre strafslag">−</button><b>${pr.pen||0}</b><button onclick="ftPen(1)" aria-label="Flere strafslag">+</button></div></div>`:''}</div>
     ${pr.wn?`<div class="ft-ok"><span><b>${esc(ftWind(pr.wn))}</b> gemmes som note på hullet</span></div>`:''}
-    <div class="ft-ok${pr.p==null?' w':''}" style="margin-top:8px"><span>${pr.p==null?'<b>Putts mangler</b> · scoren sættes, når du vælger putts':`<b>${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}</b> · ${h.s==null||okS?'stemmer med scoren':'scoren ændres til '+tot}`}</span></div>
-    <div class="ft-btn"><button onclick="ftAgain()">Fortæl igen</button><button class="pri" onclick="ftApprove()">Godkend og gem</button></div></div>`;
+    ${F.mode==='shot'?'':`<div class="ft-ok${pr.p==null?' w':''}" style="margin-top:8px"><span>${pr.p==null?'<b>Putts mangler</b> · scoren sættes, når du vælger putts':`<b>${nS} slag + ${pr.p} putts${pr.pen?' + '+pr.pen+' straf':''} = ${tot}</b> · ${h.s==null||okS?'stemmer med scoren':'scoren ændres til '+tot}`}</span></div>`}
+    <div class="ft-btn"><button onclick="ftAgain()">Fortæl igen</button><button class="pri" onclick="ftApprove()">${F.mode==='shot'?'Godkend':'Godkend og gem'}</button></div></div>`;
   }
   root.innerHTML=html;
   if(F.step==='in'){ftMicUi()}
@@ -7051,7 +7051,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 06:59';
+const BUILD_ID='15.12 07:13';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
