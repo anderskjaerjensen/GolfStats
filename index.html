@@ -861,6 +861,10 @@ body.tipo #app{visibility:hidden}
 .swk[aria-checked="true"]{background:var(--green)}.swk[aria-checked="true"]::after{left:23px;background:var(--ong)}
 .sct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .sct>div{border-top:3px solid var(--line);padding-top:8px;min-width:0}
+.sct.sbc>div{border-top:0;padding-top:0}
+.sct.sbc i{display:block;height:5px;border-radius:3px;background:var(--s2);margin:6px 0 5px;overflow:hidden}
+.sct.sbc i u{display:block;height:100%;border-radius:3px;background:var(--green)}
+@media (max-height:700px){.sct.sbc i{height:4px;margin:3px 0 2px}.dn .sct.sbc b{font-size:18px}}
 .sct b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .apt th,.apt td{padding-left:4px;padding-right:4px}.apt td:first-child,.apt th:first-child{white-space:nowrap;padding-left:8px}.apt td{white-space:nowrap}.apt th{font-size:12px;line-height:1.25}
 .sct.mg{gap:6px}.sct.mg span{white-space:nowrap;font-size:11.5px;letter-spacing:-.1px}
@@ -6828,10 +6832,10 @@ function dnBody(r,ro){
   };
   const pu=m.pN?`${m.pT}`:dash;
   const pc=m.pN&&H.pN?dl(m.pT/m.pN-H.pT/H.pN,'putts pr. hul',false,true):none;
-  const tl=(c,n,l)=>`<div style="border-top-color:${c}"><b>${n}</b><span>${l}</span></div>`;
+  const nhl=Math.max(1,bk.reduce((a,x)=>a+x,0)),tl=(c,n,l)=>`<div><b>${n}</b><i><u style="width:${Math.round(n/nhl*100)}%"></u></i><span>${l}</span></div>`;
   const fo=doneFocus(r,m),fin=done==r.pars.length;
   return `<div class="card scb cp"><div class="dns"><div class="bg1">${tot(r)}</div><div class="sm"><b>slag</b></div>${pp!=null?`<div class="bg1">${pp}</div><div class="sm"><b>point</b></div>`:''}<div class="scv"><b class="${cl(d)}">${vs(d)}</b><small>mod par</small></div></div>${fin?'':`<div class="scd">${done} af ${r.pars.length} huller færdige</div>`}
-  <div class="sct">${tl('var(--red)',bk[0],'Birdie+')}${tl('var(--line)',bk[1],'Par')}${tl('rgba(127,176,222,.55)',bk[2],'Bogey')}${tl('var(--blue)',bk[3],'Dobbelt+')}</div></div>
+  <div class="sct sbc">${tl('',bk[0],'Birdie+')}${tl('',bk[1],'Par')}${tl('',bk[2],'Bogey')}${tl('',bk[3],'Dobbelt+')}</div></div>
   ${ro||!fin?'':rsmHtml(r,m,H,hist.filter(x=>x.pars.length==r.pars.length),fo)}
   <p class="scl">${cap}</p>
   <div class="dnk scg cp">${pct(m.fwH,m.fwN,H.fwH,H.fwN,'Fairways')}${pct(m.grH,m.grN,H.grH,H.grN,'GIR')}<div><div class="t"><span>Putts</span></div><div class="v">${pu}</div>${pc}</div>${pct(m.udH,m.udN,H.udH,H.udN,'Scrambling')}</div>`;
@@ -7424,7 +7428,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='15.12 21:00';
+const BUILD_ID='15.12 21:08';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
