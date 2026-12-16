@@ -471,14 +471,14 @@ h1{font-size:20px}
 .gqx{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);border:0;color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0;margin:0;cursor:pointer}
 .gqgo{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:700;cursor:pointer}
 .gqgo span{display:flex;align-items:center;gap:9px}.gqgo i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#0F1612}
-.gqgo i.ok{background:#7DD3A0}.gqgo i.no{background:#E0786B}
+.gqgo i.ok{background:#7DD3A0}.gqgo i.no{background:#E0786B}.gqgo i.nu{background:transparent;border:2px solid var(--mute);color:var(--mute);font-size:9px}
 .gqgo svg{color:var(--mute);width:8px!important;height:12px!important;flex:0 0 auto}
 .gqa{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 11px;margin-bottom:6px;font-size:13.5px;line-height:1.35}.gqa b{color:var(--green)}
 .gqt{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.gqt b{font-size:18px;display:block}.gqt span{font-size:12px;color:var(--mute)}
 .gqs{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border-radius:14px;padding:9px 12px;margin-bottom:8px}
 .gqs .a{font-size:12px;color:var(--mute)}.gqs .a b{display:block;font-size:22px;color:var(--ink);line-height:1.1}.gqs .a b span{font-size:13px;font-weight:600;color:var(--mute)}
 .gqs .v{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.gqs .v i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:800;color:#0F1612}
-.gqs .v.ok{color:var(--green)}.gqs .v.ok i{background:var(--green)}.gqs .v.no{color:var(--red)}.gqs .v.no i{background:var(--red)}
+.gqs .v.nu{color:var(--mute)}.gqs .v.nu i{background:transparent;border:2px solid var(--mute);color:var(--mute);font-size:11px}.gqs .v.ok{color:var(--green)}.gqs .v.ok i{background:var(--green)}.gqs .v.no{color:var(--red)}.gqs .v.no i{background:var(--red)}
 .gqr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.3}
 .gqr:first-of-type{border-top:0}.gqr .m{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0F1612}
 .gqr .m.ok{background:var(--green)}.gqr .m.no{background:var(--red)}.gqr .m.nu{background:transparent;border:2px solid var(--mute);color:var(--mute);font-size:9px}
@@ -4679,12 +4679,12 @@ function gpPlan(course,pars0){
 /* Gameplan under runden: ✓/✕ mod planen, kun handlinger i teksten */
 const GPL_T={fair:['Bliv ved med det sikre udslag','Tag det sikre udslag på næste par 4','Vælg det sikre udslag, når du er i tvivl'],kald:['Bliv ved med at sigte midt på greenen','Sigt midt på greenen på næste indspil','Sigt midt på greenen, når du er i tvivl'],game:['Bliv ved med at redde dine pars','Tag bogey som en god pris, når du er i problemer','Bogey er en god pris, når du er i problemer'],start:['Starten sad. Behold rytmen','Starten kostede slag. Nulstil og spil hul for hul','Start roligt og spil hul for hul'],mental:['Tag ét slag ad gangen, også efter en bogey','Efter en bogey: træk vejret og spil sikkert på næste hul','Tag ét slag ad gangen, også efter en bogey'],cost:['Hullet gik efter planen. Behold roen','Hullet kostede slag. Nulstil og tag næste hul','Spil sikkert: sigt midt på fairway og green'],best:['Du fik det ud af hullet, du plejer','Hullet gav ikke det, du plejer. Nulstil','Her kan du score: gå efter den, når det er muligt']};
 function gpLive(c){
-  if(!c||c.goal==null||c.fmt||!c.pars||!c.holes)return null;
+  if(!c||c.fmt||!c.pars||!c.holes)return null;
+  const goal=c.goal!=null?c.goal:gpN()>=GP_MIN?Math.floor(gpBase(c.course,c.pars).avg):null;if(goal==null)return null;
   const N=c.pars.length,pl=[];c.holes.forEach((h,i)=>{if(h&&h.s!=null)pl.push(i)});
-  if(!pl.length)return null;
-  const P=gpPlan(c.course,c.pars),sp=c.pars.reduce((a,x)=>a+x,0),G=c.goal-sp,pv=P.holes?P.holes.v:null,sv=pv?pv.reduce((a,x)=>a+x,0):0;
+  const P=gpPlan(c.course,c.pars),sp=c.pars.reduce((a,x)=>a+x,0),G=goal-sp,pv=P.holes?P.holes.v:null,sv=pv?pv.reduce((a,x)=>a+x,0):0;
   const ph=i=>pv?pv[i]+(G-sv)/N:G/N,vp=i=>c.holes[i].s-c.pars[i];
-  const act=pl.reduce((a,i)=>a+vp(i),0),plan=pl.reduce((a,i)=>a+ph(i),0),ok=act-plan<=.5;
+  const act=pl.reduce((a,i)=>a+vp(i),0),plan=pl.reduce((a,i)=>a+ph(i),0),ok=pl.length?act-plan<=.5:null;
   const mm=rdm({pars:pl.map(i=>c.pars[i]),holes:pl.map(i=>c.holes[i])});
   const txt=(k,m)=>GPL_T[k][m==='ok'?0:m==='no'?1:2];
   const rows=P.focus.map(f=>{let m='nu',k=f.k;
@@ -4698,7 +4698,9 @@ function gpLive(c){
   const up=[];for(let i=0;i<N;i++)if(c.holes[i].s==null)up.push(i);
   const lst=a=>a.length===1?`hul ${a[0]+1}`:`hul ${a.slice(0,-1).map(x=>x+1).join(', ')} og ${a[a.length-1]+1}`;
   let line;
-  if(ok){const r=P.holes?up.filter(i=>P.holes.d[i]>=.2).sort((a,b)=>P.holes.d[b]-P.holes.d[a]).slice(0,2).sort((a,b)=>a-b):[];
+  if(ok===null){const r=P.holes?up.filter(i=>P.holes.d[i]>=.2).sort((a,b)=>P.holes.d[b]-P.holes.d[a]).slice(0,2).sort((a,b)=>a-b):[],g=P.holes?up.filter(i=>P.holes.d[i]<=-.2).sort((a,b)=>P.holes.d[a]-P.holes.d[b]).slice(0,2).sort((a,b)=>a-b):[];
+    line='<b>Plan for runden:</b> '+(r.length&&g.length?`spil sikkert på ${lst(r)} og gå efter ${lst(g)}, hvor du plejer at score.`:r.length?`spil sikkert på ${lst(r)}, hvor du plejer at tabe slag.`:g.length?`gå efter ${lst(g)}, hvor du plejer at score.`:'tag ét hul ad gangen og spil sikkert.')}
+  else if(ok){const r=P.holes?up.filter(i=>P.holes.d[i]>=.2).sort((a,b)=>P.holes.d[b]-P.holes.d[a]).slice(0,2).sort((a,b)=>a-b):[];
     line=r.length?`<b>Hold momentum:</b> spil sikkert på ${lst(r)}, hvor du plejer at tabe slag.`:'<b>Hold momentum:</b> tag ét hul ad gangen og spil sikkert.'}
   else{const g=P.holes?up.filter(i=>P.holes.d[i]<=-.2).sort((a,b)=>P.holes.d[a]-P.holes.d[b]).slice(0,3).sort((a,b)=>a-b):[];
     line=g.length?`<b>Hent slag ind:</b> gå efter ${lst(g)}, hvor du plejer at score.`:'<b>Hent slag ind:</b> tag ét hul ad gangen. Sikre pars bringer dig tilbage.'}
@@ -4706,15 +4708,15 @@ function gpLive(c){
     if(c.holes[i].s!=null){const g=vp(i)<=ph(i)+.5;cl=g?'ok':'no';lb=g?'✓':'✕'}
     else{if(i===c.h)cl='cur';else if(P.holes){if(P.holes.d[i]<=-.2)cl='pg';else if(P.holes.d[i]>=.2)cl='pr'}}
     strip.push({cl,lb})}
-  return {ok,act,plan,played:pl.length,goal:c.goal,rows,line,strip};
+  return {ok,act,plan,played:pl.length,goal,rows,line,strip};
 }
 const GPL_CH='<svg viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const gplMk=m=>m==='ok'?'\u2713':m==='no'?'\u2715':'\u25CF';
-function gpRowHtml(L){return `<div class="gqgo" role="button" tabindex="0" onclick="gpOpen()"><span><i class="${L.ok?'ok':'no'}">${gplMk(L.ok?'ok':'no')}</i>Gameplan</span>${GPL_CH}</div>`}
+function gpRowHtml(L){const m=L.ok===null?'nu':L.ok?'ok':'no';return `<div class="gqgo" role="button" tabindex="0" onclick="gpOpen()"><span><i class="${m}">${gplMk(m)}</i>Gameplan</span>${GPL_CH}</div>`}
 function gpPanel(c,L){
   const pm=n=>n>0?'+'+n:n<0?'\u2212'+(-n):'\u00B10',pr=Math.round(L.plan);
-  return `<div class="x1p cdp gqp"><div class="gqt"><div><b>Gameplan</b><span>efter ${L.played} ${L.played===1?'hul':'huller'} \u00B7 mål ${L.goal}</span></div><button type="button" class="gqx" aria-label="Luk" onclick="gpClose()">\u00D7</button></div>
-<div class="gqs"><div class="a">Dit resultat<b>${pm(L.act)} <span>plan ${pm(pr)}</span></b></div><div class="v ${L.ok?'ok':'no'}"><i>${gplMk(L.ok?'ok':'no')}</i>${L.ok?'Foran planen':'Bagud planen'}</div></div>
+  return `<div class="x1p cdp gqp"><div class="gqt"><div><b>Gameplan</b><span>${L.played?`efter ${L.played} ${L.played===1?'hul':'huller'} \u00B7 mål ${L.goal}`:`før første hul \u00B7 mål ${L.goal}`}</span></div><button type="button" class="gqx" aria-label="Luk" onclick="gpClose()">\u00D7</button></div>
+<div class="gqs">${L.ok===null?`<div class="a">Dit mål<b>${L.goal}</b></div><div class="v nu"><i>${gplMk('nu')}</i>Klar til start</div>`:`<div class="a">Dit resultat<b>${pm(L.act)} <span>plan ${pm(pr)}</span></b></div><div class="v ${L.ok?'ok':'no'}"><i>${gplMk(L.ok?'ok':'no')}</i>${L.ok?'Foran planen':'Bagud planen'}</div>`}</div>
 <div class="gqa">${L.line}</div>
 ${L.rows.map(r=>`<div class="gqr"><div class="m ${r.m}">${gplMk(r.m)}</div><div><b>${esc(r.t)}</b><small>${esc(r.x)}</small></div></div>`).join('')}
 <div class="gqh" style="grid-template-columns:repeat(${L.strip.length>9?9:L.strip.length},1fr)">${L.strip.map(q=>`<i class="${q.cl}">${q.lb}</i>`).join('')}</div></div>`;
@@ -8024,7 +8026,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 21:56';
+const BUILD_ID='16.12 22:01';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
