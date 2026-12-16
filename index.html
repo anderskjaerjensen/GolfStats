@@ -6630,7 +6630,7 @@ function cadModel(c){
     const len=par===3?dv:(M.aim&&G?xLen(c,i,h,M.aim.x,M.aim.y,1):null);
     M.kick=len?'Teeslag - '+len+' m til '+(par===3?'green':'landing zone'):'Teeslag';
     M.big=rec?(par===3?cadK(rec.k):cadK(rec.k)+' fra tee'):'For lidt historik';
-    M.sub='';
+    M.sub=rec&&rec.p!=null?'Ender godt i '+rec.p+' % af dine teeslag':'';
     M.cells=M.clubs.map(q=>({l:cadK(q.k),p:q.p,n:q.n}));
   }else if(M.mode==='second'){
     const rem=ball?xRem(c,i,{x:ball.x,y:ball.y},r):(sh[0].len&&dv?Math.max(0,dv-sh[0].len):null);M.rem=rem;
@@ -6655,13 +6655,13 @@ function cadModel(c){
     M.bird=A.filter(o=>o.bi&&valid(o,'ap')).map(o=>o.h.ap);
     M.kick=CADN[Math.min(sh.length,CADN.length-1)]+' · '+(rem!=null?rem+' m til center':'til center');
     M.big=M.aim?'Sigt '+cadSide(G,M.aim,true):'Sigt midt på green';
-    M.sub=okP.length>=3?'Her scorer du oftest bedst.':'';
     const wd=A.filter(o=>o.h.d!=null&&o.h.d>0&&!gfg(par,o.h)),bf=x=>BD.find(q=>x>=q[0]&&x<q[1]);
     const st=BD.map(q=>{const a=wd.filter(o=>o.h.d>=q[0]&&o.h.d<q[1]);return a.length>=3?{l:q[2].replace(/ m$/,''),p:cadPc(a.filter(o=>o.ok).length,a.length),n:a.length}:null}).filter(Boolean);
     const here=rem!=null?bf(rem):null,hv=here?st.find(q=>q.l===here[2].replace(/ m$/,'')):null,bs=st.slice().sort((a,b)=>b.p-a.p||b.n-a.n)[0];
     if(hv)M.cells.push({l:'Fra '+hv.l+' m',p:hv.p,n:hv.n});
     if(bs&&(!hv||bs.l!==hv.l))M.cells.push({l:'Bedst '+bs.l+' m',p:bs.p,n:bs.n});
     M.cells=M.cells.slice(0,2);
+    M.sub=hv&&hv.p!=null?hv.p+' % chance fra '+hv.l+' m':(okP.length>=3?'Her scorer du oftest bedst.':'');
   }else{
     const pu=A.filter(o=>o.h.p!=null&&o.h.p>0);M.kick='På green';
     if(pu.length>=3){const av=pu.reduce((a,o)=>a+o.h.p,0)/pu.length;M.big=tk1(av)+' putts i snit';M.cells=[{l:'1-putt',p:cadPc(pu.filter(o=>o.h.p===1).length,pu.length),n:pu.length},{l:'3-putt+',p:cadPc(pu.filter(o=>o.h.p>=3).length,pu.length),n:pu.length}]}
@@ -6735,10 +6735,10 @@ function cadPanel0(c){
   const sel=`<label class="cdper"><select onchange="cadPer(this.value)" aria-label="Periode">${CADP.map(q=>`<option value="${q[0]}"${M.per===q[0]?' selected':''}>${q[1]}</option>`).join('')}</select><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>`;
   const hist=M.mode==='green'?'Putts historisk':M.mode==='tee'?'Anbefalet fra tee':'Anbefalet';
   const cl=M.hasData?M.cells.map(q=>`<div><span>${esc(q.l)}</span><b>${q.p==null?'–':q.p+' %'}</b></div>`).join(''):'';
-  const wb=!!(M.hasData&&w);
-  const st=M.hasData?(wb?`<div class="cdst cw2"><div class="cl">${cl}</div>${cadWindBox(w,M.cells.some(q=>String(q.l).length>11))}</div>`:`<div class="cdst">${cl}</div>`):(M.n<5?'':`<p class="cdnh">For lidt historik</p>`);
+  const gm=M.mode==='green',wb=!!(gm&&M.hasData&&w);
+  const st=!gm?'':M.hasData?(wb?`<div class="cdst cw2"><div class="cl">${cl}</div>${cadWindBox(w,M.cells.some(q=>String(q.l).length>11))}</div>`:`<div class="cdst">${cl}</div>`):(M.n<5?'':`<p class="cdnh">For lidt historik</p>`);
   const wl=w&&!wb?`<div class="cdhr"></div><div class="cdwl"><span class="ar" style="transform:rotate(${Math.round(w.trav)}deg)">${CADAR}</span>${esc(cadWindTxt(w))}</div>`:'';
-  return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}${cadPlanRow(c,M)}${M.n<5?'':`<div class="cdhr"></div><div class="cdrow"><span>${hist}</span></div>`}${st}${wl}</div>`;
+  return `<div class="x1p cdp"><div class="cdk">${esc(M.kick)}</div><div class="cdbig">${esc(M.big)}</div>${M.sub?`<div class="cdsub">${esc(M.sub)}</div>`:''}${cadPlanRow(c,M)}${gm&&M.n>=5?`<div class="cdhr"></div><div class="cdrow"><span>${hist}</span></div>`:''}${st}${wl}</div>`;
 }
 function cadUsed(c,M){
   if(M.mode==='green')return [];
@@ -8110,7 +8110,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 23:45';
+const BUILD_ID='17.12 00:11';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
