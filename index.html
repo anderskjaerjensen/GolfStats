@@ -4945,6 +4945,7 @@ function m9Init(){
 function cadNudge(){
   const P=D.m9;if(!(D.cad||D.ft)||!P||P.kd!=='x'||!P.H||!P.el)return;
   const e=document.querySelector('.cde ellipse'),pn=document.querySelector('#x1pw .cdp');if(!pn)return;
+  try{D.cadH=D.cadH||{};D.cadH[cadModel(S.cur).mode]=pn.offsetHeight}catch(_){}
   const lim=pn.getBoundingClientRect().top-10;let low=e?e.getBoundingClientRect().bottom:-1e9;
   /* bolden (sidste slag) skal også kunne ses over panelet */
   let lb=null;document.querySelectorAll('#m9d .x1n,#m9d .ftn').forEach(n=>{if(!lb||(+n.textContent||0)>(+lb.textContent||0))lb=n});
@@ -5516,6 +5517,21 @@ function mxFrame(P){
   P.s=Math.min(M9.max,Math.max(.2,raw));P.cx=(a[0]+g[0])/2;P.cy=(a[1]+g[1])/2;
   if(raw<smin){P.s=smin;P.cy=g[1]+.36*ch/(k*smin*P.r)}
   if(ph){const Hh=k*P.s*P.r;P.cy+=(ph/2)/Hh}
+  else if(!D.cad&&!D.ft){try{cadPre(P,k,H0)}catch(e){}}
+}
+/* Indram hullet, så bolden og landingszonen allerede ligger fri af Caddie-panelet. Så flytter kortet sig ikke, når Caddie åbner */
+function cadPre(P,k,H0){
+  const c=S.cur;if(!c||P.kd!=='x')return;
+  const h=c.holes[P.i],M=cadModel(c);if(!M)return;
+  const W=k*P.s,H=W*(P.r||1.5),chO=H0+(()=>{const a=document.querySelector('.x1a');return a&&a.offsetHeight?a.offsetHeight:46})();
+  const ph=(D.cadH&&D.cadH[M.mode])||(M.n<5?128:M.mode==='second'?244:198);
+  const lim=chO-ph-8-16,chv=chO-(ph+6);
+  let T=H0/2-P.cy*H;T=H<=H0?(H0-H)/2:Math.min(0,Math.max(H0-H,T));
+  let low=-1e9;
+  if(M.ell){const e=M.ell,a=(e.ang||0)*Math.PI/180,ext=Math.hypot(e.rx*Math.sin(a),e.ry*Math.cos(a));low=T+(e.cy+ext)*W/1000}
+  const bl=xBall(h);if(bl&&bl.y!=null)low=Math.max(low,T+bl.y*H+15);
+  const over=low-lim;if(over<=0)return;
+  const d=Math.min(over,Math.max(0,T-Math.min(0,chv-H)));if(d>0)P.cy+=d/H;
 }
 function mxInit(){
   const el=document.getElementById('m9s'),c=S.cur;if(!el||!c)return;
@@ -7745,7 +7761,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 05:59';
+const BUILD_ID='16.12 07:09';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
