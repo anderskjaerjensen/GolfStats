@@ -4422,7 +4422,12 @@ function render(){
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
   $('#sc').innerHTML=bb?(S.view=='play'?bHeadP(S.cur):bHead(S.cur)):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
   $('#cn').textContent=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))?(S.cur.course||'')+(S.cur.tee?' \u00b7 Tee '+S.cur.tee:''):'';
+  /* Behold kortbilledet (#m9w) når samme hul og kort allerede er indlæst, så det ikke blinker ved åbning og lukning af paneler */
+  let keepW=null,keepBg='';
+  try{const ow=document.getElementById('m9w'),oi=ow&&ow.querySelector('#m9i'),os=document.getElementById('m9s'),P0=D.m9;
+    if(ow&&oi&&os&&S.view==='play'&&S.cur&&P0&&P0.kd==='x'&&P0.i===S.cur.h&&P0.v===gv(S.cur.course,S.cur.h+1)&&oi.complete&&oi.naturalWidth&&oi.dataset.k===P0.ck+'|'+P0.v+'|'+P0.i){keepW=ow;keepBg=os.style.background}}catch(e){keepW=null}
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV,guide:guideV})[S.view]();
+  if(keepW){try{const nw=document.getElementById('m9w'),ns=document.getElementById('m9s');if(nw&&ns&&document.querySelector('.x10')){nw.replaceWith(keepW);if(keepBg)ns.style.background=keepBg}}catch(e){}}
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
   m9Init();
   if(S.view==='profil')zcDraw();
@@ -5518,7 +5523,12 @@ function mxInit(){
   const ck=gk(c.course);let P=D.m9;
   if(!P||P.i!==i||P.v!==mv||P.kd!=='x')P=D.m9={i,v:mv,ck,past:[],s:.2,cx:.5,cy:.5,r:1.5,kd:'x',init:false,x:null,y:null};
   P.el=el;P.ptr=new Map();P.g=null;
-  const im=document.getElementById('m9i');im.style.visibility='hidden';
+  const im=document.getElementById('m9i'),ik=ck+'|'+mv+'|'+i;
+  if(im.dataset.k===ik&&im.complete&&im.naturalWidth&&im.style.visibility!=='hidden'){
+    P.r=im.naturalHeight/im.naturalWidth||1.5;if(!P.init){P.init=true;mxFrame(P)}
+    m9Bind(el,P);m9Lay();mxDots();mxBcf();gzLoad(ck,i+1);zLoad(ck,i+1);return;
+  }
+  im.style.visibility='hidden';im.dataset.k=ik;
   im.onload=()=>{if(D.m9!==P)return;P.r=im.naturalHeight/im.naturalWidth||1.5;if(!P.init){P.init=true;mxFrame(P)}m9Lay();mxDots();im.style.visibility='visible';
     try{const cv=document.createElement('canvas');cv.width=cv.height=8;const cx=cv.getContext('2d');cx.drawImage(im,0,0,8,8);const d=cx.getImageData(0,0,8,8).data,px=(x,y)=>{const i=(y*8+x)*4;return[d[i],d[i+1],d[i+2]]},q=[px(0,0),px(7,0),px(0,7),px(7,7)];el.style.background='rgb('+[0,1,2].map(j=>Math.round(q.reduce((t,u)=>t+u[j],0)/4)).join(',')+')'}catch(e){}};
   gUrl(ck,mv,i+1).then(u=>{if(D.m9===P)im.src=u}).catch(()=>{});
@@ -7735,7 +7745,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 01:48';
+const BUILD_ID='16.12 05:59';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
