@@ -6763,7 +6763,16 @@ function cadPlan(c,M){
   for(let n=0;n<5&&r>10;n++){
     const pl=n===0&&tee?cs:cs.filter(q=>q.k!=='Driver');if(!pl.length)break;
     const mx=pl[0].c;let q,fin=false;
-    if(r<=mx*1.03){q=near(pl,r);fin=true}
+    const adv=n===0&&!tee?M.adv:null,own=n===0&&tee&&M.rec?cs.find(x=>x.k===M.rec.k):null;
+    if(n===0&&tee&&M.rec&&par===3){q={k:M.rec.k,c:own?own.c:r};fin=true}   /* par 3: anbefalet kølle = planens kølle */
+    else if(n===0&&tee&&M.rec&&par>3&&(M.aim||own)){
+      const L=M.aim?xLen(c,i,h,M.aim.x,M.aim.y,1):null,c0=L||(own&&own.c)||0;
+      if(c0>0){q={k:M.rec.k,c:c0};fin=c0>=r}
+    }
+    if(q){}
+    else if(adv&&adv.go){q=near(pl,r);fin=true}                              /* anbefaling: gå efter green */
+    else if(adv&&adv.tgt&&r-adv.tgt>20){q=near(pl,r-adv.tgt)}                /* anbefaling: læg op */
+    else if(r<=mx*1.03){q=near(pl,r);fin=true}
     else{
       let tgt=null;
       if(n===0&&tee&&par>3&&M.aim)tgt=xLen(c,i,h,M.aim.x,M.aim.y,1);
@@ -8101,7 +8110,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 22:54';
+const BUILD_ID='16.12 23:36';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
