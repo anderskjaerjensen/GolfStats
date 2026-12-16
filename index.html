@@ -4629,15 +4629,20 @@ function gpPlan(){
   const ar=[];
   AR.forEach(([k,nm,,hk,nk,min,goal,tip])=>{const n=rs(nk);if(n<min)return;const pct=Math.round(rs(hk)/n*100),gap=goal-pct;if(gap>0)ar.push({gap,nm,pct,goal,tip,k})});
   ar.sort((a,b)=>b.gap-a.gap);
+  const stg=[];AR.forEach(([k,nm,,hk,nk,min,goal,tip])=>{const n=rs(nk);if(n<min)return;const pct=Math.round(rs(hk)/n*100);if(pct-goal>=3)stg.push({d:pct-goal,nm,pct,goal,k})});
+  stg.sort((a,b)=>b.d-a.d);
+  if(stg.length)cand.push({sc:1.6+stg[0].d/20,t:stg[0].nm+' er din styrke',x:stg[0].k==='game'?`Du redder par i ${stg[0].pct}\u00a0% af gangene mod dit mål på ${stg[0].goal}\u00a0%. Hold fast i det, der virker.`:`Du rammer ${stg[0].pct}\u00a0% mod dit mål på ${stg[0].goal}\u00a0%. Hold fast i det, der virker.`});
   ar.forEach((a,ix)=>cand.push({sc:(ix?1:3)+a.gap/10,t:a.nm+(ix?' kan blive bedre':' er dit svageste område'),x:a.k==='game'?`Du redder par i ${a.pct}\u00a0% af gangene mod dit mål på ${a.goal}\u00a0%. ${a.tip}`:`Du rammer ${a.pct}\u00a0% mod dit mål på ${a.goal}\u00a0%. ${a.tip}`}));
-  if(P.holes){const mx=P.holes.d.reduce((a,x,i)=>x>P.holes.d[a]?i:a,0);if(P.holes.d[mx]>=.3)cand.push({sc:2.5+P.holes.d[mx],t:`Pas på hul ${mx+1}`,x:`Dit dyreste hul på banen, i snit ${gpF1(P.holes.v[mx])} over par.`})}
+  if(P.holes){const mx=P.holes.d.reduce((a,x,i)=>x>P.holes.d[a]?i:a,0);if(P.holes.d[mx]>=.15)cand.push({sc:2.2+P.holes.d[mx],t:`Pas på hul ${mx+1}`,x:`Dit dyreste hul på banen, i snit ${gpF1(P.holes.v[mx])} over par.`});
+    const mn=P.holes.d.reduce((a,x,i)=>x<P.holes.d[a]?i:a,0);if(P.holes.d[mn]<=-.15)cand.push({sc:1.4-P.holes.d[mn],t:`Gå efter hul ${mn+1}`,x:`Dit bedste hul på banen, i snit ${gpF1(P.holes.v[mn])} over par.`})}
   if(N>=18&&pool.length>=5){const f3=pool.reduce((a,r)=>a+[0,1,2].reduce((t,i)=>t+r.holes[i].s-pars[i],0),0)/pool.length,rest=pool.reduce((a,r)=>a+r.holes.slice(3).reduce((t,h,i)=>t+h.s-pars[i+3],0),0)/pool.length/(N-3)*3,df=f3-rest;
     if(df>=.8)cand.push({sc:2+df/2,t:'Start roligt',x:`Dine første tre huller koster i snit ${gpF1(df)} slag mere end resten.`})}
   P.focus=cand.sort((a,b)=>b.sc-a.sc).slice(0,3);
   const all=[],aft=[];pool.forEach(r=>{for(let i=1;i<N;i++){const pv=r.holes[i-1].s-pars[i-1],cu=r.holes[i].s-pars[i];all.push(cu);if(pv>=1)aft.push(cu)}});
-  if(aft.length>=12){const df=aft.reduce((a,x)=>a+x,0)/aft.length-all.reduce((a,x)=>a+x,0)/all.length;
+  if(aft.length>=8){const df=aft.reduce((a,x)=>a+x,0)/aft.length-all.reduce((a,x)=>a+x,0)/all.length;
     if(df>=.3)P.mental=`Efter en bogey ligger du i snit ${gpF1(df)} slag højere på næste hul. Tag ét slag ad gangen.`;
-    else if(df<=-.1)P.mental=`Efter en bogey står du stærkt: næste hul er i snit ${gpF1(-df)} slag bedre end ellers. Behold roen.`}
+    else if(df<=-.1)P.mental=`Efter en bogey står du stærkt: næste hul er i snit ${gpF1(-df)} slag bedre end ellers. Behold roen.`;
+    else P.mental='Efter en bogey spiller du i snit lige så godt som ellers. Hold fast i din rytme.'}
   return P;
 }
 function gpHole(i){D.gpSel=D.gpSel===i?null:i;render()}
@@ -7886,7 +7891,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 20:48';
+const BUILD_ID='16.12 20:55';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
