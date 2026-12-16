@@ -1983,7 +1983,6 @@ body.fsx .fxr button:disabled{opacity:.4}
 .x10 .x1nbx{flex:none;width:34px;height:34px;border-radius:11px;border:0;background:var(--s2);color:var(--mute);font-size:13.5px;font-weight:800;padding:0}
 .x10 .x1nbx.on{background:#1d3a2b;color:var(--green);box-shadow:inset 0 0 0 1.5px rgba(125,214,161,.6)}
 .x10 .x1r3{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.x10 .x1ktl{margin-top:10px}.x10 .x1kt{grid-template-columns:repeat(5,1fr);margin-bottom:10px}.x10 .x1kt .x1cb{font-size:13px}
 .x10 .x1cb{height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:800;padding:0;min-width:0}
 .x10 .x1cb.j{background:#14231c}
 .x10 .x1cb.v{background:#1a2420;color:#cfe9d9}
@@ -5409,7 +5408,7 @@ function xRecS(c,h){
 /* Åbn, luk og skift fane */
 function xOpen(tab){
   const c=S.cur,h=c.holes[c.h],R=xR();h.shots=h.shots||[];
-  D.cad=false;D.sk=false;D.rmn=null;R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.kt=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
+  D.cad=false;D.sk=false;D.rmn=null;R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
   if(D.m9){D.m9.x=null;D.m9.y=null}
   D.sel=null;D.delq=false;D.xm=false;D.xv=null;D.stq=false;
   if(D.m9)D.m9.init=false;
@@ -5417,13 +5416,11 @@ function xOpen(tab){
   if(R.tab==='t'&&gpsData(c)&&!gpsOff())gpsStart();
 }
 function xClose(){
-  const R=xR();R.open=false;R.cls=null;R.hint=false;R.edit=null;R.kt=null;D.xv=null;
+  const R=xR();R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;
   if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}
   render();
 }
 function xTab(k){const R=xR(),c=S.cur;R.tab=k;R.hint=false;if(k==='p')xPutInit(c.holes[c.h]);xRefP();mxDots()}
-const XKT=[['tynd','Tynd'],['fed','Tyk'],['top','Top'],['taa','Tå'],['hael','Hæl']];
-function xKt(k){const R=xR();R.kt=R.kt===k?null:k;xRefP()}
 function xClub(v){if(v==='Putter'&&!xR().edit){xTab('p');return}xR().club=v||null;xRefP()}
 function xBox(i){const c=S.cur,h=c.holes[c.h],R=xR(),n=(h.shots||[]).length;
   if(i>n){if(R.edit)xOpen();return}
@@ -5485,7 +5482,6 @@ async function xSave(){
   if(hasPt&&(!cls||cls.x!==P.x||cls.y!==P.y)){cls=await xCls(P,P.x,P.y);cls.x=P.x;cls.y=P.y}
   const app=R.tab==='a'||(R.tab==='t'&&par===3);
   const o={t:R.tab,k:R.club||null,len:R.len||null,at:Date.now()};
-  if(R.kt)o.kt=R.kt;
   if(hasPt){
     o.x=P.x;o.y=P.y;o.v=P.v;o.lie=(cls&&cls.lie)||null;o.lb=(cls&&cls.label)||null;
     if(cls){
@@ -5494,11 +5490,11 @@ async function xSave(){
     }
   }
   h.shots=h.shots||[];
-  if(R.edit){const j=h.shots.findIndex(s=>s.n===R.edit);if(j>=0){const old=h.shots[j],nw=Object.assign({},o,{n:old.n});['cv','ul','wd','nt'].forEach(f=>{if(old[f]!=null&&nw[f]==null)nw[f]=old[f]});h.shots[j]=nw}}
+  if(R.edit){const j=h.shots.findIndex(s=>s.n===R.edit);if(j>=0){const old=h.shots[j],nw=Object.assign({},o,{n:old.n});['cv','kt','ul','wd','nt'].forEach(f=>{if(old[f]!=null&&nw[f]==null)nw[f]=old[f]});h.shots[j]=nw}}
   else{o.n=h.shots.length+1;h.shots.push(o)}
   xRebuild(c,c.h);
   const wasEdit=!!R.edit,onGreen=o.lie==='G';
-  R.open=false;R.club=null;R.kt=null;R.len=null;R.man=false;R.edit=null;R.cls=null;R.hint=false;
+  R.open=false;R.club=null;R.len=null;R.man=false;R.edit=null;R.cls=null;R.hint=false;
   P.x=null;P.y=null;P.init=false;D.sel=null;
   save();render();
   /* Bolden ligger på green: åbn Putting med det samme */
@@ -5508,7 +5504,7 @@ async function xSave(){
 function xSel(n){D.sel=D.sel===n?null:n;D.delq=false;mxDots();xRefSel()}
 function xEdit(){
   const c=S.cur,h=c.holes[c.h],s=(h.shots||[]).find(q=>q.n===D.sel);if(!s)return;
-  const R=xR();R.open=true;R.tab=s.t;R.club=s.k||null;R.kt=s.kt||null;R.len=s.len||null;R.man=true;R.ed=false;R.edit=s.n;R.cls=null;R.hint=false;
+  const R=xR();R.open=true;R.tab=s.t;R.club=s.k||null;R.len=s.len||null;R.man=true;R.ed=false;R.edit=s.n;R.cls=null;R.hint=false;
   const P=D.m9;if(P){P.x=s.x==null?null:s.x;P.y=s.y==null?null:s.y}
   D.sel=null;D.delq=false;render();
 }
@@ -5725,8 +5721,7 @@ function xPanel(c){
   const gk=k=>/^(Driver|\dW|\dH)$/.test(k)?'w':/jern$/.test(k)?'j':'v';
   const chips=list.concat(['Putter']).map(k=>`<button class="x1cb ${gk(k)}${R.club===k?' on':''}" onclick="xClub(this.dataset.k)" data-k="${esc(k)}" aria-label="${esc(k)}" aria-pressed="${R.club===k}">${ab(k)}</button>`).join('');
   const hint2=R.hint?'Tryk på kortet og vælg kølle, før du gemmer.':(R.tab==='t'?'Tryk hvor bolden endte, og vælg kølle.':R.tab==='a'?'Tryk hvor bolden landede, og vælg kølle.':'Tryk hvor indspillet endte, og vælg kølle.');
-  const ktr=ML.kt===true?`<span class="x1l2 x1ktl">Træf · valgfrit</span><div class="x1r3 x1kt" role="group" aria-label="Træf">${XKT.map(([k,l])=>`<button class="x1cb j${R.kt===k?' on':''}" onclick="xKt('${k}')" aria-pressed="${R.kt===k}">${l}</button>`).join('')}</div>`:'';
-  return `<div class="x1p">${head}<div class="x1r3">${chips}</div>${ktr}${R.hint?`<p class="x1hint err">${hint2}</p>`:''}<button class="x1g" onclick="xSave()">Gem slag</button></div>`;
+  return `<div class="x1p">${head}<div class="x1r3">${chips}</div>${R.hint?`<p class="x1hint err">${hint2}</p>`:''}<button class="x1g" onclick="xSave()">Gem slag</button></div>`;
 }
 /* Stats for hullet */
 function xSc(dl){const c=S.cur,h=c.holes[c.h];h.s=h.s==null?Math.max(1,c.pars[c.h]+dl):Math.max(1,h.s+dl);h.sm=true;save();render()}
@@ -6683,7 +6678,7 @@ function xSkClose(){D.sk=false;D.skA=false;if(D.m9)D.m9.init=false;render()}
 /* ===== Rundemenu ===== */
 const ML=(()=>{let o={wind:true,tr:true,dm:true,sg:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
 const mlSave=()=>{try{localStorage.setItem('golfstats-ml',JSON.stringify(ML))}catch(e){}};
-const rmOn=k=>k==='gps'?!!(GPS.on&&!GPS.err):k==='kt'?ML.kt===true:k==='disp'?!!D.xs:k==='sg'?ML.sg!==false:k==='wind'?ML.wind!==false:k==='dm'?ML.dm!==false:ML.tr!==false;
+const rmOn=k=>k==='gps'?!!(GPS.on&&!GPS.err):k==='disp'?!!D.xs:k==='sg'?ML.sg!==false:k==='wind'?ML.wind!==false:k==='dm'?ML.dm!==false:ML.tr!==false;
 const rmI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||26}" height="${w||26}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RMI={layers:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',disk:'<path d="M5 4h11l3 3v13H5Z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/>',flag:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/>'};
 function xRm(){
@@ -6697,7 +6692,6 @@ function rmGo(v){D.rmn=v;D.rmErr=null;render()}
 function rmTog(k){
   if(k==='gps')gpsTog();
   else if(k==='disp')xSp();
-  else if(k==='kt'){ML.kt=!ML.kt;mlSave()}
   else{ML[k]=ML[k]===false;mlSave();if(k==='tr'||k==='dm')mxDots();else if(k==='sg')xRefSg();else{try{cadLay()}catch(e){}}}
   document.querySelectorAll('.mnp [data-k]').forEach(b=>{const on=rmOn(b.dataset.k);b.setAttribute('aria-checked',String(on));b.classList.toggle('on',on)});
 }
@@ -6725,7 +6719,7 @@ function rmBody(c){
   if(D.rmn==='k'){
     const t=(k,l,sm)=>`<button class="mt${rmOn(k)?' on':''}" role="switch" data-k="${k}" aria-checked="${rmOn(k)}" onclick="rmTog('${k}')"><span><b>${l}</b><small>${sm}</small></span><i class="sw"></i></button>`;
     return `<div class="mh">${rmBack()}<b>Kortindstillinger</b></div>
-    ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}${t('kt','Træf','Vis valg af træf, når du registrerer et slag')}`;
+    ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
   }
   return `<div class="mh"><b>Menu</b></div>
   <button class="mr" onclick="rmGo('k')">${rmI(RMI.layers,22)}<span>Kortindstillinger</span></button>
@@ -7788,7 +7782,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 20:15';
+const BUILD_ID='16.12 20:21';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
