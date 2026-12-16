@@ -471,6 +471,21 @@ h1{font-size:20px}
 .gprr{display:flex;background:var(--s2);border-radius:14px;padding:10px 12px;gap:8px}.gprr>div{flex:1}.gprr>div:nth-child(2){text-align:center}.gprr>div:last-child{text-align:right}
 .gprr b{display:block;font-size:22px;line-height:1.1}.gprr span{font-size:12px;color:var(--mute)}.gprr .ok b{color:var(--green)}
 .gprt{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.gpo .gps{margin:6px 0 8px;padding:8px 10px}.gpo .gps button{width:40px;height:40px}.gpo .gpv b{font-size:38px}.gpo .gpsug{margin-bottom:10px}
+.gpo h3{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.gpo .fc{display:flex;gap:11px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.gpo .fc:first-of-type{border-top:0}
+.gpo .fc .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--green);color:#0F1612;font-weight:800;display:grid;place-items:center;font-size:13px;margin-top:1px}
+.gpo .fc b{display:block;font-size:15px;line-height:1.25;margin-bottom:1px}.gpo .fc span{color:var(--mute);font-size:13px;line-height:1.35;display:block}
+.gpo .sec{margin-top:10px}
+.gpo .gph{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.gpo .gph button{aspect-ratio:1;border-radius:9px;background:var(--s2);display:grid;place-items:center;font-family:inherit;font-size:12px;font-weight:700;color:var(--mute);border:1px solid transparent;padding:0;margin:0;cursor:pointer}
+.gpo .gph button.g{background:rgba(125,211,160,.16);color:var(--green);border-color:rgba(125,211,160,.4)}
+.gpo .gph button.r{background:rgba(224,120,107,.16);color:var(--red);border-color:rgba(224,120,107,.4)}
+.gpo .gph button.sel{outline:2px solid var(--ink);outline-offset:1px}
+.gpo .leg{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--mute)}.gpo .leg u{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;text-decoration:none}
+.gpo .gpn{margin-top:8px;background:var(--s2);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.35;font-weight:400}.gpo .gpn b{font-weight:700}.gpo .gpn b.r{color:var(--red)}.gpo .gpn b.g{color:var(--green)}
+.gpo .gpm{margin-top:10px;background:var(--s2);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.4}.gpo .gpm b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.gpo .gpx{margin:10px 0 0;font-size:12px;color:var(--mute)}.gpo .btn{margin-top:12px}
 .sheet .sh2{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .sheet .sh2 h2{margin:0;font-size:20px;font-weight:800}
 .sheet .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:20px;line-height:1}
@@ -4598,21 +4613,52 @@ const GP_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function gpRow(){
   if(D.fmt!=='slag'||!D.course.trim())return '';
   const n=gpN();
-  if(n<GP_MIN)return `<button type="button" class="gpb lk" aria-haspopup="dialog" onclick="openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
-  return `<button type="button" class="gpb" aria-haspopup="dialog" onclick="openSheet('gp')"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+  if(n<GP_MIN)return `<button type="button" class="gpb lk" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
+  return `<button type="button" class="gpb" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 }
+function gpPlan(){
+  const B=gpBase(),N=B.N,pars=(builtOf(D.course)||{pars:D.pars}).pars,cn=D.course.trim().toLowerCase();
+  const byDate=(a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id;
+  const allN=CR().filter(r=>r.pars.length===N).sort(byDate),pool=allN.slice(-20),rec=allN.slice(-10);
+  const here=allN.filter(r=>String(r.course||'').trim().toLowerCase()===cn);
+  const P={B,pars,N,holes:null,focus:[],mental:''};
+  if(here.length>=3){const v=pars.map((q,i)=>here.reduce((a,r)=>a+(r.holes[i].s-q),0)/here.length),m=v.reduce((a,x)=>a+x,0)/N;P.holes={v,m,n:here.length,d:v.map(x=>x-m)}}
+  const cand=[];
+  const rs=k=>rec.reduce((t,r)=>t+rdm(r)[k],0);
+  const AR=[['fair','Fairways','fw','fwH','fwN',30,GL.fw,'Vælg det sikre udslag, når du er i tvivl.'],['kald','Greens','gr','grH','grN',50,GL.gir,'Sigt midt på greenen, når du er i tvivl.'],['game','Scrambling','ud','udH','udN',15,GL.ud,'Bogey er en god pris, når du er i problemer.']];
+  const ar=[];
+  AR.forEach(([k,nm,,hk,nk,min,goal,tip])=>{const n=rs(nk);if(n<min)return;const pct=Math.round(rs(hk)/n*100),gap=goal-pct;if(gap>0)ar.push({gap,nm,pct,goal,tip,k})});
+  ar.sort((a,b)=>b.gap-a.gap);
+  ar.forEach((a,ix)=>cand.push({sc:(ix?1:3)+a.gap/10,t:a.nm+(ix?' kan blive bedre':' er dit svageste område'),x:a.k==='game'?`Du redder par i ${a.pct}\u00a0% af gangene mod dit mål på ${a.goal}\u00a0%. ${a.tip}`:`Du rammer ${a.pct}\u00a0% mod dit mål på ${a.goal}\u00a0%. ${a.tip}`}));
+  if(P.holes){const mx=P.holes.d.reduce((a,x,i)=>x>P.holes.d[a]?i:a,0);if(P.holes.d[mx]>=.3)cand.push({sc:2.5+P.holes.d[mx],t:`Pas på hul ${mx+1}`,x:`Dit dyreste hul på banen, i snit ${gpF1(P.holes.v[mx])} over par.`})}
+  if(N>=18&&pool.length>=5){const f3=pool.reduce((a,r)=>a+[0,1,2].reduce((t,i)=>t+r.holes[i].s-pars[i],0),0)/pool.length,rest=pool.reduce((a,r)=>a+r.holes.slice(3).reduce((t,h,i)=>t+h.s-pars[i+3],0),0)/pool.length/(N-3)*3,df=f3-rest;
+    if(df>=.8)cand.push({sc:2+df/2,t:'Start roligt',x:`Dine første tre huller koster i snit ${gpF1(df)} slag mere end resten.`})}
+  P.focus=cand.sort((a,b)=>b.sc-a.sc).slice(0,3);
+  const all=[],aft=[];pool.forEach(r=>{for(let i=1;i<N;i++){const pv=r.holes[i-1].s-pars[i-1],cu=r.holes[i].s-pars[i];all.push(cu);if(pv>=1)aft.push(cu)}});
+  if(aft.length>=12){const df=aft.reduce((a,x)=>a+x,0)/aft.length-all.reduce((a,x)=>a+x,0)/all.length;
+    if(df>=.3)P.mental=`Efter en bogey ligger du i snit ${gpF1(df)} slag højere på næste hul. Tag ét slag ad gangen.`;
+    else if(df<=-.1)P.mental=`Efter en bogey står du stærkt: næste hul er i snit ${gpF1(-df)} slag bedre end ellers. Behold roen.`}
+  return P;
+}
+function gpHole(i){D.gpSel=D.gpSel===i?null:i;render()}
+function gpStart(){D.sheet=false;D.gpSel=null;dockGo()}
 function gpBody(){
   const n=gpN();
   if(n<GP_MIN){const k=Math.min(n,GP_MIN);
     return `<div class="gplk">${GP_LOCK}</div><p><b>Gameplanen låses op efter ${GP_MIN} runder.</b></p><p class="hint">Så har vi nok data til at sige noget, der passer til dig, og ikke bare til alle andre.</p><div class="gpbar"><i style="width:${k/GP_MIN*100}%"></i></div><div class="gpbl"><span>${k} af ${GP_MIN} runder</span><span>${GP_MIN-k} tilbage</span></div><button class="btn" onclick="closeSheet()">Færdig</button>`}
-  const B=gpBase(),g=gpGoal(),sum=k=>B.use.reduce((t,r)=>t+rdm(r)[k],0),pc=(h,t)=>t?Math.round(h/t*100)+' %':'–';
-  const pt=sum('pN')?Math.round(sum('pT')/sum('pN')*B.N):null;
+  const P=gpPlan(),B=P.B,g=gpGoal(),H=P.holes,sel=D.gpSel;
   const sug=B.n?`<i>Forslag ${Math.floor(B.avg-1.5)}–${Math.ceil(B.avg+1.5)}</i>dit snit ${B.here?'på banen ':''}er ${gpF1(B.avg)}`:`<i>Ingen runder endnu</i>med ${B.N} huller`;
-  return `<p class="hint">Sæt dit mål for dagens runde. Det følger med runden, og bagefter kan du se, hvordan det gik.</p>
+  const fc=P.focus.length?`<h3>${P.focus.length===3?'Tre ting i dag':'Fokus i dag'}</h3>`+P.focus.map((f,i)=>`<div class="fc"><div class="n">${i+1}</div><div><b>${esc(f.t)}</b><span>${esc(f.x)}</span></div></div>`).join(''):'';
+  let hs='';
+  if(H){
+    const cl=i=>H.d[i]>=.2?'r':H.d[i]<=-.2?'g':'';
+    const note=sel!=null?`<div class="gpn"><b class="${cl(sel)}">Hul ${sel+1} · par ${P.pars[sel]}</b> · i snit ${gpF1(P.pars[sel]+H.v[sel])} over ${H.n} runder. ${H.d[sel]>=.2?`Her taber du i snit ${gpF1(H.d[sel])} slag mod dit normale.`:H.d[sel]<=-.2?`Her vinder du i snit ${gpF1(-H.d[sel])} slag mod dit normale.`:'Et hul på dit normale niveau.'}</div>`:`<div class="leg"><span><u style="background:var(--green)"></u>Stroke gain</span><span><u style="background:var(--red)"></u>Stroke loss</span></div>`;
+    hs=`<div class="sec"><h3>Hul for hul</h3><div class="gph">${P.pars.map((q,i)=>`<button type="button" class="${cl(i)}${sel===i?' sel':''}" aria-label="Hul ${i+1}" onclick="gpHole(${i})">${i+1}</button>`).join('')}</div>${note}</div>`;
+  }else hs=`<p class="gpx">Hul for hul vises, når du har spillet banen 3 gange.</p>`;
+  return `<div class="gpo">
   <div class="gps"><button type="button" onclick="gpStep(-1)" aria-label="Ét slag mindre">−</button><div class="gpv"><b>${g}</b><span>slag</span></div><button type="button" onclick="gpStep(1)" aria-label="Ét slag mere">+</button></div>
-  <div class="gpsug">${sug}</div>
-  <div class="gpp"><div><b>${pc(sum('fwH'),sum('fwN'))}</b><span>fairways, dit snit</span></div><div><b>${pc(sum('grH'),sum('grN'))}</b><span>greens, dit snit</span></div><div><b>${pt==null?'–':pt}</b><span>putts, dit snit</span></div></div>
-  <button class="btn" onclick="closeSheet()">Færdig</button>`;
+  <div class="gpsug">${sug}</div>${fc}${hs}${P.mental?`<div class="gpm"><b>Mentalt</b>${esc(P.mental)}</div>`:''}
+  <button class="btn" type="button" onclick="gpStart()">Start runde</button></div>`;
 }
 function gpCard(r){
   if(r.goal==null)return '';
@@ -7840,7 +7886,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 20:37';
+const BUILD_ID='16.12 20:48';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
