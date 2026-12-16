@@ -1859,6 +1859,14 @@ body.fsx .fxr button:disabled{opacity:.4}
 .x10 .x1fw{position:absolute;left:10px;bottom:10px;z-index:2}
 .ftb{display:flex;align-items:center;gap:7px;height:34px;white-space:nowrap;padding:0 13px 0 10px;border-radius:17px;background:rgba(10,18,14,.72);border:1px solid rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13px;font-weight:700;-webkit-tap-highlight-color:transparent}
 .ftb svg{color:var(--green)}
+.x10 .x1nt{position:absolute;left:-1px;top:calc(100% + 3px);box-sizing:border-box;width:max-content;min-width:calc(100% + 2px);height:24px;padding:0 9px;border-radius:12px;background:rgba(10,18,14,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;line-height:22px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;pointer-events:none}
+.x10 .x1c.l .x1nt{left:auto;right:-1px}
+.x10 .x1nt svg{flex:none;width:11px!important;height:11px!important;color:#7f9187}
+.x10 .x1nt.has svg{color:var(--green)}
+.x10 .x1nt.has{border-color:rgba(125,214,161,.45)}
+.x10 #x1sel.top{top:10px;bottom:auto;z-index:5}
+.x10 #x1sel.top .x1sb{background:rgb(14,22,18)}
+.x10:has(#x1sel.top) .x1cnt{visibility:hidden}
 #m9d:has(.ftmask) .x1n:not(.ftn),#m9d:has(.ftmask) .x1tee,#m9d:has(.ftmask) .x1s:not(.ftl),#m9d:has(.ftmask) .x1c:not(.ftc){display:none}
 .x10 .x1s.ftl polyline{fill:none;stroke:#7dd3a0;stroke-width:2.2;stroke-dasharray:6 5;stroke-linecap:round}
 .ftn{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px dashed #7dd3a0;background:rgba(125,211,160,.28);color:#e8fff0;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}
@@ -4924,7 +4932,7 @@ function m9Lay(){
   L=W<=cw?(cw-W)/2:Math.min(0,Math.max(cw-W,L));T=cad?(H>chv?Math.min(0,Math.max(chv-H,T)):(chv-H)/2):H<=ch?(ch-H)/2:Math.min(0,Math.max(ch-H,T));
   P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;P.W=W;P.H=H;P.L=L;P.T=T;P.k=k;
   const w=document.getElementById('m9w');if(w)w.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;
-  if(P.kd==='x')mxBcfPos();
+  if(P.kd==='x'){mxBcfPos();if(D.sel!=null)xSelPos()}
 }
 function m9Zoom(px,py,f){
   const P=D.m9;if(!P||!P.W)return;
@@ -5209,6 +5217,7 @@ function m9Bind(el,P){
       if(!g.moved&&!g.multi&&Date.now()-g.t<700&&e.type==='pointerup'&&P.W){
         const w=document.getElementById('m9w');if(!w)return;
         const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        if(typeof ftBoxHit==='function'&&ftBoxHit(e))return;
         if(x>=0&&x<=1&&y>=0&&y<=1)m9Tap(x,y);
       }
     }
@@ -5382,7 +5391,15 @@ function xRefP(){
   if(D.rx&&D.rx.open&&D.rx.tab==='p')xWhInit();
 }
 function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c);const hh=document.getElementById('x1ht');if(c&&hh)hh.innerHTML=xHintHtml(c)}
-function xRefSel(){const c=S.cur,e=document.getElementById('x1sel');if(c&&e)e.innerHTML=xSelHtml(c)}
+function xRefSel(){const c=S.cur,e=document.getElementById('x1sel');if(c&&e)e.innerHTML=xSelHtml(c);xSelPos()}
+function xSelPos(){
+  const e=document.getElementById('x1sel');if(!e)return;
+  e.classList.remove('top');
+  const bar=e.querySelector('.x1sb'),nt=document.querySelector('#m9d .x1nt');
+  if(!bar||!nt)return;
+  const a=bar.getBoundingClientRect(),b=nt.getBoundingClientRect();
+  if(b.width>1&&b.bottom+6>a.top&&b.top-6<a.bottom&&b.right+6>a.left&&b.left-6<a.right)e.classList.add('top');
+}
 const xHintHtml=c=>{const h=c.holes[c.h];if((h.shots||[]).length||(D.rx&&D.rx.open)||D.cad)return '';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Tryk på kortet, hvor bolden endte</span>'};
 function xSgHtml(c){
   if(ML.sg===false)return '';
@@ -5517,7 +5534,7 @@ function mxDots(){
   if(cl&&cl.length&&sh.some(s=>s.x!=null))html+=`<i class="x1tee" style="left:${f(cl[0][0])}%;top:${f(cl[0][1])}%"></i>`;
   const last=[...sh].reverse().find(s=>s.x!=null),shown=D.sel!=null?sh.find(s=>s.n===D.sel):last;
   sh.forEach(s=>{if(s.x!=null)html+=`<i class="x1n${D.sel===s.n?' sel':''}" style="left:${f(s.x)}%;top:${f(s.y)}%">${s.n}</i>`});
-  if(shown&&shown.x!=null&&(shown.k||shown.lb))html+=`<span class="x1c${shown.x>.5?' l':''}" style="left:${f(shown.x)}%;top:${f(shown.y)}%">${typeof ftLabHtml==='function'?ftLabHtml(shown):esc(shown.k||'')}</span>`;
+  if(shown&&shown.x!=null&&(shown.k||shown.lb))html+=`<span class="x1c${shown.x>.5?' l':''}" style="left:${f(shown.x)}%;top:${f(shown.y)}%">${typeof ftLabHtml==='function'?ftLabHtml(shown):esc(shown.k||'')}${ftNoteBox(shown,R)}</span>`;
   if(P.x!=null){
     html+=`<i class="x1t" style="left:${f(P.x)}%;top:${f(P.y)}%"></i>`;
     const lb=R&&R.cls&&R.cls.x===P.x&&R.cls.y===P.y?R.cls.label:'';
@@ -5926,14 +5943,27 @@ const ftLieHtml=s=>s&&s.lb?`<i class="lie" style="--c:${FT_LC[s.lie]||'#7dd6a1'}
 const ftClubS=s=>s&&s.k?esc(String(s.k).replace('-jern',' jern').replace(/^(\d)W$/,'$1 træ').replace(/^(\d)H$/,'$1 hybrid')):(s&&s._lab?esc(s._lab):'');
 const ftLabHtml=s=>{const a=ftClubS(s),b=ftLieHtml(s);return a+(a&&b?' · ':'')+b};
 const ftMic=s=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>`;
-function ftBtn(c){return `<div class="x1fw"><button class="ftb" onclick="ftOpen()" aria-label="AI Notes">${ftMic(16)}<span>AI Notes</span></button></div>`}
+const ftHasNote=s=>!!(s&&(s.cv||s.kt||s.ul||s.wd||s.nt));
+function ftNoteBox(s,R){
+  if(!s||s.n==null||(R&&R.open)||D.xv==='st'||D.cad||D.ft)return '';
+  return `<span class="x1nt${ftHasNote(s)?' has':''}" data-n="${s.n}" aria-hidden="true">${ftMic(11)}<span>AI Notes</span></span>`;
+}
+function ftBoxHit(e){
+  if(D.ft||D.cad||D.xv==='st')return false;
+  for(const b of document.querySelectorAll('#m9d .x1nt')){
+    const r=b.getBoundingClientRect();if(r.width<2||r.height<2)continue;
+    if(e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-10&&e.clientY<=r.bottom+10){ftOpen(+b.dataset.n);return true}
+  }
+  return false;
+}
 function ftRoot(){let e=document.getElementById('ftx');if(!e){e=document.createElement('div');e.id='ftx';document.body.appendChild(e)}return e}
-function ftOpen(){
+function ftOpen(n){
   const c=S.cur;if(!c)return;
   const h0=c.holes[c.h],sh=h0.shots||[];
   if(D.ft)ftClose(true);
-  const s=sh.length?sh[sh.length-1]:(h0.an||{});
-  D.ft={step:FT_SR?'in':'sh',mode:'shot',txt:'',hole:c.h,msg:'',busy:false,listening:false,base:'',ti:sh.length-1,add:false,rmv:[],
+  let ti=sh.length-1;if(n!=null){const k=sh.findIndex(q=>q.n===n);if(k>=0)ti=k}
+  const s=ti>=0?sh[ti]:(h0.an||{});
+  D.ft={step:FT_SR?'in':'sh',mode:'shot',txt:'',hole:c.h,msg:'',busy:false,listening:false,base:'',ti:ti,add:false,rmv:[],
     dr:{k:s.k||null,cv:s.cv||null,kt:s.kt||null,ul:s.ul||null},wn:s.wd?Object.assign({},s.wd):null};
   D.cad=false;D.sk=false;D.rmn=null;
   {const R=xR();R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;D.sel=null;D.delq=false;D.xm=false;D.stq=false;if(D.m9){D.m9.x=null;D.m9.y=null}}
@@ -6446,7 +6476,7 @@ function play10(){
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
   :`<div class="x1a"><button class="pri" onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
   <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
-  return `<div class="r9 x10${D.cad?' cdm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div>${open||D.xv==='st'||D.cad||D.ft?'':ftBtn(c)}<div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${rmSheet()}`;
+  return `<div class="r9 x10${D.cad?' cdm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div><button class="x1sp" id="x1sp" role="switch" aria-checked="${!!D.xs}" onclick="xSp()"><span>DOT</span><i class="x1sw"></i></button></div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>${rmSheet()}`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -7668,7 +7698,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 00:40';
+const BUILD_ID='16.12 01:00';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
