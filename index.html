@@ -6720,7 +6720,7 @@ function cadMapHtml(c,P){
   const M=cadModel(c),f=n=>Math.round(n*10000)/100;let h='';
   if(M.ell){const e=M.ell;h+=`<svg class="x1s cde" viewBox="0 0 1000 ${Math.round(1000*M.r)}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" transform="rotate(${e.ang} ${e.cx} ${e.cy})"/></svg>`}
   cadUsed(c,M).forEach(u=>{h+=`<i class="cdu ${u.c}" style="left:${f(u.x)}%;top:${f(u.y)}%"></i>`});
-  {const pl=cadPlan(c,M);if(pl&&pl.clubs)h+=cadPlanMap(c,M,pl)}
+  {const pl=cadPlan(c,M);if(pl&&pl.clubs&&ML.plan!==false)h+=cadPlanMap(c,M,pl)}
   return h;
 }
 /* Skærmlag: forklaring og vindpile. Pilene ligger i kortets mørke kant, på den side vinden kommer fra. */
@@ -6918,9 +6918,9 @@ function skFit(){
 }
 function xSkClose(){D.sk=false;D.skA=false;if(D.m9)D.m9.init=false;render()}
 /* ===== Rundemenu ===== */
-const ML=(()=>{let o={wind:true,tr:true,dm:true,sg:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
+const ML=(()=>{let o={wind:true,tr:true,dm:true,sg:true,plan:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
 const mlSave=()=>{try{localStorage.setItem('golfstats-ml',JSON.stringify(ML))}catch(e){}};
-const rmOn=k=>k==='gps'?!!(GPS.on&&!GPS.err):k==='disp'?!!D.xs:k==='sg'?ML.sg!==false:k==='wind'?ML.wind!==false:k==='dm'?ML.dm!==false:ML.tr!==false;
+const rmOn=k=>k==='gps'?!!(GPS.on&&!GPS.err):k==='disp'?!!D.xs:k==='sg'?ML.sg!==false:k==='wind'?ML.wind!==false:k==='plan'?ML.plan!==false:k==='dm'?ML.dm!==false:ML.tr!==false;
 const rmI=(d,w)=>`<svg viewBox="0 0 24 24" width="${w||26}" height="${w||26}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const RMI={layers:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',disk:'<path d="M5 4h11l3 3v13H5Z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/>',flag:'<path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/>'};
 function xRm(){
@@ -6934,7 +6934,7 @@ function rmGo(v){D.rmn=v;D.rmErr=null;render()}
 function rmTog(k){
   if(k==='gps')gpsTog();
   else if(k==='disp')xSp();
-  else{ML[k]=ML[k]===false;mlSave();if(k==='tr'||k==='dm')mxDots();else if(k==='sg')xRefSg();else{try{cadLay()}catch(e){}}}
+  else{ML[k]=ML[k]===false;mlSave();if(k==='plan')render();else if(k==='tr'||k==='dm')mxDots();else if(k==='sg')xRefSg();else{try{cadLay()}catch(e){}}}
   document.querySelectorAll('.mnp [data-k]').forEach(b=>{const on=rmOn(b.dataset.k);b.setAttribute('aria-checked',String(on));b.classList.toggle('on',on)});
 }
 function rmSaveLater(){
@@ -6961,7 +6961,7 @@ function rmBody(c){
   if(D.rmn==='k'){
     const t=(k,l,sm)=>`<button class="mt${rmOn(k)?' on':''}" role="switch" data-k="${k}" aria-checked="${rmOn(k)}" onclick="rmTog('${k}')"><span><b>${l}</b><small>${sm}</small></span><i class="sw"></i></button>`;
     return `<div class="mh">${rmBack()}<b>Kortindstillinger</b></div>
-    ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
+    ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('plan','Hulplan','Vis rute og køllevalg på kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
   }
   return `<div class="mh"><b>Menu</b></div>
   <button class="mr" onclick="rmGo('k')">${rmI(RMI.layers,22)}<span>Kortindstillinger</span></button>
@@ -8024,7 +8024,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 21:33';
+const BUILD_ID='16.12 21:52';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
