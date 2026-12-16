@@ -618,6 +618,7 @@ body.hd.ft3 .nrc{padding:5px;margin-bottom:6px}
 body.hd.ft3 .dsel,body.hd.ft3 .dgo{height:42px}
 body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .nrc2{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px;margin-bottom:16px}
+.rig{padding:16px 16px 14px;gap:12px}.rig .rt{display:flex;align-items:center;justify-content:space-between;gap:10px}.rig .rt b{font-size:17px;font-weight:700;color:var(--ink)}.rig .rt small{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--mute)}.rig .rs{text-align:right;line-height:1.1}.rig .rs b{display:block;font-size:26px;font-weight:800;color:#fff}.rig .rs small{font-size:12px;margin-top:2px}.rig .rb{display:flex;gap:10px}.rig .rb button{flex:1;height:50px;border-radius:14px;font-weight:700;font-size:15px;font-family:inherit}.rig .go{background:var(--green);color:var(--ong);border:0}.rig .end{background:none;border:1px solid var(--line);color:var(--ink)}.rig .end.red{background:rgba(224,120,107,.14);border-color:rgba(224,120,107,.5);color:var(--red)}
 .fmr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .fmr button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 2px 8px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-size:11.5px;font-weight:600;min-width:0;line-height:1.1;white-space:nowrap;color:var(--ink)}
 .fmr svg{width:20px;height:20px;max-width:none;flex:none}
@@ -4394,7 +4395,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   if(!S.cur&&GPS.wid!=null)gpsStop();
@@ -4513,8 +4514,15 @@ function homeOv(){
   ];
   return `<div class="card home ov"><h2>Din sæson ${y}</h2><div class="hov">${cells.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div></div>`;
 }
+/* Forsiden med en runde i gang: Fortsæt eller afslut. Der kan kun være én aktiv runde, så Ny runde er skjult */
+function homeRun(){
+  const c=S.cur,t=isT(c.fmt),sv=!t&&c.holes.some(x=>x.s!=null)?rvs(c):null;
+  const sub=[t?fnm(c.fmt):'',c.tee?'Tee '+c.tee:'','Hul '+(c.h+1)+' af '+c.pars.length].filter(Boolean).join(' \u00b7 ');
+  const pt=sv!=null&&c.sph?rpts(c):null;
+  return `${heroHtml()}<div class="sh"><h2>Runde i gang</h2></div><div class="nrc2 rig"><div class="rt"><div><b>${esc(c.course||'Runde uden banenavn')}</b><small>${esc(sub)}</small></div>${sv!=null?`<div class="rs"><b>${sv===0?'Par':vs(sv)}</b>${pt!=null?`<small>${pt} point</small>`:''}</div>`:''}</div><div class="rb">${D.hend?`<button class="end red" onclick="D.hend=false;rmFinish()">Ja, afslut runden</button><button class="end" onclick="D.hend=false;go('play')">Fortsæt runden</button>`:`<button class="go" onclick="go('play')">Fortsæt runden</button><button class="end" onclick="D.hend=true;render()">Afslut runden</button>`}</div></div>${trainSec()}${D.sheet?sheetHtml():''}`;
+}
 function home(){
-  if(S.cur){return `<div class="card"><h2>Runde i gang</h2><p>${isT(S.cur.fmt)?fnm(S.cur.fmt)+', ':''}${esc(S.cur.course||'Runde uden banenavn')}, hul ${S.cur.h+1} af ${S.cur.pars.length}</p><button class="btn" onclick="go('play')">Fortsæt runden</button>${S.confirm?`<button class="btn warn" onclick="drop()">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}</div>`}
+  if(S.cur)return homeRun();
 
   return `${heroHtml()}${newSec()}${trainSec()}${D.sheet?sheetHtml():''}${D.cpick?cpickHtml():''}`;
 }
@@ -7761,7 +7769,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 07:09';
+const BUILD_ID='16.12 07:19';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
