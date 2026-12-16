@@ -6960,11 +6960,11 @@ function rmBody(c){
   if(D.rmn==='e')return rmEnd(c);
   if(D.rmn==='k'){
     const t=(k,l,sm)=>`<button class="mt${rmOn(k)?' on':''}" role="switch" data-k="${k}" aria-checked="${rmOn(k)}" onclick="rmTog('${k}')"><span><b>${l}</b><small>${sm}</small></span><i class="sw"></i></button>`;
-    return `<div class="mh">${rmBack()}<b>Kortindstillinger</b></div>
+    return `<div class="mh">${rmBack()}<b>Indstillinger</b></div>
     ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('plan','Hulplan','Vis rute og køllevalg på kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
   }
   return `<div class="mh"><b>Menu</b></div>
-  <button class="mr" onclick="rmGo('k')">${rmI(RMI.layers,22)}<span>Kortindstillinger</span></button>
+  <button class="mr" onclick="rmGo('k')">${rmI(RMI.layers,22)}<span>Indstillinger</span></button>
   <button class="mr" onclick="rmSaveLater()">${rmI(RMI.disk,22)}<span>Gem og fortsæt senere</span></button>
   ${sbTools()?(()=>{const mx=c.pars.length-1,qn=Math.max(1,Math.min(mx,D.qaN==null?(c.h>0?c.h:9):D.qaN));return `<div class="ms"><span><b>Test: fyld hul 1–${qn}</b><small>Kun administrator · gemmes som demodata</small></span><button onclick="D.qaN=${Math.max(1,qn-1)};render()" aria-label="Færre huller">−</button><b class="v">${qn}</b><button onclick="D.qaN=${Math.min(mx,qn+1)};render()" aria-label="Flere huller">+</button><button class="au" onclick="qaFill(${qn})">Fyld</button></div>`})():''}
   ${D.rmErr?`<p class="rme" role="alert">${esc(D.rmErr)}</p>`:''}
@@ -8024,7 +8024,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 21:52';
+const BUILD_ID='16.12 21:56';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
