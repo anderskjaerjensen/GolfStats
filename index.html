@@ -1432,6 +1432,12 @@ body.nodock #syn{display:none}
 /* ---- B/C/F, GPS og Spredning i kolonne nederst til højre ---- */
 .x10 .x1tg{grid-template-areas:"crs crs" "hul chp" "sub sub"}
 .x10 .x1tg .x1chip{grid-area:chp;justify-self:end;align-self:center;height:36px;padding:0 17px;border-radius:18px;font-size:17px;margin-bottom:0}
+.x10 .x1tg{grid-template-areas:"crs crs" "hul scx" "sub scx"}
+.x10 .x1scx{grid-area:scx;justify-self:end;align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0;padding:2px 0 2px 14px;background:none;border:0;color:inherit;font:inherit;text-align:right;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.x10 .x1scx .swn{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}
+.x10 .x1scx .swp{font-size:22px;font-weight:700;margin-left:2px;letter-spacing:0}
+.x10 .x1scx .sws{font-size:14px;line-height:1.2;font-weight:600;color:var(--mute);white-space:nowrap}
+.x10 .x1scx .sws b{color:#cfe0d4;font-weight:700}
 .x10 .x1ctl{width:auto;align-items:flex-end;gap:6px}
 .x10 .x1bh{display:flex;flex-direction:column;gap:4px;align-items:flex-end;justify-self:auto}
 .x10 .x1bh span{width:84px;justify-content:space-between;padding:4px 10px;background:rgba(10,18,14,.72)}
@@ -6468,8 +6474,23 @@ function gpsPill(c){
 }
 function x1Hero(c){
   const par=c.pars[c.h],n=c.pars.length,dv=c.lens&&c.lens[c.h],rtp=rvs(c);
-  return `<div class="x1top"><div class="x1br">${lgClone()}<b>GolfStats</b></div><div class="sa"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">${ARW9('m15 6-6 6 6 6')}</button><button onclick="nxt()" ${c.h>=n-1?'disabled':''} aria-label="Næste hul">${ARW9('m9 6 6 6-6 6')}</button></div></div><div class="x1tg"><div class="x1crs">${esc(c.course||'')}${c.tee?' · Tee '+esc(c.tee):''}</div><div class="x1hh">Hul ${c.h+1}</div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}</div><span class="x1chip ${rtp<0?'g':rtp>0?'b':''}" aria-label="Runden står på ${rtp===0?'par':vs(rtp)} mod par"><i></i>${rtp===0?'Par':vs(rtp)}</span></div>`;
+  return `<div class="x1top"><div class="x1br">${lgClone()}<b>GolfStats</b></div><div class="sa"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">${ARW9('m15 6-6 6 6 6')}</button><button onclick="nxt()" ${c.h>=n-1?'disabled':''} aria-label="Næste hul">${ARW9('m9 6 6 6-6 6')}</button></div></div><div class="x1tg"><div class="x1crs">${esc(c.course||'')}${c.tee?' · Tee '+esc(c.tee):''}</div><div class="x1hh">Hul ${c.h+1}</div><div class="hsub">Par ${par}${dv?` · ${dv} m`:''}</div><button class="x1scx" id="x1scx" onclick="x1Sw()" aria-label="${esc(x1ScxLab(c))}">${x1ScxHtml(c)}</button></div>`;
 }
+let SCF=(()=>{try{return localStorage.getItem('golfstats-scf')==='p'?'p':'s'}catch(e){return 's'}})();
+function x1ScxHtml(c){
+  const rtp=rvs(c),pt=rpts(c),sc=rtp===0?'Par':vs(rtp),ps=pt==null?'\u2013':String(pt);
+  const big=SCF==='p'?`${ps}<span class="swp">p</span>`:sc,sub=SCF==='p'?(rtp===0?'Par':sc+' mod par'):`<b>${ps}</b> point`;
+  return `<span class="swn" aria-hidden="true">${big}</span><span class="sws" aria-hidden="true">${sub}</span>`;
+}
+function x1Sw(){
+  SCF=SCF==='p'?'s':'p';try{localStorage.setItem('golfstats-scf',SCF)}catch(e){}
+  const b=document.getElementById('x1scx'),c=S.cur;if(b&&c){b.innerHTML=x1ScxHtml(c);x1ScxAria()}
+}
+function x1ScxLab(c){
+  const rtp=rvs(c),pt=rpts(c);
+  return `Runden: ${rtp===0?'par':vs(rtp)} mod par${pt==null?'':', '+pt+' point'}. Tryk for at skifte, hvad der er i fokus`;
+}
+function x1ScxAria(){const b=document.getElementById('x1scx'),c=S.cur;if(b&&c)b.setAttribute('aria-label',x1ScxLab(c))}
 function play10(){
   try{const _c=S.cur;if(_c&&!GPS.on&&!gpsOff()&&gpsData(_c))setTimeout(()=>{try{if(!GPS.on&&!gpsOff())gpsStart()}catch(e){}},0)}catch(e){}
   const c=S.cur,n=c.pars.length,last=c.h>=n-1,h=c.holes[c.h],R=D.rx,open=!!(R&&R.open);
@@ -7698,7 +7719,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='16.12 01:00';
+const BUILD_ID='16.12 01:33';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
