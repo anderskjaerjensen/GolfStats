@@ -2106,6 +2106,23 @@ body.fsx .fxr button:disabled{opacity:.4}
 .x10 .x1wn{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:3px;height:36px;border-radius:3px 3px 0 0;background:var(--green);box-shadow:0 0 0 3px rgba(125,214,161,.18);pointer-events:none}
 .x10 .x1wh:focus-within{border-color:rgba(125,214,161,.6)}
 .x10 .x1wh.off{opacity:.4;pointer-events:none}
+.x10 #x1sel:has(.x1ls){left:12px;right:12px;bottom:8px;z-index:6}
+.x10 .x1ls{pointer-events:auto;background:rgba(16,32,26,.97);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:6px 6px 6px;box-shadow:0 6px 24px rgba(0,0,0,.55);color:#fff}
+.x10 .x1lh{display:block;padding:2px 8px 4px;cursor:pointer}
+.x10 .x1lh i{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);margin:2px auto 8px}
+.x10 .x1lh div{display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;opacity:.7}
+.x10 .x1lw{max-height:140px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.x10 .x1lr{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:14px;min-height:46px;cursor:pointer}
+.x10 .x1lr.on{background:rgba(125,211,160,.16);box-shadow:inset 0 0 0 1.5px #7DD3A0}
+.x10 .x1ln{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#0F1612;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.x10 .x1lr.on .x1ln{background:#7DD3A0}
+.x10 .x1lk{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:15px}
+.x10 .x1lk em{font-style:normal;font-weight:600;opacity:.7}
+.x10 .x1ll{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.92}
+.x10 .x1ll u{width:9px;height:9px;border-radius:50%;display:inline-block}
+.x10 .x1la{flex:none;display:flex;gap:6px}
+.x10 .x1la button{height:32px;padding:0 11px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:13px}
+.x10 .x1la button.dl{background:rgba(224,120,107,.28);color:#ffb4aa}
 </style>
 <style id="intro-css">
 /* Åbningsskærm */
@@ -5710,7 +5727,17 @@ function xRefP(){
   if(D.rx&&D.rx.open&&D.rx.tab==='p')xWhInit();
 }
 function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c);const hh=document.getElementById('x1ht');if(c&&hh)hh.innerHTML=xHintHtml(c)}
-function xRefSel(){const c=S.cur,e=document.getElementById('x1sel');if(c&&e)e.innerHTML=xSelHtml(c);xSelPos()}
+function xRefSel(){
+  const c=S.cur,e=document.getElementById('x1sel');
+  if(c&&e){
+    const o=e.querySelector('.x1lw'),st=o?o.scrollTop:0;
+    e.innerHTML=xSelHtml(c);
+    const w=e.querySelector('.x1lw'),on=e.querySelector('.x1lr.on');
+    if(w){w.scrollTop=st;if(on){const t=on.offsetTop,b=t+on.offsetHeight;if(t<w.scrollTop)w.scrollTop=t-4;else if(b>w.scrollTop+w.clientHeight)w.scrollTop=b-w.clientHeight+4}}
+  }
+  xSelPos();
+}
+function xPick(n){if(D.sel===n)return;D.sel=n;D.delq=false;mxDots();xRefSel()}
 function xSelPos(){
   const e=document.getElementById('x1sel');if(!e)return;
   e.classList.remove('top');
@@ -5881,7 +5908,25 @@ function x1Lg(){
 function xSp(){D.xs=!D.xs;mxDots();const b=document.getElementById('x1sp');if(b)b.setAttribute('aria-checked',String(!!D.xs))}
 function xFit(){const P=D.m9;if(!P||!P.el)return;P.init=true;mxFrame(P);m9Lay();mxDots()}
 /* Kortet */
+/* Når hullet kan godkendes: zoom ud, så hele forløbet fra tee til flag er synligt over slaglisten */
+function xFitAll(P){
+  const c=S.cur;if(!c||!P||!P.el||P.kd!=='x'||D.cad||D.ft)return false;
+  const h=c.holes[P.i];if(!xDoneShow(c,h))return false;
+  const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl;if(!cl||!cl.length)return false;
+  const sh=(h.shots||[]).filter(q=>q.x!=null);if(!sh.length)return false;
+  const cw=P.el.clientWidth,H0=P.el.clientHeight;if(!cw||!H0)return false;
+  const g=cl[cl.length-1],xs=[cl[0][0],g[0],...sh.map(q=>q.x)],ys=[cl[0][1],g[1],...sh.map(q=>q.y)];
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=cw/M9.win,r=P.r||1.5,res=196,pad=.1,avail=Math.max(120,H0-res);
+  const smin=Math.max(cw/k,H0/(k*r));
+  let s=Math.min(cw/((x1-x0+pad)*k),avail/((y1-y0+pad)*r*k));
+  s=Math.min(M9.max,Math.max(smin,s));
+  const Hh=k*s*r;
+  P.s=s;P.cx=(x0+x1)/2;P.cy=(y0+y1)/2+(res/2)/Hh;P.zm=true;
+  return true;
+}
 function mxFrame(P){
+  if(xFitAll(P))return;
   /* Har spilleren selv zoomet eller flyttet kortet, bliver det stående på samme hul */
   if(P&&P.zm)return;
   const c=S.cur;if(!c||!P.el)return;const h=c.holes[P.i];
@@ -5991,7 +6036,7 @@ function mxFitLabels(){
   const pad=(o,d)=>({l:o.l-d,t:o.t-d,r:o.r+d,b:o.b+d});
   const obs=[];
   e.querySelectorAll('.x1n,.x1t,.x1tee').forEach(n=>{const r=n.getBoundingClientRect();if(r.width)obs.push({o:pad(rc(r),3),w:3})});
-  document.querySelectorAll('.x10 .x1sg,.x10 .x1ctl,.x10 .x1cnt,.x10 .x1ht,.x10 #x1pw .x1p,.x10 #x1pw .mnp,.x10 .x1dn,.x10 .x1b2,.x10 #x1sel .x1sb').forEach(n=>{const r=n.getBoundingClientRect();if(r.width>1&&r.height>1)obs.push({o:rc(r),w:2})});
+  document.querySelectorAll('.x10 .x1sg,.x10 .x1ctl,.x10 .x1cnt,.x10 .x1ht,.x10 #x1pw .x1p,.x10 #x1pw .mnp,.x10 .x1dn,.x10 .x1b2,.x10 #x1sel .x1ls').forEach(n=>{const r=n.getBoundingClientRect();if(r.width>1&&r.height>1)obs.push({o:rc(r),w:2})});
   const pl=e.querySelector('.x1s polyline'),segs=[];
   if(pl){const r=P.r||1.5,pts=(pl.getAttribute('points')||'').trim().split(/\s+/).map(q=>q.split(',').map(Number));
     for(let i=1;i<pts.length;i++)segs.push([mr.left+pts[i-1][0]/1000*mr.width,mr.top+pts[i-1][1]/(1000*r)*mr.height,mr.left+pts[i][0]/1000*mr.width,mr.top+pts[i][1]/(1000*r)*mr.height])}
@@ -6044,9 +6089,13 @@ async function mxTap(nx,ny){
 }
 /* Paneler */
 function xSelHtml(c){
-  const h=c.holes[c.h],s=D.sel!=null?(h.shots||[]).find(q=>q.n===D.sel):null;if(!s)return '';
-  const t=({t:'Teeslag',a:'Approach',s:'Scrambling'})[s.t]||'Slag';
-  return `<div class="x1sb"><span><b>Slag ${s.n}</b> · ${t}${s.k?' · '+esc(s.k):''}${s.len?' · '+s.len+' m':''}</span><button onclick="xEdit()">Ret</button><button class="dl" onclick="xDel()">${D.delq?'Bekræft slet':'Slet'}</button></div>`;
+  const h=c.holes[c.h],sh=h.shots||[],s=D.sel!=null?sh.find(q=>q.n===D.sel):null;if(!s)return '';
+  const dc=l=>/bunker/i.test(l||'')?'#F2D98A':/vand/i.test(l||'')?'#6EB5FF':/fairway|green/i.test(l||'')?'#7DD3A0':'#C9B27C';
+  const pu=h.p!=null?` · ${h.p} putt${h.p===1?'':'s'}`:'';
+  const rows=sh.map(q=>{
+    const on=q.n===s.n,lb=q.lb||(q.hole?'I hul':'');
+    return `<div class="x1lr${on?' on':''}" onclick="xPick(${q.n})" role="button" tabindex="0" aria-label="Slag ${q.n}"><i class="x1ln">${q.n}</i><span class="x1lk">${esc(q.k||({t:'Teeslag',a:'Approach',s:'Scrambling'})[q.t]||'Slag')}${q.len?` <em>· ${q.len} m</em>`:''}</span><span class="x1ll"><u style="background:${dc(lb)}"></u>${esc(lb)}</span>${on?`<span class="x1la"><button onclick="event.stopPropagation();xEdit()">Ret</button><button class="dl" onclick="event.stopPropagation();xDel()">${D.delq?'Bekræft':'Slet'}</button></span>`:''}</div>`}).join('');
+  return `<div class="x1ls"><div class="x1lh" onclick="xSel(${s.n})" role="button" aria-label="Luk listen"><i></i><div><b>Slag på hul ${c.h+1}</b><span>${sh.length} slag${pu}</span></div></div><div class="x1lw">${rows}</div></div>`;
 }
 function xPutInit(h){const R=xR();R.put={p:h.p==null?null:h.p,fp:h.fp==null?null:h.fp,pv:h.pv||null,pb:h.pb||null}}
 function xPP(dl){const u=xR().put;if(u.p==null)u.p=2;else u.p=Math.max(0,Math.min(9,u.p+dl));if(u.p===0){u.fp=null;u.pv=null;u.pb=null}xR().hint=false;xRefP();mxDots();mxBcfPos()}
@@ -7097,7 +7146,7 @@ function xDoneBar(c,h){
   const s=xHs(c,h),p=h.p==null?0:h.p,d=s-c.pars[c.h];
   return `<div class="x1dn"><div class="x1dt"><small>Hul ${c.h+1} · <i>${xVsLab(d,s)}</i></small><b>${s} slag · ${p} putts</b></div><button class="x1ok" onclick="xOk()">Godkend \u2713</button></div>`;
 }
-function xFin(){const R=xR();D.fin=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}render()}
+function xFin(){const R=xR();D.fin=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
 function xOk(){
   const c=S.cur,h=c.holes[c.h];if(!h)return;
   if(h.s==null)h.s=(h.shots||[]).length+(h.p||0)+(h.pen||0);
@@ -7182,6 +7231,7 @@ function skFit(){
     if(!t||!t.closest||t.closest('input,textarea,select,.x1wr,.x1wh'))return null;
     if(D.sk){const e=t.closest('.sksh');if(e)return {e,close:()=>xSkClose()}}
     if(D.rmn){const e=t.closest('#x1pw .mnp');if(e)return {e,close:()=>rmClose()}}
+    {const e=t.closest('#x1sel .x1lh');if(e)return {e:e.closest('.x1ls'),close:()=>{D.sel=null;D.delq=false;mxDots();xRefSel()}}}
     if(D.rx&&D.rx.open){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>xClose()}}
     if(D.cad&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>{if(D.gp)gpClose();else xCad()}}}
     return null;
@@ -8313,7 +8363,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 20:35';
+const BUILD_ID='17.12 21:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
