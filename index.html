@@ -5737,6 +5737,7 @@ function xRefSel(){
   }
   xSelPos();
 }
+function xLsClose(){D.sel=null;D.delq=false;D.lsOff=S.cur.h;mxDots();xRefSel()}
 function xPick(n){if(D.sel===n)return;D.sel=n;D.delq=false;mxDots();xRefSel()}
 function xSelPos(){
   const e=document.getElementById('x1sel');if(!e)return;
@@ -5782,6 +5783,7 @@ async function xSave(){
   const c=S.cur,h=c.holes[c.h],R=xR(),P=D.m9;
   if(!R.open||R.tab==='p'||!P)return;
   if(Date.now()-(R.last||0)<900)return;
+  D.lsOff=null;
   const ho=!!R.holed;R.holed=false;
   const hasPt=P.x!=null;
   if(!hasPt&&!R.club&&!R.len){R.hint=true;xRefP();return}
@@ -5885,7 +5887,7 @@ function xgEnd(e){
   });
   return true;
 }
-function xSel(n){D.sel=D.sel===n?null:n;D.delq=false;mxDots();xRefSel()}
+function xSel(n){D.sel=D.sel===n?null:n;D.delq=false;if(D.sel!=null)D.lsOff=null;mxDots();xRefSel()}
 function xEdit(){
   const c=S.cur,h=c.holes[c.h],s=(h.shots||[]).find(q=>q.n===D.sel);if(!s)return;
   const R=xR();R.open=true;R.tab=s.t;R.club=s.k||null;R.len=s.len||null;R.man=true;R.ed=false;R.edit=s.n;R.cls=null;R.hint=false;
@@ -6036,7 +6038,7 @@ function mxFitLabels(){
   const pad=(o,d)=>({l:o.l-d,t:o.t-d,r:o.r+d,b:o.b+d});
   const obs=[];
   e.querySelectorAll('.x1n,.x1t,.x1tee').forEach(n=>{const r=n.getBoundingClientRect();if(r.width)obs.push({o:pad(rc(r),3),w:3})});
-  document.querySelectorAll('.x10 .x1sg,.x10 .x1ctl,.x10 .x1cnt,.x10 .x1ht,.x10 #x1pw .x1p,.x10 #x1pw .mnp,.x10 .x1dn,.x10 .x1b2,.x10 #x1sel .x1ls').forEach(n=>{const r=n.getBoundingClientRect();if(r.width>1&&r.height>1)obs.push({o:rc(r),w:2})});
+  document.querySelectorAll('.x10 .x1sg,.x10 .x1ctl,.x10 .x1cnt,.x10 .x1ht,.x10 #x1pw .x1p,.x10 #x1pw .mnp,.x10 .x1dn,.x10 .x1b2,.x10 #x1sel .x1ls,.x10 #x1sel .x1sb').forEach(n=>{const r=n.getBoundingClientRect();if(r.width>1&&r.height>1)obs.push({o:rc(r),w:2})});
   const pl=e.querySelector('.x1s polyline'),segs=[];
   if(pl){const r=P.r||1.5,pts=(pl.getAttribute('points')||'').trim().split(/\s+/).map(q=>q.split(',').map(Number));
     for(let i=1;i<pts.length;i++)segs.push([mr.left+pts[i-1][0]/1000*mr.width,mr.top+pts[i-1][1]/(1000*r)*mr.height,mr.left+pts[i][0]/1000*mr.width,mr.top+pts[i][1]/(1000*r)*mr.height])}
@@ -6089,13 +6091,19 @@ async function mxTap(nx,ny){
 }
 /* Paneler */
 function xSelHtml(c){
-  const h=c.holes[c.h],sh=h.shots||[],s=D.sel!=null?sh.find(q=>q.n===D.sel):null;if(!s)return '';
+  const h=c.holes[c.h],sh=h.shots||[],s=D.sel!=null?sh.find(q=>q.n===D.sel):null,R0=D.rx;
+  const lst=xDoneShow(c,h)&&D.lsOff!==c.h&&!(R0&&R0.open)&&!D.cad&&!D.rmn&&!D.sk&&!D.xv&&!D.ft&&sh.length>0;
+  if(!lst){
+    if(!s)return '';
+    const t=({t:'Teeslag',a:'Approach',s:'Scrambling'})[s.t]||'Slag';
+    return `<div class="x1sb"><span><b>Slag ${s.n}</b> · ${t}${s.k?' · '+esc(String(s.k).replace(/^(\d)-jern$/,'$1i')):''}${s.len?' · '+s.len+' m':''}</span><button onclick="xEdit()">Ret</button><button class="dl" onclick="xDel()">${D.delq?'Bekræft slet':'Slet'}</button></div>`;
+  }
   const dc=l=>/bunker/i.test(l||'')?'#F2D98A':/vand/i.test(l||'')?'#6EB5FF':/fairway|green/i.test(l||'')?'#7DD3A0':'#C9B27C';
   const pu=h.p!=null?` · ${h.p} putt${h.p===1?'':'s'}`:'';
   const rows=sh.map(q=>{
-    const on=q.n===s.n,lb=q.lb||(q.hole?'I hul':'');
+    const on=!!s&&q.n===s.n,lb=q.lb||(q.hole?'I hul':'');
     return `<div class="x1lr${on?' on':''}" onclick="xPick(${q.n})" role="button" tabindex="0" aria-label="Slag ${q.n}"><i class="x1ln">${q.n}</i><span class="x1lk">${esc(q.k?String(q.k).replace(/^(\d)-jern$/,'$1i'):(({t:'Teeslag',a:'Approach',s:'Scrambling'})[q.t]||'Slag'))}${q.len?` <em>· ${q.len} m</em>`:''}</span><span class="x1ll"><u style="background:${dc(lb)}"></u>${esc(lb)}</span>${on?`<span class="x1la"><button onclick="event.stopPropagation();xEdit()">Ret</button><button class="dl" onclick="event.stopPropagation();xDel()">${D.delq?'Bekræft':'Slet'}</button></span>`:''}</div>`}).join('');
-  return `<div class="x1ls"><div class="x1lh" onclick="xSel(${s.n})" role="button" aria-label="Luk listen"><i></i><div><b>Slag på hul ${c.h+1}</b><span>${sh.length} slag${pu}</span></div></div><div class="x1lw">${rows}</div></div>`;
+  return `<div class="x1ls"><div class="x1lh" onclick="xLsClose()" role="button" aria-label="Luk listen"><i></i><div><b>Slag på hul ${c.h+1}</b><span>${sh.length} slag${pu}</span></div></div><div class="x1lw">${rows}</div></div>`;
 }
 function xPutInit(h){const R=xR();R.put={p:h.p==null?null:h.p,fp:h.fp==null?null:h.fp,pv:h.pv||null,pb:h.pb||null}}
 function xPP(dl){const u=xR().put;if(u.p==null)u.p=2;else u.p=Math.max(0,Math.min(9,u.p+dl));if(u.p===0){u.fp=null;u.pv=null;u.pb=null}xR().hint=false;xRefP();mxDots();mxBcfPos()}
@@ -6106,6 +6114,7 @@ function xPF(dl){
 }
 function xPD(k,v){const u=xR().put;if(u.p===0)return;u[k]=u[k]===v?null:v;xR().hint=false;xRefP();xPutAuto()}
 function xSaveP(){
+  D.lsOff=null;
   const c=S.cur,h=c.holes[c.h],R=xR(),u=R.put;if(!R.open||!u)return;
   if(Date.now()-(R.last||0)<900)return;
   if(u.p==null&&u.fp==null&&!u.pv&&!u.pb){R.hint=true;xRefP();return}
@@ -6163,7 +6172,7 @@ function xPanel(c){
   const tabs=XT.map(([k,l])=>`<button role="tab" aria-selected="${R.tab===k}" class="${R.tab===k?'on':''}" onclick="xTab('${k}')">${l}</button>`).join('');
   const ttl=R.edit?'Ret slag':((XT.find(x=>x[0]===R.tab)||[])[1]||'Registrér slag');
   const ih=(!R.edit&&R.tab!=='p')?`<button class="x1pn x1ih" onclick="xHole()" aria-label="Bolden gik i hul">\u2691 I hul</button>`:'';
-  const head=`<div class="x1h"><div class="x1hl"><b>${ttl}</b></div>${ih}${xPenBtn(h)}</div>${R.edit?`<div class="x1t4" role="tablist">${tabs}</div>`:''}`;
+  const head=`<div class="x1h"><div class="x1hl"><b>${ttl}</b></div>${ih}${xPenBtn(h)}</div>`;
   if(R.tab==='p'){if(!R.put)xPutInit(h);return xPutPanel(c,head)}
   const list=BAG.length?BAG:XDEF;
   const opts=`<option value="">Vælg kølle</option>`+list.map(k=>`<option value="${esc(k)}"${R.club===k?' selected':''}>${esc(k)}</option>`).join('');
@@ -7146,7 +7155,7 @@ function xDoneBar(c,h){
   const s=xHs(c,h),p=h.p==null?0:h.p,d=s-c.pars[c.h];
   return `<div class="x1dn"><div class="x1dt"><small>Hul ${c.h+1} · <i>${xVsLab(d,s)}</i></small><b>${s} slag · ${p} putts</b></div><button class="x1ok" onclick="xOk()">Godkend \u2713</button></div>`;
 }
-function xFin(){const R=xR();D.fin=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
+function xFin(){const R=xR();D.lsOff=null;D.fin=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
 function xOk(){
   const c=S.cur,h=c.holes[c.h];if(!h)return;
   if(h.s==null)h.s=(h.shots||[]).length+(h.p||0)+(h.pen||0);
@@ -7231,7 +7240,7 @@ function skFit(){
     if(!t||!t.closest||t.closest('input,textarea,select,.x1wr,.x1wh'))return null;
     if(D.sk){const e=t.closest('.sksh');if(e)return {e,close:()=>xSkClose()}}
     if(D.rmn){const e=t.closest('#x1pw .mnp');if(e)return {e,close:()=>rmClose()}}
-    {const e=t.closest('#x1sel .x1lh');if(e)return {e:e.closest('.x1ls'),close:()=>{D.sel=null;D.delq=false;mxDots();xRefSel()}}}
+    {const e=t.closest('#x1sel .x1lh');if(e)return {e:e.closest('.x1ls'),close:()=>xLsClose()}}
     if(D.rx&&D.rx.open){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>xClose()}}
     if(D.cad&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>{if(D.gp)gpClose();else xCad()}}}
     return null;
@@ -8363,7 +8372,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 21:25';
+const BUILD_ID='17.12 21:50';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
