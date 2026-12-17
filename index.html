@@ -5805,7 +5805,6 @@ function xgArm(e){
     const s=g.pin?{x:P.x,y:P.y}:(h.shots||[]).find(t=>t.n===g.n);if(!s)return;
     g.on=true;g.sx=s.x;g.sy=s.y;P.g.moved=true;P.g.drag=true;
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
-    if(g.n!=null&&!(R&&R.open)){D.sel=g.n;xRefSel()}
     mxDots();
   },380);
   D.xg=g;
@@ -5855,7 +5854,7 @@ function xgEnd(e){
       const l1=xLen(c,P.i,h,s.x,s.y,s.n);if(l1)s.len=l1;
       const nx=sh[j+1];if(nx&&nx.x!=null&&!nx.hole){const l2=xLen(c,P.i,h,nx.x,nx.y,nx.n);if(l2)nx.len=l2}
     }
-    xRebuild(c,P.i);save();D.xg=null;mxDots();xRefSel();
+    xRebuild(c,P.i);save();D.xg=null;mxDots();
   });
   return true;
 }
@@ -5967,7 +5966,7 @@ function mxDots(){
     html+=past.map(t=>`<i class="d k-${t.k}" style="left:${f(t.x)}%;top:${f(t.y)}%"></i>`).join('');
   }
   if(cl&&cl.length&&sh.some(s=>s.x!=null))html+=`<i class="x1tee" style="left:${f(cl[0][0])}%;top:${f(cl[0][1])}%"></i>`;
-  const last=[...sh].reverse().find(s=>s.x!=null),shown=D.sel!=null?sh.find(s=>s.n===D.sel):last;
+  const last=[...sh].reverse().find(s=>s.x!=null),shown=D.xg&&D.xg.on&&D.xg.n!=null?sh.find(s=>s.n===D.xg.n):D.sel!=null?sh.find(s=>s.n===D.sel):last;
   sh.forEach(s=>{if(s.x!=null)html+=`<i class="x1n${D.sel===s.n?' sel':''}${D.xg&&D.xg.on&&D.xg.n===s.n?' drg':''}" style="left:${f(s.x)}%;top:${f(s.y)}%">${s.n}</i>`});
   if(shown&&shown.x!=null&&(shown.k||shown.lb))html+=`<span class="x1c${shown.x>.5?' l':''}" style="left:${f(shown.x)}%;top:${f(shown.y)}%">${typeof ftLabHtml==='function'?ftLabHtml(shown):esc(shown.k||'')}${ftNoteBox(shown,R)}</span>`;
   if(P.x!=null){
@@ -8314,7 +8313,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 20:10';
+const BUILD_ID='17.12 20:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
