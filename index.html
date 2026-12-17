@@ -4015,8 +4015,18 @@ async function gCommit(ck,v,items){
 async function gDel(ck,v,hs){
   try{const db=await gdb();await new Promise(res=>{const tx=db.transaction('img','readwrite'),st=tx.objectStore('img');(hs||[]).forEach(h=>{st.delete(gId(ck,v,h));const k=gId(ck,v,h);if(D.gu&&D.gu[k]){try{URL.revokeObjectURL(D.gu[k])}catch(e){}delete D.gu[k]}});tx.oncomplete=()=>res();tx.onerror=()=>res();tx.onabort=()=>res()})}catch(e){}
 }
+/* Rettede hulbilleder fra billededitoren (admin). Tom liste = filerne i appen bruges. */
+let HIO={};try{HIO=JSON.parse(localStorage.getItem('golfstats-hio')||'{}')||{}}catch(e){HIO={}}
+async function hioLoad(){
+  if(typeof SB_OK==='undefined'||!SB_OK)return;
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/hole_images?select=course_key,hole,rev,url',{headers:{apikey:SB_KEY}});if(!r.ok)return;
+    const m={};(await r.json()).forEach(x=>{if(x&&x.url&&/^https:\/\//.test(x.url))m[x.course_key+'|'+x.hole]={rev:x.rev,url:x.url}});
+    if(JSON.stringify(m)!==JSON.stringify(HIO)){HIO=m;try{localStorage.setItem('golfstats-hio',JSON.stringify(m))}catch(e){}}
+  }catch(e){}
+}
 async function gUrl(ck,v,h){
-  if(typeof v==='string'&&GBUN[ck])return GBUN[ck].dir+(h<10?'0':'')+h+'.jpg';
+  if(typeof v==='string'&&GBUN[ck]){const o=HIO[ck+'|'+h];return o&&o.url?o.url:GBUN[ck].dir+(h<10?'0':'')+h+'.jpg'}
   const k=gId(ck,v,h);D.gu=D.gu||{};if(D.gu[k])return D.gu[k];
   const db=await gdb();
   const rec=await new Promise((res,rej)=>{const q=db.transaction('img').objectStore('img').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
@@ -8372,7 +8382,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 01:00';
+const BUILD_ID='18.12 01:30';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8987,7 +8997,7 @@ function showX(r){
 
 if(!S.cur&&!D.course&&HC)applyHome();
 sbInit();try{txLoad()}catch(e){}try{dbcLoad()}catch(e){}
-zsLoad();
+zsLoad();hioLoad();
 dbInit();
 rcLoad();
 render();
