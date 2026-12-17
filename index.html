@@ -2076,6 +2076,28 @@ body.fsx .fxr button:disabled{opacity:.4}
 .x10 .x1cb.on{background:var(--green);border-color:var(--green);color:#0b1a10}
 .x10 .x1pn{flex:none;height:34px;padding:0 14px;border-radius:17px;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:1px solid var(--line);background:var(--s2);color:var(--mute);font-size:12.5px;font-weight:700}
 .x10 .x1pn.on{color:#f0b8b0;border-color:rgba(240,163,155,.5)}
+.x10 .x1h .x1pn{width:92px;height:38px;padding:0;border-radius:19px;font-size:14px;font-weight:800;flex:none}
+.x10 .x1h .x1ih{background:var(--green);border-color:var(--green);color:#0b1d12}
+.x10 .x1dn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 14px}
+.x10 .x1dn .x1dt{flex:1;min-width:0;display:block;text-align:left;height:auto!important;border:0!important;background:none!important;padding:0!important;color:var(--ink)}
+.x10 .x1dn .x1dt small i{font-style:normal;color:var(--green)}
+.x10 .x1dn .x1dt small{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.x10 .x1dn .x1dt b{display:block;font-size:18px;font-weight:800;margin-top:2px;white-space:nowrap}
+.x10 .x1dn .x1dt b i{font-style:normal;color:var(--green)}
+.x10 .x1dn .x1dt b span{opacity:.6;font-size:14px;margin-left:4px}
+.x10 .x1dn .x1ok{flex:none;width:auto!important;height:48px!important;padding:0 20px!important;border-radius:15px!important;background:var(--green)!important;border-color:var(--green)!important;color:#0b1d12!important;font-weight:800;font-size:16px}
+.x10 .x1fo .x1sc{display:flex;gap:10px;margin:2px 0 10px}
+.x10 .x1fo .x1sc div{flex:1;display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:14px;padding:6px 8px 6px 12px}
+.x10 .x1fo .x1sc small{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700;display:block}
+.x10 .x1fo .x1sc b{font-size:22px;font-weight:800}
+.x10 .x1fo .x1sc button{width:34px;height:34px;border-radius:11px;border:0;background:var(--card);color:var(--ink);font-size:20px;font-weight:700;margin-left:4px;padding:0}
+.x10 .x1fo .x1ls{display:block}
+.x10 .x1fo .x1rw{display:flex;align-items:center;gap:12px;width:100%;height:44px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:var(--ink);font-size:15px;padding:0;text-align:left}
+.x10 .x1fo .x1rw:last-child{border:0}
+.x10 .x1fo .x1rw .n{width:26px;height:26px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--green);flex:none}
+.x10 .x1fo .x1rw .c{font-weight:700;flex:1}.x10 .x1fo .x1rw .d{opacity:.7;min-width:54px;text-align:right}.x10 .x1fo .x1rw .l{min-width:64px;text-align:right;color:var(--green);font-weight:600;font-size:13px}
+.x10 .x1fo .x1em{margin:4px 0 8px;color:var(--mute);font-size:14px}
+.mnp .mr.ok{color:var(--green)}
 .x10 .x1l2{display:block;margin:2px 2px 6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .x10 .x1pt .x1r3{margin-bottom:8px}
 .x10 .x1pt .x1dir{margin-top:2px}.x10 .x1pt .x1dir button{height:50px}
@@ -5666,7 +5688,7 @@ function xRecS(c,h){
 /* Åbn, luk og skift fane */
 function xOpen(tab){
   const c=S.cur,h=c.holes[c.h],R=xR();h.shots=h.shots||[];
-  D.cad=false;D.sk=false;D.rmn=null;R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
+  D.cad=false;D.sk=false;D.rmn=null;D.fo=false;R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
   if(D.m9){D.m9.x=null;D.m9.y=null}
   D.sel=null;D.delq=false;D.xm=false;D.xv=null;D.stq=false;
   if(D.m9)D.m9.init=false;
@@ -5691,7 +5713,7 @@ function xLenDone(){const R=xR();R.ed=false;xRefP()}
 function xPen(dl){const c=S.cur,h=c.holes[c.h];h.pen=Math.max(0,(h.pen||0)+dl);if(!h.pen)delete h.pen;xRecS(c,h);save();xRefP();xRefCnt()}
 function xRefP(){
   const c=S.cur,e=document.getElementById('x1pw');if(!c||!e)return;
-  e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):ftPanelHtml(c);
+  e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.fo?xFoPanel(c):D.cad?cadPanel(c):ftPanelHtml(c);
   if(D.rx&&D.rx.open&&D.rx.tab==='p')xWhInit();
 }
 function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c);const hh=document.getElementById('x1ht');if(c&&hh)hh.innerHTML=xHintHtml(c)}
@@ -5729,10 +5751,18 @@ function xSgFit(){
 }
 const xCntHtml=c=>{const h=c.holes[c.h],n=(h.shots||[]).length;return n?`Slag ${n+(h.p||0)+(h.pen||0)}`:''};
 /* Gem slag */
+/* Bolden gik i hul: slaget gemmes ved flaget, putts sættes til 0 og godkend-bjælken kommer frem */
+function xHole(){
+  const R=xR(),P=D.m9;if(!R.open||R.tab==='p'||R.edit||!P)return;
+  const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl;
+  if(!cl||!cl.length){R.hint=true;xRefP();return}
+  const g=cl[cl.length-1];P.x=g[0];P.y=g[1];R.holed=true;R.last=0;xSave();
+}
 async function xSave(){
   const c=S.cur,h=c.holes[c.h],R=xR(),P=D.m9;
   if(!R.open||R.tab==='p'||!P)return;
   if(Date.now()-(R.last||0)<900)return;
+  const ho=!!R.holed;R.holed=false;
   const hasPt=P.x!=null;
   if(!hasPt&&!R.club&&!R.len){R.hint=true;xRefP();return}
   R.last=Date.now();
@@ -5749,9 +5779,10 @@ async function xSave(){
   }
   h.shots=h.shots||[];
   if(R.edit){const j=h.shots.findIndex(s=>s.n===R.edit);if(j>=0){const old=h.shots[j],nw=Object.assign({},o,{n:old.n});['cv','kt','ul','wd','nt'].forEach(f=>{if(old[f]!=null&&nw[f]==null)nw[f]=old[f]});h.shots[j]=nw}}
-  else{o.n=h.shots.length+1;h.shots.push(o)}
+  else{o.n=h.shots.length+1;h.shots.push(o);delete h.ok}
+  if(ho){h.p=0;['fp','pv','pb'].forEach(k=>{delete h[k]});const ls=h.shots[h.shots.length-1];ls.hole=1}
   xRebuild(c,c.h);
-  const wasEdit=!!R.edit,onGreen=o.lie==='G';
+  const wasEdit=!!R.edit,onGreen=o.lie==='G'&&!ho;
   R.open=false;R.club=null;R.len=null;R.man=false;R.edit=null;R.cls=null;R.hint=false;
   P.x=null;P.y=null;P.init=false;D.sel=null;
   save();render();
@@ -5971,10 +6002,9 @@ const XDEF=['Driver','3W','5W','4H','5-jern','6-jern','7-jern','8-jern','9-jern'
 function xPanel(c){
   const R=xR(),h=c.holes[c.h],par=c.pars[c.h];
   const tabs=XT.map(([k,l])=>`<button role="tab" aria-selected="${R.tab===k}" class="${R.tab===k?'on':''}" onclick="xTab('${k}')">${l}</button>`).join('');
-  const nS=(h.shots||[]).length,cur=R.edit||nS+1,bx=[];
-  for(let i=1;i<=Math.max(nS,cur);i++)bx.push(`<button class="x1nbx${i===cur?' on':''}" onclick="xBox(${i})" aria-label="Slag ${i}"${i===cur?' aria-current="true"':''}>${i}</button>`);
   const ttl=R.edit?'Ret slag':((XT.find(x=>x[0]===R.tab)||[])[1]||'Registrér slag');
-  const head=`<div class="x1h"><div class="x1hl"><b>${ttl}</b><div class="x1nb" role="group" aria-label="Slag på hullet">${bx.join('')}</div></div>${xPenBtn(h)}<button class="xb" onclick="xClose()" aria-label="Luk">×</button></div>${R.edit?`<div class="x1t4" role="tablist">${tabs}</div>`:''}`;
+  const ih=(!R.edit&&R.tab!=='p')?`<button class="x1pn x1ih" onclick="xHole()" aria-label="Bolden gik i hul">\u2691 I hul</button>`:'';
+  const head=`<div class="x1h"><div class="x1hl"><b>${ttl}</b></div>${ih}${xPenBtn(h)}</div>${R.edit?`<div class="x1t4" role="tablist">${tabs}</div>`:''}`;
   if(R.tab==='p'){if(!R.put)xPutInit(h);return xPutPanel(c,head)}
   const list=BAG.length?BAG:XDEF;
   const opts=`<option value="">Vælg kølle</option>`+list.map(k=>`<option value="${esc(k)}"${R.club===k?' selected':''}>${esc(k)}</option>`).join('');
@@ -6848,7 +6878,7 @@ function cadRefresh(){
 }
 function cadPer(v){D.cper=v;D.cadM=null;const c=S.cur,e=document.getElementById('x1pw');if(e)e.innerHTML=cadPanel(c);try{fit9()}catch(_){}mxDots();cadLay()}
 function xCad(gp){
-  const c=S.cur,R=xR();D.cad=!D.cad;D.gp=gp===true&&D.cad;D.gpx=D.gp;D.rmn=null;if(D.cad)D.sk=false;
+  const c=S.cur,R=xR();D.cad=!D.cad;D.gp=gp===true&&D.cad;D.gpx=D.gp;D.rmn=null;if(D.cad){D.sk=false;D.fo=false}
   if(D.cad){R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;D.sel=null;D.delq=false;D.xm=false;D.stq=false;if(D.m9){D.m9.x=null;D.m9.y=null}}
   render();
 }
@@ -6907,9 +6937,9 @@ function play10(){
   try{const _c=S.cur;if(_c&&!GPS.on&&!gpsOff()&&gpsData(_c))setTimeout(()=>{try{if(!GPS.on&&!gpsOff())gpsStart()}catch(e){}},0)}catch(e){}
   const c=S.cur,n=c.pars.length,last=c.h>=n-1,h=c.holes[c.h],R=D.rx,open=!!(R&&R.open);
   const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
-  :`<div class="x1a"><button class="pri" onclick="${last?'tocard()':'nxt()'}">${last?'Færdig':'Næste hul'}<span aria-hidden="true"> →</span></button></div>
+:`${xDoneShow(c,h)&&!D.fo?`<div class="x1a2">${xDoneBar(c,h)}</div>`:''}
   <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
-  return `<div class="r9 x10${D.cad||D.rmn?' cdm':''}${D.rmn?' rmm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':D.xcmp?' cmp':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div>${gpPill(c)}</div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.rmn?rmPanel(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
+  return `<div class="r9 x10${D.cad||D.rmn?' cdm':''}${D.rmn?' rmm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':D.xcmp?' cmp':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div>${gpPill(c)}</div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.rmn?rmPanel(c):D.fo?xFoPanel(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -6940,14 +6970,49 @@ function adjFp(dl){
 }
 function jumpTo(i){const c=S.cur;if(!c)return;c.h=i;seen(c);save();go('play');window.scrollTo(0,0)}
 function stp(k,l,body,gh){return `<div class="step"><span class="ml">${l}</span><button onclick="adj('${k}',-1)" aria-label="${l} færre">\u2212</button><div class="mid${gh?' gh':''}"><span class="mv">${body}</span></div><button onclick="adj('${k}',1)" aria-label="${l} flere">+</button></div>`}
-function jump(i){if(i<0)return;S.cur.h=i;seen(S.cur);save();render();window.scrollTo(0,0)}
+function jump(i){if(i<0)return;{const c0=S.cur,h0=c0.holes[c0.h];if(h0&&i!==c0.h&&xDoneH(c0,h0))h0.ok=true;D.fo=false;D.fin=false}S.cur.h=i;seen(S.cur);save();render();window.scrollTo(0,0)}
 function ens(c,h){if(h.p==null)h.p=2;if(h.s==null)h.s=(h.shots&&h.shots.length)?h.shots.length+h.p+(h.pen||0):c.pars[c.h];if(c.pars[c.h]==3&&h.d==null&&c.lens&&c.lens[c.h])h.d=c.lens[c.h]}
 function adj(k,dl){
   const c=S.cur,h=c.holes[c.h];
   ens(c,h);h[k]=Math.max(k=='s'?1:0,h[k]+dl);if(k=='p'&&h.p===0){delete h.fp;delete h.pv;delete h.pb}
   save();render();
 }
-function nxt(){D.sk=false;D.rmn=null;const c=S.cur;c.h++;seen(c);save();render();window.scrollTo(0,0)}
+/* Godkend hul */
+const xDoneH=(c,h)=>!!h&&!h.ok&&h.p!=null&&(h.shots||[]).length>0;
+const xDoneShow=(c,h)=>!!h&&!h.ok&&(xDoneH(c,h)||D.fin);
+const xHs=(c,h)=>h.s!=null?h.s:(h.shots||[]).length+(h.p||0)+(h.pen||0);
+function xVsLab(d,s){if(s===1)return 'Hole in one';return d<=-3?'Albatross':d===-2?'Eagle':d===-1?'Birdie':d===0?'Par':d===1?'Bogey':d===2?'Dobbelt bogey':'+'+d}
+function xDoneBar(c,h){
+  const s=xHs(c,h),p=h.p==null?0:h.p,d=s-c.pars[c.h];
+  return `<div class="x1dn"><button class="x1dt" onclick="xFo()" aria-label="Vis slagene på hullet"><small>Hul ${c.h+1} · <i>${xVsLab(d,s)}</i></small><b>${s} slag · ${p} putts<span aria-hidden="true">\u2303</span></b></button><button class="x1ok" onclick="xOk()">Godkend \u2713</button></div>`;
+}
+function xFoPanel(c){
+  const h=c.holes[c.h],s=xHs(c,h),p=h.p==null?0:h.p,sh=h.shots||[];
+  const lie=o=>o.hole?'I hul':(o.lb||({G:'Green',F:'Fairway',R:'Rough',B:'Bunker',W:'Vand',P:'Sti'}[o.lie])||'');
+  const nm=o=>o.t==='p'?'Putt':(o.k||'Slag');
+  const rows=sh.map(o=>`<button class="x1rw" onclick="xFoEdit(${o.n})" aria-label="Ret slag ${o.n}"><span class="n">${o.n}</span><span class="c">${esc(nm(o))}</span><span class="d">${o.len?o.len+' m':''}</span><span class="l">${esc(lie(o))}</span></button>`).join('');
+  return `<div class="x1p x1fo"><div class="x1h"><div class="x1hl"><b>Hul ${c.h+1}</b></div><span style="color:var(--mute);font-size:14px;font-weight:700">Par ${c.pars[c.h]}</span></div>
+  <div class="x1sc"><div><span><small>Slag</small><b>${s}</b></span><span><button onclick="xFoS('s',-1)" aria-label="Et slag mindre">\u2212</button><button onclick="xFoS('s',1)" aria-label="Et slag mere">+</button></span></div><div><span><small>Putts</small><b>${p}</b></span><span><button onclick="xFoS('p',-1)" aria-label="Én putt mindre">\u2212</button><button onclick="xFoS('p',1)" aria-label="Én putt mere">+</button></span></div></div>
+  <div class="x1ls">${rows||'<p class="x1em">Ingen slag registreret på hullet.</p>'}</div></div>`;
+}
+function xFo(){const R=xR();D.fo=!D.fo;if(D.fo){D.cad=false;D.sk=false;D.rmn=null;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}}render()}
+function xFoClose(){D.fo=false;render()}
+function xFoEdit(n){D.sel=n;xEdit()}
+function xFoS(k,dl){
+  const c=S.cur,h=c.holes[c.h];
+  if(k==='p'){h.p=Math.max(0,(h.p==null?0:h.p)+dl);if(h.p===0){delete h.fp;delete h.pv;delete h.pb}if(!h.sm)xRecS(c,h)}
+  else{h.s=Math.max(1,xHs(c,h)+dl);h.sm=true}
+  save();render();
+}
+function xFin(){const R=xR();D.fin=true;D.fo=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
+function xOk(){
+  const c=S.cur,h=c.holes[c.h];if(!h)return;
+  if(h.s==null)h.s=(h.shots||[]).length+(h.p||0)+(h.pen||0);
+  h.ok=true;D.fo=false;D.fin=false;D.sk=false;D.rmn=null;
+  if(c.h>=c.pars.length-1){tocard();return}
+  nxt();
+}
+function nxt(){D.sk=false;D.rmn=null;const c=S.cur;const h0=c.holes[c.h];if(xDoneH(c,h0))h0.ok=true;D.fo=false;D.fin=false;c.h++;seen(c);save();render();window.scrollTo(0,0)}
 function stopGo(){const c=S.cur;D.stq=false;if(c.holes.some(x=>x.s==null))c.early=true;else delete c.early;save();D.ct='res';go('card')}
 function tocard(){const c=S.cur;if(c.holes.some(x=>x.s==null))c.early=true;else delete c.early;save();D.ct='res';go('card')}
 function adjD(dl){
@@ -7008,7 +7073,7 @@ function skSheet(){
 }
 function xSk(){
   if(D.sk){xSkClose();return}
-  const R=xR();D.rmn=null;D.sk=true;D.skA=true;D.ct='sc';D.cad=false;D.xv=null;D.sel=null;D.xm=false;D.stq=false;D.delq=false;R.open=false;R.cls=null;R.edit=null;
+  const R=xR();D.rmn=null;D.fo=false;D.sk=true;D.skA=true;D.ct='sc';D.cad=false;D.xv=null;D.sel=null;D.xm=false;D.stq=false;D.delq=false;R.open=false;R.cls=null;R.edit=null;
   if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}
   render();
 }
@@ -7024,6 +7089,8 @@ function skFit(){
     if(!t||!t.closest||t.closest('input,textarea,select,.x1wr,.x1wh'))return null;
     if(D.sk){const e=t.closest('.sksh');if(e)return {e,close:()=>xSkClose()}}
     if(D.rmn){const e=t.closest('#x1pw .mnp');if(e)return {e,close:()=>rmClose()}}
+    if(D.rx&&D.rx.open){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>xClose()}}
+    if(D.fo&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>xFoClose()}}
     if(D.cad&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>{if(D.gp)gpClose();else xCad()}}}
     return null;
   };
@@ -7055,7 +7122,7 @@ const RMI={layers:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
 function xRm(){
   if(D.rmn){rmClose();return}
   if(D.ft)ftClose(true);
-  const R=xR();D.rmn='m';D.rmA=true;D.rmErr=null;D.sk=false;D.cad=false;D.xv=null;D.sel=null;D.stq=false;R.open=false;R.cls=null;R.edit=null;
+  const R=xR();D.fo=false;D.rmn='m';D.rmA=true;D.rmErr=null;D.sk=false;D.cad=false;D.xv=null;D.sel=null;D.stq=false;R.open=false;R.cls=null;R.edit=null;
   render();
 }
 function rmClose(){D.rmn=null;D.rmErr=null;render()}
@@ -7093,6 +7160,7 @@ function rmBody(c){
     ${gpsData(c)?t('gps','GPS','Vis afstand til green fra din position'):''}${t('wind','Vindpile','Vis vinden på Caddie-kortet')}${t('plan','Hulplan','Vis rute og køllevalg på kortet')}${t('disp','DOT','Vis tidligere slag som prikker på kortet')}${t('sg','Stats på kortet','Vis tal for hullet øverst i højre side')}${t('tr','Gemte slagspor','Vis linjen mellem dine slag')}`;
   }
   return `<div class="mh"><b>Menu</b></div>
+  <button class="mr ok" onclick="xFin()">${rmI(RMI.flag,22)}<span>Afslut hul ${c.h+1}</span></button>
   <button class="mr" onclick="rmGo('k')">${rmI(RMI.layers,22)}<span>Indstillinger</span></button>
   <button class="mr" onclick="rmSaveLater()">${rmI(RMI.disk,22)}<span>Gem og fortsæt senere</span></button>
   ${sbTools()?(()=>{const mx=c.pars.length-1,qn=Math.max(1,Math.min(mx,D.qaN==null?(c.h>0?c.h:9):D.qaN));return `<div class="ms"><span><b>Test: fyld hul 1–${qn}</b><small>Kun administrator · gemmes som demodata</small></span><button onclick="D.qaN=${Math.max(1,qn-1)};render()" aria-label="Færre huller">−</button><b class="v">${qn}</b><button onclick="D.qaN=${Math.min(mx,qn+1)};render()" aria-label="Flere huller">+</button><button class="au" onclick="qaFill(${qn})">Fyld</button></div>`})():''}
@@ -8153,7 +8221,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 08:05';
+const BUILD_ID='17.12 17:58';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
