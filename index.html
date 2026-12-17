@@ -1981,6 +1981,7 @@ body.fsx .fxr button:disabled{opacity:.4}
 .ftb svg{color:var(--green)}
 .x10 .x1nt{position:absolute;left:-1px;top:calc(100% + 3px);box-sizing:border-box;width:max-content;min-width:calc(100% + 2px);height:24px;padding:0 9px;border-radius:12px;background:rgba(10,18,14,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;line-height:22px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;pointer-events:none}
 .x10 .x1c.l .x1nt{left:auto;right:-1px}
+.x10 .x1c.fit .x1nt{left:-1px;right:auto}
 .x10 .x1nt svg{flex:none;width:11px!important;height:11px!important;color:#7f9187}
 .x10 .x1nt.has svg{color:var(--green)}
 .x10 .x1nt.has{border-color:rgba(125,214,161,.45)}
@@ -2084,15 +2085,7 @@ body.fsx .fxr button:disabled{opacity:.4}
 .x10 .x1dn .x1dt small{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700}
 .x10 .x1dn .x1dt b{display:block;font-size:18px;font-weight:800;margin-top:2px;white-space:nowrap}
 .x10 .x1dn .x1dt b i{font-style:normal;color:var(--green)}
-.x10 .x1dn .x1dt b span{opacity:.6;font-size:14px;margin-left:4px}
 .x10 .x1dn .x1ok{flex:none;width:auto!important;height:48px!important;padding:0 20px!important;border-radius:15px!important;background:var(--green)!important;border-color:var(--green)!important;color:#0b1d12!important;font-weight:800;font-size:16px}
-.x10 .x1fo .x1sc{display:flex;gap:10px;margin:2px 0 10px}
-.x10 .x1fo .x1sc>div{flex:1;background:var(--s2);border-radius:16px;padding:10px 10px 10px}
-.x10 .x1fo .x1sc small{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700;text-align:center;margin-bottom:6px}
-.x10 .x1fo .x1sc .st{display:flex;align-items:center;justify-content:space-between}
-.x10 .x1fo .x1sc b{font-size:30px;font-weight:800;line-height:1}
-.x10 .x1fo .x1sc button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font-size:24px;font-weight:700;padding:0;margin:0}
-.x10 .x1fo .x1em{text-align:center;margin:0;color:var(--mute);font-size:13.5px}
 .mnp .mr.ok{color:var(--green)}
 .x10 .x1l2{display:block;margin:2px 2px 6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .x10 .x1pt .x1r3{margin-bottom:8px}
@@ -5254,7 +5247,7 @@ function m9Lay(){
   L=W<=cw?(cw-W)/2:Math.min(0,Math.max(cw-W,L));T=cad?(H>chv?Math.min(0,Math.max(chv-H,T)):(chv-H)/2):H<=ch?(ch-H)/2:Math.min(0,Math.max(ch-H,T));
   P.cx=(cw/2-L)/W;P.cy=(ch/2-T)/H;P.W=W;P.H=H;P.L=L;P.T=T;P.k=k;
   const w=document.getElementById('m9w');if(w)w.style.cssText=`left:${L}px;top:${T}px;width:${W}px;height:${H}px`;
-  if(P.kd==='x'){mxBcfPos();if(D.sel!=null)xSelPos()}
+  if(P.kd==='x'){mxBcfPos();try{mxFitLabels()}catch(_){}if(D.sel!=null)xSelPos()}
 }
 function m9Zoom(px,py,f){
   const P=D.m9;if(!P||!P.W)return;
@@ -5709,7 +5702,7 @@ function xLenDone(){const R=xR();R.ed=false;xRefP()}
 function xPen(dl){const c=S.cur,h=c.holes[c.h];h.pen=Math.max(0,(h.pen||0)+dl);if(!h.pen)delete h.pen;xRecS(c,h);save();xRefP();xRefCnt()}
 function xRefP(){
   const c=S.cur,e=document.getElementById('x1pw');if(!c||!e)return;
-  e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.fo?xFoPanel(c):D.cad?cadPanel(c):ftPanelHtml(c);
+  e.innerHTML=D.rx&&D.rx.open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.cad?cadPanel(c):ftPanelHtml(c);
   if(D.rx&&D.rx.open&&D.rx.tab==='p')xWhInit();
 }
 function xRefCnt(){const c=S.cur,e=document.getElementById('x1cnt');if(c&&e)e.innerHTML=xCntHtml(c);const hh=document.getElementById('x1ht');if(c&&hh)hh.innerHTML=xHintHtml(c)}
@@ -5908,6 +5901,47 @@ function mxDots(){
   if(D.cad)html+=cadMapHtml(c,P);
   e.innerHTML=html;
   try{if(D.cad&&e.getBoundingClientRect().height<260)e.querySelectorAll('.dma,.dmp').forEach(n=>n.remove())}catch(x){}
+  try{mxFitLabels()}catch(_){}
+}
+/* Tekster på kortet (slag, AI Notes, landing) må aldrig ramme tal, prikker, slag-stregen eller hinanden: prøv flere pladser og tag den frieste */
+function mxFitLabels(){
+  const e=document.getElementById('m9d'),P=D.m9;if(!e||!P||P.kd!=='x')return;
+  const L=[...e.querySelectorAll('.x1c')];if(!L.length)return;
+  const mr=e.getBoundingClientRect();if(!mr.width)return;
+  const rc=r=>({l:r.left,t:r.top,r:r.right,b:r.bottom});
+  const pad=(o,d)=>({l:o.l-d,t:o.t-d,r:o.r+d,b:o.b+d});
+  const obs=[];
+  e.querySelectorAll('.x1n,.x1t,.x1tee').forEach(n=>{const r=n.getBoundingClientRect();if(r.width)obs.push({o:pad(rc(r),3),w:3})});
+  document.querySelectorAll('.x10 .x1sg,.x10 .x1ctl,.x10 .x1cnt,.x10 .x1ht,.x10 #x1pw .x1p,.x10 #x1pw .mnp,.x10 .x1dn,.x10 .x1b2,.x10 #x1sel .x1sb').forEach(n=>{const r=n.getBoundingClientRect();if(r.width>1&&r.height>1)obs.push({o:rc(r),w:2})});
+  const pl=e.querySelector('.x1s polyline'),segs=[];
+  if(pl){const r=P.r||1.5,pts=(pl.getAttribute('points')||'').trim().split(/\s+/).map(q=>q.split(',').map(Number));
+    for(let i=1;i<pts.length;i++)segs.push([mr.left+pts[i-1][0]/1000*mr.width,mr.top+pts[i-1][1]/(1000*r)*mr.height,mr.left+pts[i][0]/1000*mr.width,mr.top+pts[i][1]/(1000*r)*mr.height])}
+  const vm=(P.el||e).getBoundingClientRect(),vis={l:vm.left+4,t:vm.top+4,r:vm.right-4,b:vm.bottom-4};
+  const ov=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
+  const segLen=(s,q)=>{let t0=0,t1=1;const dx=s[2]-s[0],dy=s[3]-s[1];
+    for(const [p,k] of [[-dx,s[0]-q.l],[dx,q.r-s[0]],[-dy,s[1]-q.t],[dy,q.b-s[1]]]){if(p===0){if(k<0)return 0}else{const r=k/p;if(p<0){if(r>t1)return 0;if(r>t0)t0=r}else{if(r<t0)return 0;if(r<t1)t1=r}}}
+    return Math.hypot(dx,dy)*Math.max(0,t1-t0)};
+  const placed=[];
+  L.forEach(lab=>{
+    lab.classList.add('fit');lab.style.transform='translate(14px,-12px)';
+    const ax=mr.left+parseFloat(lab.style.left)/100*mr.width,ay=mr.top+parseFloat(lab.style.top)/100*mr.height;
+    const main=lab.getBoundingClientRect(),w=main.width,hm=main.height||24,nt=lab.querySelector('.x1nt'),wn=nt?nt.getBoundingClientRect().width:0,hn=nt?hm+3+(nt.getBoundingClientRect().height||24):hm,wt=Math.max(w,wn);
+    const C=[];
+    for(const d of [14,24,38,54,76,100]){C.push([d,-12],[-d-wt,-12],[d-4,-hn-d+10],[d-4,d-8],[-d-wt+4,-hn-d+10],[-d-wt+4,d-8],[-wt/2,-hn-d],[-wt/2,d],[d,-hn/2],[-d-wt,-hn/2],[d-4,-hn+4],[-d-wt+4,-hn+4])}
+    let best=null,bs=1e18;
+    for(const [dx,dy] of C){
+      const q={l:ax+dx,t:ay+dy,r:ax+dx+wt,b:ay+dy+hn};let sc=0;
+      obs.forEach(x=>{sc+=ov(q,x.o)*x.w});
+      placed.forEach(o=>{sc+=ov(pad(q,3),o)*4});
+      segs.forEach(sg=>{sc+=segLen(sg,pad(q,3))*14});
+      const out=(q.l<vis.l?vis.l-q.l:0)+(q.r>vis.r?q.r-vis.r:0)+(q.t<vis.t?vis.t-q.t:0)+(q.b>vis.b?q.b-vis.b:0);sc+=out*60;
+      sc+=(Math.abs(dx)+Math.abs(dy))*0.02;
+      if(sc<bs){bs=sc;best=[dx,dy]}
+      if(sc<1)break;
+    }
+    lab.style.transform='translate('+best[0]+'px,'+best[1]+'px)';
+    placed.push({l:ax+best[0],t:ay+best[1],r:ax+best[0]+wt,b:ay+best[1]+hn});
+  });
 }
 async function mxTap(nx,ny){
   if(D.ft){ftTap(nx,ny);return}
@@ -6937,7 +6971,7 @@ function play10(){
   const rows=(open||D.xv==='st')?navH:D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
 :`${xDoneShow(c,h)&&!D.fo?`<div class="x1a2">${xDoneBar(c,h)}</div>`:''}
   ${navH}`;
-  return `<div class="r9 x10${D.cad||D.rmn?' cdm':''}${D.rmn?' rmm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':D.xcmp?' cmp':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div>${gpPill(c)}</div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.rmn?rmPanel(c):D.fo?xFoPanel(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
+  return `<div class="r9 x10${D.cad||D.rmn?' cdm':''}${D.rmn?' rmm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':D.xcmp?' cmp':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div>${gpPill(c)}</div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.rmn?rmPanel(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
 }
 function fit10(){
   const b=document.body,r=document.querySelector('.x10'),bar=document.querySelector('#bar');if(!r||!bar)return;
@@ -6982,23 +7016,9 @@ const xHs=(c,h)=>h.s!=null?h.s:(h.shots||[]).length+(h.p||0)+(h.pen||0);
 function xVsLab(d,s){if(s===1)return 'Hole in one';return d<=-3?'Albatross':d===-2?'Eagle':d===-1?'Birdie':d===0?'Par':d===1?'Bogey':d===2?'Dobbelt bogey':'+'+d}
 function xDoneBar(c,h){
   const s=xHs(c,h),p=h.p==null?0:h.p,d=s-c.pars[c.h];
-  return `<div class="x1dn"><button class="x1dt" onclick="xFo()" aria-label="Vis slagene på hullet"><small>Hul ${c.h+1} · <i>${xVsLab(d,s)}</i></small><b>${s} slag · ${p} putts<span aria-hidden="true">\u2303</span></b></button><button class="x1ok" onclick="xOk()">Godkend \u2713</button></div>`;
+  return `<div class="x1dn"><div class="x1dt"><small>Hul ${c.h+1} · <i>${xVsLab(d,s)}</i></small><b>${s} slag · ${p} putts</b></div><button class="x1ok" onclick="xOk()">Godkend \u2713</button></div>`;
 }
-function xFoPanel(c){
-  const h=c.holes[c.h],s=xHs(c,h),p=h.p==null?0:h.p;
-  return `<div class="x1p x1fo"><div class="x1h"><div class="x1hl"><b>Hul ${c.h+1}</b></div><span style="color:var(--mute);font-size:14px;font-weight:700">Par ${c.pars[c.h]}</span></div>
-  <div class="x1sc"><div><small>Slag</small><div class="st"><button onclick="xFoS('s',-1)" aria-label="Et slag mindre">\u2212</button><b>${s}</b><button onclick="xFoS('s',1)" aria-label="Et slag mere">+</button></div></div><div><small>Putts</small><div class="st"><button onclick="xFoS('p',-1)" aria-label="Én putt mindre">\u2212</button><b>${p}</b><button onclick="xFoS('p',1)" aria-label="Én putt mere">+</button></div></div></div>
-  <p class="x1em">Tryk på et slag på kortet for at rette det.</p></div>`;
-}
-function xFo(){const R=xR();D.fo=!D.fo;if(D.fo){D.cad=false;D.sk=false;D.rmn=null;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}}render()}
-function xFoClose(){D.fo=false;render()}
-function xFoS(k,dl){
-  const c=S.cur,h=c.holes[c.h];
-  if(k==='p'){h.p=Math.max(0,(h.p==null?0:h.p)+dl);if(h.p===0){delete h.fp;delete h.pv;delete h.pb}if(!h.sm)xRecS(c,h)}
-  else{h.s=Math.max(1,xHs(c,h)+dl);h.sm=true}
-  save();render();
-}
-function xFin(){const R=xR();D.fin=true;D.fo=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}render()}
+function xFin(){const R=xR();D.fin=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}render()}
 function xOk(){
   const c=S.cur,h=c.holes[c.h];if(!h)return;
   if(h.s==null)h.s=(h.shots||[]).length+(h.p||0)+(h.pen||0);
@@ -7084,7 +7104,6 @@ function skFit(){
     if(D.sk){const e=t.closest('.sksh');if(e)return {e,close:()=>xSkClose()}}
     if(D.rmn){const e=t.closest('#x1pw .mnp');if(e)return {e,close:()=>rmClose()}}
     if(D.rx&&D.rx.open){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>xClose()}}
-    if(D.fo&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>xFoClose()}}
     if(D.cad&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>{if(D.gp)gpClose();else xCad()}}}
     return null;
   };
@@ -8215,7 +8234,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 18:40';
+const BUILD_ID='17.12 19:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
