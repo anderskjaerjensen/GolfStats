@@ -1316,6 +1316,7 @@ body.sp9.q3 .r9 .pn.pt .res{padding:6px 12px;margin-top:4px}
 .x10 .x1n{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;color:#0F1612;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.5)}
 .x10 .x1n.sel{background:var(--green);box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.55)}
 .x10 .x1t{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--green);background:rgba(125,211,160,.25);box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.x10 .x1n.drg,.x10 .x1t.drg{box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.6)}
 .x10 .x1c{position:absolute;transform:translate(14px,-50%);height:24px;padding:0 9px;border-radius:12px;background:rgba(10,18,14,.86);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;line-height:22px;white-space:nowrap;box-sizing:border-box}
 .x10 .x1c.l{transform:translate(calc(-100% - 14px),-50%)}
 .x10 .x1c.lb{transform:translate(14px,-130%)}
@@ -5506,12 +5507,14 @@ function m9Bind(el,P){
   el.addEventListener('pointerdown',e=>{
     try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(typeof ftDragHit==='function'&&ftDragHit(e))return;
+    if(P.kd==='x')xgArm(e);
     const p=rel(e);P.user=true;P.ptr.set(e.pointerId,{x:p.x,y:p.y,x0:p.x,y0:p.y});
     if(P.ptr.size===1)P.g={t:Date.now(),moved:false,multi:false};
     else if(P.g){P.g.multi=true;P.g.t2=two()}
   });
   el.addEventListener('pointermove',e=>{
     if(typeof ftDragMove==='function'&&ftDragMove(e))return;
+    if(xgMove(e))return;
     const q=P.ptr.get(e.pointerId);if(!q||!P.g)return;const p=rel(e);
     if(P.ptr.size===1){
       if(!P.g.moved&&Math.hypot(p.x-q.x0,p.y-q.y0)>8)P.g.moved=true;
@@ -5525,6 +5528,7 @@ function m9Bind(el,P){
     }
   });
   const up=e=>{
+    if(xgEnd(e)){P.ptr.delete(e.pointerId);if(!P.ptr.size)P.g=null;return}
     if(typeof ftDragEnd==='function'&&D.ft&&D.ft.drag&&D.ft.drag.pid===e.pointerId){ftDragEnd(e);return}
     const q=P.ptr.get(e.pointerId);if(!q)return;P.ptr.delete(e.pointerId);
     if(P.ptr.size===0&&P.g){
@@ -5779,6 +5783,82 @@ async function xSave(){
   if(!wasEdit&&onGreen)xOpen('p');
 }
 /* Vælg, ret og slet et gemt slag */
+
+/* Hold på et slag (eller den grønne markør) og træk det: kortet står stille, lie-teksten følger med */
+function xgArm(e){
+  const P=D.m9,c=S.cur,R=D.rx;if(!P||!c||!P.W||D.cad||D.sk||D.rmn||D.ft||D.xv)return;
+  xgCancel();
+  const w=document.getElementById('m9w');if(!w)return;
+  const r=w.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width,ny=(e.clientY-r.top)/r.height;
+  const h=c.holes[P.i],open=!!(R&&R.open);
+  const dist=(x,y)=>Math.hypot((x-nx)*P.W,(y-ny)*P.H);
+  let g=null;
+  if(open&&R.tab!=='p'&&P.x!=null&&dist(P.x,P.y)<26)g={pin:true};
+  else if(!open||R.edit){
+    let bd=24;(h.shots||[]).forEach(s=>{if(s.x==null||s.hole)return;const d=dist(s.x,s.y);if(d<bd){bd=d;g={n:s.n}}});
+    if(g&&open&&R.edit===g.n)g={pin:true};
+  }
+  if(!g)return;
+  Object.assign(g,{pid:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,ox:0,oy:0,tok:0,raf:0});
+  g.tm=setTimeout(()=>{
+    const q=P.ptr.get(g.pid);if(D.xg!==g||!q||!P.g||P.g.moved||P.g.multi)return;
+    const s=g.pin?{x:P.x,y:P.y}:(h.shots||[]).find(t=>t.n===g.n);if(!s)return;
+    g.on=true;g.sx=s.x;g.sy=s.y;P.g.moved=true;P.g.drag=true;
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+    if(g.n!=null&&!(R&&R.open)){D.sel=g.n;xRefSel()}
+    mxDots();
+  },380);
+  D.xg=g;
+}
+function xgCancel(){const g=D.xg;if(g&&g.tm)clearTimeout(g.tm);D.xg=null}
+function xgMove(e){
+  const g=D.xg;if(!g||g.pid!==e.pointerId)return false;
+  const P=D.m9,c=S.cur;if(!P||!c)return false;
+  if(!g.on){if(Math.hypot(e.clientX-g.x0,e.clientY-g.y0)>8){xgCancel()}return false}
+  const w=document.getElementById('m9w');if(!w)return true;const r=w.getBoundingClientRect();
+  const cl=v=>Math.min(.99,Math.max(.01,v));
+  const x=cl(g.sx+(e.clientX-g.x0)/r.width),y=cl(g.sy+(e.clientY-g.y0)/r.height);
+  const h=c.holes[P.i],R=D.rx;
+  if(g.pin){P.x=Math.round(x*1e4)/1e4;P.y=Math.round(y*1e4)/1e4;if(R&&!R.man)R.len=xLen(c,P.i,h,P.x,P.y,R.edit)}
+  else{const s=(h.shots||[]).find(t=>t.n===g.n);if(!s)return true;s.x=Math.round(x*1e4)/1e4;s.y=Math.round(y*1e4)/1e4}
+  if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;xgCls(g)});
+  return true;
+}
+async function xgCls(g,fin){
+  const P=D.m9,c=S.cur;if(!P||!c)return;
+  const h=c.holes[P.i],R=D.rx,tok=++g.tok;
+  const s=g.pin?null:(h.shots||[]).find(t=>t.n===g.n);
+  const x=g.pin?P.x:s&&s.x,y=g.pin?P.y:s&&s.y;if(x==null)return;
+  const cls=await xCls(P,x,y);
+  if(D.m9!==P||(!fin&&g.tok!==tok))return;
+  if(g.pin){cls.x=P.x;cls.y=P.y;if(R)R.cls=cls}
+  else if(s){
+    s.lie=cls.lie||null;s.lb=cls.label||null;
+    const par=c.pars[c.h],app=s.t==='a'||(s.t==='t'&&par===3);
+    ['f','g','gm','prox'].forEach(k=>{delete s[k]});
+    if(s.t==='t'&&par>=4)s.f=cls.f;
+    if(app){s.g=!!cls.g;if(!cls.g&&cls.gm)s.gm=cls.gm;if(cls.g){const rm=xRem(c,c.h,{x:s.x,y:s.y},P.r);if(rm!=null)s.prox=rm}}
+  }
+  mxDots();
+}
+function xgEnd(e){
+  const g=D.xg;if(!g||g.pid!==e.pointerId)return false;
+  clearTimeout(g.tm);if(!g.on){D.xg=null;return false}
+  const P=D.m9,c=S.cur;g.on=false;
+  if(g.raf){cancelAnimationFrame(g.raf);g.raf=0}
+  const done=()=>{D.xg=null;mxDots()};
+  if(!P||!c||e.type==='pointercancel'){done();return true}
+  const h=c.holes[P.i],R=D.rx;
+  if(g.pin){xgCls(g,true).then(()=>{D.xg=null;mxDots();xRefP()});return true}
+  xgCls(g,true).then(()=>{
+    const sh=h.shots||[],j=sh.findIndex(t=>t.n===g.n),s=sh[j];if(s){
+      const l1=xLen(c,P.i,h,s.x,s.y,s.n);if(l1)s.len=l1;
+      const nx=sh[j+1];if(nx&&nx.x!=null&&!nx.hole){const l2=xLen(c,P.i,h,nx.x,nx.y,nx.n);if(l2)nx.len=l2}
+    }
+    xRebuild(c,P.i);save();D.xg=null;mxDots();xRefSel();
+  });
+  return true;
+}
 function xSel(n){D.sel=D.sel===n?null:n;D.delq=false;mxDots();xRefSel()}
 function xEdit(){
   const c=S.cur,h=c.holes[c.h],s=(h.shots||[]).find(q=>q.n===D.sel);if(!s)return;
@@ -5888,10 +5968,10 @@ function mxDots(){
   }
   if(cl&&cl.length&&sh.some(s=>s.x!=null))html+=`<i class="x1tee" style="left:${f(cl[0][0])}%;top:${f(cl[0][1])}%"></i>`;
   const last=[...sh].reverse().find(s=>s.x!=null),shown=D.sel!=null?sh.find(s=>s.n===D.sel):last;
-  sh.forEach(s=>{if(s.x!=null)html+=`<i class="x1n${D.sel===s.n?' sel':''}" style="left:${f(s.x)}%;top:${f(s.y)}%">${s.n}</i>`});
+  sh.forEach(s=>{if(s.x!=null)html+=`<i class="x1n${D.sel===s.n?' sel':''}${D.xg&&D.xg.on&&D.xg.n===s.n?' drg':''}" style="left:${f(s.x)}%;top:${f(s.y)}%">${s.n}</i>`});
   if(shown&&shown.x!=null&&(shown.k||shown.lb))html+=`<span class="x1c${shown.x>.5?' l':''}" style="left:${f(shown.x)}%;top:${f(shown.y)}%">${typeof ftLabHtml==='function'?ftLabHtml(shown):esc(shown.k||'')}${ftNoteBox(shown,R)}</span>`;
   if(P.x!=null){
-    html+=`<i class="x1t" style="left:${f(P.x)}%;top:${f(P.y)}%"></i>`;
+    html+=`<i class="x1t${D.xg&&D.xg.on&&D.xg.pin?' drg':''}" style="left:${f(P.x)}%;top:${f(P.y)}%"></i>`;
     const lb=R&&R.cls&&R.cls.x===P.x&&R.cls.y===P.y?R.cls.label:'';
     if(lb)html+=`<span class="x1c lb${P.x>.6?' l':''}" style="left:${f(P.x)}%;top:${f(P.y)}%">${esc(lb)}</span>`;
   }
@@ -8234,7 +8314,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 19:40';
+const BUILD_ID='17.12 20:10';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
