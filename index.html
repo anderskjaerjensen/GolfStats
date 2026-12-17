@@ -5914,7 +5914,7 @@ function xPF(dl){
   if(u.fp==null){u.fp=10}else{let i=FPL.indexOf(u.fp);if(i<0)i=FPL.reduce((b,v,j)=>Math.abs(v-u.fp)<Math.abs(FPL[b]-u.fp)?j:b,0);u.fp=FPL[Math.max(0,Math.min(FPL.length-1,i+dl))]}
   xR().hint=false;xRefP();
 }
-function xPD(k,v){const u=xR().put;if(u.p===0)return;u[k]=u[k]===v?null:v;xR().hint=false;xRefP()}
+function xPD(k,v){const u=xR().put;if(u.p===0)return;u[k]=u[k]===v?null:v;xR().hint=false;xRefP();xPutAuto()}
 function xSaveP(){
   const c=S.cur,h=c.holes[c.h],R=xR(),u=R.put;if(!R.open||!u)return;
   if(Date.now()-(R.last||0)<900)return;
@@ -5938,15 +5938,21 @@ function xPutPanel(c,head){
   const dir=(k,v,l)=>`<button aria-pressed="${u[k]===v}" ${off?'disabled':''} onclick="xPD('${k}','${v}')" aria-label="${l}">${PTD[v]}<span>${l}</span></button>`;
   const pb=[0,1,2,3,4,5,6].map(n=>`<button class="x1cb${u.p===n?' on':''}" onclick="xPS(${n})" aria-pressed="${u.p===n}" aria-label="${n} putts">${n}</button>`).join('');
   const tk=Array.from({length:60},(_,k)=>`<i class="${(k+1)%5===0?'m':''}"><u>${(k+1)%5===0?k+1:''}</u></i>`).join('');
-  return `<div class="x1p x1pt">${head}<span class="x1l2">Antal putts</span><div class="x1r3">${pb}</div><span class="x1l2">Længde på 1. putt</span><div class="x1wh${off?' off':''}"><div class="x1wv"><b id="x1wb">${fp==null?'–':fp}</b><span>fod</span><small id="x1wm">${fp==null?'':m1(fp*0.3048)+' m'}</small></div><div class="x1wr" id="x1wr" tabindex="${off?-1:0}" role="slider" aria-label="Længde på første putt i fod" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${fp==null?10:fp}" onscroll="xWh(this)" onkeydown="xWhKey(event,this)"><div class="x1wt">${tk}</div></div><i class="x1wn"></i></div><div class="x1dir${off?' off':''}">${dir('pv','D','Downhill')}${dir('pv','U','Uphill')}${dir('pb','RL','R to L')}${dir('pb','S','Straight')}${dir('pb','LR','L to R')}</div>${R.hint?`<p class="x1hint err">Vælg putts, længde eller retning, før du gemmer.</p>`:''}<button class="x1g" onclick="xSaveP()">Gem slag</button></div>`;
+  return `<div class="x1p x1pt">${head}<span class="x1l2">Antal putts</span><div class="x1r3">${pb}</div><span class="x1l2">Længde på 1. putt</span><div class="x1wh${off?' off':''}"><div class="x1wv"><b id="x1wb">${fp==null?'–':fp}</b><span>fod</span><small id="x1wm">${fp==null?'':m1(fp*0.3048)+' m'}</small></div><div class="x1wr" id="x1wr" tabindex="${off?-1:0}" role="slider" aria-label="Længde på første putt i fod" aria-valuemin="1" aria-valuemax="60" aria-valuenow="${fp==null?10:fp}" onscroll="xWh(this)" onkeydown="xWhKey(event,this)"><div class="x1wt">${tk}</div></div><i class="x1wn"></i></div><div class="x1dir${off?' off':''}">${dir('pv','D','Downhill')}${dir('pv','U','Uphill')}${dir('pb','RL','R to L')}${dir('pb','S','Straight')}${dir('pb','LR','L to R')}</div>${R.hint?`<p class="x1hint err">Vælg putts, længde eller retning, før du gemmer.</p>`:''}${R.edit?`<button class="x1g" onclick="xSaveP()">Gem ændring</button>`:''}</div>`;
 }
-function xPS(n){const R=xR(),u=R.put;u.p=n;if(n===0){u.fp=null;u.pv=null;u.pb=null}R.hint=false;xRefP();mxDots();mxBcfPos()}
+let xPAt=0;
+function xPutAuto(){
+  clearTimeout(xPAt);
+  xPAt=setTimeout(()=>{const R=xR(),u=R.put;if(!R.open||R.tab!=='p'||R.edit||!u)return;
+    if(u.p!=null&&(u.p===0||(u.fp!=null&&u.pb)))xSaveP()},520);
+}
+function xPS(n){const R=xR(),u=R.put;u.p=n;if(n===0){u.fp=null;u.pv=null;u.pb=null}R.hint=false;xRefP();mxDots();mxBcfPos();xPutAuto()}
 function xWh(e){
   if(e.dataset.i)return;
   const u=xR().put;if(!u||u.p===0)return;
   const ts=e.querySelectorAll('i'),mid=e.scrollLeft+e.clientWidth/2;let v=1,bd=1e9;
   ts.forEach((t,k)=>{const d=Math.abs(t.offsetLeft+t.offsetWidth/2-mid);if(d<bd){bd=d;v=k+1}});
-  u.fp=v;xR().hint=false;
+  u.fp=v;xR().hint=false;xPutAuto();
   const b=document.getElementById('x1wb'),m=document.getElementById('x1wm');
   if(b)b.textContent=v;if(m)m.textContent=m1(v*0.3048)+' m';e.setAttribute('aria-valuenow',v);
 }
@@ -8118,7 +8124,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 07:50';
+const BUILD_ID='17.12 07:56';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
