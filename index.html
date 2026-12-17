@@ -7016,6 +7016,35 @@ function skFit(){
   const b=document.querySelector('.x1bar'),v=b?Math.max(0,Math.round(innerHeight-b.getBoundingClientRect().top))+'px':'0px';
   document.querySelectorAll('.rmw').forEach(e=>e.style.setProperty('--skb',v));
 }
+/* Træk menuen ned for at lukke: Caddie, Gameplan, Scorekort og "…"-menuen */
+(function(){
+  let g=null;
+  const top=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.scrollHeight>e.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollTop>0)return false}return true};
+  const pick=t=>{
+    if(!t||!t.closest||t.closest('input,textarea,select,.x1wr,.x1wh'))return null;
+    if(D.sk){const e=t.closest('.sksh');if(e)return {e,close:()=>xSkClose()}}
+    if(D.rmn){const e=t.closest('#x1pw .mnp');if(e)return {e,close:()=>rmClose()}}
+    if(D.cad&&!(D.rx&&D.rx.open)){const e=t.closest('#x1pw .x1p');if(e)return {e,close:()=>{if(D.gp)gpClose();else xCad()}}}
+    return null;
+  };
+  document.addEventListener('touchstart',ev=>{
+    g=null;if(ev.touches.length!==1)return;
+    const k=pick(ev.target);if(!k||!top(ev.target))return;
+    const t=ev.touches[0];g={...k,x:t.clientX,y:t.clientY,t:Date.now(),on:false,dy:0};
+  },{passive:true});
+  document.addEventListener('touchmove',ev=>{
+    if(!g)return;const t=ev.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(!g.on){if(Math.abs(dx)>Math.abs(dy)||dy<-8){g=null;return}if(dy<10)return;g.on=true;g.e.style.transition='none'}
+    g.dy=Math.max(0,dy);g.e.style.transform='translateY('+g.dy+'px)';
+  },{passive:true});
+  const end=()=>{
+    if(!g)return;const k=g;g=null;if(!k.on)return;
+    const fast=k.dy/Math.max(1,Date.now()-k.t)>0.45;
+    if(k.dy>80||(k.dy>30&&fast)){k.e.style.transition='transform .14s ease-out';k.e.style.transform='translateY(110%)';setTimeout(()=>{try{k.close()}catch(_){}},120)}
+    else{k.e.style.transition='transform .16s ease-out';k.e.style.transform='';setTimeout(()=>{k.e.style.transition=''},180)}
+  };
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
+})();
 function xSkClose(){D.sk=false;D.skA=false;if(D.m9)D.m9.init=false;render()}
 /* ===== Rundemenu ===== */
 const ML=(()=>{let o={wind:true,tr:true,dm:true,sg:true,plan:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
@@ -8124,7 +8153,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 07:56';
+const BUILD_ID='17.12 08:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
