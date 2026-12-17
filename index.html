@@ -5679,7 +5679,7 @@ function xClose(){
   render();
 }
 function xTab(k){const R=xR(),c=S.cur;R.tab=k;R.hint=false;if(k==='p')xPutInit(c.holes[c.h]);xRefP();mxDots()}
-function xClub(v){if(v==='Putter'&&!xR().edit){xTab('p');return}xR().club=v||null;xRefP()}
+function xClub(v){const R=xR();if(v==='Putter'&&!R.edit){xTab('p');return}R.club=v||null;xRefP();if(R.club&&R.open&&(R.edit||(D.m9&&D.m9.x!=null)))xSave()}
 function xBox(i){const c=S.cur,h=c.holes[c.h],R=xR(),n=(h.shots||[]).length;
   if(i>n){if(R.edit)xOpen();return}
   if(R.edit===i){xOpen();return}
@@ -5899,6 +5899,7 @@ async function mxTap(nx,ny){
   const x=P.x,y=P.y,cl=await xCls(P,x,y);
   if(D.m9!==P||P.x!==x||P.y!==y)return;
   cl.x=x;cl.y=y;R.cls=cl;mxDots();
+  if(R.club&&R.open&&!R.edit&&R.tab!=='p')xSave();
 }
 /* Paneler */
 function xSelHtml(c){
@@ -5979,7 +5980,7 @@ function xPanel(c){
   const gk=k=>/^(Driver|\dW|\dH)$/.test(k)?'w':/jern$/.test(k)?'j':'v';
   const chips=list.concat(['Putter']).map(k=>`<button class="x1cb ${gk(k)}${R.club===k?' on':''}" onclick="xClub(this.dataset.k)" data-k="${esc(k)}" aria-label="${esc(k)}" aria-pressed="${R.club===k}">${ab(k)}</button>`).join('');
   const hint2=R.hint?'Tryk på kortet og vælg kølle, før du gemmer.':(R.tab==='t'?'Tryk hvor bolden endte, og vælg kølle.':R.tab==='a'?'Tryk hvor bolden landede, og vælg kølle.':'Tryk hvor indspillet endte, og vælg kølle.');
-  return `<div class="x1p">${head}<div class="x1r3">${chips}</div>${R.hint?`<p class="x1hint err">${hint2}</p>`:''}<button class="x1g" onclick="xSave()">Gem slag</button></div>`;
+  return `<div class="x1p">${head}<div class="x1r3">${chips}</div>${R.hint?`<p class="x1hint err">${hint2}</p>`:''}${R.edit?`<button class="x1g" onclick="xSave()">Gem ændring</button>`:''}</div>`;
 }
 /* Stats for hullet */
 function xSc(dl){const c=S.cur,h=c.holes[c.h];h.s=h.s==null?Math.max(1,c.pars[c.h]+dl):Math.max(1,h.s+dl);h.sm=true;save();render()}
@@ -6940,10 +6941,9 @@ function adj(k,dl){
   ens(c,h);h[k]=Math.max(k=='s'?1:0,h[k]+dl);if(k=='p'&&h.p===0){delete h.fp;delete h.pv;delete h.pb}
   save();render();
 }
-function hasReg(h){return !!((h.shots&&h.shots.length)||h.s!=null||h.p!=null)}
-function nxt(){D.sk=false;D.rmn=null;const c=S.cur;if(hasReg(c.holes[c.h]))ens(c,c.holes[c.h]);c.h++;seen(c);save();render();window.scrollTo(0,0)}
+function nxt(){D.sk=false;D.rmn=null;const c=S.cur;c.h++;seen(c);save();render();window.scrollTo(0,0)}
 function stopGo(){const c=S.cur;D.stq=false;if(c.holes.some(x=>x.s==null))c.early=true;else delete c.early;save();D.ct='res';go('card')}
-function tocard(){const c=S.cur;if(hasReg(c.holes[c.h]))ens(c,c.holes[c.h]);if(c.holes.some(x=>x.s==null))c.early=true;else delete c.early;save();D.ct='res';go('card')}
+function tocard(){const c=S.cur;if(c.holes.some(x=>x.s==null))c.early=true;else delete c.early;save();D.ct='res';go('card')}
 function adjD(dl){
   const c=S.cur,h=c.holes[c.h];
   const par=c.pars[c.h],dv=(c.lens&&c.lens[c.h])||0;
@@ -8118,7 +8118,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 07:38';
+const BUILD_ID='17.12 07:50';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
