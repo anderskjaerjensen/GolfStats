@@ -2087,16 +2087,12 @@ body.fsx .fxr button:disabled{opacity:.4}
 .x10 .x1dn .x1dt b span{opacity:.6;font-size:14px;margin-left:4px}
 .x10 .x1dn .x1ok{flex:none;width:auto!important;height:48px!important;padding:0 20px!important;border-radius:15px!important;background:var(--green)!important;border-color:var(--green)!important;color:#0b1d12!important;font-weight:800;font-size:16px}
 .x10 .x1fo .x1sc{display:flex;gap:10px;margin:2px 0 10px}
-.x10 .x1fo .x1sc div{flex:1;display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:14px;padding:6px 8px 6px 12px}
-.x10 .x1fo .x1sc small{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700;display:block}
-.x10 .x1fo .x1sc b{font-size:22px;font-weight:800}
-.x10 .x1fo .x1sc button{width:34px;height:34px;border-radius:11px;border:0;background:var(--card);color:var(--ink);font-size:20px;font-weight:700;margin-left:4px;padding:0}
-.x10 .x1fo .x1ls{display:block}
-.x10 .x1fo .x1rw{display:flex;align-items:center;gap:12px;width:100%;height:44px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:var(--ink);font-size:15px;padding:0;text-align:left}
-.x10 .x1fo .x1rw:last-child{border:0}
-.x10 .x1fo .x1rw .n{width:26px;height:26px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--green);flex:none}
-.x10 .x1fo .x1rw .c{font-weight:700;flex:1}.x10 .x1fo .x1rw .d{opacity:.7;min-width:54px;text-align:right}.x10 .x1fo .x1rw .l{min-width:64px;text-align:right;color:var(--green);font-weight:600;font-size:13px}
-.x10 .x1fo .x1em{margin:4px 0 8px;color:var(--mute);font-size:14px}
+.x10 .x1fo .x1sc>div{flex:1;background:var(--s2);border-radius:16px;padding:10px 10px 10px}
+.x10 .x1fo .x1sc small{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:700;text-align:center;margin-bottom:6px}
+.x10 .x1fo .x1sc .st{display:flex;align-items:center;justify-content:space-between}
+.x10 .x1fo .x1sc b{font-size:30px;font-weight:800;line-height:1}
+.x10 .x1fo .x1sc button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--ink);font-size:24px;font-weight:700;padding:0;margin:0}
+.x10 .x1fo .x1em{text-align:center;margin:0;color:var(--mute);font-size:13.5px}
 .mnp .mr.ok{color:var(--green)}
 .x10 .x1l2{display:block;margin:2px 2px 6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .x10 .x1pt .x1r3{margin-bottom:8px}
@@ -6989,17 +6985,13 @@ function xDoneBar(c,h){
   return `<div class="x1dn"><button class="x1dt" onclick="xFo()" aria-label="Vis slagene på hullet"><small>Hul ${c.h+1} · <i>${xVsLab(d,s)}</i></small><b>${s} slag · ${p} putts<span aria-hidden="true">\u2303</span></b></button><button class="x1ok" onclick="xOk()">Godkend \u2713</button></div>`;
 }
 function xFoPanel(c){
-  const h=c.holes[c.h],s=xHs(c,h),p=h.p==null?0:h.p,sh=h.shots||[];
-  const lie=o=>o.hole?'I hul':(o.lb||({G:'Green',F:'Fairway',R:'Rough',B:'Bunker',W:'Vand',P:'Sti'}[o.lie])||'');
-  const nm=o=>o.t==='p'?'Putt':(o.k||'Slag');
-  const rows=sh.map(o=>`<button class="x1rw" onclick="xFoEdit(${o.n})" aria-label="Ret slag ${o.n}"><span class="n">${o.n}</span><span class="c">${esc(nm(o))}</span><span class="d">${o.len?o.len+' m':''}</span><span class="l">${esc(lie(o))}</span></button>`).join('');
+  const h=c.holes[c.h],s=xHs(c,h),p=h.p==null?0:h.p;
   return `<div class="x1p x1fo"><div class="x1h"><div class="x1hl"><b>Hul ${c.h+1}</b></div><span style="color:var(--mute);font-size:14px;font-weight:700">Par ${c.pars[c.h]}</span></div>
-  <div class="x1sc"><div><span><small>Slag</small><b>${s}</b></span><span><button onclick="xFoS('s',-1)" aria-label="Et slag mindre">\u2212</button><button onclick="xFoS('s',1)" aria-label="Et slag mere">+</button></span></div><div><span><small>Putts</small><b>${p}</b></span><span><button onclick="xFoS('p',-1)" aria-label="Én putt mindre">\u2212</button><button onclick="xFoS('p',1)" aria-label="Én putt mere">+</button></span></div></div>
-  <div class="x1ls">${rows||'<p class="x1em">Ingen slag registreret på hullet.</p>'}</div></div>`;
+  <div class="x1sc"><div><small>Slag</small><div class="st"><button onclick="xFoS('s',-1)" aria-label="Et slag mindre">\u2212</button><b>${s}</b><button onclick="xFoS('s',1)" aria-label="Et slag mere">+</button></div></div><div><small>Putts</small><div class="st"><button onclick="xFoS('p',-1)" aria-label="Én putt mindre">\u2212</button><b>${p}</b><button onclick="xFoS('p',1)" aria-label="Én putt mere">+</button></div></div></div>
+  <p class="x1em">Tryk på et slag på kortet for at rette det.</p></div>`;
 }
 function xFo(){const R=xR();D.fo=!D.fo;if(D.fo){D.cad=false;D.sk=false;D.rmn=null;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}}render()}
 function xFoClose(){D.fo=false;render()}
-function xFoEdit(n){D.sel=n;xEdit()}
 function xFoS(k,dl){
   const c=S.cur,h=c.holes[c.h];
   if(k==='p'){h.p=Math.max(0,(h.p==null?0:h.p)+dl);if(h.p===0){delete h.fp;delete h.pv;delete h.pb}if(!h.sm)xRecS(c,h)}
@@ -8223,7 +8215,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 18:20';
+const BUILD_ID='17.12 18:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
