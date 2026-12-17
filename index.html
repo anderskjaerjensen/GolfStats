@@ -6094,7 +6094,7 @@ function xSelHtml(c){
   const pu=h.p!=null?` · ${h.p} putt${h.p===1?'':'s'}`:'';
   const rows=sh.map(q=>{
     const on=q.n===s.n,lb=q.lb||(q.hole?'I hul':'');
-    return `<div class="x1lr${on?' on':''}" onclick="xPick(${q.n})" role="button" tabindex="0" aria-label="Slag ${q.n}"><i class="x1ln">${q.n}</i><span class="x1lk">${esc(q.k||({t:'Teeslag',a:'Approach',s:'Scrambling'})[q.t]||'Slag')}${q.len?` <em>· ${q.len} m</em>`:''}</span><span class="x1ll"><u style="background:${dc(lb)}"></u>${esc(lb)}</span>${on?`<span class="x1la"><button onclick="event.stopPropagation();xEdit()">Ret</button><button class="dl" onclick="event.stopPropagation();xDel()">${D.delq?'Bekræft':'Slet'}</button></span>`:''}</div>`}).join('');
+    return `<div class="x1lr${on?' on':''}" onclick="xPick(${q.n})" role="button" tabindex="0" aria-label="Slag ${q.n}"><i class="x1ln">${q.n}</i><span class="x1lk">${esc(q.k?String(q.k).replace(/^(\d)-jern$/,'$1i'):(({t:'Teeslag',a:'Approach',s:'Scrambling'})[q.t]||'Slag'))}${q.len?` <em>· ${q.len} m</em>`:''}</span><span class="x1ll"><u style="background:${dc(lb)}"></u>${esc(lb)}</span>${on?`<span class="x1la"><button onclick="event.stopPropagation();xEdit()">Ret</button><button class="dl" onclick="event.stopPropagation();xDel()">${D.delq?'Bekræft':'Slet'}</button></span>`:''}</div>`}).join('');
   return `<div class="x1ls"><div class="x1lh" onclick="xSel(${s.n})" role="button" aria-label="Luk listen"><i></i><div><b>Slag på hul ${c.h+1}</b><span>${sh.length} slag${pu}</span></div></div><div class="x1lw">${rows}</div></div>`;
 }
 function xPutInit(h){const R=xR();R.put={p:h.p==null?null:h.p,fp:h.fp==null?null:h.fp,pv:h.pv||null,pb:h.pb||null}}
@@ -6470,7 +6470,7 @@ const FT_SR=typeof window!=='undefined'&&(window.SpeechRecognition||window.webki
 const ftVV=()=>{try{const v=window.visualViewport;return v?Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop)):0}catch(e){return 0}};
 const FT_LC={F:'#7dd6a1',R:'#e8b04a',B:'#e6d29a',W:'#5aa9ff',G:'#9df3c4',P:'#cdbb8f'};
 const ftLieHtml=s=>s&&s.lb?`<i class="lie" style="--c:${FT_LC[s.lie]||'#7dd6a1'}">${esc(s.lb)}</i>`:'';
-const ftClubS=s=>s&&s.k?esc(String(s.k).replace('-jern',' jern').replace(/^(\d)W$/,'$1 træ').replace(/^(\d)H$/,'$1 hybrid')):(s&&s._lab?esc(s._lab):'');
+const ftClubS=s=>s&&s.k?esc(String(s.k).replace(/^(\d)-jern$/,'$1i')):(s&&s._lab?esc(s._lab):'');
 const ftLabHtml=s=>{const a=ftClubS(s),b=ftLieHtml(s);return a+(a&&b?' · ':'')+b};
 const ftMic=s=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>`;
 const ftHasNote=s=>!!(s&&(s.cv||s.kt||s.ul||s.wd||s.nt));
@@ -6747,7 +6747,7 @@ function ftRowHtml(s,i,base){
   if(s.lb)ch.push(`<span class="${s.lie==='F'||s.lie==='G'?'g':''}">${esc(s.lb)}</span>`);else if(s.x==null)ch.push('<span>Mangler position</span>');
   if(s.cv)ch.push(`<span>${({fade:'Fade',draw:'Draw',slice:'Slice',hook:'Hook',straight:'Lige'})[s.cv]}</span>`);
   if(s.len)ch.push(`<span>${s.len} m</span>`);
-  const ttl=(s.t==='t'?'Tee':'Slag '+(base+i+1))+' · '+(s.k?esc(s.k.replace('-jern',' jern').replace(/^(\d)W$/,'$1 træ').replace(/^(\d)H$/,'$1 hybrid')):s._lab?esc(s._lab):s._mis?'Mangler detaljer':'Kølle ukendt');
+  const ttl=(s.t==='t'?'Tee':'Slag '+(base+i+1))+' · '+(s.k?esc(s.k.replace(/^(\d)-jern$/,'$1i')):s._lab?esc(s._lab):s._mis?'Mangler detaljer':'Kølle ukendt');
   const list=BAG&&BAG.length?BAG:CLUBS;
   const ed=open?`<div class="ft-ed"><label>Kølle<select onchange="ftSetK(${i},this.value)"><option value="">Vælg kølle</option>${CLUBS.map(k=>`<option value="${esc(k)}"${s.k===k?' selected':''}>${esc(k)}${list.includes(k)?'':' (ikke i bag)'}</option>`).join('')}</select></label><label>Kurve<select onchange="ftSetCv(${i},this.value)"><option value="">Ingen</option>${[['fade','Fade'],['draw','Draw'],['slice','Slice'],['hook','Hook'],['straight','Lige']].map(a=>`<option value="${a[0]}"${s.cv===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label><div class="bt"><button onclick="ftMove(${i})">${s.x==null?'Sæt på kortet':'Flyt på kortet'}</button><button class="dl" onclick="ftDel(${i})">Slet slag</button></div></div>`:'';
   return `<div class="ft-r${open?' open':''}"><div class="n">${base+i+1}</div><div class="t"><b>${ttl}</b><div class="c">${ch.join('')}</div></div><button class="e" onclick="ftRow(${i})" aria-expanded="${open}">${open?'Luk':'Ret'}</button></div>${ed}`;
@@ -8363,7 +8363,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 21:05';
+const BUILD_ID='17.12 21:25';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
