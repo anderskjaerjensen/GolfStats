@@ -5691,13 +5691,13 @@ function xOpen(tab){
   D.cad=false;D.sk=false;D.rmn=null;D.fo=false;R.open=true;R.tab=tab||xNext(c,h);R.put=null;R.club=null;R.len=null;R.man=false;R.ed=false;R.edit=null;R.cls=null;R.hint=false;
   if(D.m9){D.m9.x=null;D.m9.y=null}
   D.sel=null;D.delq=false;D.xm=false;D.xv=null;D.stq=false;
-  if(D.m9)D.m9.init=false;
+  
   render();
   if(R.tab==='t'&&gpsData(c)&&!gpsOff())gpsStart();
 }
 function xClose(){
   const R=xR();R.open=false;R.cls=null;R.hint=false;R.edit=null;D.xv=null;
-  if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}
+  if(D.m9){D.m9.x=null;D.m9.y=null}
   render();
 }
 function xTab(k){const R=xR(),c=S.cur;R.tab=k;R.hint=false;if(k==='p')xPutInit(c.holes[c.h]);xRefP();mxDots()}
@@ -5820,7 +5820,7 @@ function mxFrame(P){
   const b=GBUN[P.ck],cl=b&&b.z&&b.z[P.i+1]&&b.z[P.i+1].cl;if(!cl||!cl.length)return;
   const g=cl[cl.length-1],bl=xBall(h),a=bl?[bl.x,bl.y]:cl[0];
   const cw=P.el.clientWidth,H0=P.el.clientHeight;if(!cw||!H0)return;
-  const pe=document.querySelector('#x1pw .x1p'),ph=pe&&!D.cad?pe.offsetHeight+6:0,ch=Math.max(120,H0-ph);
+  const ph=0,ch=Math.max(120,H0-ph);
   const k=cw/M9.win,span=Math.abs(a[1]-g[1])+.14;
   const raw=ch/(span*k*P.r),smin=Math.max(cw/k,H0/(k*P.r));
   P.s=Math.min(M9.max,Math.max(.2,raw));P.cx=(a[0]+g[0])/2;P.cy=(a[1]+g[1])/2;
@@ -5847,6 +5847,7 @@ function mxInit(){
   const i=c.h,mv=gv(c.course,i+1);if(mv==null)return;
   const ck=gk(c.course);let P=D.m9;
   if(!P||P.i!==i||P.v!==mv||P.kd!=='x')P=D.m9={i,v:mv,ck,past:[],s:.2,cx:.5,cy:.5,r:1.5,kd:'x',init:false,x:null,y:null};
+  if(!P.init)P.fr=null;
   P.el=el;P.ptr=new Map();P.g=null;
   const im=document.getElementById('m9i'),ik=ck+'|'+mv+'|'+i;
   if(im.dataset.k===ik&&im.complete&&im.naturalWidth&&im.style.visibility!=='hidden'){
@@ -6021,7 +6022,7 @@ function xPanel(c){
 /* Stats for hullet */
 function xSc(dl){const c=S.cur,h=c.holes[c.h];h.s=h.s==null?Math.max(1,c.pars[c.h]+dl):Math.max(1,h.s+dl);h.sm=true;save();render()}
 function xScAuto(){const c=S.cur,h=c.holes[c.h];delete h.sm;xRecS(c,h);save();render()}
-function xStats(){const R=xR();D.cad=false;D.sk=false;D.rmn=null;R.open=false;D.xv=D.xv==='st'?null:'st';D.xm=false;D.stq=false;D.sel=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
+function xStats(){const R=xR();D.cad=false;D.sk=false;D.rmn=null;R.open=false;D.xv=D.xv==='st'?null:'st';D.xm=false;D.stq=false;D.sel=null;if(D.m9){D.m9.x=null;D.m9.y=null}render()}
 function xStatsData(c,per){
   const i=c.h,ck=gk(c.course);
   const rs=S.rounds.filter(r=>r&&r.id!==c.id&&!isT(r.fmt)&&r.fmt!=='b50'&&gk(r.course)===ck&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&(per==='all'||seasonOf(r.date)===per));
@@ -6936,9 +6937,10 @@ function x1ScxAria(){const b=document.getElementById('x1scx'),c=S.cur;if(b&&c)b.
 function play10(){
   try{const _c=S.cur;if(_c&&!GPS.on&&!gpsOff()&&gpsData(_c))setTimeout(()=>{try{if(!GPS.on&&!gpsOff())gpsStart()}catch(e){}},0)}catch(e){}
   const c=S.cur,n=c.pars.length,last=c.h>=n-1,h=c.holes[c.h],R=D.rx,open=!!(R&&R.open);
-  const rows=(open||D.xv==='st')?'':D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
+  const navH=`<div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
+  const rows=(open||D.xv==='st')?navH:D.stq?`<div class="stq9" role="alert"><b>Stop runden?</b><span>${c.holes.some(x=>x.s==null)?'Runden er ikke fuldført, så den slettes og tæller ikke med. Du kan se resultatet først.':'Du kan gemme eller slette den på næste side.'}</span><div class="bt"><button class="warn" onclick="stopGo()">Ja, stop runden</button><button onclick="D.stq=false;render()">Fortsæt</button></div></div>`
 :`${xDoneShow(c,h)&&!D.fo?`<div class="x1a2">${xDoneBar(c,h)}</div>`:''}
-  <div class="x1b2">${TIPS?`<button class="${D.cad?'on':''}" aria-current="${!!D.cad}" onclick="xCad()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>Caddie</button>`:''}<button class="${D.sk?'on':''}" aria-current="${!!D.sk}" onclick="xSk()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3"/></svg>Scorekort</button><button class="rmbtn${D.rmn?' on':''}" aria-label="Rundemenu" aria-expanded="${!!D.rmn}" aria-current="${!!D.rmn}" onclick="xRm()"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`;
+  ${navH}`;
   return `<div class="r9 x10${D.cad||D.rmn?' cdm':''}${D.rmn?' rmm':''}${D.sk?' skm':''}${D.ft?' ftm':''}"><div id="r9h">${x1Hero(c)}</div><div class="x1m"><div class="mpz" id="m9s"><div class="mw" id="m9w"><img id="m9i" alt="Hulkort" draggable="false"><div id="m9d"></div></div></div><div class="x1bcf" id="x1bcf"></div><div class="x1cnt" id="x1cnt">${xCntHtml(c)}</div><div id="x1sel">${xSelHtml(c)}</div><div class="x1ht" id="x1ht">${xHintHtml(c)}</div><div class="x1sg${D.xsm?' big':D.xcmp?' cmp':''}" id="x1sg"${D.xsm?'':' role="button" tabindex="0" aria-label="Vis stats for hullet" onclick="xSgT(1)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();xSgT(1)}"'}>${xSgHtml(c)}</div><div class="x1ctl"><div class="x1bh" id="x1bh" aria-label="Afstand til bagkant, midte og forkant af green">${bcfHtml(D.bcf)}</div><div id="gpsl">${gpsPill(c)}</div>${gpPill(c)}</div><div class="x1lg" id="x1lg" aria-label="Forklaring til prikkerne"></div><div id="cdo"></div><div id="x1pw">${open?xPanel(c):D.xv==='st'?xStatsHtml(c):D.rmn?rmPanel(c):D.fo?xFoPanel(c):D.cad?cadPanel(c):ftPanelHtml(c)}</div>${skSheet()}</div>${rows?`<div class="x1bar">${rows}</div>`:''}</div>`;
 }
 function fit10(){
@@ -6995,7 +6997,7 @@ function xFoPanel(c){
   <div class="x1sc"><div><span><small>Slag</small><b>${s}</b></span><span><button onclick="xFoS('s',-1)" aria-label="Et slag mindre">\u2212</button><button onclick="xFoS('s',1)" aria-label="Et slag mere">+</button></span></div><div><span><small>Putts</small><b>${p}</b></span><span><button onclick="xFoS('p',-1)" aria-label="Én putt mindre">\u2212</button><button onclick="xFoS('p',1)" aria-label="Én putt mere">+</button></span></div></div>
   <div class="x1ls">${rows||'<p class="x1em">Ingen slag registreret på hullet.</p>'}</div></div>`;
 }
-function xFo(){const R=xR();D.fo=!D.fo;if(D.fo){D.cad=false;D.sk=false;D.rmn=null;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}}render()}
+function xFo(){const R=xR();D.fo=!D.fo;if(D.fo){D.cad=false;D.sk=false;D.rmn=null;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}}render()}
 function xFoClose(){D.fo=false;render()}
 function xFoEdit(n){D.sel=n;xEdit()}
 function xFoS(k,dl){
@@ -7004,7 +7006,7 @@ function xFoS(k,dl){
   else{h.s=Math.max(1,xHs(c,h)+dl);h.sm=true}
   save();render();
 }
-function xFin(){const R=xR();D.fin=true;D.fo=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}render()}
+function xFin(){const R=xR();D.fin=true;D.fo=true;D.rmn=null;D.cad=false;D.sk=false;D.xv=null;D.sel=null;R.open=false;R.cls=null;R.edit=null;if(D.m9){D.m9.x=null;D.m9.y=null}render()}
 function xOk(){
   const c=S.cur,h=c.holes[c.h];if(!h)return;
   if(h.s==null)h.s=(h.shots||[]).length+(h.p||0)+(h.pen||0);
@@ -7074,7 +7076,7 @@ function skSheet(){
 function xSk(){
   if(D.sk){xSkClose();return}
   const R=xR();D.rmn=null;D.fo=false;D.sk=true;D.skA=true;D.ct='sc';D.cad=false;D.xv=null;D.sel=null;D.xm=false;D.stq=false;D.delq=false;R.open=false;R.cls=null;R.edit=null;
-  if(D.m9){D.m9.x=null;D.m9.y=null;D.m9.init=false}
+  if(D.m9){D.m9.x=null;D.m9.y=null}
   render();
 }
 function skFit(){
@@ -7112,7 +7114,7 @@ function skFit(){
   };
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});
 })();
-function xSkClose(){D.sk=false;D.skA=false;if(D.m9)D.m9.init=false;render()}
+function xSkClose(){D.sk=false;D.skA=false;render()}
 /* ===== Rundemenu ===== */
 const ML=(()=>{let o={wind:true,tr:true,dm:true,sg:true,plan:true};try{const v=JSON.parse(localStorage.getItem('golfstats-ml')||'null');if(v&&typeof v==='object')o={...o,...v}}catch(e){}return o})();
 const mlSave=()=>{try{localStorage.setItem('golfstats-ml',JSON.stringify(ML))}catch(e){}};
@@ -8221,7 +8223,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='17.12 17:58';
+const BUILD_ID='17.12 18:20';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
