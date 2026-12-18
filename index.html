@@ -4691,7 +4691,7 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+function go(v,id){D.gsi=0;D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;if(v==='train'&&id!=='lm')D.lmFrom=false;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   if(!S.cur&&GPS.wid!=null)gpsStop();
@@ -4729,6 +4729,7 @@ function render(){
   fitHome();
   tipSync();
   try{rvBind()}catch(e){}
+  try{gsFix()}catch(e){}
 }
 function fitPlay(){document.body.classList.remove('p1','p2','p3','p4')}
 function fitHome(){
@@ -8145,9 +8146,11 @@ function gsBar(p,goal,lab,val,note){
   const w=Math.max(2,Math.min(100,p));
   return `<div class="gsb"><div class="gsbt"><span>${lab}${note?` <em class="gsbn">${note}</em>`:''}</span><b>${val}</b></div><div class="gsbr"><i style="width:${w}%"></i>${goal!=null?`<u style="left:${Math.min(100,goal)}%"></u>`:''}</div></div>`;
 }
-function gsUd(k){D.gsu=k;const c=document.getElementById('gscar');const l=c?c.scrollLeft:0;render();
-  const c2=document.getElementById('gscar');if(c2&&l){c2.scrollLeft=l;gsDot(c2)}}
-function gsDot(c){const i=Math.round(c.scrollLeft/c.clientWidth);document.querySelectorAll('.gsdots i').forEach((e,n)=>e.classList.toggle('on',n===i))}
+function gsUd(k){D.gsu=k;render()}
+function gsDot(c){const i=Math.round(c.scrollLeft/c.clientWidth);D.gsi=i;document.querySelectorAll('.gsdots i').forEach((e,n)=>e.classList.toggle('on',n===i))}
+function gsFix(){const c=document.getElementById('gscar');if(!c)return;const i=D.gsi||0;
+  if(i&&c.clientWidth){c.style.scrollBehavior='auto';c.scrollLeft=i*c.clientWidth;c.style.scrollBehavior=''}
+  document.querySelectorAll('.gsdots i').forEach((e,n)=>e.classList.toggle('on',n===i))}
 /* Statistik side 3: Potentiale */
 function gsPot(R,full){
   if(!full.length)return '<div class="gspan"><div class="gsh2"><h2>Potentiale</h2></div><p class="gsx">Kommer, n\u00e5r du har spillet en runde.</p></div>';
@@ -8709,7 +8712,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 22:40';
+const BUILD_ID='18.12 22:50';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
