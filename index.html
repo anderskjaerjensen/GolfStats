@@ -4795,7 +4795,7 @@ function cpickHtml(){
   const rowK=(v,n,on)=>{const h=row(v,n,on);return (!hmode&&NEAR.pos&&CXY[n]&&kmTo(NEAR.pos,CXY[n])<150)?h.replace('</span>','</span><span class="cpkm">'+kmTxt(kmTo(NEAR.pos,CXY[n]))+'</span>'):h};
   const nearHtml=nearL.map(o=>rowK(o.x.v,o.x.n,o.x.on)).join('');
   const rest=hmode?rest0:rest0.filter(x=>!nearN.has(x.n));
-  const askT=NEAR.st==='nej'?['Placering er sl\u00e5et fra','Sl\u00e5 den til under Indstillinger \u2192 Privatliv \u2192 Stedtjenester','Pr\u00f8v igen']
+  const askT=NEAR.st==='nej'?['Placering er sl\u00e5et fra','Giv appen lov i Indstillinger under Lokalitetstjenester','Pr\u00f8v igen']
     :NEAR.st==='fejl'?['Kunne ikke finde din placering','Telefonen svarede ikke'+(NEAR.ec?' (fejl '+NEAR.ec+')':''),'Pr\u00f8v igen']
     :NEAR.st==='wait'?['Finder din placering','Vent et \u00f8jeblik','Henter\u2026']
     :['Find baner i n\u00e6rheden','Appen bruger din placering','Sl\u00e5 til'];
@@ -8454,7 +8454,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 16:20';
+const BUILD_ID='18.12 16:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
