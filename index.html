@@ -171,6 +171,18 @@ tr.sub td{font-weight:800;background:var(--bg);color:var(--ink)}
 .por span small{font-size:11px;color:var(--mute);line-height:1.35}
 .por em{flex:none;font-style:normal;font-size:17px;font-weight:800;color:var(--green)}
 .pon{margin:8px 0 0;font-size:12px;color:var(--mute);line-height:1.4}
+.rwr{position:relative;overflow:hidden}
+.rwd{position:absolute;right:0;top:0;bottom:0;width:96px;border:0;background:var(--red);color:#fff;font:inherit;font-size:15px;font-weight:700;border-radius:0}
+.rwc{position:relative;transform:translateX(0);transition:transform .22s ease;background:var(--card)}
+.rwr.open .rwc{box-shadow:6px 0 12px rgba(0,0,0,.35)}
+.rwr.open .rwc{transform:translateX(-96px)}
+.rwc .row{margin:0;width:100%}
+.rvsh .shp{max-height:94dvh}
+.rvh{align-items:flex-start;margin-bottom:12px}
+.rvh h2{margin:0}
+.rvh p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.rvn{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+.rvsh .card{margin-left:0;margin-right:0}
 .gsdots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .gsdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .gsdots i.on{background:var(--green)}
@@ -4716,6 +4728,7 @@ function render(){
   if(S.view==='profil')zcDraw();
   fitHome();
   tipSync();
+  try{rvBind()}catch(e){}
 }
 function fitPlay(){document.body.classList.remove('p1','p2','p3','p4')}
 function fitHome(){
@@ -8196,7 +8209,7 @@ function gsCar(R,full){
   return `<div class="gscar" id="gscar">${p1}${p3p}${gsPot(R,full)}</div><div class="gsdots"><i class="on"></i><i></i><i></i></div>`;
 }
 function stats(){
-  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}${D.gvp?gvHtml():''}`;
+  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}${D.gvp?gvHtml():''}${D.rv?rvHtml():''}`;
   if(D.stab==='tr')return `${demoBanner()}${stTabs()}${fltRow()}${trStats()}${ark}`;
   const R=fr().slice().sort((a,b)=>b.id-a.id);
   if(!R.length)return `<div class="card"><h2>Ingen runde i statistikken endnu</h2><p>Når du har afsluttet en hel runde og valgt, at den skal tælle med, dukker statistikken op her.</p><button class="btn" onclick="go('${S.cur?'play':'home'}')">${S.cur?'Fortsæt runden':'Start en runde'}</button></div>${ncCard()}`;
@@ -8238,7 +8251,7 @@ function stats(){
   const drvIns=vL!=null&&vRr!=null&&vL!==vRr?`<p class="pq-ins">Et miss til <b>${vL>vRr?'venstre':'h\u00f8jre'}</b> koster dig mest (${fv1(Math.max(vL,vRr))} mod par).</p>`:'';
   const drvHtml=`<div class="pq-h3">Driving distance</div>${ddA.length?drow('Par 4',ddA.filter(x=>x.par==4))+drow('Par 5',ddA.filter(x=>x.par==5)):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 drivet i Teeslag p\u00e5 hullet, s\u00e5 ser du her, hvor langt du slår.</p>`}<div class="pq-h3">Resultat efter udslag \u00b7 mod par</div>${fh.length?rrw('Fairway ramt',dF)+rrw('Miss venstre',dL)+rrw('Miss h\u00f8jre',dRr)+drvIns:`<p class="hint" style="margin:0">Tast udslag og score p\u00e5 hullerne, s\u00e5 ser du her, hvad et miss koster.</p>`}`;
   const fo=full.slice().sort((a,b)=>b.id-a.id).map(rvs),l5=fo.slice(0,5),p5=fo.slice(5,10),m1=a=>vs(+mean(a).toFixed(1)).replace('.',',');
-  const rrow=r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`;
+  const rrow=r=>`<div class="rwr${String(D.sw)===String(r.id)?' open':''}" data-id="${r.id}"><button class="rwd" onclick="rvDel(${r.id})">Slet</button><div class="rwc"><button class="row" onclick="rvOpen(${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button></div></div>`;
   const scrHtml=`<div class="pq-h3">Lie \u00b7 par reddet</div>${sx.some(z=>z.sl)?lieR.map(r=>srow(SLI[r.k],SLN[r.k],r,r===lbs?'pq-best':r===lwk?'pq-wk':'',r===lbs?'Bedst':r===lwk?'Svagest':'')).join('')+(lbs?`<p class="pq-ins">Du redder oftest par fra <b>${SLN[lbs.k]}</b> (${lbs.one} %) og sj\u00e6ldnest fra <b>${SLN[lwk.k]}</b> (${lwk.one} %).</p>`:''):`<p class="hint" style="margin:0">V\u00e6lg lie p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvorfra du redder par.</p>`}<div class="pq-h3">L\u00e6ngde p\u00e5 indspil \u00b7 par reddet</div>${lenR.length?lenR.map(r=>srow('',r.l,r,'','')).join(''):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvor langt du redder par fra.</p>`}`;
   return `${demoBanner()}${stTabs()}${fltRow()}${gsCar(R,full)}
   <div class="card${sfCls('sc')}"><h2>Scoring</h2>
@@ -8249,13 +8262,39 @@ function stats(){
   ${distCards(R,'a')}
   ${gr.length?`<div class="card${sfCls('sr')}"><h2>Scrambling</h2><div class="sct" role="list">${sfTile(gm.length?Math.round(ud.length/gm.length*100)+'%':'–',`up &amp; down (${ud.length}/${gm.length})`)}${sfTile(gm.length,'greens misset')}${sfTile(av(gm),'mod par efter miss')}${sfTile(sandP,'sand save'+(sandN?` (${sandN})`:''))}</div>${sfFold('sr',scrHtml)}</div>`:''}
   ${distCards(R,'r')}
-  <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,3).map(rrow).join('')}${sfFold('rn',R.slice(3).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}${ark}`;
+  <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,10).map(rrow).join('')}${sfFold('rn',R.slice(10).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}${ark}`;
+}
+/* Gennemse en tidligere runde + swipe for at slette */
+function rvOpen(id){D.rv=id;D.sw=null;render();window.scrollTo(0,0)}
+function rvClose(){D.rv=null;render()}
+function rvHtml(){
+  const r=S.rounds.find(x=>x.id==D.rv);if(!r)return '';
+  return `<div class="sheet rvsh" data-close="rvClose" role="dialog" aria-modal="true" aria-label="Runde"><div class="bd" onclick="rvClose()"></div><div class="shp"><div class="shp-in">
+    <div class="cpgr"><i></i></div>
+    <div class="sh2 rvh"><div><h2>${esc(r.course||'Uden banenavn')}</h2><p>${dt(r.date)} \u00b7 ${r.pars.length} huller${r.tee?' \u00b7 Tee '+esc(String(r.tee)):''}</p></div></div>
+    ${dnBody(r,false)}
+    <p class="rvn">Swipe ned for at lukke</p>
+  </div></div></div>`;
+}
+function rvSw(id,v){D.sw=v?id:null;render()}
+function rvDel(id){const r=S.rounds.find(x=>x.id==id);if(r){try{rdDel(r)}catch(e){}}
+  S.rounds=S.rounds.filter(x=>x.id!=id);if(!S.del.includes(String(id)))S.del.push(String(id));D.sw=null;save();render()}
+function rvBind(){
+  document.querySelectorAll('.rwr').forEach(el=>{
+    if(el.dataset.b)return;el.dataset.b='1';
+    let x0=0,y0=0,dx=0,act=false;const c=el.querySelector('.rwc');
+    el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;act=false},{passive:true});
+    el.addEventListener('touchmove',e=>{const t=e.touches[0];const ax=t.clientX-x0,ay=t.clientY-y0;
+      if(!act&&Math.abs(ax)>10&&Math.abs(ax)>Math.abs(ay))act=true;
+      if(!act)return;dx=Math.max(-96,Math.min(0,ax));c.style.transition='none';c.style.transform='translateX('+dx+'px)'},{passive:true});
+    el.addEventListener('touchend',()=>{if(!act)return;c.style.transition='';c.style.transform='';rvSw(el.dataset.id,dx<-46)},{passive:true});
+  });
 }
 function ncCard(){
   const L=S.rounds.filter(r=>!tc(r)&&(S.flt==null||(r.course||'')===S.flt)).sort((a,b)=>b.id-a.id);
   if(!L.length)return '';
   return `<div class="card"><h2>Tæller ikke med</h2><p class="hint">Disse runder er gemt, men indgår ikke i statistikken.</p>${L.map(r=>{
-  const n=r.holes.filter(x=>x.s!=null).length;return `<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${n==r.holes.length?'fravalgt':n+' af '+r.holes.length+' huller spillet'}</small></span><span><b>${tot(r)}</b></span></button>`}).join('')}</div>`;
+  const n=r.holes.filter(x=>x.s!=null).length;return `<button class="row" onclick="rvOpen(${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${n==r.holes.length?'fravalgt':n+' af '+r.holes.length+' huller spillet'}</small></span><span><b>${tot(r)}</b></span></button>`}).join('')}</div>`;
 }
 function spark(a){
   const W=340,H=130,P=22,mn=Math.min(...a,0),mx=Math.max(...a,0),r=(mx-mn)||1;
@@ -8267,11 +8306,9 @@ function show(){
   const r=S.rounds.find(r=>r.id==S.show);if(!r){S.view='stats';return stats()}
   return `<div class="card"><h2>${esc(r.course||'Scorekort')}</h2><p class="hint">${dt(r.date)}, ${tot(r)} slag, <b class="${cl(rvs(r))}">${vs(rvs(r))}</b> mod par</p>${tbl(r)}</div>
   <p class="hint" style="margin:0 0 4px">${!r.holes.every(x=>x.s!=null)?'Runden er ikke færdig og tæller derfor ikke med i statistikken.':tc(r)?'Runden tæller med i statistikken.':'Runden tæller ikke med i statistikken.'}</p>
-  ${r.holes.every(x=>x.s!=null)?`<button class="btn alt" onclick="setNc(${r.id},${tc(r)})">${tc(r)?'Tæl ikke med i statistikken':'Tæl med i statistikken'}</button>`:''}
   <button class="btn alt" onclick="go('stats')">Tilbage til statistik</button>
   ${S.confirm?`<button class="btn warn" onclick="del(${r.id})">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}`;
 }
-function setNc(id,off){const r=S.rounds.find(r=>r.id==id);if(!r)return;if(off)r.nc=true;else delete r.nc;save();render()}
 function del(id){try{const r=S.rounds.find(x=>x.id==id);if(r)rdDel(r)}catch(e){}S.rounds=S.rounds.filter(r=>r.id!=id);if(!S.del.includes(String(id)))S.del.push(String(id));save();go('stats')}
 
 /* Sæson */
@@ -8672,7 +8709,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 22:20';
+const BUILD_ID='18.12 22:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -9072,6 +9109,12 @@ try{if(localStorage.getItem('golfstats-nofmt')!=='1'){
   if(S.cur&&S.cur.fmt){if(!S.del.includes(String(S.cur.id)))S.del.push(String(S.cur.id));S.cur=null;S.view='home'}
   if(n!==S.rounds.length||væk.length)save();
   localStorage.setItem('golfstats-nofmt','1');
+}}catch(e){}
+/* engangsoprydning: alle færdige runder tæller med, medmindre de slettes */
+try{if(localStorage.getItem('golfstats-allecount')!=='1'){
+  let n=0;S.rounds.forEach(r=>{if(r.nc===true&&r.holes&&r.holes.every(x=>x.s!=null)){delete r.nc;n++}});
+  if(n)save();
+  localStorage.setItem('golfstats-allecount','1');
 }}catch(e){}
 /* hjemmebanen vælges ikke automatisk: bane og tee vælges hver gang */
 sbInit();try{txLoad()}catch(e){}try{dbcLoad()}catch(e){}
