@@ -8476,7 +8476,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 17:05';
+const BUILD_ID='18.12 17:20';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -9091,9 +9091,11 @@ function showX(r){
 
 /* engangsoprydning: holdformater er fjernet, testrunderne slettes */
 try{if(localStorage.getItem('golfstats-nofmt')!=='1'){
+  const væk=S.rounds.filter(r=>r.fmt&&!r.demo).map(r=>String(r.id));
   const n=S.rounds.length;S.rounds=S.rounds.filter(r=>!r.fmt);
-  if(S.cur&&S.cur.fmt)S.cur=null;
-  if(n!==S.rounds.length||!S.cur)save();
+  væk.forEach(i=>{if(!S.del.includes(i))S.del.push(i)});
+  if(S.cur&&S.cur.fmt){if(!S.del.includes(String(S.cur.id)))S.del.push(String(S.cur.id));S.cur=null;S.view='home'}
+  if(n!==S.rounds.length||væk.length)save();
   localStorage.setItem('golfstats-nofmt','1');
 }}catch(e){}
 if(!S.cur&&!D.course&&HC)applyHome();
