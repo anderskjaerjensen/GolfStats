@@ -2449,13 +2449,13 @@ function teeUI(){
 let HC='',HCT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-homec')||'null');if(o&&typeof o.n==='string'){HC=o.n;HCT=o.at||0}}catch(e){}
 function svHC(){HCT=Date.now();try{localStorage.setItem('golfstats-homec',JSON.stringify({n:HC,at:HCT}))}catch(e){}queueSync()}
 function homeObj(){if(!HC)return null;const b=builtOf(HC);if(b)return {b};const c=S.courses.find(x=>x.name===HC);return c?{c}:null}
-function applyHome(){const h=homeObj();if(!h)return;if(h.b){D.course=h.b.name;D.n=18;D.pars=h.b.pars.slice();D.tee=backTee(h.b)}else{D.course=h.c.name;D.n=h.c.pars.length;D.pars=h.c.pars.slice();D.tee=null}D.err=false}
+function applyHome(){const h=homeObj();if(!h)return;if(h.b){D.course=h.b.name;D.n=18;D.pars=h.b.pars.slice();D.tee=null}else{D.course=h.c.name;D.n=h.c.pars.length;D.pars=h.c.pars.slice();D.tee=null}D.err=false}
 function setHome(v){if(v===''){HC=''}else{const b=allB().find(x=>x.key==v);if(b)HC=b.name;else{const c=S.courses[+v];if(c)HC=c.name}}svHC();if(HC&&!S.cur)applyHome();render()}
 function favPick(v){const b=allB().find(x=>x.key==v);if(v==='')undo();else if(b)pickb(b);else pickc(+v)}
 function favSel(){return isHB(D.course)||S.courses.some(c=>c.name===D.course)}
 function undo(){D.course='';D.n=18;D.pars=mk(18);D.tee=null;D.err=false;render();window.scrollTo(0,0)}
 function backTee(b){const L=t=>b.tees[t].reduce((a,x)=>a+x,0);return b.order.slice().sort((x,y)=>L(y)-L(x))[0]||null}
-function pickb(b){D.course=b.name;D.n=18;D.pars=b.pars.slice();D.tee=backTee(b);D.err=false;render()}
+function pickb(b){D.course=b.name;D.n=18;D.pars=b.pars.slice();D.tee=null;D.err=false;render()}
 let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'slag',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:'',xs:false};
 try{const a=JSON.parse(localStorage.getItem('golfstats-p5')||'null');if(Array.isArray(a))D.p5=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 try{const a=JSON.parse(localStorage.getItem('golfstats-pl')||'null');if(Array.isArray(a))D.pl=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
@@ -5065,7 +5065,7 @@ function start(){if(D.fmt!=='slag'&&!isT(D.fmt))return;const b=builtOf(D.course)
   const cn=S.cur.course;if(cn){S.cdel=S.cdel.filter(n=>n!==cn);const c=S.courses.find(c=>c.name.toLowerCase()==cn.toLowerCase());if(c){c.name=cn;c.pars=S.cur.pars.slice()}else S.courses.push({name:cn,pars:S.cur.pars.slice()})}
   D.goal=null;save();go('play');
 }
-function drop(){if(S.cur){try{rdDrop(S.cur)}catch(e){}S.del.push(String(S.cur.id))}S.cur=null;save();go('home')}
+function drop(){if(S.cur){try{rdDrop(S.cur)}catch(e){}S.del.push(String(S.cur.id))}S.cur=null;D.tee=null;save();go('home')}
 
 /* Spil */
 const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -7448,7 +7448,7 @@ function rmPanel(c){
 function finish(count,toHome){
   const c=S.cur,nc=count!==true||c.holes.some(x=>x.s==null);
   if(c.holes.some(x=>x.s!=null)){const r={id:c.id,date:c.date,course:c.course,pars:c.pars,tee:c.tee,lens:c.lens,idx:c.idx||null,sph:c.sph,ph:c.ph,hi:c.hi,sx:c.sx,holes:c.holes};if(c.ht)r.ht=c.ht;if(c.mx!=null)r.mx=c.mx;r.et=Date.now();if(nc)r.nc=true;if(c.demo)r.demo=true;S.rounds.push(r)}
-  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();if(HC)applyHome();save();go(toHome?'home':'stats');
+  S.cur=null;D.course=c.course;D.n=c.pars.length;D.pars=c.pars.slice();D.tee=null;if(HC)applyHome();save();go(toHome?'home':'stats');
 }
 
 
@@ -8495,7 +8495,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 18:48';
+const BUILD_ID='18.12 19:08';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -9117,7 +9117,7 @@ try{if(localStorage.getItem('golfstats-nofmt')!=='1'){
   if(n!==S.rounds.length||væk.length)save();
   localStorage.setItem('golfstats-nofmt','1');
 }}catch(e){}
-if(!S.cur&&!D.course&&HC)applyHome();
+/* hjemmebanen vælges ikke automatisk: bane og tee vælges hver gang */
 sbInit();try{txLoad()}catch(e){}try{dbcLoad()}catch(e){}
 zsLoad();hioLoad();
 dbInit();
