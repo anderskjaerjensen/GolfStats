@@ -722,6 +722,8 @@ body:has(.sheet.cpk) #bar{z-index:45}
 .cpk .cpgr{flex:none;display:flex;justify-content:center;padding:10px 0 6px;margin:0 -16px;touch-action:none}
 .cpk .cpgr i{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
 .cpk .sh2{touch-action:none;padding-bottom:2px}
+
+body.kbo .cpk .shp{bottom:calc(var(--kb,0px) + 10px);max-height:calc(var(--vvh,100dvh) - 64px)}
 .cpk .cpsn .cpg{flex:none;margin-right:12px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
 .cpk .cpmt{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:0 2px;font:inherit;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);cursor:pointer}
 .cpk .cpmt svg{width:12px;height:8px;flex:none;transition:transform .2s}.cpk .cpmore.open .cpmt svg{transform:rotate(180deg)}
@@ -4717,6 +4719,11 @@ document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.cl
 document.addEventListener('touchmove',e=>{if(!g)return;g.dy=Math.max(0,e.touches[0].clientY-g.y);g.p.style.transform='translateY('+g.dy+'px)'},{passive:true});
 document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .2s ease';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){q.p.style.transform='translateY(130%)';setTimeout(cpClose,190)}else q.p.style.transform=''},{passive:true});
 })();
+
+/* tastaturhøjde: flyt Vælg bane op over tastaturet */
+(function(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement;
+const u=()=>{const k=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));r.style.setProperty('--kb',k+'px');r.style.setProperty('--vvh',Math.round(vv.height)+'px');document.body.classList.toggle('kbo',k>80)};
+vv.addEventListener('resize',u);vv.addEventListener('scroll',u);addEventListener('focusin',()=>setTimeout(u,80));addEventListener('focusout',()=>setTimeout(u,80));u()})();
 function cpClose(){D.cpick=false;render()}
 function cpSel(v){const h=D.cpick==='home';D.cpick=false;if(h)setHome(v);else selBane(v)}
 const CTRY={'Hornbæk Golfklub':'DK','Kokkedal Golfklub':'DK','Fredensborg Golfklub':'DK','Elisefarm Golf Club':'DK','Añoreta Golf':'EU','La Hacienda Links':'EU','Los Moriscos':'EU','San Roque New Course':'EU','The Alto Club':'EU'},CTN={DK:'Danmark',EU:'Europa'};
@@ -8399,7 +8406,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 15:36';
+const BUILD_ID='18.12 15:45';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
