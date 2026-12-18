@@ -8104,7 +8104,7 @@ function gsTr(ord,k){const M=GSM[k];const a=ord.map(M.e).filter(v=>v!=null&&!isN
 function gsPil(t){if(t==null)return '';if(t.bet==null)return '<i class="gsp flat">\u2192</i>';
   return `<i class="gsp ${t.bet?'up':'dn'}">${t.d>0?'\u2191':'\u2193'}</i>`}
 
-const GSD=['par','hcp','fw','gir','put','scr','p3'],GSMAX=7;
+const GSD=['par','hcp','fw','gir','put','scr','p3'],GSMAX=7,GSN=6;
 function gsVal(){const a=(S.gsv||GSD).filter(k=>GSM[k]);return a.length?a.slice(0,GSMAX):GSD}
 function gvOpen(){D.gvp=true;render()}
 function gvClose(){D.gvp=false;render()}
@@ -8174,7 +8174,7 @@ function gsCar(R,full){
   const n3=hs.filter(x=>x.p!=null&&x.p>=3).length;
   const ordA=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
   const tile=(kk,v,l,pct,goal,inv)=>{const m=(goal!=null&&pct!=null)?` \u00b7 m\u00e5l ${goal}${inv?'':'\u00a0%'}`:'';
-    return `<div class="gsfe"><b>${v}${gsPil(gsTr(ordA,kk))}</b><span>${l}${m}</span></div>`};
+    return `<div class="gsfe"><b>${v}${gsPil(gsTr(ordA.slice(-GSN),kk))}</b><span>${l}${m}</span></div>`};
   const p1=`<div class="gspan"><div class="gsh2"><h2>Overblik</h2><p>${full.length} ${full.length==1?'runde':'runder'}${best?` \u00b7 bedste ${tot(best)} (${vs(rvs(best))})`:''}</p></div>
    <div class="gsk">
     ${tile('par',avg==null?'\u2013':(Math.abs(avg)<0.05?'E':(avg>0?'+':'\u2212')+Math.abs(avg).toFixed(1).replace('.',',')),'snit mod par')}
@@ -8186,11 +8186,12 @@ function gsCar(R,full){
    </div></div>`;
   const k=GSM[D.gsu]?D.gsu:'par',M=GSM[k];
   const ord=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
-  const par=ord.map(r=>[r,M.e(r)]).filter(z=>z[1]!=null&&!isNaN(z[1])).slice(-10);
+  const win=ord.slice(-GSN);
+  const par=win.map(r=>[r,M.e(r)]).filter(z=>z[1]!=null&&!isNaN(z[1]));
   const vals=par.map(z=>z[1]),mrk=par.map(([r,v])=>k==='par'?String(tot(r)):M.f(v).replace(/\u00a0/g,''));
-  const T=gsTr(ord,k);
+  const T=gsTr(win,k);
   const trend=T==null?'':(T.bet==null?'<span class="gsd">uforandret</span>':`<span class="gsd ${T.bet?'up':'dn'}">${T.bet?'\u2191':'\u2193'} ${M.f(Math.abs(T.d)).replace(/^[+\u2212]/,'')} ${T.bet?'bedre':'d\u00e5rligere'}</span>`);
-  const p3p=`<div class="gspan"><div class="gsh2"><h2>Udvikling</h2><p>${M.n} \u00b7 seneste ${vals.length} ${vals.length==1?'runde':'runder'} ${trend}</p></div>
+  const p3p=`<div class="gspan"><div class="gsh2"><h2>Udvikling</h2><p>${M.n} \u00b7 seneste ${win.length} ${win.length==1?'runde':'runder'}${vals.length<win.length?` (tal fra ${vals.length})`:''} ${trend}</p></div>
     <div class="gsg">${gsLine(vals,M.l,M.f,!!M.z,mrk)}</div>
     <div class="gschip">${gsVal().map(j=>`<button type="button" class="${j===k?'on':''}" onclick="gsUd('${j}')">${GSM[j].n}</button>`).join('')}<button type="button" class="add" onclick="gvOpen()">+ Tilf\u00f8j</button></div></div>`;
   setTimeout(()=>{const c=document.getElementById('gscar');if(!c||c.dataset.on)return;c.dataset.on='1';c.addEventListener('scroll',()=>gsDot(c),{passive:true})},0);
@@ -8672,7 +8673,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 21:40';
+const BUILD_ID='18.12 21:50';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
