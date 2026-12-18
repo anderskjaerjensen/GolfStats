@@ -1,5 +1,5 @@
-const V='golfstats-v3';
-const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
+const V='golfstats-v4';
+const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','img/green.jpg','img/range.webp','img/fairway.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
