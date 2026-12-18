@@ -183,6 +183,8 @@ tr.sub td{font-weight:800;background:var(--bg);color:var(--ink)}
 .rvh p{margin:3px 0 0;font-size:13px;color:var(--mute)}
 .rvn{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mute)}
 .rvsh .card{margin-left:0;margin-right:0}
+.gsml{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;cursor:pointer}
+.pfh{margin:0 0 8px;font-size:12px;color:var(--mute)}
 .gsdots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .gsdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .gsdots i.on{background:var(--green)}
@@ -8129,6 +8131,16 @@ function gvHtml(){const v=gsVal(),fuldt=v.length>=GSMAX;
   const row=k=>{const on=v.includes(k);
     return `<div class="cpr gvr${on?' cpsl':''}${!on&&fuldt?' gvof':''}" role="option" aria-selected="${on}" onclick="gvTog('${k}')"><span class="gvn"><b>${GSM[k].n}</b><small>${GSM[k].l}</small></span><span class="gvs">${on?'\u2713':(fuldt?'':'+')}</span></div>`};
   return `<div class="sheet cpk" data-close="gvClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg m\u00e5letal"><div class="bd" onclick="gvClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>V\u00e6lg m\u00e5letal</h2></div><p class="gvh">${v.length} af ${GSMAX} valgt${fuldt?'. Fjern et, f\u00f8r du kan tilf\u00f8je et nyt.':'.'}</p><div class="cpl" role="listbox">${Object.keys(GSM).map(row).join('')}</div></div></div></div>`}
+
+/* Dine maal: samme vaerdier i Profil og i arket fra Overblik */
+const mlStp=(l,sub,val,dn,up,dd,ud,bold)=>`<div class="pfs"><div>${bold?`<b class="t">${l}</b>`:`<span class="l">${l}</span>`}${sub?`<small>${sub}</small>`:''}</div><div class="stp"><button onclick="${dn}" aria-label="${l} lavere"${dd?' disabled':''}>\u2212</button><b>${val}</b><button onclick="${up}" aria-label="${l} h\u00f8jere"${ud?' disabled':''}>+</button></div></div>`;
+const mlG=(k,l,u)=>mlStp(l,'',GL[k]+u,`svGL('${k}',-1)`,`svGL('${k}',1)`,GL[k]<=GLR[k][0],GL[k]>=GLR[k][1]);
+function mlRows(){return mlG('fw','Fairways ramt',' %')+mlG('gir','Greens i regulation',' %')+mlG('ud','Scrambling',' %')}
+function mlOpen(){D.mlp=true;render()}
+function mlClose(){D.mlp=false;render()}
+function mlHtml(){
+  return `<div class="sheet cpk" data-close="mlClose" role="dialog" aria-modal="true" aria-label="Dine m\u00e5l"><div class="bd" onclick="mlClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Dine m\u00e5l</h2></div><p class="gvh">M\u00e5lene vises p\u00e5 Overblik og bruges af Potentiale, Tr\u00e6ning og Coach.</p>${mlRows()}</div></div></div>`;
+}
 function gsLine(a,lab,fmt,zero,pt){
   if(a.length<2)return `<p class="gsx">Kurven vises, n\u00e5r du har to runder med de tal.</p>`;
   const W=340,H=152,L=38,R=10,T=22,B=26;
@@ -8187,7 +8199,7 @@ function gsCar(R,full){
   const udp=gm.length?Math.round(udh.length/gm.length*100):null;
   const n3=hs.filter(x=>x.p!=null&&x.p>=3).length;
   const ordA=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
-  const tile=(kk,v,l,pct,goal,inv)=>{const m=(goal!=null&&pct!=null)?` \u00b7 m\u00e5l ${goal}${inv?'':'\u00a0%'}`:'';
+  const tile=(kk,v,l,pct,goal,inv)=>{const m=(goal!=null&&pct!=null)?` \u00b7 <button type="button" class="gsml" onclick="mlOpen()">m\u00e5l ${goal}${inv?'':'\u00a0%'}</button>`:'';
     return `<div class="gsfe"><b>${v}${gsPil(gsTr(ordA.slice(-GSN),kk))}</b><span>${l}${m}</span></div>`};
   const p1=`<div class="gspan"><div class="gsh2"><h2>Overblik</h2><p>${full.length} ${full.length==1?'runde':'runder'}${best?` \u00b7 bedste ${tot(best)} (${vs(rvs(best))})`:''}</p></div>
    <div class="gsk">
@@ -8212,7 +8224,7 @@ function gsCar(R,full){
   return `<div class="gscar" id="gscar">${p1}${p3p}${gsPot(R,full)}</div><div class="gsdots"><i class="on"></i><i></i><i></i></div>`;
 }
 function stats(){
-  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}${D.gvp?gvHtml():''}${D.rv?rvHtml():''}`;
+  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}${D.gvp?gvHtml():''}${D.rv?rvHtml():''}${D.mlp?mlHtml():''}`;
   if(D.stab==='tr')return `${demoBanner()}${stTabs()}${fltRow()}${trStats()}${ark}`;
   const R=fr().slice().sort((a,b)=>b.id-a.id);
   if(!R.length)return `<div class="card"><h2>Ingen runde i statistikken endnu</h2><p>Når du har afsluttet en hel runde og valgt, at den skal tælle med, dukker statistikken op her.</p><button class="btn" onclick="go('${S.cur?'play':'home'}')">${S.cur?'Fortsæt runden':'Start en runde'}</button></div>${ncCard()}`;
@@ -8712,7 +8724,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 23:10';
+const BUILD_ID='18.12 23:25';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8888,10 +8900,9 @@ function profilV(){
    ${mine.length?`<button class="prow${D.pfMine?' op':''}" onclick="pfTog('pfMine')" aria-expanded="${!!D.pfMine}"><span>Mine baner</span><em>${mine.length} ${mine.length==1?'bane':'baner'}</em>${PFI.ch}</button>${D.pfMine?`<div class="pfx"><p class="pfm" style="margin:0 0 4px">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}`:''}
   </div>
   ${rcSheet()}
-  <div class="pfc"><h2>Træning og mål</h2>
-   ${stp('Rangebolde','Tillæg til længde v. rangebolde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,true)}
-   <hr class="pfr"><div class="pfsub" style="margin-top:0">Mål til Coach</div>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}
-   <hr class="pfr"><div class="pfsub" style="margin-top:0">Træningsmål</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}</div>
+  <div class="pfc"><h2>Mål og træning</h2>
+   <div class="pfsub" style="margin-top:0">Dine mål</div><p class="pfh">Vises på Overblik og bruges af Potentiale, Træning og Coach.</p>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}
+   <hr class="pfr"><div class="pfsub" style="margin-top:0">Træning</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}${stp('Rangebolde','Tillæg til længde v. rangebolde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,false)}</div>
   <div class="pfc" style="padding:6px 16px">
    <button class="prow${D.pfSh?' op':''}" onclick="pfTog('pfSh')" aria-expanded="${!!D.pfSh}">${PFI.sh}<span>Del appen<small>Send linket til en ven</small></span>${PFI.ch}</button>
    ${S.msg?`<p class="pfm" style="margin:0 0 10px" role="status">${esc(S.msg)}</p>`:''}</div>
