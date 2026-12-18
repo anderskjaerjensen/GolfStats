@@ -703,6 +703,13 @@ body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .crow.gprow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .crow.gprow .gpb{grid-column:span 1;margin:0;width:auto;height:48px}
 .crow.gprow .dgo{grid-column:2}
+
+.crow .csel.hot,.crow .tsel.hot,.crow.gprow .gpb.hot{background:var(--green);border-color:var(--green);color:var(--ong)}
+.crow .csel.csb.hot span,.crow .csel.csb.em.hot span,.crow .tsel.hot span,.crow .tsel.em.hot span,.crow.gprow .gpb.hot span{color:var(--ong);font-weight:700}
+.crow .csel.csb.hot svg,.crow .tsel.hot svg,.crow.gprow .gpb.hot svg{color:var(--ong)}
+.crow.gprow .gpb.hot small,.crow.gprow .gpb.hot b{color:var(--ong)}
+.crow .dgo{background:var(--s2);border:1px solid var(--line);color:var(--ink);font-weight:700}
+.crow .dgo.hot{background:var(--green);border-color:var(--green);color:var(--ong);font-weight:800}
 .crow.gprow .gpb svg.ch{display:none}
 .t3{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cpk .tmeta{flex:none;margin-right:10px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -4831,11 +4838,12 @@ function gpBase(course,pars0){
 function gpGoal(){const cn=D.course.trim();if(D.goal!=null&&D.goalC===cn)return D.goal;return Math.floor(gpBase().avg)}
 function gpStep(d){D.goalC=D.course.trim();D.goal=Math.max(20,Math.min(200,gpGoal()+d));render()}
 const GP_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-function gpRow(){
+function gpRow(hot){
+  const h=hot?' hot':'';
   const n=gpN();
   if(!D.course.trim())return `<button type="button" class="gpb lk" disabled><span>Gameplan</span>${GP_LOCK}</button>`;
-  if(n<GP_MIN)return `<button type="button" class="gpb lk" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
-  return `<button type="button" class="gpb" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+  if(n<GP_MIN)return `<button type="button" class="gpb lk${h}" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
+  return `<button type="button" class="gpb${h}" aria-haspopup="dialog" onclick="gpOpen()"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 }
 function gpPlan(course,pars0){
   const cs=course==null?D.course:course,B=gpBase(cs,pars0),N=B.N,pars=pars0||(builtOf(cs)||{pars:D.pars}).pars,cn=String(cs||'').trim().toLowerCase();
@@ -4920,6 +4928,7 @@ function gpPill(c){
 function gpTap(){if(D.cad&&D.gp){gpClose();return}if(!D.cad){xCad(true);return}gpOpen()}
 function gpOpen(){D.gp=true;const e=document.getElementById('x1pw');if(e)e.innerHTML=cadPanel(S.cur);try{cadLay()}catch(_){}}
 function gpClose(){const x=D.gpx;D.gpx=false;D.gp=false;if(x)xCad();else cadRefresh()}
+function gpOpen(){D.gpSeen=D.course.trim();D.gpSel=null;openSheet('gp')}
 function gpHole(i){D.gpSel=D.gpSel===i?null:i;render()}
 function gpStart(){D.sheet=false;D.gpSel=null;dockGo()}
 function gpBody(){
@@ -4954,10 +4963,13 @@ function newSec(){
   const b=builtOf(D.course),c=D.course.trim(),f=FMT.find(x=>x[0]===D.fmt);
   const ready=!!f&&!!c&&(!b||!!D.tee);
   const hint=D.nrErr&&!ready?(!c?'Vælg bane':'Vælg tee'):'';
+  /* det lyse grønne flytter sig: bane -> tee -> gameplan -> start */
+  const gpLaast=gpN()<GP_MIN,gpSat=(D.goal!=null&&D.goalC===c)||D.gpSeen===c;
+  const trin=!c?'bane':(b&&!D.tee)?'tee':(!gpLaast&&!gpSat)?'gp':'start';
 
   return `<div class="sh"><h2>Ny runde</h2>${hint?`<span class="wr">${hint}</span>`:''}</div><div class="nrc2">
-  <div class="crow"><button type="button" class="csel csb${c?'':' em'}" aria-haspopup="dialog" onclick="cpOpen()"><span>${c?esc(D.course):'Vælg bane'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="tsel${D.tee?'':' em'}" aria-haspopup="dialog" aria-label="Vælg tee"${b?'':' disabled'} onclick="teeOpen()"><span>${D.tee?esc(String(D.tee)):'Tee'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <div class="crow gprow">${gpRow()}<button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
+  <div class="crow"><button type="button" class="csel csb${c?'':' em'}${trin==='bane'?' hot':''}" aria-haspopup="dialog" onclick="cpOpen()"><span>${c?esc(D.course):'Vælg bane'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="tsel${D.tee?'':' em'}${trin==='tee'?' hot':''}" aria-haspopup="dialog" aria-label="Vælg tee"${b?'':' disabled'} onclick="teeOpen()"><span>${D.tee?esc(String(D.tee)):'Tee'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="crow gprow">${gpRow(trin==='gp')}<button class="dgo${ready?'':' nr'}${trin==='start'?' hot':''}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
 }
 function openSheet(m){D.sheet=m||'opts';render()}
 function closeSheet(){D.sheet=false;render()}
@@ -8478,7 +8490,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 17:42';
+const BUILD_ID='18.12 18:02';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
