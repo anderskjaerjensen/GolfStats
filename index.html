@@ -921,6 +921,19 @@ table.sc td.mk::after{content:"";position:absolute;top:50%;left:3px;width:6px;he
 @media (max-height:860px){.dns .bg1{font-size:44px}.dnk .v{font-size:28px}.dnk>div{padding:7px 11px}.dn .card{padding:9px 13px;margin-bottom:6px}.dn .sct{margin-top:7px}.dn .sct b{font-size:20px}.dn .cap{display:none}.dnh{margin-bottom:6px}}
 @media (max-height:700px){.dns .bg1{font-size:40px}.dns .sm b{font-size:17px}.dnk{gap:6px}.dnk>div{padding:7px 10px}.dnk .v{font-size:26px}.dn .cap{display:none}.dn .card{padding:8px 12px;margin-bottom:5px}.dnh .ok svg{width:15px;height:15px}.dnk .t span,.dnk .t em{font-size:11.5px}.dnk .v small{font-size:12px}.dn .sct span{font-size:11px;margin-top:1px}.dn .card h2{font-size:15px;margin-bottom:4px!important}.dn .sct{margin-top:8px}.dn .sct b{font-size:20px}.dnh{margin-bottom:6px}.dnf p{font-size:13px}}
 
+
+.sttab{margin:0 0 10px}
+.fl2r{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.flb{height:48px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 12px;min-width:0}
+.flb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flb svg{flex:none;width:12px!important;height:8px!important;color:#7A8A80}
+.flb.em,.flb:disabled{color:var(--mute);font-weight:600;opacity:.55;cursor:default}
+.trl{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.trr{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.trr b{display:block;font-size:15px;font-weight:700}
+.trr small{display:block;font-size:12.5px;color:var(--mute)}
+.trr i{font-style:normal;font-size:22px;font-weight:800;color:var(--green);white-space:nowrap}
+.trr em{font-style:normal;font-size:13px;font-weight:700;color:var(--mute);margin-left:2px}
 .dnt{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 8px}
 .dnt button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;font-size:14.5px;padding:8px 6px;border-radius:9px}
 .dnt button[aria-selected="true"]{background:var(--s2);color:var(--ink)}
@@ -2456,7 +2469,7 @@ function favSel(){return isHB(D.course)||S.courses.some(c=>c.name===D.course)}
 function undo(){D.course='';D.n=18;D.pars=mk(18);D.tee=null;D.err=false;render();window.scrollTo(0,0)}
 function backTee(b){const L=t=>b.tees[t].reduce((a,x)=>a+x,0);return b.order.slice().sort((x,y)=>L(y)-L(x))[0]||null}
 function pickb(b){D.course=b.name;D.n=18;D.pars=b.pars.slice();D.tee=null;D.err=false;render()}
-let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'slag',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:'',xs:false};
+let D={course:'',n:18,pars:mk(18),tee:null,err:false,fmt:'slag',stab:'bane',pl:['','','',''],ts:[0,0],p5:['','','',''],tr:'',dr:'',xs:false};
 try{const a=JSON.parse(localStorage.getItem('golfstats-p5')||'null');if(Array.isArray(a))D.p5=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 try{const a=JSON.parse(localStorage.getItem('golfstats-pl')||'null');if(Array.isArray(a))D.pl=[0,1,2,3].map(i=>String(a[i]||''))}catch(e){}
 let ARTP=false;
@@ -7996,21 +8009,55 @@ function distCards(R,part){
 }
 const tc=r=>!r.fmt&&r.nc!==true&&r.holes.every(x=>x.s!=null);
 const CR=()=>S.rounds.filter(tc);
-const seasonsAll=()=>[...new Set(CR().map(r=>seasonOf(r.date)))].sort();
+const seasonsAll=()=>[...new Set(CR().map(r=>seasonOf(r.date)).concat((S.tr||[]).map(t=>seasonOf(t.date))))].filter(Boolean).sort();
 function sy(){const L=seasonsAll();if(S.sy==='all')return 'all';if(S.sy&&L.includes(S.sy))return S.sy;const c=curSeason();return L.includes(c)?c:(L[L.length-1]||'all')}
 function crS(){const y=sy();return y==='all'?CR():CR().filter(r=>seasonOf(r.date)===y)}
 function setSy(v){S.sy=v;render()}
 function courseList(){const m={};crS().forEach(r=>{const n=r.course||'';m[n]=(m[n]||0)+1});return Object.keys(m).sort((a,b)=>a.localeCompare(b,'da')).map(n=>({n,c:m[n]}))}
 function fr(){if(S.flt!=null&&!courseList().some(o=>o.n===S.flt))S.flt=null;return S.flt==null?crS():crS().filter(r=>(r.course||'')===S.flt)}
 function setFlt(v){const L=courseList();S.flt=v===''?null:L[+v].n;render()}
-function fltUI(){
-  const L=courseList();fr();
-  const Y=seasonsAll(),y=sy(),C=crS();
-  const sg=Y.length>1?`<div class="seg" role="group" aria-label="Sæson" style="margin-bottom:10px">${Y.map(a=>`<button aria-pressed="${a===y}" onclick="setSy('${a}')">${a}</button>`).join('')}<button aria-pressed="${y==='all'}" onclick="setSy('all')">Alle</button></div>`:'';
-  if(L.length<2)return sg;
-  return `${sg}<div class="card" style="padding:12px 16px"><label style="margin:0">Vis statistik for<select onchange="setFlt(this.value)"><option value="">Alle baner (${C.length} ${C.length==1?'runde':'runder'})</option>${L.map((o,i)=>`<option value="${i}"${S.flt===o.n?' selected':''}>${esc(o.n||'Uden banenavn')} (${o.c} ${o.c==1?'runde':'runder'})</option>`).join('')}</select></label></div>`;
+const CH8='<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function stTab(k){D.stab=k;D.syp=false;D.flp=false;render()}
+function stTabs(){const t=D.stab==='tr'?'tr':'bane';
+  return `<div class="dnt sttab" role="tablist"><button role="tab" aria-selected="${t==='bane'}" onclick="stTab('bane')">Banen</button><button role="tab" aria-selected="${t==='tr'}" onclick="stTab('tr')">Træning</button></div>`;}
+const syTxt=y=>y==='all'?'Alle sæsoner':'Sæson '+y;
+function syOpen(){D.syp=true;render()}
+function syClose(){D.syp=false;render()}
+function sySel(v){D.syp=false;S.sy=v;render()}
+function syHtml(){const Y=seasonsAll().slice().reverse(),y=sy();
+  const row=(v,t)=>`<div class="cpr${y===v?' cpsl':''}" role="option" aria-selected="${y===v}" onclick="sySel('${v}')"><span class="cpn">${t}</span></div>`;
+  return `<div class="sheet cpk" data-close="syClose" role="dialog" aria-modal="true" aria-label="Vælg sæson"><div class="bd" onclick="syClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg sæson</h2></div><div class="cpl" role="listbox">${Y.map(a=>row(a,'Sæson '+a)).join('')}${row('all','Alle sæsoner')}</div></div></div></div>`;}
+function flOpen(){if(D.stab==='tr')return;D.flp=true;render()}
+function flClose(){D.flp=false;render()}
+function flSel(v){D.flp=false;setFlt(v)}
+function flHtml(){const L=courseList(),C=crS();
+  const row=(v,t,n,on)=>`<div class="cpr${on?' cpsl':''}" role="option" aria-selected="${on}" onclick="flSel('${v}')"><span class="cpn">${esc(t)}</span><span class="cpkm">${n} ${n==1?'runde':'runder'}</span></div>`;
+  return `<div class="sheet cpk" data-close="flClose" role="dialog" aria-modal="true" aria-label="Vælg bane"><div class="bd" onclick="flClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg bane</h2></div><div class="cpl" role="listbox">${row('','Alle baner',C.length,S.flt==null)}${L.map((o,i)=>row(i,o.n,o.c,S.flt===o.n)).join('')}</div></div></div></div>`;}
+function fltRow(){const tr=D.stab==='tr',bn=S.flt==null?'Alle baner':S.flt;
+  return `<div class="fl2r"><button type="button" class="flb" aria-haspopup="dialog" onclick="syOpen()"><span>${syTxt(sy())}</span>${CH8}</button><button type="button" class="flb${tr?' em':''}" aria-haspopup="dialog" aria-label="Vælg bane"${tr?' disabled':''} onclick="flOpen()"><span>${tr?'Alle baner':esc(bn)}</span>${CH8}</button></div>`;}
+function trS(){const y=sy();return (S.tr||[]).filter(t=>y==='all'||seasonOf(t.date)===y)}
+function trStats(){
+  const A=trS(),F=A.filter(t=>t.drill==='fair'),L=A.filter(t=>t.drill==='len'),G=A.filter(t=>t.drill==='gim'),H=A.filter(t=>t.drill==='hp');
+  if(!A.length)return `<div class="card"><h2>Ingen træning i denne sæson</h2><p>Når du gemmer en øvelse under Træning, samles tallene her.</p><button class="btn" onclick="go('home')">Til forsiden</button></div>`;
+  const pc=(a,ok)=>{let n=0,k=0;a.forEach(t=>String(t.res||'').split('').forEach(c=>{n++;if(ok(c))k++}));return n?Math.round(k/n*100):null};
+  const fwp=pc(F,c=>c==='F'),gimp=pc(G,c=>c==='I'),hpp=pc(H,c=>c==='I');
+  const carry=(()=>{let n=0,sum=0;L.forEach(t=>String(t.res||'').split(',').forEach(x=>{const c=+String(x).split('/')[0];if(c)
+{sum+=c;n++}}));return n?Math.round(sum/n):null})();
+  const row=(t,n,v,u)=>`<div class="trr"><span><b>${t}</b><small>${n} ${n==1?'session':'sessioner'}</small></span><i>${v==null?'–':v}<em>${u}</em></i></div>`;
+  const sec=(h,rows)=>rows?`<div class="sh"><h2>${h}</h2></div><div class="trl">${rows}</div>`:'';
+  return `<div class="card"><div class="kpis">
+   <div class="kpi"><b>${A.length}</b><span>${A.length==1?'session':'sessioner'} gemt</span></div>
+   <div class="kpi"><b>${fwp==null?'\u2013':fwp+' %'}</b><span>fairway træf på rangen</span></div>
+   <div class="kpi"><b>${carry==null?'\u2013':carry}</b><span>meter carry med driver</span></div>
+   <div class="kpi"><b>${hpp==null?'\u2013':hpp+' %'}</b><span>putts i hul i øvelsen</span></div>
+  </div></div>
+  ${sec('Driving range',(F.length?row('Hitting fairways',F.length,fwp,' %'):'')+(L.length?row('Distance & speed',L.length,carry,' m'):''))}
+  ${sec('Indspil',G.length?row('The gimme zone',G.length,gimp,' %'):'')}
+  ${sec('Putting',H.length?row('Get in the hole',H.length,hpp,' %'):'')}`;
 }
 function stats(){
+  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}`;
+  if(D.stab==='tr')return `${demoBanner()}${stTabs()}${fltRow()}${trStats()}${ark}`;
   const R=fr().slice().sort((a,b)=>b.id-a.id);
   if(!R.length)return `<div class="card"><h2>Ingen runde i statistikken endnu</h2><p>Når du har afsluttet en hel runde og valgt, at den skal tælle med, dukker statistikken op her.</p><button class="btn" onclick="go('${S.cur?'play':'home'}')">${S.cur?'Fortsæt runden':'Start en runde'}</button></div>${ncCard()}`;
   const hs=[];R.forEach(r=>r.holes.forEach((x,i)=>hs.push({...x,par:r.pars[i]})));
@@ -8056,7 +8103,7 @@ function stats(){
   const devTiles=`${sfTile(fo.length?vs(fo[0]):'–','seneste runde')}${sfTile(l5.length?m1(l5):'–','snit seneste '+Math.min(5,l5.length||5))}${sfTile(fo.length?vs(Math.min(...fo)):'–','bedste runde')}${sfTile(dvD==null?'–':fv1(dvD),'mod forrige 5',dvD==null?null:dvD<0?'var(--green)':dvD>0?'var(--gold)':null)}`;
   const rrow=r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`;
   const scrHtml=`<div class="pq-h3">Lie \u00b7 par reddet</div>${sx.some(z=>z.sl)?lieR.map(r=>srow(SLI[r.k],SLN[r.k],r,r===lbs?'pq-best':r===lwk?'pq-wk':'',r===lbs?'Bedst':r===lwk?'Svagest':'')).join('')+(lbs?`<p class="pq-ins">Du redder oftest par fra <b>${SLN[lbs.k]}</b> (${lbs.one} %) og sj\u00e6ldnest fra <b>${SLN[lwk.k]}</b> (${lwk.one} %).</p>`:''):`<p class="hint" style="margin:0">V\u00e6lg lie p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvorfra du redder par.</p>`}<div class="pq-h3">L\u00e6ngde p\u00e5 indspil \u00b7 par reddet</div>${lenR.length?lenR.map(r=>srow('',r.l,r,'','')).join(''):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvor langt du redder par fra.</p>`}`;
-  return `${demoBanner()}${fltUI()}<div class="card"><div class="kpis">
+  return `${demoBanner()}${stTabs()}${fltRow()}<div class="card"><div class="kpis">
    <div class="kpi"><b>${R.length}</b><span>${R.length==1?'runde':'runder'} spillet</span></div>
    <div class="kpi"><b>${best?`${tot(best)}`:'\u2013'}</b><span>${best?`bedste runde (${vs(rvs(best))})`:'bedste runde, kræver en færdig runde'}</span></div>
    <div class="kpi"><b>${full.length?vs(+mean(full.map(rvs)).toFixed(1)).replace('.',','):'\u2013'}</b><span>snit mod par pr. runde</span></div>
@@ -8072,7 +8119,7 @@ function stats(){
   ${gr.length?`<div class="card${sfCls('sr')}"><h2>Scrambling</h2><div class="sct" role="list">${sfTile(gm.length?Math.round(ud.length/gm.length*100)+'%':'–',`up &amp; down (${ud.length}/${gm.length})`)}${sfTile(gm.length,'greens misset')}${sfTile(av(gm),'mod par efter miss')}${sfTile(sandP,'sand save'+(sandN?` (${sandN})`:''))}</div>${sfFold('sr',scrHtml)}</div>`:''}
   ${distCards(R,'r')}
   ${trend?`<div class="card${sfCls('dv')}"><h2>Development</h2><div class="sct" role="list">${devTiles}</div>${sfFold('dv',`${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p>`)}</div>`:''}
-  <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,3).map(rrow).join('')}${sfFold('rn',R.slice(3).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}`;
+  <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,3).map(rrow).join('')}${sfFold('rn',R.slice(3).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}${ark}`;
 }
 function ncCard(){
   const L=S.rounds.filter(r=>!tc(r)&&(S.flt==null||(r.course||'')===S.flt)).sort((a,b)=>b.id-a.id);
@@ -8495,7 +8542,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 19:08';
+const BUILD_ID='18.12 19:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
