@@ -159,6 +159,18 @@ tr.sub td{font-weight:800;background:var(--bg);color:var(--ink)}
 .gvs{flex:none;width:24px;margin-left:auto;text-align:center;font-size:17px;font-weight:800;color:var(--green)}
 .cpr.gvof{opacity:.45}
 .cpr.gvof .gvs{color:var(--mute)}
+.popr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.popr .pop{background:var(--s2);border-radius:14px;padding:9px 6px;text-align:center}
+.popr .pop b{display:block;font-size:20px;font-weight:800;line-height:1.15}
+.popr .pop span{font-size:10.5px;color:var(--mute)}
+.pol{margin-top:14px}
+.pol h3{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.por{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.por span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.por span b{font-size:14px;font-weight:700}
+.por span small{font-size:11px;color:var(--mute);line-height:1.35}
+.por em{flex:none;font-style:normal;font-size:17px;font-weight:800;color:var(--green)}
+.pon{margin:8px 0 0;font-size:12px;color:var(--mute);line-height:1.4}
 .gsdots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .gsdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .gsdots i.on{background:var(--green)}
@@ -8101,7 +8113,7 @@ function trStats(){
 }
 /* Statistik-karrusel: Overblik, Maalsaetning, Udvikling */
 const GSM={
- par:{t:.3,n:'Mod par',e:r=>rvs(r),z:1,inv:1,f:v=>v===0?'Par':(v>0?'+':'\u2212')+Math.abs(Math.round(v)),l:'Score pr. runde mod par'},
+ par:{t:.3,n:'Score',e:r=>rvs(r),z:1,inv:1,f:v=>v===0?'Par':(v>0?'+':'\u2212')+Math.abs(Math.round(v)),l:'Score pr. runde mod par'},
  hcp:{t:.05,n:'Handicap',e:r=>r.hi,f:v=>v.toFixed(1).replace('.',','),l:'Handicap pr. runde',inv:1},
  fw:{t:1,n:'Fairways',e:r=>{const a=r.holes.filter((x,i)=>r.pars[i]>3&&x.f!=null);return a.length?Math.round(a.filter(x=>x.f===true||x.f==='F').length/a.length*100):null},f:v=>Math.round(v)+'\u00a0%',l:'Fairways pr. runde'},
  gir:{t:1,n:'Greens',e:r=>{const a=r.holes.filter(x=>x.g!=null);return a.length?Math.round(a.filter(x=>x.g===true).length/a.length*100):null},f:v=>Math.round(v)+'\u00a0%',l:'Greens i regulation pr. runde'},
@@ -8158,6 +8170,31 @@ function gsBar(p,goal,lab,val,note){
 function gsUd(k){D.gsu=k;const c=document.getElementById('gscar');const l=c?c.scrollLeft:0;render();
   const c2=document.getElementById('gscar');if(c2&&l){c2.scrollLeft=l;gsDot(c2)}}
 function gsDot(c){const i=Math.round(c.scrollLeft/c.clientWidth);document.querySelectorAll('.gsdots i').forEach((e,n)=>e.classList.toggle('on',n===i))}
+/* Statistik side 3: Potentiale */
+function gsPot(R,full){
+  if(!full.length)return '<div class="gspan"><div class="gsh2"><h2>Potentiale</h2></div><p class="gsx">Kommer, n\u00e5r du har spillet en runde.</p></div>';
+  let over=0,pt={3:[0,0],4:[0,0],5:[0,0]},miss=0,save=0,dob=0,n3=0;
+  full.forEach(r=>r.holes.forEach((x,i)=>{const par=r.pars[i];if(x.s==null)return;
+    over+=x.s-par;
+    if(x.p!=null&&x.p>=3)n3++;
+    if(x.g===false){miss++;if(x.s<=par)save++}
+    if(x.s>=par+2)dob+=x.s-par-1;
+    if(pt[par]){pt[par][0]+=x.s-par;pt[par][1]++}}));
+  const nr=full.length,f1=v=>(Math.abs(v)<.05?'0,0':(v>0?'+':'\u2212')+Math.abs(v).toFixed(1).replace('.',','));
+  const sl=v=>v.toFixed(1).replace('.',',');
+  const rate=miss?save/miss:null;
+  const bud=[];
+  if(n3/nr>GL.p3)bud.push([n3/nr-GL.p3,'F\u00e6rre 3-putts','du har '+sl(n3/nr)+' pr. runde, m\u00e5let er h\u00f8jst '+GL.p3]);
+  if(rate!=null&&rate<GL.ud/100)bud.push([(GL.ud/100-rate)*(miss/nr),'Bedre scrambling','du redder '+Math.round(rate*100)+' % af '+sl(miss/nr)+' missede greens, m\u00e5let er '+GL.ud+' %']);
+  if(dob/nr>0)bud.push([dob/nr,'F\u00e6rre store huller','dobbeltbogey eller v\u00e6rre koster dig det over bogey']);
+  bud.sort((x,y)=>y[0]-x[0]);
+  const bl=bud.slice(0,2).map(b=>`<div class="por"><span><b>${b[1]}</b><small>${b[2]}</small></span><em>${sl(b[0])}</em></div>`).join('')
+    ||'<p class="pon">Du er p\u00e5 eller over dine m\u00e5l for b\u00e5de putting og scrambling.</p>';
+  const pr=p=>pt[p][1]?`<div class="pop"><b>${f1(pt[p][0]/pt[p][1])}</b><span>par ${p}</span></div>`:'';
+  return `<div class="gspan"><div class="gsh2"><h2>Potentiale</h2><p>${Math.abs(over/nr)<.05?'du spiller lige p\u00e5 par':'du ligger '+f1(over/nr)+' slag pr. runde'}</p></div>
+    <div class="popr">${pr(3)}${pr(4)}${pr(5)}</div>
+    <div class="pol"><h3>Her er der slag at hente</h3>${bl}</div></div>`;
+}
 function gsCar(R,full){
   const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const hs=[];R.forEach(r=>r.holes.forEach((x,i)=>hs.push({...x,par:r.pars[i]})));
@@ -8191,7 +8228,7 @@ function gsCar(R,full){
     <div class="gsg">${gsLine(vals,M.l,M.f,!!M.z)}</div>
     <div class="gschip">${gsVal().map(j=>`<button type="button" class="${j===k?'on':''}" onclick="gsUd('${j}')">${GSM[j].n}</button>`).join('')}<button type="button" class="add" onclick="gvOpen()">+ Tilf\u00f8j</button></div></div>`;
   setTimeout(()=>{const c=document.getElementById('gscar');if(!c||c.dataset.on)return;c.dataset.on='1';c.addEventListener('scroll',()=>gsDot(c),{passive:true})},0);
-  return `<div class="gscar" id="gscar">${p1}${p3p}</div><div class="gsdots"><i class="on"></i><i></i></div>`;
+  return `<div class="gscar" id="gscar">${p1}${p3p}${gsPot(R,full)}</div><div class="gsdots"><i class="on"></i><i></i><i></i></div>`;
 }
 function stats(){
   const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}${D.gvp?gvHtml():''}`;
@@ -8674,7 +8711,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 20:35';
+const BUILD_ID='18.12 20:50';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
