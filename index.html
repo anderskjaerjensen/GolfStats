@@ -190,6 +190,14 @@ tr.sub td{font-weight:800;background:var(--bg);color:var(--ink)}
 .rcc.rcb{background:none;border:0;padding:0;margin:0}
 .prow small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 .prow input.hin{flex:none;width:104px;text-align:right;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit;font-size:16px}
+.pfc.pfb0 .prow{padding:6px 0;min-height:0}
+.pfc.pfb0 .prow+.prow{border-top:0}
+.prow.hrw{gap:8px}
+.prow.hrw>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg.sg2{margin:0;flex:none;display:flex;gap:8px}
+.seg.sg2 button{flex:none;width:72px;height:48px;padding:0;border-radius:14px;box-sizing:border-box}
+.prow.hrw input.hin{flex:none;width:72px;height:48px;padding:0;text-align:center;border-radius:14px;box-sizing:border-box;font-size:16px}
+@media (max-width:360px){.seg.sg2 button{width:62px;height:44px;font-size:13px}.prow.hrw input.hin{width:62px;height:44px}}
 .gsdots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .gsdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .gsdots i.on{background:var(--green)}
@@ -8729,7 +8737,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 23:45';
+const BUILD_ID='18.12 23:55';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8904,9 +8912,8 @@ function profilV(){
   <div class="pfh"><div class="pfav" aria-hidden="true">${esc(pfIni(nm))}</div><div class="pfn">${D.pfEdit?`<input id="pfni" aria-label="Dit navn" maxlength="40" autocomplete="name" placeholder="Dit navn" value="${esc(nm)}" onkeydown="if(event.key==='Enter')pfSave()">`:`<b>${nm?esc(nm):'Tilføj navn'}</b><span>${HC?esc(HC):'Ingen hjemmebane'}</span>`}</div><button class="pfe" onclick="pfEdit()">${D.pfEdit?'Gem':PFI.pen+'Redigér'}</button></div>
   <div class="pfc pfb0">
    <button class="prow" onclick="cpOpen('home')" aria-haspopup="dialog"><span>Hjemmebane</span><em>${HC?esc(HC):'Ingen'}</em>${PFI.ch}</button>
-   <div class="prow" style="cursor:default"><span>Handicap</span><input id="pfhi" class="hin" inputmode="decimal" aria-label="Handicapindeks (HCP), fx 18,4 eller +1,2" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="fx 18,4" onchange="setHI(this.value)" autocomplete="off"></div>
-   <div class="prow" style="gap:12px;cursor:default"><span>Køn</span><div class="seg" role="group" aria-label="Køn, bruges til Course Rating og Slope" style="margin:0;flex:none;width:136px"><button aria-pressed="${SX=='H'}" onclick="setSX('H')">Herre</button><button aria-pressed="${SX=='D'}" onclick="setSX('D')">Dame</button></div></div>
-   <div class="prow" style="gap:12px;cursor:default"><span>Spiller med</span><div class="seg" role="group" aria-label="Spiller med" style="margin:0;flex:none;width:136px"><button aria-pressed="${fsHand()!=='L'}" aria-label="Højre hånd" title="Højre hånd" onclick="setHand('R')">RH</button><button aria-pressed="${fsHand()==='L'}" aria-label="Venstre hånd" title="Venstre hånd" onclick="setHand('L')">LH</button></div></div>
+   <div class="prow hrw" style="cursor:default"><span>Handicap</span><div class="seg sg2" role="group" aria-label="Køn, bruges til Course Rating og Slope"><button aria-pressed="${SX=='H'}" onclick="setSX('H')">Herre</button><button aria-pressed="${SX=='D'}" onclick="setSX('D')">Dame</button></div><input id="pfhi" class="hin" inputmode="decimal" aria-label="Handicapindeks (HCP), fx 18,4 eller +1,2" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="HCP" onchange="setHI(this.value)" autocomplete="off"></div>
+   <div class="prow hrw" style="cursor:default"><span>Spiller med</span><div class="seg sg2" role="group" aria-label="Spiller med"><button aria-pressed="${fsHand()!=='L'}" aria-label="Højre hånd" title="Højre hånd" onclick="setHand('R')">RH</button><button aria-pressed="${fsHand()==='L'}" aria-label="Venstre hånd" title="Venstre hånd" onclick="setHand('L')">LH</button></div></div>
    ${mine.length?`<button class="prow${D.pfMine?' op':''}" onclick="pfTog('pfMine')" aria-expanded="${!!D.pfMine}"><span>Mine baner</span><em>${mine.length} ${mine.length==1?'bane':'baner'}</em>${PFI.ch}</button>${D.pfMine?`<div class="pfx"><p class="pfm" style="margin:0 0 4px">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}`:''}
   </div>
   ${rcSheet()}
