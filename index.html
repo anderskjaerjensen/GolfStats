@@ -8115,9 +8115,9 @@ function gvHtml(){const v=gsVal(),fuldt=v.length>=GSMAX;
   const row=k=>{const on=v.includes(k);
     return `<div class="cpr gvr${on?' cpsl':''}${!on&&fuldt?' gvof':''}" role="option" aria-selected="${on}" onclick="gvTog('${k}')"><span class="gvn"><b>${GSM[k].n}</b><small>${GSM[k].l}</small></span><span class="gvs">${on?'\u2713':(fuldt?'':'+')}</span></div>`};
   return `<div class="sheet cpk" data-close="gvClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg m\u00e5letal"><div class="bd" onclick="gvClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>V\u00e6lg m\u00e5letal</h2></div><p class="gvh">${v.length} af ${GSMAX} valgt${fuldt?'. Fjern et, f\u00f8r du kan tilf\u00f8je et nyt.':'.'}</p><div class="cpl" role="listbox">${Object.keys(GSM).map(row).join('')}</div></div></div></div>`}
-function gsLine(a,lab,fmt,zero){
+function gsLine(a,lab,fmt,zero,pt){
   if(a.length<2)return `<p class="gsx">Kurven vises, n\u00e5r du har to runder med de tal.</p>`;
-  const W=340,H=152,L=38,R=10,T=12,B=24;
+  const W=340,H=152,L=38,R=10,T=22,B=26;
   let hi,lo;
   if(zero){const m=Math.max(2,...a.map(Math.abs));hi=m;lo=-m}
   else{hi=Math.max(...a);lo=Math.min(...a);const pad=Math.max(.6,(hi-lo)*.3);hi+=pad;lo-=pad}
@@ -8126,7 +8126,7 @@ function gsLine(a,lab,fmt,zero){
   const gl=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${zero&&v===0?' stroke-dasharray="3 3"':' opacity=".35"'}/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--mute)">${fmt(v)}</text>`).join('');
   const pts=a.map((v,i)=>x(i)+','+y(v)).join(' ');
   const area=`${L},${H-B} ${pts} ${x(a.length-1)},${H-B}`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lab}" style="width:100%;height:auto;display:block">${gl}<polygon points="${area}" fill="var(--green)" opacity=".10"/><polyline fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="var(--green)"/>`).join('')}<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${lab}</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lab}" style="width:100%;height:auto;display:block">${gl}<polygon points="${area}" fill="var(--green)" opacity=".10"/><polyline fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="var(--green)"/>`).join('')}${(pt||[]).map((t,i)=>{const nb=[a[i-1],a[i+1]].filter(z=>z!=null),av=nb.reduce((q,z)=>q+z,0)/nb.length;let op=a[i]>=av,ty=op?y(a[i])-8:y(a[i])+15;if(op&&ty<11){op=false;ty=y(a[i])+15}else if(!op&&ty>H-B+4){op=true;ty=y(a[i])-8}const an=i===0?'start':i===a.length-1?'end':'middle';return `<text x="${x(i)}" y="${ty}" text-anchor="${an}" font-size="9.5" font-weight="700" letter-spacing="-.2" fill="var(--mute)">${t}</text>`}).join('')}<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${lab}</text></svg>`;
 }
 function gsBar(p,goal,lab,val,note){
   const w=Math.max(2,Math.min(100,p));
@@ -8186,11 +8186,12 @@ function gsCar(R,full){
    </div></div>`;
   const k=GSM[D.gsu]?D.gsu:'par',M=GSM[k];
   const ord=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
-  const vals=ord.map(M.e).filter(v=>v!=null&&!isNaN(v)).slice(-10);
+  const par=ord.map(r=>[r,M.e(r)]).filter(z=>z[1]!=null&&!isNaN(z[1])).slice(-10);
+  const vals=par.map(z=>z[1]),mrk=par.map(([r,v])=>k==='par'?String(tot(r)):M.f(v).replace(/\u00a0/g,''));
   const T=gsTr(ord,k);
   const trend=T==null?'':(T.bet==null?'<span class="gsd">uforandret</span>':`<span class="gsd ${T.bet?'up':'dn'}">${T.bet?'\u2191':'\u2193'} ${M.f(Math.abs(T.d)).replace(/^[+\u2212]/,'')} ${T.bet?'bedre':'d\u00e5rligere'}</span>`);
   const p3p=`<div class="gspan"><div class="gsh2"><h2>Udvikling</h2><p>${M.n} \u00b7 seneste ${vals.length} ${vals.length==1?'runde':'runder'} ${trend}</p></div>
-    <div class="gsg">${gsLine(vals,M.l,M.f,!!M.z)}</div>
+    <div class="gsg">${gsLine(vals,M.l,M.f,!!M.z,mrk)}</div>
     <div class="gschip">${gsVal().map(j=>`<button type="button" class="${j===k?'on':''}" onclick="gsUd('${j}')">${GSM[j].n}</button>`).join('')}<button type="button" class="add" onclick="gvOpen()">+ Tilf\u00f8j</button></div></div>`;
   setTimeout(()=>{const c=document.getElementById('gscar');if(!c||c.dataset.on)return;c.dataset.on='1';c.addEventListener('scroll',()=>gsDot(c),{passive:true})},0);
   return `<div class="gscar" id="gscar">${p1}${p3p}${gsPot(R,full)}</div><div class="gsdots"><i class="on"></i><i></i><i></i></div>`;
@@ -8218,7 +8219,6 @@ function stats(){
   sc.forEach(x=>{const d=x.s-x.par;if(d<0)cnt.b++;else if(d==0)cnt.p++;else if(d==1)cnt.g++;else cnt.d++});
   const pc=k=>sc.length?Math.round(cnt[k]/sc.length*100):0;
   const pa=[3,4,5].map(p=>{const a=sc.filter(x=>x.par==p);return a.length?`<tr><td>Par ${p}</td><td>${mean(a.map(x=>x.s)).toFixed(2).replace('.',',')}</td><td class="${cl(mean(a.map(x=>x.s-p)))}">${(v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2).replace('.',','))(mean(a.map(x=>x.s-p)))}</td></tr>`:''}).join('');
-  const trend=full.length>1?spark(full.slice().sort((a,b)=>a.id-b.id).slice(-12).map(rvs)):'';
   const f1=v=>v.toFixed(1).replace('.',',');
   const pr=R.filter(r=>r.holes.length&&r.holes.every(x=>x.p!=null));
   const SLN={F:'Fairway',S:'Semi rough',R:'Rough',D:'Deep rough',B:'Bunker'},fv1=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(1).replace('.',',');
@@ -8239,8 +8239,6 @@ function stats(){
   const drvIns=vL!=null&&vRr!=null&&vL!==vRr?`<p class="pq-ins">Et miss til <b>${vL>vRr?'venstre':'h\u00f8jre'}</b> koster dig mest (${fv1(Math.max(vL,vRr))} mod par).</p>`:'';
   const drvHtml=`<div class="pq-h3">Driving distance</div>${ddA.length?drow('Par 4',ddA.filter(x=>x.par==4))+drow('Par 5',ddA.filter(x=>x.par==5)):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 drivet i Teeslag p\u00e5 hullet, s\u00e5 ser du her, hvor langt du slår.</p>`}<div class="pq-h3">Resultat efter udslag \u00b7 mod par</div>${fh.length?rrw('Fairway ramt',dF)+rrw('Miss venstre',dL)+rrw('Miss h\u00f8jre',dRr)+drvIns:`<p class="hint" style="margin:0">Tast udslag og score p\u00e5 hullerne, s\u00e5 ser du her, hvad et miss koster.</p>`}`;
   const fo=full.slice().sort((a,b)=>b.id-a.id).map(rvs),l5=fo.slice(0,5),p5=fo.slice(5,10),m1=a=>vs(+mean(a).toFixed(1)).replace('.',',');
-  const dvD=l5.length&&p5.length>=3?+(mean(l5)-mean(p5)).toFixed(1):null;
-  const devTiles=`${sfTile(fo.length?vs(fo[0]):'–','seneste runde')}${sfTile(l5.length?m1(l5):'–','snit seneste '+Math.min(5,l5.length||5))}${sfTile(fo.length?vs(Math.min(...fo)):'–','bedste runde')}${sfTile(dvD==null?'–':fv1(dvD),'mod forrige 5',dvD==null?null:dvD<0?'var(--green)':dvD>0?'var(--gold)':null)}`;
   const rrow=r=>`<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${r.pars.length} huller</small></span><span><b>${tot(r)}</b> <b class="${cl(rvs(r))}">${vs(rvs(r))}</b>${r.sph?`<small style="text-align:right">${rpts(r)} point</small>`:''}</span></button>`;
   const scrHtml=`<div class="pq-h3">Lie \u00b7 par reddet</div>${sx.some(z=>z.sl)?lieR.map(r=>srow(SLI[r.k],SLN[r.k],r,r===lbs?'pq-best':r===lwk?'pq-wk':'',r===lbs?'Bedst':r===lwk?'Svagest':'')).join('')+(lbs?`<p class="pq-ins">Du redder oftest par fra <b>${SLN[lbs.k]}</b> (${lbs.one} %) og sj\u00e6ldnest fra <b>${SLN[lwk.k]}</b> (${lwk.one} %).</p>`:''):`<p class="hint" style="margin:0">V\u00e6lg lie p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvorfra du redder par.</p>`}<div class="pq-h3">L\u00e6ngde p\u00e5 indspil \u00b7 par reddet</div>${lenR.length?lenR.map(r=>srow('',r.l,r,'','')).join(''):`<p class="hint" style="margin:0">Tast l\u00e6ngden p\u00e5 indspillet p\u00e5 hullet, s\u00e5 ser du her, hvor langt du redder par fra.</p>`}`;
   return `${demoBanner()}${stTabs()}${fltRow()}${gsCar(R,full)}
@@ -8252,7 +8250,6 @@ function stats(){
   ${distCards(R,'a')}
   ${gr.length?`<div class="card${sfCls('sr')}"><h2>Scrambling</h2><div class="sct" role="list">${sfTile(gm.length?Math.round(ud.length/gm.length*100)+'%':'–',`up &amp; down (${ud.length}/${gm.length})`)}${sfTile(gm.length,'greens misset')}${sfTile(av(gm),'mod par efter miss')}${sfTile(sandP,'sand save'+(sandN?` (${sandN})`:''))}</div>${sfFold('sr',scrHtml)}</div>`:''}
   ${distCards(R,'r')}
-  ${trend?`<div class="card${sfCls('dv')}"><h2>Development</h2><div class="sct" role="list">${devTiles}</div>${sfFold('dv',`${trend}<p class="hint" style="margin:6px 0 0">Seneste færdige runder mod par, lavere er bedre.</p>`)}</div>`:''}
   <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,3).map(rrow).join('')}${sfFold('rn',R.slice(3).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}${ark}`;
 }
 function ncCard(){
@@ -8675,7 +8672,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 21:25';
+const BUILD_ID='18.12 21:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
