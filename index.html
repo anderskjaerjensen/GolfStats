@@ -694,6 +694,8 @@ body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .fmr svg{width:20px;height:20px;max-width:none;flex:none}
 
 .tsel{grid-column:span 1;min-width:0;height:48px;margin:0;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 8px}
+
+.tsel:disabled,.crow.gprow .gpb:disabled{opacity:.55;cursor:default}
 .tsel.em{color:var(--mute);font-weight:600}
 .tsel svg{flex:none;width:12px;height:8px;color:#7A8A80}
 .nrc2{background:none;border:0;padding:0;gap:8px;margin-bottom:20px}
@@ -4831,7 +4833,7 @@ function gpStep(d){D.goalC=D.course.trim();D.goal=Math.max(20,Math.min(200,gpGoa
 const GP_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function gpRow(){
   const n=gpN();
-  if(!D.course.trim())return `<button type="button" class="gpb lk" onclick="cpOpen()"><span>Gameplan<small>· vælg bane</small></span>${GP_LOCK}</button>`;
+  if(!D.course.trim())return `<button type="button" class="gpb lk" disabled><span>Gameplan</span>${GP_LOCK}</button>`;
   if(n<GP_MIN)return `<button type="button" class="gpb lk" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
   return `<button type="button" class="gpb" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 }
@@ -4954,14 +4956,14 @@ function newSec(){
   const hint=D.nrErr&&!ready?(!c?'Vælg bane':'Vælg tee'):'';
 
   return `<div class="sh"><h2>Ny runde</h2>${hint?`<span class="wr">${hint}</span>`:''}</div><div class="nrc2">
-  <div class="crow"><button type="button" class="csel csb${c?'':' em'}" aria-haspopup="dialog" onclick="cpOpen()"><span>${c?esc(D.course):'Vælg bane'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="tsel${D.tee?'':' em'}" aria-haspopup="dialog" aria-label="Vælg tee" onclick="teeOpen()"><span>${D.tee?esc(String(D.tee)):'Tee'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="crow"><button type="button" class="csel csb${c?'':' em'}" aria-haspopup="dialog" onclick="cpOpen()"><span>${c?esc(D.course):'Vælg bane'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="tsel${D.tee?'':' em'}" aria-haspopup="dialog" aria-label="Vælg tee"${b?'':' disabled'} onclick="teeOpen()"><span>${D.tee?esc(String(D.tee)):'Tee'}</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="crow gprow">${gpRow()}<button class="dgo${ready?'':' nr'}" onclick="dockGo()">Start<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
 }
 function openSheet(m){D.sheet=m||'opts';render()}
 function closeSheet(){D.sheet=false;render()}
 
 /* Vælg tee: menu med længde og tildelte slag */
-function teeOpen(){const b=builtOf(D.course);if(!b){cpOpen();return}D.teep=true;render()}
+function teeOpen(){if(!builtOf(D.course))return;D.teep=true;render()}
 function teeClose(){D.teep=false;render()}
 function teeSel(t){D.teep=false;D.tee=t;D.err=false;D.nrErr=false;render()}
 function teeHtml(){
@@ -8476,7 +8478,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 17:32';
+const BUILD_ID='18.12 17:42';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
