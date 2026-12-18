@@ -2796,11 +2796,12 @@ function mbHtml(){
 function mbPkHtml(){
   return `<div class="sheet mbsh" data-close="mbPkClose" role="dialog" aria-modal="true" aria-label="Dine k\u00f8ller"><div class="bd" onclick="mbPkClose()"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
-  <div class="sh2"><h2>V\u00e6lg k\u00f8ller</h2><button class="x" onclick="mbPkClose()" aria-label="Luk">\u00d7</button></div>
+  <div class="sh2"><h2>V\u00e6lg k\u00f8ller</h2></div>
   <p class="hint" style="margin:0">Tryk de k\u00f8ller af, du har i baggen. H\u00f8jst 14 med putteren.</p>
   ${CGROUPS.map(([g,cl])=>`<div class="avg">${g}</div><div class="mbq">${cl.map(c=>`<button type="button" aria-pressed="${BAG.includes(c)}" onclick="mbTog('${c}')">${esc(mbNm(c))}</button>`).join('')}</div>`).join('')}
   <div class="avg">Putter</div><div class="mbq"><button type="button" class="lk" aria-disabled="true">${MBLOCK}Putter</button></div>
   <p class="hint" style="margin:12px 0 0">Putteren er altid med og kan ikke fravælges.</p>
+  <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 function avStart(c){D.av={club:c,res:[]};D.fq=false;D.lerr='';avKeep();render();window.scrollTo(0,0);const e=$('#lni');if(e&&e.focus)e.focus()}
@@ -8865,7 +8866,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 00:15';
+const BUILD_ID='19.12 00:18';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
