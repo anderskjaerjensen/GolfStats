@@ -2543,9 +2543,8 @@ ${go?'<path class="aline" d="M66 129.5 H232" fill="none" stroke="var(--arc)" str
 <g class="aflag"><path d="M236 128 V88" stroke="var(--pole)" stroke-width="1.8" stroke-linecap="round"/><path d="M236 88 l20 6.5 -20 6.5z" fill="var(--flag)"/></g>
 ${go?'<g class="abx"><g class="aby"><circle class="ab" cx="64" cy="128.6" r="3.3" fill="var(--ball)"/></g></g>':''}
 </svg></div>`};
-const FMT=[['slag','Slagspil'],['best','Bestball'],['four','Foursome'],['b50','Breaking 50']];
+const FMT=[['slag','Slagspil']];
 const FI=(()=>{const f=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{slag:f('<path d="M7 21V4"/><path d="M7 4l9 3.5L7 11"/><path d="M4 21h8"/>'),best:f('<path d="M12 2.5c3.2 2.2 4.6 5.4 4.6 9.2l-2.1 3.3H9.5l-2.1-3.3c0-3.8 1.4-7 4.6-9.2z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M9.5 15l-3 3.5V13.5M14.5 15l3 3.5V13.5"/><path d="M12 17.5v4"/>'),four:f('<path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/>'),b50:f('<path d="M3.5 18.5l-1-10 5.2 4.2L12 5l4.3 7.7 5.2-4.2-1 10z"/><path d="M5 21.5h14"/>')}})();
-const isT=f=>f==='best'||f==='four'||f==='b50',fnm=f=>f==='four'?'Foursome':f==='b50'?'Breaking 50':'Bestball',fnmr=r=>fnm(r.fmt);
 function setFmt(k){D.fmt=k;render()}
 const DR=[['fair','Hitting fairways','Driver','10 drives mod fairway efter eget valg. Kend dine typiske miss side og få flere fairway træf.'],['len','Distance & speed','Driver','10 drives med launch monitor. Træn længdekontrol og bliv mere konsistent med driveren.'],['kald','Call your shot','Alle jern','10 slag med jern men kald kurven først. Træn din evne til at slå draw, fade, højt og lavt kontrolleret.'],['rr','Quick holes','5 huller','Spil 5 tilfældige huller med udslag og approach. Træn banespil på driving range.']];
 /* Træning: sessioner gemmes i S.tr og synkroniseres som egne dokumenter (t<id>) */
@@ -4267,7 +4266,7 @@ const sCls=d=>d<=-1?'bi':d===0?'pa':d===1?'bo':'db';
 function pastTee(c,i,v){
   const out=[];
   S.rounds.forEach(r=>{
-    if(!r||r.id===c.id||isT(r.fmt)||r.fmt==='b50')return;
+    if(!r||r.id===c.id)return;
     if(gk(r.course)!==gk(c.course)||String(r.tee||'')!==String(c.tee||''))return;
     const x=r.holes&&r.holes[i];if(!x||!x.tp||x.tp.v!==v||x.s==null||r.pars[i]==null)return;
     out.push({x:x.tp.x,y:x.tp.y,k:sCls(x.s-r.pars[i])});
@@ -4425,7 +4424,7 @@ async function mapSug(){
 }
 function openMap(kind){
   kind=kind==='g'?'g':'t';
-  const c=S.cur;if(!c||isT(c.fmt)||document.getElementById('mapv'))return;
+  const c=S.cur;if(!c||document.getElementById('mapv'))return;
   const mv=gv(c.course,c.h+1);if(mv==null)return;
   const h=c.holes[c.h],par=c.pars[c.h],dv=c.lens&&c.lens[c.h];
   const P=D.mp={kind,i:c.h,v:mv,ck:gk(c.course),x:null,y:null,past:true,s:1,tx:0,ty:0,ptr:new Map(),g:null,pastN:kind==='g'?pastApp(c,c.h,mv):pastTee(c,c.h,mv)};
@@ -4689,25 +4688,23 @@ function render(){
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil${bkOverdue()?'<i class="nd" aria-label="Sikkerhedskopi mangler"></i>':''}</button>`;}
   const dockOn=S.view=='home'&&!S.cur;
-  const eh=S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&!!S.cur.early;
+  const eh=S.view=='card'&&!!S.cur&&!!S.cur.early;
   $('#dock').innerHTML='';
   document.body.classList.toggle('eh',eh);
   document.body.classList.toggle('hd',dockOn);
   document.body.style.overflow=dockOn&&D.sheet?'hidden':'';
-  document.body.classList.toggle('ph8',S.view=='play'&&!!S.cur&&isT(S.cur.fmt));
   document.body.classList.toggle('sp8',false);
   document.body.classList.toggle('nodock',S.view=='play'&&!!S.cur&&xUse(S.cur));
   document.body.classList.toggle('nobar',S.view==='drill'&&(!S.show||S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'||S.show==='typ'));document.body.classList.toggle('fsx',S.view==='drill'&&(S.show==='fair'||S.show==='len'||S.show==='kald'||S.show==='rr'||S.show==='gim'||S.show==='typ'));document.body.classList.toggle('rrp',S.view==='drill'&&S.show==='rr');
-  document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur&&!isT(S.cur.fmt));
+  document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur);
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
-  document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&!isT(S.cur.fmt)&&D.ct!=='sc'&&!S.cur.early);
-  $('#hc').innerHTML=S.view=='play'&&S.cur&&isT(S.cur.fmt)?`<button class="chip" onclick="D.ct='sc';go('card')" aria-label="Se scorekort">Scorekort</button>`:(S.view=='home'&&!S.cur)||(S.view=='play'&&S.cur)?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
+  document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&D.ct!=='sc'&&!S.cur.early);
+  $('#hc').innerHTML=(S.view=='home'&&!S.cur)||(S.view=='play'&&S.cur)?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
-  const sv=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
-  const bb=S.cur&&isT(S.cur.fmt)&&(S.view=='play'||S.view=='card');
+  const sv=S.cur&&S.view=='play'&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
-  $('#sc').innerHTML=bb?(S.view=='play'?bHeadP(S.cur):bHead(S.cur)):sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
-  $('#cn').textContent=S.cur&&(S.view=='play'||(S.view=='card'&&isT(S.cur.fmt)))?(S.cur.course||'')+(S.cur.tee?' \u00b7 Tee '+S.cur.tee:''):'';
+  $('#sc').innerHTML=sv==null?'':(S.view=='play'?`<b class="${cl(sv)}">${vs(sv)}</b>${S.cur.sph?` \u00b7 ${rpts(S.cur)} p`:''}`:`<b class="${cl(sv)}">${vs(sv)}</b> mod par${S.cur.sph?`, <b>${rpts(S.cur)}</b> point`:''}`);
+  $('#cn').textContent=S.cur&&S.view=='play'?(S.cur.course||'')+(S.cur.tee?' \u00b7 Tee '+S.cur.tee:''):'';
   /* Behold kortbilledet (#m9w) når samme hul og kort allerede er indlæst, så det ikke blinker ved åbning og lukning af paneler */
   let keepW=null,keepBg='';
   try{const ow=document.getElementById('m9w'),oi=ow&&ow.querySelector('#m9i'),os=document.getElementById('m9s'),P0=D.m9;
@@ -4720,25 +4717,7 @@ function render(){
   fitHome();
   tipSync();
 }
-let PLT=null;
-function fitPlay(){
-  const b=document.body;b.classList.remove('p1','p2','p3','p4');
-  if(!b.classList.contains('ph8'))return;
-  const stl=document.querySelector('.p8still');
-  const key=innerWidth+'x'+innerHeight+'|'+(S.cur?S.cur.fmt:'')+(stl?'s':'')+(document.querySelector('.p8mk')?'m':'');
-  if(PLT&&PLT.k===key){PLT.t.forEach(x=>b.classList.add(x));if(stl&&PLT.h)stl.style.display='none';return}
-  const r=document.querySelector('.p8end'),bar=document.querySelector('#bar');
-  if(!r||!bar)return;
-  document.documentElement.style.setProperty('--bh',bar.offsetHeight+'px');
-  const nv=document.querySelector('.p8nav'),lim=()=>(nv?nv.getBoundingClientRect().top:bar.getBoundingClientRect().top)-(nv?10:6);
-  const okEl=e=>e.getBoundingClientRect().bottom<=lim();
-  const run=el=>{let pick=null;for(const t of [[],['p1'],['p2'],['p3'],['p3','p4']]){b.classList.remove('p1','p2','p3','p4');t.forEach(x=>b.classList.add(x));if(okEl(el)){pick=t;break}}return pick};
-  let pick=null,hid=false;
-  if(stl){pick=run(stl);if(!pick){stl.style.display='none';hid=true}}
-  if(!pick)pick=run(r)||['p3','p4'];
-  b.classList.remove('p1','p2','p3','p4');pick.forEach(x=>b.classList.add(x));
-  PLT={k:key,t:pick,h:hid};
-}
+function fitPlay(){document.body.classList.remove('p1','p2','p3','p4')}
 function fitHome(){
   fitPlay();fit9();try{const w=document.getElementById('x1wr');if(w&&!w.dataset.ok)xWhInit()}catch(e){}try{const w=document.querySelector('.rsms');if(w&&!w.dataset.ok)rsmInit(w)}catch(e){}
   const b=document.body;b.classList.remove('fit','ft1','ft2','ft3');
@@ -4801,8 +4780,8 @@ function homeOv(){
 }
 /* Forsiden med en runde i gang: Fortsæt eller afslut. Der kan kun være én aktiv runde, så Ny runde er skjult */
 function homeRun(){
-  const c=S.cur,t=isT(c.fmt),sv=!t&&c.holes.some(x=>x.s!=null)?rvs(c):null;
-  const sub=[t?fnm(c.fmt):'',c.tee?'Tee '+c.tee:'','Hul '+(c.h+1)+' af '+c.pars.length].filter(Boolean).join(' \u00b7 ');
+  const c=S.cur,sv=c.holes.some(x=>x.s!=null)?rvs(c):null;
+  const sub=[c.tee?'Tee '+c.tee:'','Hul '+(c.h+1)+' af '+c.pars.length].filter(Boolean).join(' \u00b7 ');
   const pt=sv!=null&&c.sph?rpts(c):null;
   return `${heroHtml()}<div class="sh"><h2>Runde i gang</h2></div><div class="nrc2 rig"><div class="rt"><div><b>${esc(c.course||'Runde uden banenavn')}</b><small>${esc(sub)}</small></div>${sv!=null?`<div class="rs"><b>${sv===0?'Par':vs(sv)}</b>${pt!=null?`<small>${pt} point</small>`:''}</div>`:''}</div><div class="rb">${D.hend?`<button class="end red" onclick="D.hend=false;rmFinish()">Ja, afslut runden</button><button class="end" onclick="D.hend=false;go('play')">Fortsæt runden</button>`:`<button class="go" onclick="go('play')">Fortsæt runden</button><button class="end" onclick="D.hend=true;render()">Afslut runden</button>`}</div></div>${trainSec()}${D.sheet?sheetHtml():''}`;
 }
@@ -5061,13 +5040,11 @@ function dockGo(){
   start();
 }
 function sheetHtml(){
-  const hold=D.sheet==='hold',gp=D.sheet==='gp',b=builtOf(D.course);
-  const ttl=gp?'Gameplan':hold?(D.fmt==='b50'?'Spillere':'Hold'):'Handicap og baner';
+  const gp=D.sheet==='gp',b=builtOf(D.course);
+  const ttl=gp?'Gameplan':'Handicap og baner';
   let body;
   if(gp){
     body=gpBody();
-  }else if(hold){
-    body=`${plUI()}<button class="btn" onclick="start()">Start runden</button>`;
   }else{
     const legacy=D.course.trim()&&!b;
     body=`<p class="hint">Dit handicapindeks bruges til Stableford-point i slagspil.</p>${hcpUI()}
@@ -5116,18 +5093,8 @@ function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
 function pick(v){const bb=builtOf(v);if(bb){pickb(bb);return}const c=S.courses.find(c=>c.name.toLowerCase()==v.trim().toLowerCase());if(c){D.course=c.name;D.n=c.pars.length;D.pars=c.pars.slice();render()}}
 function pickc(i){const c=S.courses[i];D.course=c.name;D.n=c.pars.length;D.pars=c.pars.slice();render()}
 function rmc(){const v=D.course.trim();S.courses=S.courses.filter(c=>c.name!==v);if(!S.cdel.includes(v))S.cdel.push(v);save();render()}
-function start(){if(D.fmt!=='slag'&&!isT(D.fmt))return;const b=builtOf(D.course),hb=!!b;if(hb){if(!D.tee){D.err=true;render();return}D.course=b.name;D.n=18;D.pars=b.pars.slice();LT[b.key]=D.tee;try{localStorage.setItem('golfstats-tees',JSON.stringify(LT))}catch(e){}}
+function start(){if(D.fmt!=='slag')return;const b=builtOf(D.course),hb=!!b;if(hb){if(!D.tee){D.err=true;render();return}D.course=b.name;D.n=18;D.pars=b.pars.slice();LT[b.key]=D.tee;try{localStorage.setItem('golfstats-tees',JSON.stringify(LT))}catch(e){}}
   const st=hb&&HI!=null&&rating(b,SX,D.tee);
-  if(D.fmt==='b50'){
-    const cp=D.p5.map(x=>String(x||'').replace(/[<>"`\\]/g,'').trim().slice(0,14));
-    try{localStorage.setItem('golfstats-p5',JSON.stringify(cp))}catch(e){}
-    const nm=cp.filter(Boolean);
-    S.cur={id:Date.now(),date:new Date().toISOString().slice(0,10),course:D.course.trim(),pars:D.pars.slice(),tee:hb?D.tee:null,lens:hb?b.tees[D.tee].slice():null,fmt:'b50',nc:true,pl:(nm.length?nm:['Navn']).map(n=>({n,t:0})),h:0,holes:D.pars.map(()=>({b:[null]}))};
-  }else if(isT(D.fmt)){
-    const dn=['Navn 1','Navn 2','Navn 3','Navn 4'],nm=D.pl.map((x,i)=>String(x||'').replace(/[<>"`\\]/g,'').trim().slice(0,14)||dn[i]);
-    try{localStorage.setItem('golfstats-pl',JSON.stringify(D.pl.map(x=>String(x||'').replace(/[<>"`\\]/g,'').trim().slice(0,14))))}catch(e){}
-    S.cur={id:Date.now(),date:new Date().toISOString().slice(0,10),course:D.course.trim(),pars:D.pars.slice(),tee:hb?D.tee:null,lens:hb?b.tees[D.tee].slice():null,fmt:D.fmt,...(D.fmt==='four'?{st:D.ts.slice()}:{}),nc:true,pl:nm.map((n,i)=>({n,t:i<2?0:1})),h:0,holes:D.pars.map(()=>({b:D.fmt==='four'?[null,null]:[null,null,null,null]}))};
-  }else
   S.cur={id:Date.now(),date:new Date().toISOString().slice(0,10),course:D.course.trim(),pars:D.pars.slice(),tee:hb?D.tee:null,lens:hb?b.tees[D.tee].slice():null,idx:hb?b.idx.slice():null,...(gpN()>=GP_MIN?{goal:gpGoal()}:{}),ph:st?calcPH(b,HI,SX,D.tee):null,sph:st?sphOf(calcPH(b,HI,SX,D.tee),b.idx):null,hi:hb?HI:null,sx:hb?SX:null,h:0,holes:D.pars.map(()=>({s:null,p:null,f:null,g:null}))};
   const cn=S.cur.course;if(cn){S.cdel=S.cdel.filter(n=>n!==cn);const c=S.courses.find(c=>c.name.toLowerCase()==cn.toLowerCase());if(c){c.name=cn;c.pars=S.cur.pars.slice()}else S.courses.push({name:cn,pars:S.cur.pars.slice()})}
   D.goal=null;save();go('play');
@@ -5139,7 +5106,6 @@ const IC=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const ICK=IC('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
 const ICL=IC('<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>'),ICR=IC('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'),ICU=IC('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>'),ICD=IC('<path d="M12 5v14"/><path d="m18 13-6 6-6-6"/>'),ICP=IC('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>');
 function playOld(){
-  if(isT(S.cur.fmt))return playB();
   const c=S.cur,h=c.holes[c.h],par=c.pars[c.h],n=c.pars.length,last=c.h>=n-1;
   const dv=(c.lens&&c.lens[c.h])?c.lens[c.h]:null;
   const seg=(items,fn,isOn)=>`<div class="p8sg">${items.map(([v,l,arg])=>`<button aria-pressed="${isOn(v)}" onclick="${fn}(${arg})">${l}</button>`).join('')}</div>`;
@@ -5943,7 +5909,7 @@ function xSgHtml(c){
   const per=D.xsp||'all',st=xStatsData(c,per),pc=v=>v==null?'–':Math.round(v)+'%',f1=v=>v==null?'–':m1(v);
   if(!D.xsm&&D.xcmp)return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg><span>Stats</span>';
   if(!D.xsm)return [[f1(st.sc),'Gns. slag'],[pc(st.fir),'FIR'],[pc(st.gir),'GIR'],[f1(st.pu),'Putts']].map(x=>`<div><b>${x[0]}</b><i>${x[1]}</i></div>`).join('');
-  const ss=[...new Set(S.rounds.filter(r=>r&&!isT(r.fmt)&&r.fmt!=='b50'&&gk(r.course)===gk(c.course)&&r.id!==c.id).map(r=>seasonOf(r.date)))].sort().reverse();
+  const ss=[...new Set(S.rounds.filter(r=>r&&gk(r.course)===gk(c.course)&&r.id!==c.id).map(r=>seasonOf(r.date)))].sort().reverse();
   const sel=`<label class="x1sel"><select onchange="D.xsp=this.value;xRefSg()" aria-label="Periode"><option value="all"${per==='all'?' selected':''}>Alle runder</option>${ss.map(y=>`<option value="${y}"${per===y?' selected':''}>Sæson ${y}</option>`).join('')}</select></label>`;
   const T=(v,l)=>`<div><b>${v}</b><i>${l}</i></div>`;
   return `<div class="sgh"><span>Hul ${c.h+1} stats <small>· ${st.n} ${st.n===1?'tidligere runde':'tidligere runder'}</small></span>${sel}<button class="sgx" onclick="event.stopPropagation();xSgT(0)" aria-label="Luk">×</button></div><div class="sgk">${T(f1(st.sc),'Gns. slag')}${T(pc(st.fir),'FIR')}${T(pc(st.gir),'GIR')}${T(f1(st.pu),'Putts i snit')}${T(pc(st.scr),'Scramble')}${T(st.prox==null?'–':Math.round(st.prox)+' m','Proximity · GIR')}</div>`;
@@ -6382,7 +6348,7 @@ function xScAuto(){const c=S.cur,h=c.holes[c.h];delete h.sm;xRecS(c,h);save();re
 function xStats(){const R=xR();D.cad=false;D.sk=false;D.rmn=null;R.open=false;D.xv=D.xv==='st'?null:'st';D.xm=false;D.stq=false;D.sel=null;if(D.m9){D.m9.x=null;D.m9.y=null}render()}
 function xStatsData(c,per){
   const i=c.h,ck=gk(c.course);
-  const rs=S.rounds.filter(r=>r&&r.id!==c.id&&!isT(r.fmt)&&r.fmt!=='b50'&&gk(r.course)===ck&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&(per==='all'||seasonOf(r.date)===per));
+  const rs=S.rounds.filter(r=>r&&r.id!==c.id&&gk(r.course)===ck&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&(per==='all'||seasonOf(r.date)===per));
   const H=rs.map(r=>({h:r.holes[i],par:r.pars[i]})),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const fw=H.filter(o=>o.par>3&&o.h.f!=null),gr=H.filter(o=>o.h.g!=null),sm=H.filter(o=>o.h.g===false),px=[];
   H.forEach(o=>(o.h.shots||[]).forEach(s=>{if(s.prox!=null&&s.g)px.push(s.prox)}));
@@ -6390,7 +6356,7 @@ function xStatsData(c,per){
 }
 function xStatsHtml(c){
   const per=D.xsp||'all',st=xStatsData(c,per);
-  const ss=[...new Set(S.rounds.filter(r=>r&&!isT(r.fmt)&&r.fmt!=='b50'&&gk(r.course)===gk(c.course)&&r.id!==c.id).map(r=>seasonOf(r.date)))].sort().reverse();
+  const ss=[...new Set(S.rounds.filter(r=>r&&gk(r.course)===gk(c.course)&&r.id!==c.id).map(r=>seasonOf(r.date)))].sort().reverse();
   const sel=`<label class="x1sel"><select onchange="D.xsp=this.value;xRefP()" aria-label="Periode"><option value="all"${per==='all'?' selected':''}>Alle runder</option>${ss.map(y=>`<option value="${y}"${per===y?' selected':''}>Sæson ${y}</option>`).join('')}</select></label>`;
   const T=(v,l)=>`<div><b>${v==null?'–':v}</b><span>${l}</span></div>`;
   const pc=v=>v==null?null:Math.round(v)+' %';
@@ -6979,7 +6945,7 @@ const cad5=v=>Math.round(v/5)*5;
 /* Historik: afsluttede runder på samme bane og tee med score på hullet. Seneste 10 = de ti nyeste, Sæson = indeværende sæson. */
 function cadRounds(c,per){
   const i=c.h,ck=gk(c.course),tee=String(c.tee||'');
-  let a=S.rounds.filter(r=>r&&r.id!==c.id&&!isT(r.fmt)&&r.fmt!=='b50'&&!r.early&&gk(r.course)===ck&&String(r.tee||'')===tee&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&r.pars[i]!=null);
+  let a=S.rounds.filter(r=>r&&r.id!==c.id&&!r.early&&gk(r.course)===ck&&String(r.tee||'')===tee&&r.holes&&r.holes[i]&&r.holes[i].s!=null&&r.pars[i]!=null);
   a.sort((x,y)=>String(x.date).localeCompare(String(y.date))||((+x.id||0)-(+y.id||0)));
   if(per==='ten')a=a.slice(-10);else if(per==='sea'){const y=seasonOf(c.date||ymd(new Date()));a=a.filter(r=>seasonOf(r.date)===y)}
   const sc=a.map(r=>r.holes[i].s).sort((x,y)=>x-y),thr=sc.length?sc[Math.floor((sc.length-1)/3)]:0;
@@ -7317,7 +7283,7 @@ function fit10(){
   try{xSgFit()}catch(e){}
 }
 
-function play(){return isT(S.cur.fmt)?playB():xUse(S.cur)?play10():play9()}
+function play(){return xUse(S.cur)?play10():play9()}
 function adjFp(dl){
   const c=S.cur,h=c.holes[c.h];if(h.p===0)return;
   if(h.fp==null){h.fp=10}else{
@@ -7389,7 +7355,6 @@ function tbl(r,live){
   return `<table class="sc"><thead><tr><th>Hul</th><th>Par</th>${ix?'<th>Idx</th>':''}${r.sph?'<th>HS</th>':''}<th>Slag</th><th>Putts</th>${r.sph?'<th>Point</th>':''}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function card(sheet){
-  if(isT(S.cur.fmt))return cardB();
   if(D.re&&!sheet)return reHtml(S.cur);
   const c=S.cur,miss=c.holes.filter(x=>x.s==null).length,ml=missList(c),tab=D.ct==='sc'?'sc':'res';
   const ea=!!c.early;
@@ -7408,7 +7373,7 @@ function card(sheet){
   return act?`<div class="dn f">${head}${main}</div>${act}`:`<div class="dn">${head}${main}</div>`;
 }
 function skSheet(){
-  const c=S.cur;if(!D.sk||!c||isT(c.fmt))return '';
+  const c=S.cur;if(!D.sk||!c)return '';
   const ani=D.skA;D.skA=false;
   return `<div class="sksh${ani?' ani':''}" role="dialog" aria-label="Scorekort og statistik">${card(true)}</div>`;
 }
@@ -7509,7 +7474,7 @@ function rmBody(c){
   <button class="mr warn" onclick="rmGo('e')">${rmI(RMI.flag,22)}<span>Afslut runde</span></button>`;
 }
 function rmPanel(c){
-  if(!D.rmn||!c||isT(c.fmt))return '';
+  if(!D.rmn||!c)return '';
   return `<div class="mnp" role="dialog" aria-label="Menu">${rmBody(c)}</div>`;
 }
 function finish(count,toHome){
@@ -7571,7 +7536,7 @@ function holeTips(c,i){
 }
 const tk1=v=>v.toFixed(1).replace('.',','),tsg=v=>{const r=Math.round(v*10)/10;return (r>0?'+':r<0?'−':'±')+tk1(Math.abs(r))};
 function tipSync(){
-  const el=document.getElementById('tip'),c=S.cur,ok=S.view==='play'&&c&&!isT(c.fmt)&&TIPS;
+  const el=document.getElementById('tip'),c=S.cur,ok=S.view==='play'&&c&&TIPS;
   if(!ok){if(el)el.remove();closeTip();D.tipOn=null;return}
   const key=c.id+':'+c.h;
   if(D.tipOn&&D.tipOn!==key){D.tipOn=null;closeTip()}
@@ -7582,7 +7547,7 @@ function closeTip(){const e=document.getElementById('tipsh');if(e)e.remove();doc
 function pastScr(c,i,v){
   const out=[];
   S.rounds.forEach(r=>{
-    if(!r||r.id===c.id||isT(r.fmt)||r.fmt==='b50')return;
+    if(!r||r.id===c.id)return;
     if(gk(r.course)!==gk(c.course)||String(r.tee||'')!==String(c.tee||''))return;
     const x=r.holes&&r.holes[i];if(!x||x.g!==false||!x.sc||x.sc.v!==v||x.s==null||r.pars[i]==null)return;
     out.push({x:x.sc.x,y:x.sc.y,k:x.s<=r.pars[i]?'ok':'no'});
@@ -7592,7 +7557,7 @@ function pastScr(c,i,v){
 function pastApp(c,i,v){
   const out=[];
   S.rounds.forEach(r=>{
-    if(!r||r.id===c.id||isT(r.fmt)||r.fmt==='b50')return;
+    if(!r||r.id===c.id)return;
     if(gk(r.course)!==gk(c.course)||String(r.tee||'')!==String(c.tee||''))return;
     const x=r.holes&&r.holes[i];if(!x||!x.ap||x.ap.v!==v||x.s==null||r.pars[i]==null)return;
     out.push({x:x.ap.x,y:x.ap.y,k:sCls(x.s-r.pars[i])});
@@ -8293,7 +8258,7 @@ function stats(){
 function ncCard(){
   const L=S.rounds.filter(r=>!tc(r)&&(S.flt==null||(r.course||'')===S.flt)).sort((a,b)=>b.id-a.id);
   if(!L.length)return '';
-  return `<div class="card"><h2>Tæller ikke med</h2><p class="hint">Disse runder er gemt, men indgår ikke i statistikken.</p>${L.map(r=>{if(r.fmt==='b50'){const x=xSum(r);return `<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, Breaking 50</small></span><span><b>${x.done?x.total:x.played+' hul'}</b></span></button>`}if(isT(r.fmt)){const q=bSum(r);return `<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${fnm(r.fmt)}</small></span><span><b>${q.t[0].s}</b> \u2013 <b>${q.t[1].s}</b></span></button>`}
+  return `<div class="card"><h2>Tæller ikke med</h2><p class="hint">Disse runder er gemt, men indgår ikke i statistikken.</p>${L.map(r=>{
   const n=r.holes.filter(x=>x.s!=null).length;return `<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}, ${n==r.holes.length?'fravalgt':n+' af '+r.holes.length+' huller spillet'}</small></span><span><b>${tot(r)}</b></span></button>`}).join('')}</div>`;
 }
 function spark(a){
@@ -8304,7 +8269,6 @@ function spark(a){
 }
 function show(){
   const r=S.rounds.find(r=>r.id==S.show);if(!r){S.view='stats';return stats()}
-  if(isT(r.fmt))return showB(r);
   return `<div class="card"><h2>${esc(r.course||'Scorekort')}</h2><p class="hint">${dt(r.date)}, ${tot(r)} slag, <b class="${cl(rvs(r))}">${vs(rvs(r))}</b> mod par</p>${tbl(r)}</div>
   <p class="hint" style="margin:0 0 4px">${!r.holes.every(x=>x.s!=null)?'Runden er ikke færdig og tæller derfor ikke med i statistikken.':tc(r)?'Runden tæller med i statistikken.':'Runden tæller ikke med i statistikken.'}</p>
   ${r.holes.every(x=>x.s!=null)?`<button class="btn alt" onclick="setNc(${r.id},${tc(r)})">${tc(r)?'Tæl ikke med i statistikken':'Tæl med i statistikken'}</button>`:''}
@@ -8711,7 +8675,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 21:05';
+const BUILD_ID='18.12 21:25';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -9101,227 +9065,6 @@ function imView(){
   ${IM.busy?`<p class="hint" style="margin-top:14px" role="status">Læser scorekortet. Det kan tage op til et minut.</p><button class="btn alt" onclick="imStop()">Stop</button>`:`<button class="btn" onclick="imRead()"${ready&&IM.files.length?'':' disabled'}>Læs scorekort</button>`}
   ${IM.err?`<p class="hint bad" style="margin-top:10px" role="status">${esc(IM.err)}</p>`:''}</div>
   <button class="btn alt" onclick="go('home')">Tilbage til forsiden</button>`;
-}
-
-/* Bestball: to hold med to spillere, slag fra scratch, holdets score er den bedste bold */
-const BTEAM=[0,1];
-const bIn=(c,t)=>c.pl.map((p,k)=>k).filter(k=>c.pl[k].t===t);
-function bsc(c,i,t){const h=c.holes[i];if(c.fmt==='four')return h.b[t]>0?h.b[t]:null;const v=bIn(c,t).map(k=>h.b[k]).filter(x=>x>0);return v.length?Math.min(...v):null}
-function bSum(c){
-  const t=BTEAM.map(tt=>{let s=0,d=0,miss=0;c.holes.forEach((h,i)=>{if(!h.b.some(v=>v!=null))return;const v=bsc(c,i,tt);if(v==null)miss++;else{s+=v;d+=v-c.pars[i]}});return{s,d,miss}});
-  const w=[0,0,0];
-  c.holes.forEach((h,i)=>{if(!h.b.some(v=>v!=null))return;const a=bsc(c,i,0),b=bsc(c,i,1);if(a==null&&b==null)w[2]++;else if(b==null||(a!=null&&a<b))w[0]++;else if(a==null||b<a)w[1]++;else w[2]++});
-  return{t,w};
-}
-/* Hulspil og Stilling for Bestball og Foursome. I runden tælles kun huller, du er gået forbi. På scorekortet alle huller med score til begge hold. */
-function mSum(c,play){
-  const n=c.pars.length,up=play?c.h:n,L=[];
-  let lead=0,s=[0,0],pp=0,dec=null;const w=[0,0,0];
-  for(let i=0;i<up;i++){
-    const a=bsc(c,i,0),b=bsc(c,i,1);if(a==null||b==null)continue;
-    const x=a<b?0:a>b?1:-1;
-    if(x==0){lead++;w[0]++}else if(x==1){lead--;w[1]++}else w[2]++;
-    s[0]+=a;s[1]+=b;pp+=c.pars[i];
-    const rem=n-i-1;
-    if(!dec&&Math.abs(lead)>rem)dec={t:lead>0?0:1,txt:Math.abs(lead)+' & '+rem};
-    L.push({i,x,lead});
-  }
-  const last=L.length?L[L.length-1].i:-1,left=play?n-c.h:n-1-last;
-  return{L,w,lead,s,pp,d:[s[0]-pp,s[1]-pp],left,dec,played:L.length,dormie:!dec&&lead!==0&&Math.abs(lead)===left&&left>0};
-}
-const mLeader=m=>m.dec?m.dec.t:m.lead>0?0:m.lead<0?1:-1;
-const mTxt=m=>m.dec?m.dec.txt:m.lead===0?'All square':Math.abs(m.lead)+' op';
-function p8still(c){
-  const m=mSum(c,true),t=mLeader(m);
-  const lab=t<0?`<div class="p8tm" style="justify-content:center;margin:0"><b style="color:var(--mute)">Stilling</b></div>`:`<div class="p8tm t${t}" style="justify-content:center;margin:0"><b>Hold ${t+1}</b></div>`;
-  const sub=`${m.dec?'Afgjort · ':''}${m.left} ${m.left==1?'hul':'huller'} tilbage${m.dormie?' · Dormie':''}${m.played?` · <b style="color:var(--green)">${m.w[0]}</b> – <b style="color:var(--ink)">${m.w[2]}</b> – <b style="color:var(--blue)">${m.w[1]}</b>`:''}`;
-  const sl=m.played?`<span style="color:var(--green);font-weight:700">Hold 1</span> ${vs(m.d[0])} \u00b7 <span style="color:var(--blue);font-weight:700">Hold 2</span> ${vs(m.d[1])} i slag`:'';
-  return `<div class="card p8still"><div style="text-align:center">${lab}<div class="p8sb">${mTxt(m)}</div><p class="p8ss">${sub}</p><p class="p8ss">${sl||'&nbsp;'}</p></div></div>`;
-}
-function bHeadP(c){
-  if(c.fmt==='b50')return '';
-  const m=mSum(c,true);
-  const t=mLeader(m);return t<0?`<span class="hd2"><b>All square</b></span>`:`<span class="hd2 t${t}"><i></i><b>${mTxt(m)}</b></span>`;
-}
-function mCells(r){
-  const m=mSum(r,false),o=r.holes.map(()=>'<td></td>');
-  m.L.forEach(x=>{const col=x.x==0?'var(--green)':x.x==1?'var(--blue)':'#5b6b60';o[x.i]=`<td class="ms"><i style="background:${col}"></i>${x.lead===0?'AS':Math.abs(x.lead)+' op'}</td>`});
-  return o;
-}
-function bHead(c){if(c.fmt==='b50')return xHead(c);{const m=mSum(c,false),t=mLeader(m);return `<span class="hs2">${t<0?'All square':'Hold '+(t+1)+' \u00b7 '+mTxt(m)}</span>`}const q=bSum(c);return q.t.map((x,i)=>`<span class="hs2">Hold ${i+1} <b class="${cl(x.d)}">${vs(x.d)}</b></span>`).join('')}
-function plUI(){
-  if(D.fmt==='b50')return p5UI();
-  const ph=['Navn','Navn','Navn','Navn'];
-  const inp=i=>`<input type="text" value="${esc(D.pl[i]||'')}" placeholder="${ph[i]}" oninput="D.pl[${i}]=this.value;tl()" maxlength="14" aria-label="${i<2?'Hold 1':'Hold 2'}, spiller ${i%2+1}" autocomplete="off">`;
-  const tee=t=>D.fmt==='four'?`<p class="fl2" style="margin-top:10px">Teeoff på hul 1</p><div class="fmt" role="group" aria-label="Hvem har teeoff på hul 1, hold ${t+1}">${[0,1].map(k=>`<button id="tl${t*2+k}" aria-pressed="${D.ts[t]===k}" onclick="D.ts[${t}]=${k};render()">${esc(String(D.pl[t*2+k]||'').trim()||'-')}</button>`).join('')}</div>`:'';
-  return `<p class="fl2">Hold 1</p><div class="two pls">${inp(0)}${inp(1)}</div>${tee(0)}<p class="fl2">Hold 2</p><div class="two pls">${inp(2)}${inp(3)}</div>${tee(1)}`;
-}
-function tl(){for(let i=0;i<4;i++){const e=document.getElementById('tl'+i);if(e)e.textContent=String(D.pl[i]||'').trim()||'-'}}
-/* Holdformater bruger samme hulskærm som slagspil: statuslinje, Hul n med ‹ ›, rækker med − tal + */
-function p8bar(c){const n=c.pars.length,mm=true,W={};if(mm)mSum(c,true).L.forEach(x=>{W[x.i]=x.x==0?'w0':x.x==1?'w1':'wh'});return `<div class="p8prog${mm?' mm':''}" style="--n:${n}" role="img" aria-label="Hul ${c.h+1} af ${n}">${c.holes.map((x,i)=>`<i class="${i==c.h?'c':mm?(W[i]||''):x.b.every(v=>v!=null)?'d':''}"></i>`).join('')}</div>`}
-function p8top(c){const n=c.pars.length,last=c.h>=n-1;return `<div class="p8t"><div><div class="p8h">Hul ${c.h+1}</div><div class="p8s">${c.h+1} af ${n} · Par ${c.pars[c.h]}${c.lens&&c.lens[c.h]?` · ${c.lens[c.h]} m`:''}</div></div><div class="p8ar"><button onclick="jump(${c.h-1})" ${c.h==0?'disabled':''} aria-label="Forrige hul">‹</button>${last?`<button class="go pill" onclick="tocardB()" aria-label="Se scorekort">Scorekort</button>`:`<button class="go" onclick="nxtB()" aria-label="Næste hul">›</button>`}</div></div>`}
-function p8sc(c,k,label,end,aria){const h=c.holes[c.h],par=c.pars[c.h],v=h.b[k],e=v==null?par:v;return `<div class="p8r nm${end?' p8end':''}"><span class="p8l">${esc(label)}</span><div class="p8st"><button onclick="adjB(${k},-1)" aria-label="${esc(aria)} færre slag">−</button><div class="p8v${v==null?' gh':''}">${e===0?'–':mark(e,par)}</div><button onclick="adjB(${k},1)" aria-label="${esc(aria)} flere slag">+</button></div></div>`}
-function playB(){
-  if(S.cur.fmt==='b50')return playX();
-  if(S.cur.fmt==='four')return playF();
-  const c=S.cur;
-  const blk=t=>{const pk=bIn(c,t);return `<div class="p8tg"><div class="p8tm t${t}"><b>Hold ${t+1}</b></div>${pk.map((k,i)=>p8sc(c,k,c.pl[k].n,t==1&&i==pk.length-1,c.pl[k].n)).join('')}</div>`};
-  return `${p8bar(c)}${p8top(c)}${blk(0)}${blk(1)}${p8still(c)}`;
-}
-function adjB(k,dl){const c=S.cur,h=c.holes[c.h],par=c.pars[c.h];let v=h.b[k];if(v==null)v=par;h.b[k]=Math.max(1,v+dl);save();render()}
-function ensB(c){const h=c.holes[c.h],par=c.pars[c.h];h.b=h.b.map(v=>v==null?par:v)}
-function nxtB(){const c=S.cur;ensB(c);c.h++;save();render();window.scrollTo(0,0)}
-function tocardB(){const c=S.cur;ensB(c);save();go('card')}
-const nm6=n=>n.length>6?n.slice(0,5)+'…':n;
-function tblB(r){
-  if(r.fmt==='four')return tblF(r);
-  const n=r.pars.length,P=[bIn(r,0),bIn(r,1)];
-  const seg=(a,b)=>{let par=0,t=[0,0],any=[false,false];for(let i=a;i<b;i++){par+=r.pars[i];BTEAM.forEach(tt=>{const v=bsc(r,i,tt);if(v!=null){t[tt]+=v;any[tt]=true}})}return `<td>${par}</td><td></td><td></td><td class="tm">${any[0]?t[0]:''}</td><td></td><td></td><td class="tm">${any[1]?t[1]:''}</td>`};
-  const pc=(i,k,tt)=>{const v=r.holes[i].b[k],bs=bsc(r,i,tt);return `<td${v>0&&v===bs?' class="pc"':''}>${v==null?'':v===0?'–':v}</td>`};
-  let rows='';const MS=mCells(r);
-  r.holes.forEach((h,i)=>{
-    const t=BTEAM.map(tt=>bsc(r,i,tt)),any=h.b.some(v=>v!=null);
-    rows+=`<tr><td>${i+1}</td><td>${r.pars[i]}</td>${pc(i,P[0][0],0)}${pc(i,P[0][1],0)}<td class="tm">${t[0]==null?(any?'–':''):mark(t[0],r.pars[i])}</td>${pc(i,P[1][0],1)}${pc(i,P[1][1],1)}<td class="tm">${t[1]==null?(any?'–':''):mark(t[1],r.pars[i])}</td>${MS?MS[i]:''}</tr>`;
-    if(n==18&&i==8)rows+=`<tr class="sub"><td>Ud</td>${seg(0,9)}${MS?'<td></td>':''}</tr>`;
-    if(n==18&&i==17)rows+=`<tr class="sub"><td>Ind</td>${seg(9,18)}${MS?'<td></td>':''}</tr>`;
-  });
-  rows+=`<tr class="sub"><td>Total</td>${seg(0,n)}${MS?'<td></td>':''}</tr>`;
-  const hd=k=>`<th>${esc(nm6(r.pl[k].n))}</th>`;
-  return `<div class="ig bt${MS?' mm':''}"><table><thead><tr><th>Hul</th><th>Par</th>${hd(P[0][0])}${hd(P[0][1])}<th class="tm">Hold 1</th>${hd(P[1][0])}${hd(P[1][1])}<th class="tm">Hold 2</th>${MS?'<th>Std.</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-function bSummary(r){
-  const q=bSum(r),names=t=>bIn(r,t).map(k=>esc(r.pl[k].n)).join(' & ');
-  const k=t=>`<div class="kpi"><b>${q.t[t].s}</b><span>Hold ${t+1}, ${names(t)}<br><span class="${cl(q.t[t].d)}">${vs(q.t[t].d)}</span> mod par</span></div>`;
-  const miss=q.t[0].miss+q.t[1].miss;
-  const diff=q.t[0].s-q.t[1].s;
-  const verdict=miss?'':diff<0?`Hold 1 vinder med ${-diff} ${-diff==1?'slag':'slag'}.`:diff>0?`Hold 2 vinder med ${diff} slag.`:'Uafgjort.';
-  let mh='';
-  {const m=mSum(r,false),t=mLeader(m),fin=m.left===0;mh=`<div style="margin:6px 0 10px"><b style="font-size:20px">${t<0?'All square':'Hold '+(t+1)+' \u00b7 '+mTxt(m)}</b><span style="color:var(--mute);font-size:13px"> ${m.dec?(fin?'Afgjort':'Afgjort med '+m.left+' tilbage'):fin?'efter '+m.played+' huller':'efter '+m.played+' huller'}</span></div>`}
-  return `${mh}<div class="kpis">${k(0)}${k(1)}</div>
-  <p class="hint" style="margin:12px 0 0">Huller: Hold 1 ${q.w[0]}, Hold 2 ${q.w[1]}, delt ${q.w[2]}.${verdict?' '+verdict:''}</p>
-  ${miss?`<p class="hint" style="margin:6px 0 0">${miss==1?'Et hul':miss+' huller'} uden holdscore er ikke talt med i summerne.</p>`:''}`;
-}
-const tFoot=(c,name,miss)=>{
-  if(D.bfin===c.id)return `<p class="hint" style="margin:12px 0 0;text-align:center">Runden er afsluttet og bliver ikke gemt.</p><button class="btn" onclick="drop()">Til forsiden</button>`;
-  return `<button class="btn alt" onclick="go('play')">Tilbage til runden</button>
-  <p class="hint" style="margin:12px 0 0">${name} tæller ikke med i din statistik, og runden gemmes ikke.${miss?` Der mangler ${miss==1?'1 hul':miss+' huller'}.`:''}</p>
-  ${miss?(S.confirm===true?`<button class="btn" onclick="finishB()">Ja, afslut med ${miss==1?'1 hul':miss+' huller'} der mangler</button>`:`<button class="btn" onclick="S.confirm=true;render()">Afslut runden</button>`):`<button class="btn" onclick="finishB()">Afslut runden</button>`}`;
-};
-function cardB(){
-  if(S.cur.fmt==='b50')return cardX();
-  const c=S.cur,miss=c.holes.filter(h=>h.b.every(v=>v==null)).length;
-  return `<div class="card"><h2>${esc(c.course||'Scorekort')}</h2><p class="hint">${dt(c.date)}, ${fnmr(c)}</p>${bSummary(c)}<div style="height:12px"></div>${tblB(c)}</div>
-  ${tFoot(c,fnm(c.fmt),miss)}`;
-}
-function finishB(){
-  const c=S.cur;
-  if(!c.holes.some(h=>h.b.some(v=>v!=null))){drop();return}
-  D.bfin=c.id;S.confirm=false;render();
-}
-function showB(r){
-  if(r.fmt==='b50')return showX(r);
-  return `<div class="card"><h2>${esc(r.course||'Scorekort')}</h2><p class="hint">${dt(r.date)}, ${fnmr(r)}</p>${bSummary(r)}<div style="height:12px"></div>${tblB(r)}</div>
-  <p class="hint" style="margin:0 0 4px">${fnm(r.fmt)} tæller ikke med i din statistik.</p>
-  <button class="btn alt" onclick="go('stats')">Tilbage til statistik</button>
-  ${S.confirm?`<button class="btn warn" onclick="del(${r.id})">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}`;
-}
-
-/* Foursome: to hold med to spillere, én bold pr. hold, skiftevis slag. Ét score pr. hold pr. hul. */
-const tn=(c,t)=>bIn(c,t).map(k=>c.pl[k].n).join(' & ');
-function playF(){
-  const c=S.cur;
-  const blk=t=>{
-    const pk=bIn(c,t),tee=c.pl[pk[(c.h+((c.st&&c.st[t])||0))%2]].n;
-    return `<div class="p8tg"><div class="p8tm t${t}"><b>Hold ${t+1}</b><span>${esc(tn(c,t))}</span><em>Teeoff <strong>${esc(tee)}</strong></em></div>${p8sc(c,t,'Slag',t==1,'Hold '+(t+1))}</div>`};
-  return `${p8bar(c)}${p8top(c)}${blk(0)}${blk(1)}${p8still(c)}`;
-}
-function tblF(r){
-  const n=r.pars.length;
-  const seg=(a,b)=>{let par=0,t=[0,0],any=[false,false];for(let i=a;i<b;i++){par+=r.pars[i];BTEAM.forEach(tt=>{const v=bsc(r,i,tt);if(v!=null){t[tt]+=v;any[tt]=true}})}return `<td>${par}</td><td class="tm">${any[0]?t[0]:''}</td><td class="tm">${any[1]?t[1]:''}</td>`};
-  let rows='';const MS=mCells(r);
-  r.holes.forEach((h,i)=>{
-    const t=BTEAM.map(tt=>bsc(r,i,tt));
-    rows+=`<tr><td>${i+1}</td><td>${r.pars[i]}</td><td class="tm">${t[0]==null?'':mark(t[0],r.pars[i])}</td><td class="tm">${t[1]==null?'':mark(t[1],r.pars[i])}</td>${MS?MS[i]:''}</tr>`;
-    if(n==18&&i==8)rows+=`<tr class="sub"><td>Ud</td>${seg(0,9)}${MS?'<td></td>':''}</tr>`;
-    if(n==18&&i==17)rows+=`<tr class="sub"><td>Ind</td>${seg(9,18)}${MS?'<td></td>':''}</tr>`;
-  });
-  rows+=`<tr class="sub"><td>Total</td>${seg(0,n)}${MS?'<td></td>':''}</tr>`;
-  return `<div class="ig bt${MS?' mm':''}"><table><thead><tr><th>Hul</th><th>Par</th><th class="tm">Hold 1<br><small>${esc(tn(r,0))}</small></th><th class="tm">Hold 2<br><small>${esc(tn(r,1))}</small></th>${MS?'<th>Std.</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-/* Breaking 50: scramble med op til 4 spillere, ét holdscore pr. hul, mål: 49 slag eller færre */
-const GOAL=49;
-function xSum(r){
-  const n=r.pars.length,tp=r.pars.reduce((a,b)=>a+b,0);
-  let played=0,total=0,pp=0,e=0,b=0,p=0,g=0,d=0,streak=0,run=0,ud=0,ind=0;
-  r.holes.forEach((h,i)=>{
-    const v=h.b[0];if(v==null||v<1){run=0;return}
-    played++;total+=v;pp+=r.pars[i];if(i<9)ud+=v;else ind+=v;
-    const df=v-r.pars[i];
-    if(df<=-2)e++;else if(df===-1)b++;else if(df===0)p++;else if(df===1)g++;else d++;
-    if(df<0){run++;if(run>streak)streak=run}else run=0;
-  });
-  return{n,tp,played,total,pp,e,b,p,g,d,streak,ud,ind,done:played===n,allowed:tp?GOAL*pp/tp:0};
-}
-function xHead(c){const x=xSum(c),rem=GOAL-x.total;return rem>=0?`<b>${rem}</b> slag tilbage`:`<b class="pos">${-rem}</b> over målet`}
-function xGrid(r,click){
-  return `<div class="xg">${r.holes.map((h,i)=>{
-    const v=h.b[0],cur=click&&i===r.h,inner=`<span class="xn">${i+1}</span><span class="xv">${v>0?mark(v,r.pars[i]):'·'}</span>`;
-    return click?`<button class="xc${cur?' on':''}" onclick="jump(${i})" aria-label="Hul ${i+1}${v>0?', '+v+' slag':''}">${inner}</button>`:`<div class="xc">${inner}</div>`;
-  }).join('')}</div>`;
-}
-function p5UI(){
-  const ph=['Navn','Navn','Navn','Navn'];
-  const inp=i=>`<input type="text" value="${esc(D.p5[i]||'')}" placeholder="${ph[i]}" oninput="D.p5[${i}]=this.value" maxlength="14" aria-label="Spiller ${i+1}" autocomplete="off">`;
-  return `<p class="fl2">Spillere, op til 4</p><div class="two pls">${inp(0)}${inp(1)}</div><div class="two pls">${inp(2)}${inp(3)}</div><p class="hint" style="margin:8px 0 0">Mål: 49 slag eller færre i en scramble.</p>`;
-}
-const lg='';
-function playX(){
-  const c=S.cur,h=c.holes[c.h],par=c.pars[c.h],n=c.pars.length,x=xSum(c),rem=GOAL-x.total,left=n-x.played;
-  const v=h.b[0],e=v==null?par:v;
-  const circ=628.3,frac=Math.min(x.total/GOAL,1),over=rem<0;
-  let pace='';
-  if(x.played){const df=Math.round(x.allowed-x.total);pace=df>0?`<span class="xchip g">${df} ${df==1?'slag':'slag'} foran</span>`:df<0?`<span class="xchip r">${-df} ${-df==1?'slag':'slag'} bagud</span>`:`<span class="xchip">Lige på</span>`}
-  else pace=`<span class="xchip">Mål: ${GOAL} slag eller færre</span>`;
-  const per=left>0?(rem>0?`<span class="xchip">${left} huller · ${(rem/left).toFixed(1).replace('.',',')} pr. hul</span>`:`<span class="xchip">${left} huller tilbage</span>`):'';
-  return `${p8top(c)}<div class="names" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px">${c.pl.map(p=>`<span class="xchip" style="font-weight:600">${esc(p.n)}</span>`).join('')}</div>
-  <div class="card">
-   <div class="xring"><svg viewBox="0 0 230 230" aria-hidden="true"><circle cx="115" cy="115" r="100" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="115" cy="115" r="100" fill="none" stroke="${over?'var(--red)':'var(--green)'}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(frac*circ).toFixed(1)} ${circ}" transform="rotate(-90 115 115)"/></svg>
-    <div class="xc2"><b class="${over?'pos':''}">${over?-rem:rem}</b><span>${over?'slag over målet':'slag tilbage'}</span></div></div>
-   <div class="xp">${pace}</div>
-   ${xGrid(c,true)}
-  </div>
-  ${p8sc(c,0,'Slag',true,'Holdets score')}`;
-}
-function xBody(r){
-  const x=xSum(r),win=x.done&&x.total<=GOAL,diff=GOAL-x.total;
-  let top;
-  if(x.done)top=`<small>${win?'Det lykkedes':'Det lykkedes ikke denne gang'}</small><div class="xb ${win?'gold':''}">${x.total}</div><b style="font-size:20px">${win?'Under 50!':'Missede med '+(-diff)}</b><p class="sub" style="margin:6px 0 0;color:var(--mute);font-size:14px">${vs(x.total-x.tp)} mod par · ${win?(diff==0?'lige p\u00e5 m\u00e5let':diff+' slag til gode'):'målet er '+GOAL+' eller færre'}</p>`;
-  else top=`<small>Runden er ikke færdig</small><div class="xb">${x.total}</div><b style="font-size:18px">${x.played} af ${x.n} huller spillet</b>`;
-  const rows=[['Eagle eller bedre',x.e],['Birdie',x.b],['Par',x.p],['Bogey',x.g],['Dobbelt bogey eller værre',x.d]].filter(a=>a[1]>0).map(a=>`<div class="xrow"><span>${a[0]}</span><b>${a[1]} ${a[1]==1?'hul':'huller'}</b></div>`).join('');
-  const st=x.streak>1?`<div class="xrow"><span>Bedste stræk under par</span><b>${x.streak} huller i træk</b></div>`:'';
-  return `<h2>${esc(r.course||'Scorekort')}</h2><p class="hint">${dt(r.date)}, Breaking 50 · ${esc(r.pl.map(p=>p.n).join(', '))}</p>
-  <div class="xwin">${top}</div>
-  <div class="xbar" role="img" aria-label="${x.total} af ${GOAL} slag"><i class="${x.total>GOAL?'r':''}" style="width:${Math.min(100,x.total/GOAL*100).toFixed(1)}%"></i></div><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:12px"><span>0</span><span>Mål: ${GOAL}</span></div>
-  ${xGrid(r,false)}${lg}
-  ${x.n==18&&x.played?`<p class="hint" style="margin:8px 0 0">Ud ${x.ud} · Ind ${x.ind}</p>`:''}
-  <div style="margin-top:8px">${rows}${st}</div>`;
-}
-function attemptsX(cur){
-  const L=S.rounds.filter(r=>r.fmt==='b50'&&xSum(r).done).sort((a,b)=>b.id-a.id).slice(0,8);
-  if(!L.length)return '';
-  return `<div class="card"><h2>Dine forsøg</h2>${L.map(r=>{const t=xSum(r).total;return `<button class="row" onclick="go('show',${r.id})"><span>${esc(r.course||'Uden banenavn')}<small>${dt(r.date)}</small></span><span style="${r.id==cur?'':''}"><b>${t}${t<=GOAL?' ✓':''}</b></span></button>`}).join('')}</div>`;
-}
-function cardX(){
-  const c=S.cur,miss=c.holes.filter(h=>h.b[0]==null).length;
-  return `<div class="card">${xBody(c)}</div>
-  ${tFoot(c,'Breaking 50',miss)}`;
-}
-function showX(r){
-  return `<div class="card">${xBody(r)}</div>${attemptsX(r.id)}
-  <p class="hint" style="margin:0 0 4px">Breaking 50 tæller ikke med i din statistik.</p>
-  <button class="btn alt" onclick="go('stats')">Tilbage til statistik</button>
-  ${S.confirm?`<button class="btn warn" onclick="del(${r.id})">Ja, slet runden</button>`:`<button class="btn alt" onclick="S.confirm=true;render()">Slet runden</button>`}`;
 }
 
 /* engangsoprydning: holdformater er fjernet, testrunderne slettes */
