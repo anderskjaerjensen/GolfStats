@@ -8268,8 +8268,8 @@ function stats(){
   <div class="card${sfCls('rn')}"><h2>Dine runder</h2>${R.slice(0,10).map(rrow).join('')}${sfFold('rn',R.slice(10).map(rrow).join(''),`Vis alle ${R.length} runder`)}</div>${ncCard()}${ark}`;
 }
 /* Gennemse en tidligere runde + swipe for at slette */
-function rvOpen(id){D.rv=id;D.sw=null;render();window.scrollTo(0,0)}
-function rvClose(){D.rv=null;render()}
+function rvOpen(id){D.rvY=Math.round(window.scrollY||0);D.rv=id;D.sw=null;render()}
+function rvClose(){const y=D.rvY||0;D.rv=null;render();window.scrollTo(0,y)}
 function rvHtml(){
   const r=S.rounds.find(x=>x.id==D.rv);if(!r)return '';
   return `<div class="sheet rvsh" data-close="rvClose" role="dialog" aria-modal="true" aria-label="Runde"><div class="bd" onclick="rvClose()"></div><div class="shp"><div class="shp-in">
@@ -8712,7 +8712,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 22:50';
+const BUILD_ID='18.12 23:00';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
