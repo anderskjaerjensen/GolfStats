@@ -147,9 +147,18 @@ tr.sub td{font-weight:800;background:var(--bg);color:var(--ink)}
 .gsg{flex:1;display:flex;align-items:center}
 .gsg svg{max-height:100%}
 .gsx{font-size:13px;color:var(--mute);margin:26px 0}
-.gschip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.gschip button{border:1px solid var(--line);background:var(--s2);color:var(--mute);font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer}
+.gschip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.gschip button{border:1px solid var(--line);background:var(--s2);color:var(--mute);font:inherit;font-size:11.5px;font-weight:700;padding:7px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gschip button.add{border-style:dashed}
 .gschip button.on{background:var(--green);border-color:var(--green);color:#07150f}
+.gvh{margin:2px 0 10px;font-size:12.5px;color:var(--mute)}
+.cpr.gvr{align-items:center}
+.gvn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;text-align:left}
+.gvn b{font-size:15px;font-weight:700}
+.gvn small{font-size:11.5px;color:var(--mute);white-space:normal}
+.gvs{flex:none;width:24px;margin-left:auto;text-align:center;font-size:17px;font-weight:800;color:var(--green)}
+.cpr.gvof{opacity:.45}
+.cpr.gvof .gvs{color:var(--mute)}
 .gsdots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .gsdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .gsdots i.on{background:var(--green)}
@@ -8099,6 +8108,14 @@ const GSM={
  put:{t:.2,n:'Putts',e:r=>{const a=r.holes.filter(x=>x.p!=null);return a.length?a.reduce((s,x)=>s+x.p,0):null},f:v=>v.toFixed(1).replace('.',','),l:'Putts pr. runde',inv:1},
  scr:{t:1,n:'Scrambling',e:r=>{let n=0,t=0;r.holes.forEach((x,i)=>{if(x.g===false&&x.s!=null){t++;if(x.s<=r.pars[i])n++}});return t?Math.round(n/t*100):null},f:v=>Math.round(v)+'\u00a0%',l:'Scrambling pr. runde'},
  p3:{t:.1,n:'3-putts',e:r=>r.holes.filter(x=>x.p!=null&&x.p>=3).length,f:v=>v.toFixed(1).replace('.',','),l:'3-putts pr. runde',inv:1}
+
+ ,slag:{t:.3,n:'Slag',e:r=>r.holes.reduce((a,x)=>a+(x.s||0),0)||null,f:v=>v.toFixed(1).replace('.',','),l:'Slag pr. runde',inv:1}
+ ,bird:{t:.2,n:'Birdies',e:r=>r.holes.filter((x,i)=>x.s!=null&&x.s<=r.pars[i]-1).length,f:v=>v.toFixed(1).replace('.',','),l:'Birdies eller bedre pr. runde'}
+ ,dob:{t:.2,n:'Dobbelt+',e:r=>r.holes.filter((x,i)=>x.s!=null&&x.s>=r.pars[i]+2).length,f:v=>v.toFixed(1).replace('.',','),l:'Dobbeltbogey eller v\u00e6rre pr. runde',inv:1}
+ ,p3s:{t:.15,n:'Par 3',e:r=>{let n=0,t=0;r.holes.forEach((x,i)=>{if(r.pars[i]==3&&x.s!=null){n++;t+=x.s-3}});return n?t/n:null},z:1,f:v=>(Math.abs(v)<.05?'0':(v>0?'+':'\u2212')+Math.abs(v).toFixed(1).replace('.',',')),l:'Snit mod par p\u00e5 par 3',inv:1}
+ ,p4s:{t:.15,n:'Par 4',e:r=>{let n=0,t=0;r.holes.forEach((x,i)=>{if(r.pars[i]==4&&x.s!=null){n++;t+=x.s-4}});return n?t/n:null},z:1,f:v=>(Math.abs(v)<.05?'0':(v>0?'+':'\u2212')+Math.abs(v).toFixed(1).replace('.',',')),l:'Snit mod par p\u00e5 par 4',inv:1}
+ ,p5s:{t:.15,n:'Par 5',e:r=>{let n=0,t=0;r.holes.forEach((x,i)=>{if(r.pars[i]==5&&x.s!=null){n++;t+=x.s-5}});return n?t/n:null},z:1,f:v=>(Math.abs(v)<.05?'0':(v>0?'+':'\u2212')+Math.abs(v).toFixed(1).replace('.',',')),l:'Snit mod par p\u00e5 par 5',inv:1}
+ ,drv:{t:2,n:'Drive',e:r=>{const a=r.holes.filter((x,i)=>r.pars[i]>3&&x.d!=null).map(x=>x.d);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null},f:v=>Math.round(v)+'\u00a0m',l:'Gennemsnitlig drivel\u00e6ngde'}
 };
 
 function gsTr(ord,k){const M=GSM[k];const a=ord.map(M.e).filter(v=>v!=null&&!isNaN(v));
@@ -8109,6 +8126,18 @@ function gsTr(ord,k){const M=GSM[k];const a=ord.map(M.e).filter(v=>v!=null&&!isN
   return{d:d,bet:M.inv?d<0:d>0}}
 function gsPil(t){if(t==null)return '';if(t.bet==null)return '<i class="gsp flat">\u2192</i>';
   return `<i class="gsp ${t.bet?'up':'dn'}">${t.d>0?'\u2191':'\u2193'}</i>`}
+
+const GSD=['par','hcp','fw','gir','put','scr','p3'],GSMAX=7;
+function gsVal(){const a=(S.gsv||GSD).filter(k=>GSM[k]);return a.length?a.slice(0,GSMAX):GSD}
+function gvOpen(){D.gvp=true;render()}
+function gvClose(){D.gvp=false;render()}
+function gvTog(k){const a=gsVal().slice(),i=a.indexOf(k);
+  if(i>=0){if(a.length<2)return;a.splice(i,1)}else{if(a.length>=GSMAX)return;a.push(k)}
+  S.gsv=a;if(!a.includes(D.gsu))D.gsu=a[0];save();render()}
+function gvHtml(){const v=gsVal(),fuldt=v.length>=GSMAX;
+  const row=k=>{const on=v.includes(k);
+    return `<div class="cpr gvr${on?' cpsl':''}${!on&&fuldt?' gvof':''}" role="option" aria-selected="${on}" onclick="gvTog('${k}')"><span class="gvn"><b>${GSM[k].n}</b><small>${GSM[k].l}</small></span><span class="gvs">${on?'\u2713':(fuldt?'':'+')}</span></div>`};
+  return `<div class="sheet cpk" data-close="gvClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg m\u00e5letal"><div class="bd" onclick="gvClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>V\u00e6lg m\u00e5letal</h2></div><p class="gvh">${v.length} af ${GSMAX} valgt${fuldt?'. Fjern et, f\u00f8r du kan tilf\u00f8je et nyt.':'.'}</p><div class="cpl" role="listbox">${Object.keys(GSM).map(row).join('')}</div></div></div></div>`}
 function gsLine(a,lab,fmt,zero){
   if(a.length<2)return `<p class="gsx">Kurven vises, n\u00e5r du har to runder med de tal.</p>`;
   const W=340,H=152,L=38,R=10,T=12,B=24;
@@ -8126,7 +8155,9 @@ function gsBar(p,goal,lab,val,note){
   const w=Math.max(2,Math.min(100,p));
   return `<div class="gsb"><div class="gsbt"><span>${lab}${note?` <em class="gsbn">${note}</em>`:''}</span><b>${val}</b></div><div class="gsbr"><i style="width:${w}%"></i>${goal!=null?`<u style="left:${Math.min(100,goal)}%"></u>`:''}</div></div>`;
 }
-function gsUd(k){D.gsu=k;render()}
+function gsUd(k){D.gsu=k;const c=document.getElementById('gscar');const l=c?c.scrollLeft:0;render();
+  const c2=document.getElementById('gscar');if(c2&&l){c2.scrollLeft=l;gsDot(c2)}}
+function gsDot(c){const i=Math.round(c.scrollLeft/c.clientWidth);document.querySelectorAll('.gsdots i').forEach((e,n)=>e.classList.toggle('on',n===i))}
 function gsCar(R,full){
   const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
   const hs=[];R.forEach(r=>r.holes.forEach((x,i)=>hs.push({...x,par:r.pars[i]})));
@@ -8140,21 +8171,17 @@ function gsCar(R,full){
   const udp=gm.length?Math.round(udh.length/gm.length*100):null;
   const n3=hs.filter(x=>x.p!=null&&x.p>=3).length;
   const ordA=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
-  const tile=(kk,v,l)=>`<div class="gsfe"><b>${v}${gsPil(gsTr(ordA,kk))}</b><span>${l}</span></div>`;
+  const tile=(kk,v,l,pct,goal,inv)=>{const m=(goal!=null&&pct!=null)?` \u00b7 m\u00e5l ${goal}${inv?'':'\u00a0%'}`:'';
+    return `<div class="gsfe"><b>${v}${gsPil(gsTr(ordA,kk))}</b><span>${l}${m}</span></div>`};
   const p1=`<div class="gspan"><div class="gsh2"><h2>Overblik</h2><p>${full.length} ${full.length==1?'runde':'runder'}${best?` \u00b7 bedste ${tot(best)} (${vs(rvs(best))})`:''}</p></div>
    <div class="gsk">
     ${tile('par',avg==null?'\u2013':(Math.abs(avg)<0.05?'E':(avg>0?'+':'\u2212')+Math.abs(avg).toFixed(1).replace('.',',')),'snit mod par')}
-    ${tile('fw',fwp==null?'\u2013':fwp+'\u00a0%','fairways')}
-    ${tile('gir',grp==null?'\u2013':grp+'\u00a0%','greens i reg.')}
+    ${tile('fw',fwp==null?'\u2013':fwp+'\u00a0%','fairways',fwp,GL.fw)}
+    ${tile('gir',grp==null?'\u2013':grp+'\u00a0%','greens i reg.',grp,GL.gir)}
     ${tile('put',put==null?'\u2013':put.toFixed(1).replace('.',','),'putts pr. runde')}
-    ${tile('scr',udp==null?'\u2013':udp+'\u00a0%','scrambling')}
-    ${tile('p3',full.length?(n3/full.length).toFixed(1).replace('.',','):'\u2013','3-putts pr. runde')}
+    ${tile('scr',udp==null?'\u2013':udp+'\u00a0%','scrambling',udp,GL.ud)}
+    ${tile('p3',full.length?(n3/full.length).toFixed(1).replace('.',','):'\u2013','3-putts pr. runde',full.length?n3/full.length:null,GL.p3,1)}
    </div></div>`;
-  const p2=`<div class="gspan"><div class="gsh2"><h2>M\u00e5ls\u00e6tning</h2><p>stregen er dit m\u00e5l</p></div>
-    ${gsBar(fwp||0,GL.fw,'Fairways',fwp==null?'\u2013':fwp+'\u00a0%','M\u00e5l '+GL.fw+' %')}
-    ${gsBar(grp||0,GL.gir,'Greens i regulation',grp==null?'\u2013':grp+'\u00a0%','M\u00e5l '+GL.gir+' %')}
-    ${gsBar(udp||0,GL.ud,'Scrambling',udp==null?'\u2013':udp+'\u00a0%','M\u00e5l '+GL.ud+' %')}
-    ${gsBar(full.length?Math.max(0,Math.min(100,100-(n3/full.length)/GL.p3*100)):0,null,'3-putts pr. runde',full.length?(n3/full.length).toFixed(1).replace('.',','):'\u2013','M\u00e5l h\u00f8jst '+GL.p3+' pr. runde')}</div>`;
   const k=GSM[D.gsu]?D.gsu:'par',M=GSM[k];
   const ord=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
   const vals=ord.map(M.e).filter(v=>v!=null&&!isNaN(v)).slice(-10);
@@ -8162,12 +8189,12 @@ function gsCar(R,full){
   const trend=T==null?'':(T.bet==null?'<span class="gsd">uforandret</span>':`<span class="gsd ${T.bet?'up':'dn'}">${T.bet?'\u2191':'\u2193'} ${M.f(Math.abs(T.d)).replace(/^[+\u2212]/,'')} ${T.bet?'bedre':'d\u00e5rligere'}</span>`);
   const p3p=`<div class="gspan"><div class="gsh2"><h2>Udvikling</h2><p>${M.n} \u00b7 seneste ${vals.length} ${vals.length==1?'runde':'runder'} ${trend}</p></div>
     <div class="gsg">${gsLine(vals,M.l,M.f,!!M.z)}</div>
-    <div class="gschip">${Object.keys(GSM).map(j=>`<button type="button" class="${j===k?'on':''}" onclick="gsUd('${j}')">${GSM[j].n}</button>`).join('')}</div></div>`;
-  setTimeout(()=>{const c=document.getElementById('gscar');if(!c||c.dataset.on)return;c.dataset.on='1';c.addEventListener('scroll',()=>{const i=Math.round(c.scrollLeft/c.clientWidth);document.querySelectorAll('.gsdots i').forEach((e,n)=>e.classList.toggle('on',n===i))},{passive:true})},0);
-  return `<div class="gscar" id="gscar">${p1}${p2}${p3p}</div><div class="gsdots"><i class="on"></i><i></i><i></i></div>`;
+    <div class="gschip">${gsVal().map(j=>`<button type="button" class="${j===k?'on':''}" onclick="gsUd('${j}')">${GSM[j].n}</button>`).join('')}<button type="button" class="add" onclick="gvOpen()">+ Tilf\u00f8j</button></div></div>`;
+  setTimeout(()=>{const c=document.getElementById('gscar');if(!c||c.dataset.on)return;c.dataset.on='1';c.addEventListener('scroll',()=>gsDot(c),{passive:true})},0);
+  return `<div class="gscar" id="gscar">${p1}${p3p}</div><div class="gsdots"><i class="on"></i><i></i></div>`;
 }
 function stats(){
-  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}`;
+  const ark=`${D.syp?syHtml():''}${D.flp?flHtml():''}${D.gvp?gvHtml():''}`;
   if(D.stab==='tr')return `${demoBanner()}${stTabs()}${fltRow()}${trStats()}${ark}`;
   const R=fr().slice().sort((a,b)=>b.id-a.id);
   if(!R.length)return `<div class="card"><h2>Ingen runde i statistikken endnu</h2><p>Når du har afsluttet en hel runde og valgt, at den skal tælle med, dukker statistikken op her.</p><button class="btn" onclick="go('${S.cur?'play':'home'}')">${S.cur?'Fortsæt runden':'Start en runde'}</button></div>${ncCard()}`;
@@ -8647,7 +8674,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 20:15';
+const BUILD_ID='18.12 20:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
