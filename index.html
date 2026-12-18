@@ -700,7 +700,7 @@ body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 .crow{gap:8px}
 .crow.gprow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .crow.gprow .gpb{grid-column:span 1;margin:0;width:auto;height:48px}
-.crow.gprow .dgo{grid-column:span 1}
+.crow.gprow .dgo{grid-column:2}
 .crow.gprow .gpb svg.ch{display:none}
 .t3{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cpk .tmeta{flex:none;margin-right:10px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -4830,8 +4830,8 @@ function gpGoal(){const cn=D.course.trim();if(D.goal!=null&&D.goalC===cn)return 
 function gpStep(d){D.goalC=D.course.trim();D.goal=Math.max(20,Math.min(200,gpGoal()+d));render()}
 const GP_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function gpRow(){
-  if(D.fmt!=='slag'||!D.course.trim())return '';
   const n=gpN();
+  if(!D.course.trim())return `<button type="button" class="gpb lk" onclick="cpOpen()"><span>Gameplan<small>· vælg bane</small></span>${GP_LOCK}</button>`;
   if(n<GP_MIN)return `<button type="button" class="gpb lk" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
   return `<button type="button" class="gpb" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 }
@@ -8476,7 +8476,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 17:20';
+const BUILD_ID='18.12 17:32';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
