@@ -8724,7 +8724,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 23:25';
+const BUILD_ID='18.12 23:30';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8902,7 +8902,7 @@ function profilV(){
   ${rcSheet()}
   <div class="pfc"><h2>Mål og træning</h2>
    <div class="pfsub" style="margin-top:0">Dine mål</div><p class="pfh">Vises på Overblik og bruges af Potentiale, Træning og Coach.</p>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}
-   <hr class="pfr"><div class="pfsub" style="margin-top:0">Træning</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}${stp('Rangebolde','Tillæg til længde v. rangebolde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,false)}</div>
+   <hr class="pfr"><div class="pfsub" style="margin-top:0">Træning</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}${stp('Rangebolde','Tillæg til længde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,false)}</div>
   <div class="pfc" style="padding:6px 16px">
    <button class="prow${D.pfSh?' op':''}" onclick="pfTog('pfSh')" aria-expanded="${!!D.pfSh}">${PFI.sh}<span>Del appen<small>Send linket til en ven</small></span>${PFI.ch}</button>
    ${S.msg?`<p class="pfm" style="margin:0 0 10px" role="status">${esc(S.msg)}</p>`:''}</div>
