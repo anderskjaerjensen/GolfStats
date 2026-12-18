@@ -527,6 +527,14 @@ h1{font-size:20px}
 .gpo .gpn{margin-top:8px;background:var(--s2);border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.35;font-weight:400}.gpo .gpn b{font-weight:700}.gpo .gpn b.r{color:var(--red)}.gpo .gpn b.g{color:var(--green)}
 .gpo .gpm{margin-top:10px;background:var(--s2);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.4}.gpo .gpm b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
 .gpo .gpx{margin:10px 0 0;font-size:12px;color:var(--mute)}.gpo .btn{margin-top:12px}
+
+.sheet .cpgr{flex:none;display:flex;justify-content:center;padding:4px 0 8px;touch-action:none}
+.sheet .cpgr i{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+.sheet .sh2{touch-action:none}
+.gplk2{display:flex;gap:11px;align-items:flex-start;margin:14px 0 8px}
+.gplk2 svg{flex:none;width:20px;height:20px;color:var(--mute);margin-top:2px}
+.gplk2 b{display:block;font-size:15px}
+.gplk2 span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .sheet .sh2{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .sheet .sh2 h2{margin:0;font-size:20px;font-weight:800}
 .sheet .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--s2);color:var(--ink);font-size:20px;line-height:1}
@@ -4778,9 +4786,9 @@ function cpCty(c){D.cpc=c;D.cpall=false;render()}
 (function(){let g=null;
 const bh=()=>{const b=document.getElementById('bar');if(b)document.documentElement.style.setProperty('--bh',b.offsetHeight+'px')};
 new MutationObserver(()=>{if(document.querySelector('.sheet.cpk'))bh()}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.closest('.cpk .cpgr,.cpk .sh2');if(!h)return;const p=document.querySelector('.cpk .shp');if(!p)return;g={y:e.touches[0].clientY,t:Date.now(),p,dy:0};p.style.transition='none'},{passive:true});
+document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.closest('.sheet .cpgr,.sheet .sh2');if(!h)return;const p=h.closest('.shp'),sh=h.closest('.sheet');if(!p||!sh)return;g={y:e.touches[0].clientY,t:Date.now(),p,dy:0,luk:sh.dataset.close||'closeSheet'};p.style.transition='none'},{passive:true});
 document.addEventListener('touchmove',e=>{if(!g)return;g.dy=Math.max(0,e.touches[0].clientY-g.y);g.p.style.transform='translateY('+g.dy+'px)'},{passive:true});
-document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .2s ease';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){q.p.style.transform='translateY(130%)';setTimeout(cpClose,190)}else q.p.style.transform=''},{passive:true});
+document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .2s ease';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){q.p.style.transform='translateY(130%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},190)}else q.p.style.transform=''},{passive:true});
 })();
 
 /* tastaturhøjde: flyt Vælg bane op over tastaturet */
@@ -4825,7 +4833,7 @@ function cpickHtml(){
     :NEAR.st==='wait'?['Finder din placering','Vent et \u00f8jeblik','Henter\u2026']
     :['Find baner i n\u00e6rheden','Appen bruger din placering','Sl\u00e5 til'];
   const askHtml=(hmode||NEAR.pos||gpsOff()||NEAR.st==='na')?'':`<button type="button" class="cpask" onclick="nearAsk()"${NEAR.st==='wait'?' disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/></svg><span>${askT[0]}<small>${askT[1]}</small></span><i>${askT[2]}</i></button>`;
-  return `<div class="sheet cpk" role="dialog" aria-modal="true" aria-label="${hmode?'Vælg hjemmebane':'Vælg bane'}"><div class="bd" onclick="cpClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${hmode?'Vælg hjemmebane':'Vælg bane'}</h2></div><input class="cpq" type="search" placeholder="Søg bane" aria-label="Søg bane" autocomplete="off" oninput="cpFind(this.value)">${chips}<div class="cpl" role="listbox">${hmode?`<div class="cpsec"><div class="cpr${HC?'':' cpsl'}" role="option" aria-selected="${!HC}" onclick="cpSel('')"><span class="cpn">Ingen hjemmebane</span>${HC?'':chk}</div></div>`:''}${sec('Fastgjort',pinned.map(x=>rowK(x.v,x.n,x.on)).join(''))}${askHtml}${sec('I nærheden',nearHtml)}${sec('Baner med baneguide',rest.map(x=>rowK(x.v,x.n,x.on)).join(''))}${soon.length?`<div class="cpsec cpmore${D.cpall?' open':''}"><div class="cpt">Flere baner i Danmark · ${soon.length}</div><div class="cpsoon">${soon.map(n=>`<div class="cpr cpsn" aria-disabled="true" data-n="${esc(n.toLowerCase())}"><span class="cpn">${esc(n)}</span><em class="cpg">Kommer</em></div>`).join('')}</div></div>`:''}<p class="cpem" hidden>Ingen baner matcher.</p>${NEAR.pos&&!hmode?'<p class="cpsrc">Afstande: \u00a9 OpenStreetMap-bidragydere</p>':''}${CANIMP&&!hmode?`<div class="cpr cpn2" onclick="cpSel('__new')"><span class="cpn">+ Ny bane</span></div>`:''}</div></div></div></div>`;
+  return `<div class="sheet cpk" data-close="cpClose" role="dialog" aria-modal="true" aria-label="${hmode?'Vælg hjemmebane':'Vælg bane'}"><div class="bd" onclick="cpClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${hmode?'Vælg hjemmebane':'Vælg bane'}</h2></div><input class="cpq" type="search" placeholder="Søg bane" aria-label="Søg bane" autocomplete="off" oninput="cpFind(this.value)">${chips}<div class="cpl" role="listbox">${hmode?`<div class="cpsec"><div class="cpr${HC?'':' cpsl'}" role="option" aria-selected="${!HC}" onclick="cpSel('')"><span class="cpn">Ingen hjemmebane</span>${HC?'':chk}</div></div>`:''}${sec('Fastgjort',pinned.map(x=>rowK(x.v,x.n,x.on)).join(''))}${askHtml}${sec('I nærheden',nearHtml)}${sec('Baner med baneguide',rest.map(x=>rowK(x.v,x.n,x.on)).join(''))}${soon.length?`<div class="cpsec cpmore${D.cpall?' open':''}"><div class="cpt">Flere baner i Danmark · ${soon.length}</div><div class="cpsoon">${soon.map(n=>`<div class="cpr cpsn" aria-disabled="true" data-n="${esc(n.toLowerCase())}"><span class="cpn">${esc(n)}</span><em class="cpg">Kommer</em></div>`).join('')}</div></div>`:''}<p class="cpem" hidden>Ingen baner matcher.</p>${NEAR.pos&&!hmode?'<p class="cpsrc">Afstande: \u00a9 OpenStreetMap-bidragydere</p>':''}${CANIMP&&!hmode?`<div class="cpr cpn2" onclick="cpSel('__new')"><span class="cpn">+ Ny bane</span></div>`:''}</div></div></div></div>`;
 }
 function selBane(v){if(v==='__new'){go('import');return}D.nrErr=false;favPick(v)}
 /* Gameplan, trin 1: dagens mål (låses op efter 10 afsluttede slagspilsrunder) */
@@ -4842,9 +4850,7 @@ function gpGoal(){const cn=D.course.trim();if(D.goal!=null&&D.goalC===cn)return 
 function gpStep(d){D.goalC=D.course.trim();D.goal=Math.max(20,Math.min(200,gpGoal()+d));render()}
 const GP_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function gpRow(){
-  const n=gpN();
   if(!D.course.trim())return `<button type="button" class="gpb lk" disabled><span>Gameplan</span>${GP_LOCK}</button>`;
-  if(n<GP_MIN)return `<button type="button" class="gpb lk" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· låses op efter ${GP_MIN} runder (${n}/${GP_MIN})</small></span>${GP_LOCK}</button>`;
   return `<button type="button" class="gpb" aria-haspopup="dialog" onclick="D.gpSel=null;openSheet('gp')"><span>Gameplan<small>· mål <b>${gpGoal()}</b></small></span><svg class="ch" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 }
 function gpPlan(course,pars0){
@@ -4933,22 +4939,21 @@ function gpClose(){const x=D.gpx;D.gpx=false;D.gp=false;if(x)xCad();else cadRefr
 function gpHole(i){D.gpSel=D.gpSel===i?null:i;render()}
 function gpStart(){D.sheet=false;D.gpSel=null;dockGo()}
 function gpBody(){
-  const n=gpN();
-  if(n<GP_MIN){const k=Math.min(n,GP_MIN);
-    return `<div class="gplk">${GP_LOCK}</div><p><b>Gameplanen låses op efter ${GP_MIN} runder.</b></p><p class="hint">Så har vi nok data til at sige noget, der passer til dig, og ikke bare til alle andre.</p><div class="gpbar"><i style="width:${k/GP_MIN*100}%"></i></div><div class="gpbl"><span>${k} af ${GP_MIN} runder</span><span>${GP_MIN-k} tilbage</span></div><button class="btn" onclick="closeSheet()">Færdig</button>`}
+  const n=gpN(),faa=n<GP_MIN;
   const P=gpPlan(),B=P.B,g=gpGoal(),H=P.holes,sel=D.gpSel;
-  const sug=B.n?`<i>Forslag ${Math.floor(B.avg-1.5)}–${Math.ceil(B.avg+1.5)}</i>dit snit ${B.here?'på banen ':''}er ${gpF1(B.avg)}`:`<i>Ingen runder endnu</i>med ${B.N} huller`;
-  const fc=P.focus.length?`<h3>${P.focus.length===3?'Tre ting i dag':'Fokus i dag'}</h3>`+P.focus.map((f,i)=>`<div class="fc"><div class="n">${i+1}</div><div><b>${esc(f.t)}</b><span>${esc(f.x)}</span></div></div>`).join(''):'';
+  const sug=B.n?`<i>Forslag ${Math.floor(B.avg-1.5)}\u2013${Math.ceil(B.avg+1.5)}</i>dit snit ${B.here?'på banen ':''}er ${gpF1(B.avg)}`:`<i>Ingen runder endnu</i>med ${B.N} huller`;
+  const fc=(!faa&&P.focus.length)?`<h3>${P.focus.length===3?'Tre ting i dag':'Fokus i dag'}</h3>`+P.focus.map((f,i)=>`<div class="fc"><div class="n">${i+1}</div><div><b>${esc(f.t)}</b><span>${esc(f.x)}</span></div></div>`).join(''):'';
   let hs='';
-  if(H){
+  if(faa){
+    hs=`<div class="gplk2">${GP_LOCK}<div><b>Fokus og hul for hul åbner efter ${GP_MIN} runder</b><span>${n} af ${GP_MIN}. Så er der nok data til at sige noget, der passer til dig, og ikke bare til alle andre.</span></div></div><div class="gpbar"><i style="width:${Math.round(n/GP_MIN*100)}%"></i></div>`;
+  }else if(H){
     const cl=i=>H.d[i]>=.2?'r':H.d[i]<=-.2?'g':'';
-    const note=sel!=null?`<div class="gpn"><b class="${cl(sel)}">Hul ${sel+1} · par ${P.pars[sel]}</b> · i snit ${gpF1(P.pars[sel]+H.v[sel])} over ${H.n} runder. ${H.d[sel]>=.2?`Her taber du i snit ${gpF1(H.d[sel])} slag mod dit normale.`:H.d[sel]<=-.2?`Her vinder du i snit ${gpF1(-H.d[sel])} slag mod dit normale.`:'Et hul på dit normale niveau.'}</div>`:`<div class="leg"><span><u style="background:var(--green)"></u>Stroke gain</span><span><u style="background:var(--red)"></u>Stroke loss</span></div>`;
+    const note=sel!=null?`<div class="gpn"><b class="${cl(sel)}">Hul ${sel+1} · par ${P.pars[sel]}</b> · i snit ${gpF1(P.pars[sel]+H.v[sel])} over ${H.n} runder. ${H.d[sel]>=.2?`Her taber du i snit ${gpF1(H.d[sel])} slag mod dit eget niveau.`:H.d[sel]<=-.2?`Her vinder du i snit ${gpF1(-H.d[sel])} slag mod dit eget niveau.`:'Her spiller du som dit eget niveau.'}</div>`:'<div class="gpn gpnh">Tryk på et hul for at se, hvordan du plejer at gå det.</div>';
     hs=`<div class="sec"><h3>Hul for hul</h3><div class="gph">${P.pars.map((q,i)=>`<button type="button" class="${cl(i)}${sel===i?' sel':''}" aria-label="Hul ${i+1}" onclick="gpHole(${i})">${i+1}</button>`).join('')}</div>${note}</div>`;
   }else hs=`<p class="gpx">Hul for hul vises, når du har spillet banen 3 gange.</p>`;
   return `<div class="gpo">
   <div class="gps"><button type="button" onclick="gpStep(-1)" aria-label="Ét slag mindre">−</button><div class="gpv"><b>${g}</b><span>slag</span></div><button type="button" onclick="gpStep(1)" aria-label="Ét slag mere">+</button></div>
-  <div class="gpsug">${sug}</div>${fc}${hs}${P.mental?`<div class="gpm"><b>Mentalt</b>${esc(P.mental)}</div>`:''}
-  <button class="btn" type="button" onclick="gpStart()">Start runde</button></div>`;
+  <div class="gpsug">${sug}</div>${fc}${hs}${(!faa&&P.mental)?`<div class="gpm"><b>Mentalt</b>${esc(P.mental)}</div>`:''}</div>`;
 }
 function gpCard(r){
   if(r.goal==null)return '';
@@ -4981,7 +4986,7 @@ function teeSel(t){D.teep=false;D.tee=t;D.err=false;D.nrErr=false;render()}
 function teeHtml(){
   const b=builtOf(D.course);if(!b)return '';
   const tot=t=>b.tees[t]?b.tees[t].reduce((a,x)=>a+x,0):null;
-  return `<div class="sheet cpk" role="dialog" aria-modal="true" aria-label="Vælg tee"><div class="bd" onclick="teeClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg tee</h2></div><div class="cpl" role="listbox">${b.order.map(t=>{const m=tot(t),ph=(HI!=null)?calcPH(b,HI,SX,t):null;return `<div class="cpr${D.tee===t?' cpsl':''}" role="option" aria-selected="${D.tee===t}" onclick="teeSel('${t}')"><span class="cpn">${esc(String(t))}</span><span class="tmeta">${m?m+' m':''}${ph!=null?`<em>${ph>=0?'+'+ph:'\u2212'+Math.abs(ph)} ekstra slag</em>`:''}</span></div>`}).join('')}</div></div></div></div>`;
+  return `<div class="sheet cpk" data-close="teeClose" role="dialog" aria-modal="true" aria-label="Vælg tee"><div class="bd" onclick="teeClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg tee</h2></div><div class="cpl" role="listbox">${b.order.map(t=>{const m=tot(t),ph=(HI!=null)?calcPH(b,HI,SX,t):null;return `<div class="cpr${D.tee===t?' cpsl':''}" role="option" aria-selected="${D.tee===t}" onclick="teeSel('${t}')"><span class="cpn">${esc(String(t))}</span><span class="tmeta">${m?m+' m':''}${ph!=null?`<em>${ph>=0?'+'+ph:'\u2212'+Math.abs(ph)} ekstra slag</em>`:''}</span></div>`}).join('')}</div></div></div></div>`;
 }
 function dockGo(){
   const b=builtOf(D.course);
@@ -5003,7 +5008,7 @@ function sheetHtml(){
     ${S.courses.some(c=>c.name===D.course.trim())&&!b?`<button class="link" onclick="rmc()">Fjern ${esc(D.course.trim())} fra gemte baner</button>`:''}${b&&S.cus.some(c=>c.key===b.key)?`<button class="link" onclick="rmcus('${b.key}')">Fjern ${esc(b.name)} fra baner</button>`:''}
     <button class="btn" onclick="closeSheet()">Færdig</button>`;
   }
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="sh2"><h2>${ttl}</h2><button class="x" onclick="closeSheet()" aria-label="Luk">×</button></div><div class="card home">${body}</div></div></div></div>`;
+  return `<div class="sheet" data-close="closeSheet" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${ttl}</h2></div><div class="card home">${body}</div></div></div></div>`;
 }
 function heroSeasons(){const c=curSeason();return Array.from(new Set(seasonsAll().concat([c]))).sort()}
 function heroY(){const L=heroSeasons();return D.hy&&L.includes(D.hy)?D.hy:curSeason()}
@@ -8490,7 +8495,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 18:20';
+const BUILD_ID='18.12 18:48';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
