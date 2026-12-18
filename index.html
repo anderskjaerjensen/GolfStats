@@ -1984,7 +1984,6 @@ body.nobar{background:#07190c linear-gradient(180deg,#08200f 0%,#05170b 100%);mi
 
 .pf{padding-bottom:8px}
 .pfh{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
-.pfav{width:62px;height:62px;border-radius:18px;background:var(--green);color:#0F1612;font-weight:800;font-size:27px;display:grid;place-items:center;flex:none}
 .pfn{flex:1;min-width:0}.pfn b{display:block;font-size:19px;line-height:1.15;overflow-wrap:anywhere}.pfn span{display:block;color:var(--mute);font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pfn input{margin:0;height:44px}
 .pfe{display:flex;align-items:center;gap:7px;border:1px solid rgba(125,211,160,.45);background:none;color:var(--ink);border-radius:14px;padding:9px 11px;font:600 15px/1 inherit;flex:none;min-height:44px}.pfe svg{width:18px;height:18px}
@@ -8737,7 +8736,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 23:55';
+const BUILD_ID='19.12 00:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8885,7 +8884,6 @@ const PFI={ch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
  ht:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7C19.5 15.9 12 20.5 12 20.5z"/></svg>'};
 function setHand(v){try{localStorage.setItem('golfstats-hand',v)}catch(e){}render()}
 function pfName(){try{return (localStorage.getItem('golfstats-name')||'').trim()}catch(e){return ''}}
-function pfIni(n){const p=String(n).trim().split(/\s+/).filter(Boolean);if(!p.length)return '+';return ((p[0][0]||'')+(p.length>1?p[p.length-1][0]:'')).toUpperCase()}
 function pfSave(){const e=document.getElementById('pfni');const v=String(e?e.value:'').trim().slice(0,40);try{if(v)localStorage.setItem('golfstats-name',v);else localStorage.removeItem('golfstats-name')}catch(x){}D.pfEdit=false;render()}
 function pfEdit(){if(D.pfEdit){pfSave();return}D.pfEdit=true;render();const e=document.getElementById('pfni');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 function pfTog(k){D[k]=!D[k];render()}
@@ -8909,7 +8907,7 @@ function profilV(){
    <hr class="pfr"><h2>Tjek banezoner</h2>${D.pfZc?`<div class="pfnest">${zcCard()}</div>`:`<select aria-label="Vælg bane" onchange="pfZc(this.value)"><option value="">Vælg bane</option>${zopts}</select>`}
    ${SB_OK&&SB.ses?`<hr class="pfr" style="margin-top:14px"><button class="pfb" style="margin-top:0" onclick="sbOut()">Log ud</button>`:''}</div>`:(SB_OK?sbCard():'');
   return `<div class="pf">
-  <div class="pfh"><div class="pfav" aria-hidden="true">${esc(pfIni(nm))}</div><div class="pfn">${D.pfEdit?`<input id="pfni" aria-label="Dit navn" maxlength="40" autocomplete="name" placeholder="Dit navn" value="${esc(nm)}" onkeydown="if(event.key==='Enter')pfSave()">`:`<b>${nm?esc(nm):'Tilføj navn'}</b><span>${HC?esc(HC):'Ingen hjemmebane'}</span>`}</div><button class="pfe" onclick="pfEdit()">${D.pfEdit?'Gem':PFI.pen+'Redigér'}</button></div>
+  <div class="pfh"><div class="pfn">${D.pfEdit?`<input id="pfni" aria-label="Dit navn" maxlength="40" autocomplete="name" placeholder="Dit navn" value="${esc(nm)}" onkeydown="if(event.key==='Enter')pfSave()">`:`<b>${nm?esc(nm):'Tilføj navn'}</b><span>${HC?esc(HC):'Ingen hjemmebane'}</span>`}</div><button class="pfe" onclick="pfEdit()">${D.pfEdit?'Gem':PFI.pen+'Redigér'}</button></div>
   <div class="pfc pfb0">
    <button class="prow" onclick="cpOpen('home')" aria-haspopup="dialog"><span>Hjemmebane</span><em>${HC?esc(HC):'Ingen'}</em>${PFI.ch}</button>
    <div class="prow hrw" style="cursor:default"><span>Handicap</span><div class="seg sg2" role="group" aria-label="Køn, bruges til Course Rating og Slope"><button aria-pressed="${SX=='H'}" onclick="setSX('H')">Herre</button><button aria-pressed="${SX=='D'}" onclick="setSX('D')">Dame</button></div><input id="pfhi" class="hin" inputmode="decimal" aria-label="Handicapindeks (HCP), fx 18,4 eller +1,2" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="HCP" onchange="setHI(this.value)" autocomplete="off"></div>
