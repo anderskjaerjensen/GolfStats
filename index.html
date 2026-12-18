@@ -8024,8 +8024,10 @@ const syTxt=y=>y==='all'?'Alle sæsoner':'Sæson '+y;
 function syOpen(){D.syp=true;render()}
 function syClose(){D.syp=false;render()}
 function sySel(v){D.syp=false;S.sy=v;render()}
-function syHtml(){const Y=seasonsAll().slice().reverse(),y=sy();
-  const row=(v,t)=>`<div class="cpr${y===v?' cpsl':''}" role="option" aria-selected="${y===v}" onclick="sySel('${v}')"><span class="cpn">${t}</span></div>`;
+function syHtml(){const Y=seasonsAll().slice().reverse(),y=sy(),tr=D.stab==='tr';
+  const n=v=>tr?(S.tr||[]).filter(t=>v==='all'||seasonOf(t.date)===v).length:CR().filter(r=>v==='all'||seasonOf(r.date)===v).length;
+  const txt=k=>k+' '+(tr?(k==1?'session':'sessioner'):(k==1?'runde':'runder'));
+  const row=(v,t)=>`<div class="cpr${y===v?' cpsl':''}" role="option" aria-selected="${y===v}" onclick="sySel('${v}')"><span class="cpn">${t}</span><span class="cpkm">${txt(n(v))}</span></div>`;
   return `<div class="sheet cpk" data-close="syClose" role="dialog" aria-modal="true" aria-label="Vælg sæson"><div class="bd" onclick="syClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg sæson</h2></div><div class="cpl" role="listbox">${Y.map(a=>row(a,'Sæson '+a)).join('')}${row('all','Alle sæsoner')}</div></div></div></div>`;}
 function flOpen(){if(D.stab==='tr')return;D.flp=true;render()}
 function flClose(){D.flp=false;render()}
@@ -8542,7 +8544,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 19:35';
+const BUILD_ID='18.12 19:45';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
