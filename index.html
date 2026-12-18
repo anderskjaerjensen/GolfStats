@@ -2614,7 +2614,7 @@ const lnChips=a=>`<div class="lnc">${a.map((p,i)=>`<span><small>${i+1}</small>${
 /* Rangebold: fast tillæg i % til carry-længder (rangebolde flyver kortere). RB=0 slår omregning fra. Gemmes lokalt og i meta (rb, rbt) */
 let RB=5,RBT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-rb')||'null');if(o&&typeof o.p==='number'&&o.p>=0&&o.p<=15){RB=Math.round(o.p);RBT=o.at||0}}catch(e){}
 /* Mål: GL (fw, gir, ud, p3 i % og wk = træninger pr. uge). Gemmes lokalt og i meta (gl, glt). */
-const GLD={fw:55,gir:62,ud:55,p3:3,wk:2},GLR={fw:[30,80],gir:[30,90],ud:[20,80],p3:[0,10],wk:[1,5]};
+const GLD={fw:55,gir:62,ud:55,tp:1,wk:2},GLR={fw:[30,80],gir:[30,90],ud:[20,80],tp:[0,5],wk:[1,5]};
 let GL={...GLD},GLT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-goals')||'null');if(o&&o.g){for(const k in GLD)if(typeof o.g[k]==='number'&&o.g[k]>=GLR[k][0]&&o.g[k]<=GLR[k][1])GL[k]=Math.round(o.g[k]);GLT=o.at||0}}catch(e){}
 GOALW=GL.wk;
 function svGL(k,d){GL[k]=Math.max(GLR[k][0],Math.min(GLR[k][1],GL[k]+d));GLT=Date.now();GOALW=GL.wk;try{localStorage.setItem('golfstats-goals',JSON.stringify({g:GL,at:GLT}))}catch(e){}queueSync();render()}
@@ -8149,7 +8149,7 @@ function gsPot(R,full){
   const sl=v=>v.toFixed(1).replace('.',',');
   const rate=miss?save/miss:null;
   const bud=[];
-  if(n3/nr>GL.p3)bud.push([n3/nr-GL.p3,'F\u00e6rre 3-putts','du har '+sl(n3/nr)+' pr. runde, m\u00e5let er h\u00f8jst '+GL.p3]);
+  if(n3/nr>GL.tp)bud.push([n3/nr-GL.tp,'F\u00e6rre 3-putts','du har '+sl(n3/nr)+' pr. runde, m\u00e5let er h\u00f8jst '+GL.tp]);
   if(rate!=null&&rate<GL.ud/100)bud.push([(GL.ud/100-rate)*(miss/nr),'Bedre scrambling','du redder '+Math.round(rate*100)+' % af '+sl(miss/nr)+' missede greens, m\u00e5let er '+GL.ud+' %']);
   if(dob/nr>0)bud.push([dob/nr,'F\u00e6rre store huller','dobbeltbogey eller v\u00e6rre koster dig det over bogey']);
   bud.sort((x,y)=>y[0]-x[0]);
@@ -8182,7 +8182,7 @@ function gsCar(R,full){
     ${tile('gir',grp==null?'\u2013':grp+'\u00a0%','greens i reg.',grp,GL.gir)}
     ${tile('put',put==null?'\u2013':put.toFixed(1).replace('.',','),'putts pr. runde')}
     ${tile('scr',udp==null?'\u2013':udp+'\u00a0%','scrambling',udp,GL.ud)}
-    ${tile('p3',full.length?(n3/full.length).toFixed(1).replace('.',','):'\u2013','3-putts pr. runde',full.length?n3/full.length:null,GL.p3,1)}
+    ${tile('p3',full.length?(n3/full.length).toFixed(1).replace('.',','):'\u2013','3-putts pr. runde',full.length?n3/full.length:null,GL.tp,1)}
    </div></div>`;
   const k=GSM[D.gsu]?D.gsu:'par',M=GSM[k];
   const ord=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
@@ -8334,10 +8334,11 @@ function coachData(){
     const three=ph.filter(z=>z.p>=3).length,r3=three/ph.length*100,fpa=ph.filter(z=>z.fp!=null);
     const lg=fpa.filter(z=>z.fp>15),sh=fpa.filter(z=>z.fp<=6);
     const l3=lg.length>=8?lg.filter(z=>z.p>=3).length/lg.length*100:null,m06=sh.length>=10?sh.filter(z=>z.p===1).length/sh.length*100:null;
-    const sevS=m06!=null&&m06<60?(60-m06)/10:0,sevT=r3>GL.p3?(r3-GL.p3)/2:0;
+    const g3=ph.length&&nR?GL.tp/(ph.length/nR)*100:GL.tp*100/18;
+    const sevS=m06!=null&&m06<60?(60-m06)/10:0,sevT=r3>g3?(r3-g3)/2:0;
     if(sevT>=sevS&&sevT>0)foc.push({sev:sevT,t:'Putting',head:`Du har 3-putted ${three} gange på ${nR} runder (${pc(r3)}% af hullerne).${l3!=null&&l3>=10?` Fra over 15 fod ender ${pc(l3)}% i 3 putts.`:''}`,tip:'Mere afstandskontrol på lange putts: ram en zone på en meter bag hullet, ikke selve hullet.',dr:['lp','ps']});
     else if(sevS>0)foc.push({sev:sevS,t:'Putting',head:`Du holer ${pc(m06)}% af putts fra under 6 fod.`,tip:'Gentag den samme korte putt med fast rutine, til linjen og tempoet sidder.',dr:['hp','ps']});
-    else if(r3<=GL.p3-1)good.push(`Kun ${pc(r3)}% 3-putts.`);
+    else if(r3<=g3-1)good.push(`Kun ${pc(r3)}% 3-putts.`);
   }
   /* Store tal */
   const dbl=H.filter(z=>z.vp>=2).length/nR;
@@ -8673,7 +8674,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 21:50';
+const BUILD_ID='18.12 22:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8851,7 +8852,7 @@ function profilV(){
   ${rcSheet()}
   <div class="pfc"><h2>Træning og mål</h2>
    ${stp('Rangebolde','Tillæg til længde v. rangebolde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,true)}
-   <hr class="pfr"><div class="pfsub" style="margin-top:0">Mål til Coach</div>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}${g('p3','3-putts højst',' %')}
+   <hr class="pfr"><div class="pfsub" style="margin-top:0">Mål til Coach</div>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}${g('tp','3-putts højst',' pr. runde')}
    <hr class="pfr"><div class="pfsub" style="margin-top:0">Træningsmål</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}</div>
   <div class="pfc" style="padding:6px 16px">
    <button class="prow${D.pfSh?' op':''}" onclick="pfTog('pfSh')" aria-expanded="${!!D.pfSh}">${PFI.sh}<span>Del appen<small>Send linket til en ven</small></span>${PFI.ch}</button>
