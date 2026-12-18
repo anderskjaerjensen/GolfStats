@@ -8148,7 +8148,50 @@ function mlClose(){D.mlp=false;render()}
 function mlHtml(){
   return `<div class="sheet cpk" data-close="mlClose" role="dialog" aria-modal="true" aria-label="Dine m\u00e5l"><div class="bd" onclick="mlClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Dine m\u00e5l</h2></div><p class="gvh">M\u00e5lene vises p\u00e5 Overblik og bruges af Potentiale, Tr\u00e6ning og Coach.</p>${mlRows()}</div></div></div>`;
 }
-function gsLine(a,lab,fmt,zero,pt,ml){
+
+/* Beregnet handicapindeks efter WHS. PCC er altid 0, og kun runderne i appen taeller. */
+const WHS_N=[0,0,0,[1,2],[1,1],[1,0],[2,1],[2,0],[2,0],[3,0],[3,0],[3,0],[4,0],[4,0],[4,0],[5,0],[5,0],[6,0],[6,0],[7,0],[8,0]];
+function whsDiff(r){
+  const b=builtOf(r.course);if(!b||!b.rt)return null;
+  const sx=r.sx||SX,t=r.tee;if(!t)return null;
+  const rt=b.rt[sx]&&b.rt[sx][t];if(!rt)return null;
+  if(!r.holes||r.holes.length!==18||r.holes.some(x=>x.s==null))return null;
+  const idx=r.idx||b.idx||null;
+  let sph=r.sph;
+  if(!sph&&r.ph!=null&&idx)sph=sphOf(r.ph,idx);
+  let ags=0;
+  r.holes.forEach((x,i)=>{const par=r.pars[i],g=sph?(sph[i]||0):0;ags+=Math.min(x.s,par+2+g)});
+  return {d:+(113/rt[1]*(ags-rt[0])).toFixed(1),date:r.date};
+}
+function whsIndex(ds){
+  const n=Math.min(ds.length,20);if(n<3)return null;
+  const k=WHS_N[n][0],adj=WHS_N[n][1];
+  const a=ds.slice(-20).map(x=>x.d).sort((p,q)=>p-q).slice(0,k);
+  return +(a.reduce((p,q)=>p+q,0)/a.length-adj).toFixed(1);
+}
+function whsSerie(rounds){
+  const R=rounds.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
+  const ds=[],out=[];let low=null,lowAt=null,red=0,redLeft=0;
+  R.forEach(r=>{
+    const w=whsDiff(r);if(!w)return;
+    const foer=out.length?out[out.length-1].v:null;
+    ds.push(w);
+    let v=whsIndex(ds);
+    if(v==null)return;
+    if(foer!=null){const g=foer-w.d;if(g>=10){red=2;redLeft=20}else if(g>=7){red=1;redLeft=20}}
+    if(redLeft>0){v=+(v-red).toFixed(1);redLeft--}
+    const t=new Date(r.date).getTime();
+    if(low!=null&&lowAt!=null&&(t-lowAt)>365*864e5){low=null;lowAt=null}
+    if(low!=null){
+      if(v>low+5)v=+(low+5).toFixed(1);
+      else if(v>low+3)v=+(low+3+(v-low-3)/2).toFixed(1);
+    }
+    if(low==null||v<low){low=v;lowAt=t}
+    out.push({v:v,date:r.date,n:ds.length});
+  });
+  return out;
+}
+function gsLine(a,lab,fmt,zero,pt,ml,soft){
   if(a.length<2)return `<p class="gsx">Kurven vises, n\u00e5r du har to runder med de tal.</p>`;
   const W=340,H=152,L=38,R=10,T=22,B=26;
   let hi,lo;
@@ -8160,7 +8203,7 @@ function gsLine(a,lab,fmt,zero,pt,ml){
   const gl=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${zero&&v===0?' stroke-dasharray="3 3"':' opacity=".35"'}/><text x="${L-6}" y="${y(v)+3.5}" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--mute)">${fmt(v)}</text>`).join('');
   const pts=a.map((v,i)=>x(i)+','+y(v)).join(' ');
   const area=`${L},${H-B} ${pts} ${x(a.length-1)},${H-B}`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lab}" style="width:100%;height:auto;display:block">${gl}<polygon points="${area}" fill="var(--green)" opacity=".10"/><polyline fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="var(--green)"/>`).join('')}${(pt||[]).map((t,i)=>{const nb=[a[i-1],a[i+1]].filter(z=>z!=null),av=nb.reduce((q,z)=>q+z,0)/nb.length;let op=a[i]>=av,ty=op?y(a[i])-8:y(a[i])+15;if(op&&ty<11){op=false;ty=y(a[i])+15}else if(!op&&ty>H-B+4){op=true;ty=y(a[i])-8}const an=i===0?'start':i===a.length-1?'end':'middle';return `<text x="${x(i)}" y="${ty}" text-anchor="${an}" font-size="9.5" font-weight="700" letter-spacing="-.2" fill="var(--mute)">${t}</text>`}).join('')}${ml!=null?`<line x1="${L}" x2="${W-R}" y1="${y(ml)}" y2="${y(ml)}" stroke="#fff" stroke-opacity=".8" stroke-dasharray="5 4"/><text x="${L+3}" y="${y(ml)-6}" text-anchor="start" font-size="9.5" font-weight="700" fill="#fff" fill-opacity=".85">m\u00e5l ${fmt(ml)}</text>`:''}<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${lab}</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${lab}" style="width:100%;height:auto;display:block">${gl}<polygon points="${area}" fill="var(--green)" opacity=".10"/>${soft?`<polyline fill="none" stroke="var(--green)" stroke-opacity=".5" stroke-width="2.2" stroke-dasharray="4 3" stroke-linejoin="round" points="${a.slice(0,soft).map((v,i)=>x(i)+','+y(v)).join(' ')}"/><polyline fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${a.slice(soft-1).map((v,i)=>x(i+soft-1)+','+y(v)).join(' ')}"/>`:`<polyline fill="none" stroke="var(--green)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`}${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="var(--green)"/>`).join('')}${(pt||[]).map((t,i)=>{const nb=[a[i-1],a[i+1]].filter(z=>z!=null),av=nb.reduce((q,z)=>q+z,0)/nb.length;let op=a[i]>=av,ty=op?y(a[i])-8:y(a[i])+15;if(op&&ty<11){op=false;ty=y(a[i])+15}else if(!op&&ty>H-B+4){op=true;ty=y(a[i])-8}const an=i===0?'start':i===a.length-1?'end':'middle';return `<text x="${x(i)}" y="${ty}" text-anchor="${an}" font-size="9.5" font-weight="700" letter-spacing="-.2" fill="var(--mute)">${t}</text>`}).join('')}${ml!=null?`<line x1="${L}" x2="${W-R}" y1="${y(ml)}" y2="${y(ml)}" stroke="#fff" stroke-opacity=".8" stroke-dasharray="5 4"/><text x="${W-R}" y="${y(ml)+12}" text-anchor="end" font-size="9.5" font-weight="700" fill="#fff" fill-opacity=".85">m\u00e5l ${fmt(ml)}</text>`:''}<text x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--mute)">${lab}</text></svg>`;
 }
 function gsBar(p,goal,lab,val,note){
   const w=Math.max(2,Math.min(100,p));
@@ -8220,13 +8263,28 @@ function gsCar(R,full){
    </div></div>`;
   const k=GSM[D.gsu]?D.gsu:'par',M=GSM[k];
   const ord=full.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
-  const win=ord.slice(-GSN);
-  const par=win.map(r=>[r,M.e(r)]).filter(z=>z[1]!=null&&!isNaN(z[1]));
-  const vals=par.map(z=>z[1]),mrk=par.map(([r,v])=>k==='par'?String(tot(r)):M.f(v).replace(/\u00a0/g,''));
-  const T=gsTr(win,k);
-  const trend=T==null?'':(T.bet==null?'<span class="gsd">uforandret</span>':`<span class="gsd ${T.bet?'up':'dn'}">${T.bet?'\u2191':'\u2193'} ${M.f(Math.abs(T.d)).replace(/^[+\u2212]/,'')} ${T.bet?'bedre':'d\u00e5rligere'}</span>`);
-  const p3p=`<div class="gspan"><div class="gsh2"><h2>Udvikling</h2><p>${M.n} \u00b7 seneste ${win.length} ${win.length==1?'runde':'runder'}${vals.length<win.length?` (tal fra ${vals.length})`:''} ${trend}</p></div>
-    <div class="gsg">${gsLine(vals,M.l,M.f,!!M.z,mrk,k==='hcp'?HG:null)}</div>
+  let win,par,vals,mrk,T,trend,undertekst,soft=0;
+  if(k==='hcp'){
+    const alle=S.rounds.filter(r=>r&&r.holes&&r.holes.length===18&&r.holes.every(x=>x.s!=null));
+    const se=whsSerie(alle),y=sy();
+    const vis=se.filter(p=>y==='all'||seasonOf(p.date)===y);
+    vals=vis.map(p=>p.v);
+    soft=vis.filter(p=>p.n<20).length;if(soft>=vals.length)soft=vals.length;
+    mrk=vals.length<=10?vals.map(v=>v.toFixed(1).replace('.',',')):vals.map((v,i)=>i===0||i===vals.length-1?v.toFixed(1).replace('.',','):'');
+    const d=vals.length>1?vals[vals.length-1]-vals[0]:null;
+    trend=d==null?'':(Math.abs(d)<.05?'<span class="gsd">uforandret</span>':`<span class="gsd ${d<0?'up':'dn'}">${d<0?'\u2193':'\u2191'} ${Math.abs(d).toFixed(1).replace('.',',')}</span>`);
+    const sidst=vis.length?vis[vis.length-1].n:0;
+    undertekst=`${vals.length} ${vals.length==1?'runde':'runder'}${sidst&&sidst<20?` \u00b7 bygger p\u00e5 ${sidst} af 20`:''} ${trend}`;
+  }else{
+    win=ord.slice(-GSN);
+    par=win.map(r=>[r,M.e(r)]).filter(z=>z[1]!=null&&!isNaN(z[1]));
+    vals=par.map(z=>z[1]);mrk=par.map(([r,v])=>k==='par'?String(tot(r)):M.f(v).replace(/\u00a0/g,''));
+    T=gsTr(win,k);
+    trend=T==null?'':(T.bet==null?'<span class="gsd">uforandret</span>':`<span class="gsd ${T.bet?'up':'dn'}">${T.bet?'\u2191':'\u2193'} ${M.f(Math.abs(T.d)).replace(/^[+\u2212]/,'')} ${T.bet?'bedre':'d\u00e5rligere'}</span>`);
+    undertekst=`seneste ${win.length} ${win.length==1?'runde':'runder'}${vals.length<win.length?` (tal fra ${vals.length})`:''} ${trend}`;
+  }
+  const p3p=`<div class="gspan"><div class="gsh2"><h2>Udvikling</h2><p>${M.n} \u00b7 ${undertekst}</p></div>
+    <div class="gsg">${gsLine(vals,k==='hcp'?'Beregnet handicapindeks':M.l,M.f,!!M.z,mrk,k==='hcp'?HG:null,soft)}</div>
     <div class="gschip">${gsVal().map(j=>`<button type="button" class="${j===k?'on':''}" onclick="gsUd('${j}')">${GSM[j].n}</button>`).join('')}<button type="button" class="add" onclick="gvOpen()">+ Tilf\u00f8j</button></div></div>`;
   setTimeout(()=>{const c=document.getElementById('gscar');if(!c||c.dataset.on)return;c.dataset.on='1';c.addEventListener('scroll',()=>gsDot(c),{passive:true})},0);
   return `<div class="gscar" id="gscar">${p1}${p3p}${gsPot(R,full)}</div><div class="gsdots"><i class="on"></i><i></i><i></i></div>`;
@@ -8732,7 +8790,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 00:40';
+const BUILD_ID='19.12 01:00';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
