@@ -185,6 +185,11 @@ tr.sub td{font-weight:800;background:var(--bg);color:var(--ink)}
 .rvsh .card{margin-left:0;margin-right:0}
 .gsml{border:0;background:none;padding:0;font:inherit;color:var(--mute);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;cursor:pointer}
 .pfh{margin:0 0 8px;font-size:12px;color:var(--mute)}
+.pfc.pfb0{background:none;border:0;border-radius:0;padding:0 2px;margin-bottom:10px}
+.pfc.pfb0 .prow:first-child{padding-top:0}
+.rcc.rcb{background:none;border:0;padding:0;margin:0}
+.prow small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.prow input.hin{flex:none;width:104px;text-align:right;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--ink);font:inherit;font-size:16px}
 .gsdots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 .gsdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .gsdots i.on{background:var(--green)}
@@ -2506,7 +2511,7 @@ const builtOf=n=>{n=newName(String(n||'').trim()).toLowerCase();return allB().fi
 const par0=b=>b.pars.reduce((a,x)=>a+x,0);
 let HI=null,SX='H',HAT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-hcp')||'null');if(o){HI=o.hi;SX=o.sx||'H';HAT=o.at||0}}catch(e){}
 function svh(){HAT=Date.now();try{localStorage.setItem('golfstats-hcp',JSON.stringify({hi:HI,sx:SX,at:HAT}))}catch(e){}queueSync()}
-function setHI(v){v=String(v).trim().replace(',','.');const neg=v[0]=='+';const n=parseFloat(neg?v.slice(1):v);HI=(isNaN(n)||n>54)?null:(neg?-n:n);svh();render()}
+function setHI(v){v=String(v).trim().replace(',','.');const neg=v[0]=='+';const n=parseFloat(neg?v.slice(1):v);HI=(isNaN(n)||n>54)?null:(neg?-n:n);svh();setTimeout(render,0)}
 function setSX(s){SX=s;svh();render()}
 function rating(b,sx,t){return b&&b.rt[sx]&&b.rt[sx][t]||null}
 function calcPH(b,hi,sx,t){const r=rating(b,sx,t);if(!r)return null;return Math.round(hi*r[1]/113+(r[0]-par0(b)))}
@@ -8724,7 +8729,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='18.12 23:30';
+const BUILD_ID='18.12 23:45';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -8823,6 +8828,10 @@ async function rcCopy(){
   try{await navigator.clipboard.writeText(rcFmt(RC.code));RC.cp=1}catch(e){RC.cp=2}
   render();clearTimeout(RC.cpT);RC.cpT=setTimeout(()=>{RC.cp=0;if(S.view==='profil')render()},5000);
 }
+function rcBody(){
+  if(!RC.code)return '<p class="nt">Koden laves, n\u00e5r appen har forbindelse.</p>';
+  return `<div class="rcc rcb"><div class="cd"><b>${rcFmt(RC.code)}</b><button class="pcp${RC.cp===1?' ok':''}" onclick="rcCopy()">${RC.cp===1?'Kopieret \u2713':'Kopi\u00e9r'}</button></div><div class="nt" role="status">${RC.cp===2?'Kunne ikke kopiere. Skriv koden af.':'Not\u00e9r koden. Den gendanner din historik, hvis du mister telefonen.'}</div><button class="lk" style="margin-top:10px" onclick="rcOpen()">Gendan med kode</button></div>`;
+}
 function rcCard(){
   if(!RC.code)return '';
   return `<div class="pfc rcc"><div class="r1"><b class="t">${RCI.key}Gendannelseskode</b><button class="lk" onclick="rcOpen()">Gendan med kode</button></div><div class="cd"><b>${rcFmt(RC.code)}</b><button class="pcp${RC.cp===1?' ok':''}" onclick="rcCopy()">${RC.cp===1?'Kopieret ✓':'Kopiér'}</button></div><div class="nt" role="status">${RC.cp===2?'Kunne ikke kopiere. Skriv koden af.':'Notér koden. Den gendanner din historik, hvis du mister telefonen.'}</div></div>`;
@@ -8893,16 +8902,22 @@ function profilV(){
    ${SB_OK&&SB.ses?`<hr class="pfr" style="margin-top:14px"><button class="pfb" style="margin-top:0" onclick="sbOut()">Log ud</button>`:''}</div>`:(SB_OK?sbCard():'');
   return `<div class="pf">
   <div class="pfh"><div class="pfav" aria-hidden="true">${esc(pfIni(nm))}</div><div class="pfn">${D.pfEdit?`<input id="pfni" aria-label="Dit navn" maxlength="40" autocomplete="name" placeholder="Dit navn" value="${esc(nm)}" onkeydown="if(event.key==='Enter')pfSave()">`:`<b>${nm?esc(nm):'Tilføj navn'}</b><span>${HC?esc(HC):'Ingen hjemmebane'}</span>`}</div><button class="pfe" onclick="pfEdit()">${D.pfEdit?'Gem':PFI.pen+'Redigér'}</button></div>
-  ${rcCard()}<div class="pfc"><h2>Spillerprofil</h2>
+  <div class="pfc pfb0">
    <button class="prow" onclick="cpOpen('home')" aria-haspopup="dialog"><span>Hjemmebane</span><em>${HC?esc(HC):'Ingen'}</em>${PFI.ch}</button>
-   <button class="prow${D.pfHcp?' op':''}" onclick="pfTog('pfHcp')" aria-expanded="${!!D.pfHcp}"><span>Handicap</span><em>${hv}</em>${PFI.ch}</button>${D.pfHcp?`<div class="pfx">${hcpUI(true)}</div>`:''}
+   <div class="prow" style="cursor:default"><span>Handicap</span><input id="pfhi" class="hin" inputmode="decimal" aria-label="Handicapindeks (HCP), fx 18,4 eller +1,2" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="fx 18,4" onchange="setHI(this.value)" autocomplete="off"></div>
+   <div class="prow" style="gap:12px;cursor:default"><span>Køn</span><div class="seg" role="group" aria-label="Køn, bruges til Course Rating og Slope" style="margin:0;flex:none;width:136px"><button aria-pressed="${SX=='H'}" onclick="setSX('H')">Herre</button><button aria-pressed="${SX=='D'}" onclick="setSX('D')">Dame</button></div></div>
    <div class="prow" style="gap:12px;cursor:default"><span>Spiller med</span><div class="seg" role="group" aria-label="Spiller med" style="margin:0;flex:none;width:136px"><button aria-pressed="${fsHand()!=='L'}" aria-label="Højre hånd" title="Højre hånd" onclick="setHand('R')">RH</button><button aria-pressed="${fsHand()==='L'}" aria-label="Venstre hånd" title="Venstre hånd" onclick="setHand('L')">LH</button></div></div>
    ${mine.length?`<button class="prow${D.pfMine?' op':''}" onclick="pfTog('pfMine')" aria-expanded="${!!D.pfMine}"><span>Mine baner</span><em>${mine.length} ${mine.length==1?'bane':'baner'}</em>${PFI.ch}</button>${D.pfMine?`<div class="pfx"><p class="pfm" style="margin:0 0 4px">Baner du selv har tilføjet. De indbyggede baner kan ikke fjernes.</p>${rl}</div>`:''}`:''}
   </div>
   ${rcSheet()}
-  <div class="pfc"><h2>Mål og træning</h2>
+  <div class="pfc" style="padding:6px 16px">
+   <button class="prow${D.pfRc?' op':''}" onclick="pfTog('pfRc')" aria-expanded="${!!D.pfRc}">${RCI.key}<span>Gendannelseskode<small>Gendanner din historik på en ny telefon</small></span>${PFI.ch}</button>
+   ${D.pfRc?`<div class="pfx">${rcBody()}</div>`:''}</div>
+  <div class="pfc" style="padding:6px 16px">
+   <button class="prow${D.pfMt?' op':''}" onclick="pfTog('pfMt')" aria-expanded="${!!D.pfMt}">${PFI.gr}<span>Mål og træning<small>Dine mål, sessioner og rangebolde</small></span>${PFI.ch}</button>
+   ${D.pfMt?`<div class="pfx">
    <div class="pfsub" style="margin-top:0">Dine mål</div><p class="pfh">Vises på Overblik og bruges af Potentiale, Træning og Coach.</p>${g('fw','Fairways ramt',' %')}${g('gir','Greens i regulation',' %')}${g('ud','Scrambling',' %')}
-   <hr class="pfr"><div class="pfsub" style="margin-top:0">Træning</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}${stp('Rangebolde','Tillæg til længde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,false)}</div>
+   <hr class="pfr"><div class="pfsub" style="margin-top:0">Træning</div>${stp('Sessioner pr. uge','',GL.wk,"svGL('wk',-1)","svGL('wk',1)",GL.wk<=GLR.wk[0],GL.wk>=GLR.wk[1])}${stp('Rangebolde','Tillæg til længde',RB>0?'+'+RB+' %':'Fra','svRB(-1)','svRB(1)',RB<=0,RB>=15,false)}</div>`:''}</div>
   <div class="pfc" style="padding:6px 16px">
    <button class="prow${D.pfSh?' op':''}" onclick="pfTog('pfSh')" aria-expanded="${!!D.pfSh}">${PFI.sh}<span>Del appen<small>Send linket til en ven</small></span>${PFI.ch}</button>
    ${S.msg?`<p class="pfm" style="margin:0 0 10px" role="status">${esc(S.msg)}</p>`:''}</div>
