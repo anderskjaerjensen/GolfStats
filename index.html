@@ -5109,7 +5109,7 @@ function heroHtml(){
 }
 function trainSec(){
   const w=wkInfo();
-  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':t[0]==='lm'?'lm':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>${t[0]==='lm'?'Dine afstande':'4 øvelser'}</small></span></button>`).join('')}</div>`;
+  return `<div class="sh"><h2>Træning</h2><span>${w.n} af ${GOALW} denne uge</span></div><div class="t3" role="group" aria-label="Vælg træningsområde">${TR.map(t=>`<button onclick="go('train','${t[0]==='range'?'range':t[0]==='app'?'indspil':t[0]==='lm'?'lm':'putting'}')"><span class="ic">${t[2]}</span><span><b>${t[1]}</b><small>${t[0]==='lm'?'Udstyr &amp; længder':'4 øvelser'}</small></span></button>`).join('')}</div>`;
 }
 function setN(n){D.n=n;D.pars=mk(n);render()}
 function cyc(i){D.pars[i]=D.pars[i]==5?3:D.pars[i]+1;render()}
@@ -8790,7 +8790,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 01:00';
+const BUILD_ID='18.12 23:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
