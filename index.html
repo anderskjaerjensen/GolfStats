@@ -4643,8 +4643,7 @@ function fsIns(fa){
   if(bane==null)return `Du misser oftest til <b>${side||'begge sider'}</b> i tr\u00e6ning. Spil en runde, s\u00e5 kan vi se, om det samme sker p\u00e5 banen.`;
   const bl=fw.filter(x=>x.f==='L').length,br=fw.filter(x=>x.f==='R').length;
   const bside=(bl||br)?(bl>br*1.15?'venstre':br>bl*1.15?'h\u00f8jre':null):null;
-  const d=fa.avg-bane;
-  const niv=Math.abs(d)<4?'Du rammer lige s\u00e5 mange fairways i tr\u00e6ning som p\u00e5 banen':d>0?'Du rammer flere fairways i tr\u00e6ning end p\u00e5 banen':'Du rammer f\u00e6rre fairways i tr\u00e6ning end p\u00e5 banen';
+  const niv=`Du rammer <b>${fa.avg} %</b> i tr\u00e6ning mod <b>${bane} %</b> p\u00e5 banen`;
   let miss;
   if(!side&&!bside)miss='og dine miss fordeler sig j\u00e6vnt til begge sider';
   else if(side&&bside&&side===bside)miss=`og du misser til <b>${side}</b> begge steder`;
@@ -8928,7 +8927,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 14:40';
+const BUILD_ID='19.12 14:50';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
