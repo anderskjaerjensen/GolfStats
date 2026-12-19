@@ -2429,6 +2429,8 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .gm .lnhint{margin:10px 0 8px;text-align:center}
 
 .tybes{margin:-4px 0 10px;text-align:center;color:var(--mute);font-size:13.5px}
+
+.gm .gmw{margin-left:-14px;margin-right:-14px;width:calc(100% + 28px);border-radius:14px;border-left:0;border-right:0}
 </style>
 </head>
 <body>
@@ -3420,31 +3422,39 @@ function tyRaad(al){
 function tyV(){if(!D.ty)D.ty=tyNew();return tySide()}
 let TYT=0;
 const TYN=5;
-const tyRec=f=>({drill:'typ',ty:f.ty,res:f.res.join('')});
-function tyNew(k){return{ty:k||(D.ty&&D.ty.ty)||TY[0][0],res:[],tid:null}}
+const tyRec=f=>({drill:'typ',ty:f.ty,res:f.res.join(''),pts:(f.pts||[]).map(q=>q.join(',')).join(';')});
+const tyPts=t=>{const n=String(t.res||'').length,a=String(t.pts||'').split(';').map(q=>q.split(',').map(Number)).filter(q=>q.length===2&&q.every(isFinite));return a.length===n?a:[]};
+function tyCls(x,y){
+  const ex=(x-GMF[0])/GMRX,ey=(y-GMF[1])/GMRY;
+  if(ex*ex+ey*ey<=1)return 'I';
+  const vx=(GMF[0]-TYM0[0])/GMRX,vy=(GMF[1]-TYM0[1])/GMRY,L=Math.hypot(vx,vy)||1;
+  return (ex*vx+ey*vy)/L<0?'K':'L';
+}
+function tyMark(e){
+  const f=D.ty;if(!f||f.res.length>=TYN)return;
+  if(Date.now()-TYT<250)return;TYT=Date.now();
+  const r=e.currentTarget.getBoundingClientRect();
+  const x=Math.max(0,Math.min(GMW,(e.clientX-r.left)/r.width*GMW)),y=Math.max(0,Math.min(GMH,(e.clientY-r.top)/r.height*GMH));
+  (f.pts=f.pts||[]).push([Math.round(x),Math.round(y)]);f.res.push(tyCls(x,y));
+  trSave(f,tyRec(f));tyKeep();render();
+}
+function tyNew(k){return{ty:k||(D.ty&&D.ty.ty)||TY[0][0],res:[],pts:[],tid:null}}
 function tyNy(){const f=D.ty;if(f&&f.res.length)trSave(f,tyRec(f));D.ty=tyNew(f?f.ty:null);tyKeep();render();window.scrollTo(0,0)}
 function tySlut(){const f=D.ty;if(f&&f.res.length)trSave(f,tyRec(f));D.ty=null;tyKeep();go('train','indspil')}
 function tyVaelg(k){const f=D.ty;if(f&&f.ty===k)return;if(f&&f.res.length)trSave(f,tyRec(f));D.ty=tyNew(k);tyKeep();render()}
-function tyTap(c){
-  const f=D.ty;if(!f||f.res.length>=TYN)return;
-  if(Date.now()-TYT<250)return;TYT=Date.now();
-  f.res.push(c);trSave(f,tyRec(f));tyKeep();render();window.scrollTo(0,0)
-}
-function tyUndo(){const f=D.ty;if(!f||!f.res.length)return;f.res.pop();if(f.res.length)trSave(f,tyRec(f));else trDrop(f);tyKeep();render()}
-const TYK={B:.05,S:.17,F:.3},TYM={B:.42,S:.88,F:.97},TYMP={B:[165,250],S:[165,510],F:[775,330]},TYM0=[300,650];
-function tyMap(sel,mode){
-  const cw=Math.min(innerWidth,616)-56,u=GMW/cw,r1=n=>Math.round(n*10)/10,pc=(x,y)=>`left:${r1(x/GMW*100)}%;top:${r1(y/GMH*100)}%`;
-  const P=TYM0,F=GMF,MINT='#8fe3a4';let g='',lab='';
-  if(sel&&TYM[sel]){
-    const t=TYM[sel],L=[P[0]+(F[0]-P[0])*t,P[1]+(F[1]-P[1])*t],ln=(a,b)=>`M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}`;
-    const dx=L[0]-P[0],dy=L[1]-P[1],dl=Math.hypot(dx,dy),k=TYK[sel]*dl,fl=`M${r1(P[0])} ${r1(P[1])}Q${r1((P[0]+L[0])/2-dy/dl*k)} ${r1((P[1]+L[1])/2+dx/dl*k)} ${r1(L[0])} ${r1(L[1])}`;
-    g=`<path d="${fl}" stroke="rgba(4,20,10,.5)" stroke-width="${6*u}" stroke-linecap="round" fill="none"/><path d="${fl}" stroke="#fff" stroke-opacity=".95" stroke-width="${2.6*u}" stroke-dasharray="${9*u} ${8*u}" stroke-linecap="round" fill="none"/>
-    <path d="${ln(L,F)}" stroke="rgba(4,20,10,.5)" stroke-width="${7*u}" stroke-linecap="round" fill="none"/><path d="${ln(L,F)}" stroke="${MINT}" stroke-width="${3.6*u}" stroke-linecap="round" fill="none"/>
-    <circle cx="${r1(P[0])}" cy="${r1(P[1])}" r="${6*u}" fill="#fff"/><circle cx="${r1(L[0])}" cy="${r1(L[1])}" r="${9*u}" fill="#0b1d12" stroke="${MINT}" stroke-width="${3*u}"/>`;
-    lab=`<span class="gmt" style="${pc(L[0]+20*u,L[1])};transform:translate(0,-50%)">Landing</span>`;
-  }
-  const pills=sel?`<span class="gmp on" style="${pc(TYMP[sel][0],TYMP[sel][1])}">${tyN(sel)}</span>`:'';
-  return `<div class="gmw"><img src="${GMI}" alt="Green med flag"><svg viewBox="0 0 ${GMW} ${GMH}" preserveAspectRatio="none" aria-hidden="true">${g}</svg>${lab}${pills}</div>`;
+function tyUndo(){const f=D.ty;if(!f||!f.res.length)return;f.res.pop();if(f.pts)f.pts.pop();if(f.res.length)trSave(f,tyRec(f));else trDrop(f);tyKeep();render()}
+const TYM0=[300,650];
+function tyMap(f){
+  const sel=f.ty,cw=Math.min(innerWidth,616)-56,u=GMW/cw,r1=n=>Math.round(n*10)/10,pc=(x,y)=>`left:${r1(x/GMW*100)}%;top:${r1(y/GMH*100)}%`;
+  const MINT='#8fe3a4';
+  const ring=`<ellipse cx="${GMF[0]}" cy="${GMF[1]}" rx="${GMRX}" ry="${GMRY}" fill="rgba(125,211,160,.10)" stroke="${MINT}" stroke-width="${2.4*u}"/>`;
+  const vx=(GMF[0]-TYM0[0]),vy=(GMF[1]-TYM0[1]),L0=Math.hypot(vx,vy)||1,ux=vx/L0,uy=vy/L0;
+  const rr=1/Math.hypot(ux/GMRX,uy/GMRY);
+  const kl=`<span class="gmkl" style="${pc(GMF[0]-ux*(rr+30*u),GMF[1]-uy*(rr+30*u))}">Kort</span><span class="gmkl" style="${pc(GMF[0]+ux*(rr+30*u),GMF[1]+uy*(rr+30*u))}">Lang</span>`;
+  const rlab=`<span class="gmt" style="${pc(GMF[0]+GMRX+26*u,GMF[1]+2)}">5 ft · ${ftm(5)} m</span>`;
+  const pts=f.pts||[];
+  const marks=pts.map((q,i)=>`<i class="gmk ${f.res[i]==='I'?'ok':'no'}" style="${pc(q[0],q[1])}">${i+1}</i>`).join('');
+  return `<div class="gmw tap" onclick="tyMark(event)" role="application" aria-label="Tryk p\u00e5 kortet, hvor bolden endte"><img src="${GMI}" alt="Green med flag"><svg viewBox="0 0 ${GMW} ${GMH}" preserveAspectRatio="none" aria-hidden="true">${ring}</svg>${kl}${rlab}${marks}</div>`;
 }
 function tySide(){
   const f=D.ty,n=f.res.length,fuld=n>=TYN,x=TY.find(t=>t[0]===f.ty),ok=f.res.filter(c=>c==='I').length;
@@ -3455,9 +3465,8 @@ function tySide(){
   <div class="tychs">${chips}</div>
   <p class="lnhint">${fuld?`Runden er f\u00e6rdig \u00b7 ${ok} af ${TYN} ramt. Tryk Ny runde.`:`Slag ${n+1} af ${TYN} \u00b7 ${x[1]}`}</p>
   <p class="tybes">${x[2]}</p>
-  ${tyMap(f.ty,'play')}
-  <div class="ksa one"><button class="ok" onclick="tyTap('I')" ${fuld?'disabled':''}>Succes</button></div>
-  <div class="ksa" style="margin-top:8px"><button onclick="tyTap('K')" ${fuld?'disabled':''}>Miss (kort)</button><button onclick="tyTap('L')" ${fuld?'disabled':''}>Miss (lang)</button></div>
+  ${tyMap(f)}
+
   <div class="fxr act tre" style="margin-top:12px"><button class="gr" onclick="tyUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="tyNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="tySlut()">Afslut \u00f8velse</button></div></div>
   <div class="card fxh"><h2>Historik</h2>${al.n?`<p class="fxins">${tyRaad(al)}</p>${tyTabel(al)}`:`<p class="hint" style="margin:6px 0 0">Sl\u00e5 din f\u00f8rste runde for at se, hvilke slag du rammer.</p>`}</div>`;
 }
@@ -9038,7 +9047,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 23:10';
+const BUILD_ID='19.12 23:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
