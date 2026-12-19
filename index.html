@@ -4946,8 +4946,26 @@ function cpCty(c){D.cpc=c;D.cpall=false;render()}
 (function(){let g=null;
 const bh=()=>{const b=document.getElementById('bar');if(b)document.documentElement.style.setProperty('--bh',b.offsetHeight+'px')};
 new MutationObserver(()=>{if(document.querySelector('.sheet.cpk'))bh()}).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.closest('.sheet .cpgr,.sheet .sh2');if(!h)return;const p=h.closest('.shp'),sh=h.closest('.sheet');if(!p||!sh)return;g={y:e.touches[0].clientY,t:Date.now(),p,dy:0,luk:sh.dataset.close||'closeSheet'};p.style.transition='none'},{passive:true});
-document.addEventListener('touchmove',e=>{if(!g)return;g.dy=Math.max(0,e.touches[0].clientY-g.y);g.p.style.transform='translateY('+g.dy+'px)'},{passive:true});
+document.addEventListener('touchstart',e=>{
+  if(!e.target.closest)return;
+  const h=e.target.closest('.sheet .cpgr,.sheet .sh2');
+  const sc=h?null:e.target.closest('.sheet .shp');
+  if(!h&&!sc)return;
+  if(e.target.closest('input,textarea,select'))return;
+  const p=(h||sc).closest('.shp'),sh=p&&p.closest('.sheet');
+  if(!p||!sh)return;
+  if(!h&&p.scrollTop>0)return;
+  g={y:e.touches[0].clientY,t:Date.now(),p,dy:0,luk:sh.dataset.close||'closeSheet',fri:!h};
+  p.style.transition='none'
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!g)return;
+  const dy=e.touches[0].clientY-g.y;
+  if(g.fri&&dy<2){if(dy<-2){g.p.style.transform='';g=null}return}
+  g.dy=Math.max(0,dy);
+  if(g.fri&&e.cancelable)e.preventDefault();
+  g.p.style.transform='translateY('+g.dy+'px)'
+},{passive:false});
 document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .32s cubic-bezier(.32,.72,0,1)';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){const bd=q.p.closest('.sheet')&&q.p.closest('.sheet').querySelector('.bd');if(bd){bd.style.transition='opacity .28s ease-out';bd.style.opacity='0'}q.p.style.transform=q.p.closest('.sheet').classList.contains('dk')?'translateY(calc(100% + var(--bh,74px) + 24px))':'translateY(100%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},290)}else q.p.style.transform='none'},{passive:true});
 })();
 
@@ -8943,7 +8961,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 15:10';
+const BUILD_ID='19.12 15:25';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
