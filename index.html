@@ -2408,6 +2408,11 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .kc b{font-size:17px;font-weight:800}
 .kc small{font-size:10.5px;color:var(--mute);font-weight:600}
 .kc.tom{color:var(--mute);font-size:15px}
+
+.rrt td:first-child{font-weight:800}
+.rrt td small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:1px}
+.rrt th:first-child,.rrt td:first-child{width:22%}
+.rrt th,.rrt td{width:26%}
 </style>
 </head>
 <body>
@@ -3091,7 +3096,6 @@ function rrNew(b){
   const holes=ix.slice(0,5).map(i=>{const par=b.pars[i],len=L[i];return{n:i+1,par,len,ad:par===4?Math.max(40,Math.min(200,Math.round((len-240)/5)*5)):0,side:Math.random()<.5?-1:1,dv:Math.round(Math.random()*20-12)}});
   D.rr={holes,ans:[],out:[],adv:0,course:b.name,tee};D.fq=false;rrKeep();
 }
-function rrStart(){const b=rrHome();if(!b)return;rrNew(b);render();window.scrollTo(0,0)}
 /* Banegeometri: midterlinjen fra tee til green (normaliserede billedkoordinater, y skaleres med billedets 1,5 i højden/bredden) */
 function rrGeo(ck,hole,len){
   const b=GBUN[ck],cl=b&&b.z&&b.z[hole]&&b.z[hole].cl;if(!cl||cl.length<2||!len)return null;
@@ -3153,16 +3157,13 @@ function rrUndo(){
 function rrNext(){
   const f=D.rr;if(!f||f.sid)return;const pos=rrPos(f);if(!pos||!pos.done)return;
   f.adv++;
-  if(!rrPos(f)){
-    const hs=rrBuild(f),t={id:Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1),drill:'rr',course:f.course,tee:f.tee,date:ymd(new Date()),res:hs.map(h=>[h.n,h.par,h.len,h.t,h.a==null?'x':h.a,h.o].join('-')).join(',')};
-    S.tr.push(t);f.sid=t.id;save();
-  }
+  rrGem();
   rrKeep();render();window.scrollTo(0,0);
 }
-function rrCancel(ask){const f=D.rr;if(ask&&f&&f.ans&&f.ans.length&&!f.sid){D.fq=true;render();return}D.rr=null;D.fq=false;rrKeep();go('train','range')}
-function rrRestart(ask){const f=D.rr;if(!f||f.sid||!f.ans.length)return;if(ask){D.fq='restart';render();return}f.ans=[];f.out=[];f.adv=0;f.holes.forEach(h=>{delete h.r});D.fq=false;rrKeep();render();window.scrollTo(0,0)}
-function rrAgain(){D.rr=null;D.fq=false;rrKeep();rrStart()}
-function rrBack(){D.rr=null;D.fq=false;rrKeep();go('train','range')}
+function rrGem(){const f=D.rr;if(!f)return;const hs=rrBuild(f);if(!hs.length)return;
+  trSave(f,{drill:'rr',course:f.course,tee:f.tee,res:hs.map(h=>[h.n,h.par,h.len,h.t,h.a==null?'x':h.a,h.o].join('-')).join(',')});rrKeep()}
+function rrNy(){const f=D.rr;if(f)rrGem();const b=rrHome();if(!b)return;rrNew(b);render();window.scrollTo(0,0)}
+function rrSlut(){const f=D.rr;if(f)rrGem();D.rr=null;D.fq=false;rrKeep();go('train','range')}
 function rrNoHome(){
   return `<div class="card fxc"><div class="cap">Quick holes</div><p class="hint" style="margin:6px 0 0;text-align:center">${HC?esc(HC)+' har endnu ikke en baneguide med mindst fem par 3- og par 4-huller. Vælg en anden hjemmebane under Profil.':'Vælg din hjemmebane under Profil for at spille Quick holes.'}</p><button class="btn" onclick="go('profil')">Åbn Profil</button></div><button class="btn alt" onclick="go('train','range')">Tilbage</button>`;
 }
@@ -3187,7 +3188,7 @@ function rrMap(f,pos,h,G,P,mh,cw0){
   if(vw>IW){vw=IW;vh=vw/AR}if(vh>IH){vh=IH;vw=vh*AR}
   const vx=Math.max(0,Math.min(IW-vw,(x0+x1)/2-vw/2)),vy=Math.max(0,Math.min(IH-vh,(y0+y1)/2-vh/2)),u=vw/cw;
   const f1=n=>Math.round(n*10)/10,gx=g0[0]*IW,gy=g0[1]*IH,gz=D.gz&&D.gz[ck+'|'+h.n];
-  const gr=gz?Math.max(18,Math.max(gz.hw/gz.w*IW,gz.hh/gz.h*IH)*1.12):34*u;
+  const gr=Math.min(gz?Math.max(18,Math.max(gz.hw/gz.w*IW,gz.hh/gz.h*IH)*1.12):34*u,56*u,vw*.12);
   const path=(a,b)=>{const p0=rrAt(G,a),p1=rrAt(G,b);return 'M'+f1(p0.x*IW)+' '+f1(p0.y*IH)+'L'+f1(p1.x*IW)+' '+f1(p1.y*IH)};
   const dots=d=>`<path d="${d}" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="${5.4*u}" stroke-linecap="round" stroke-dasharray="0 ${9*u}"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${3.4*u}" stroke-linecap="round" stroke-dasharray="0 ${9*u}"/>`;
   const ring=(x,y,c,r0)=>[1,1.65,2.3].map((m,i)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r0*m*u)}" fill="${i?'none':c+'22'}" stroke="${c}" stroke-opacity="${[.95,.6,.32][i]}" stroke-width="${(i?1.8:2.6)*u}"/>`).join('');
@@ -3226,15 +3227,33 @@ function rrMap(f,pos,h,G,P,mh,cw0){
   const key=ck+'|'+h.n,href=(D.rru&&D.rru[key])||'';
   return `<div class="rrw" style="height:${mh}px"><svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Banekort hul ${h.n}"><defs><filter id="rrbl" filterUnits="userSpaceOnUse" x="0" y="0" width="${IW}" height="${IH}"><feGaussianBlur stdDeviation="46"/></filter><mask id="rrmk" maskUnits="userSpaceOnUse" x="0" y="0" width="${IW}" height="${IH}"><rect width="${IW}" height="${IH}" fill="#000"/><path d="M${cl.map(q=>f1(q[0]*IW)+' '+f1(q[1]*IH)).join('L')}" fill="none" stroke="#fff" stroke-width="440" stroke-linecap="round" stroke-linejoin="round" filter="url(#rrbl)"/></mask></defs><image id="rrim" href="${href}" x="0" y="0" width="${IW}" height="${IH}" mask="url(#rrmk)"/>${svg}</svg><div class="rrT" aria-live="polite"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div></div>`;
 }
+function rrHist(){
+  const ss=S.tr.filter(t=>t.drill==='rr'&&String(t.res||'').length);
+  const H={};let n=0,g=0,fn=0,fw=0;
+  ss.forEach(t=>String(t.res).split(',').forEach(x=>{
+    const m=/^(\d+)-(\d)-(\d+)-([01])-([01x])-(-?\d+)$/.exec(x);if(!m)return;
+    const nr=+m[1],par=+m[2],tee=m[4]==='1',ap=m[5]==='1',o=+m[6];
+    const h=H[nr]||(H[nr]={nr,par,k:0,g:0,fn:0,fw:0,o:0});
+    h.k++;n++;const ok=par===3?tee:ap;if(ok){h.g++;g++}
+    if(par===4){h.fn++;fn++;if(tee){h.fw++;fw++}}
+    h.o+=o;
+  }));
+  const list=Object.values(H).sort((a,b)=>a.nr-b.nr);
+  const pc=(a,b)=>b?Math.round(a/b*100)+' %':'\u2013';
+  const rows=list.map(h=>`<tr><td>${h.nr}<small>Par ${h.par}</small></td><td>${h.k}</td><td class="${h.fn?(h.fw/h.fn>=.6?'ok':h.fw/h.fn<.35?'no':''):'mu'}">${pc(h.fw,h.fn)}</td><td class="${h.g/h.k>=.6?'ok':h.g/h.k<.35?'no':''}">${pc(h.g,h.k)}</td></tr>`).join('');
+  return `<div class="card fxh"><h2>Historik</h2>
+  ${ss.length?`<p class="fxins">${ss.length} ${ss.length===1?'runde':'runder'} \u00b7 ${pc(fw,fn)} fairway \u00b7 ${pc(g,n)} green.</p>
+  <table class="lnt rrt"><thead><tr><th>Hul</th><th>Spillet</th><th>Fairway</th><th>Green</th></tr></thead><tbody>${rows}</tbody></table>`
+  :`<p class="hint" style="margin:6px 0 0">Spil din f\u00f8rste runde for at se, hvilke huller der driller.</p>`}</div>`;
+}
 function rrPlay(){
   const f=D.rr,pos=rrPos(f),h=f.holes[pos.i],G=rrGeo(gk(f.course),h.n,h.len),mh=Math.max(300,Math.min(600,innerHeight-356));
   setTimeout(rrAfter,0);
-  const qq=D.fq==='restart'?['Starte forfra?','Dine registrerede slag på de fem huller bliver slettet.','Ja, start forfra','rrRestart(false)']:D.fq?['Afslutte øvelsen?','Quick holes bliver ikke gemt.','Ja, afslut','rrCancel(false)']:null;
-  const q=qq?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${qq[0]}</b></p><p class="hint" style="margin:0">${qq[1]}</p><button class="btn red" onclick="${qq[3]}">${qq[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
+  const q='';
   return `<div class="card fxc"><h2 class="fxtt">Quick holes</h2><p class="fxex">Fem huller fra din hjemmebane. Marker, om du ramte hvert slag, og se din score.</p><div class="fxst"><b>Træningshul ${pos.i+1} af 5</b><span>${esc(f.course)} · Hul ${h.n} · Par ${h.par} · Tee ${esc(f.tee)}</span></div>
   ${G?rrMap(f,pos,h,G,null,mh):''}
   ${pos.done?`<div class="ksa one"><button class="ok" onclick="rrNext()">${pos.i>=4?'Se resultat':'Næste hul'}</button></div>`:`<div class="ksa"><button class="ok" onclick="rrTap(true)">Succes</button><button onclick="rrTap(false)">Miss</button></div>`}
-  <div class="fxr act"><button onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Fortryd sidste</button><button onclick="rrRestart(true)" ${f.ans.length?'':'disabled'}>Start forfra</button><button class="go" onclick="rrCancel(true)">Afslut øvelse</button></div>${q}</div>`;
+  <div class="fxr act tre"><button class="gr" onclick="rrUndo()" ${f.ans.length?'':'disabled'}>Slet</button><button class="gr" onclick="rrNy()" ${f.ans.length?'':'disabled'}>Ny runde</button><button class="go" onclick="rrSlut()">Afslut øvelse</button></div>${q}</div>${rrHist()}`;
 }
 function rrFinal(){
   const f=D.rr;if(!f)return rrNoHome();
@@ -3242,7 +3261,7 @@ function rrFinal(){
   return `<div class="card fxc"><h2 class="fxtt">Quick holes</h2><div class="fxst"><b>Simuleret score · Gennemført</b><span>${esc(f.course)} · Tee ${esc(f.tee)}</span></div>
   <div class="rrbig${tot>0?' bad':''}">${rrSg(tot)}</div><div class="sub" style="text-align:center">${tot===0?'på par':'mod par'}</div>
   <div class="rrl">${hs.map((h,i)=>`<div class="${h.o<0?'g':h.o>0?'r':''}"><i>${i+1}</i><span>${rrName(h.o)}<small>Hul ${h.n} · Par ${h.par}</small></span><b>${rrSg(h.o)}</b></div>`).join('')}</div>
-  <div class="fxr act two" style="margin-top:12px"><button class="on" onclick="rrAgain()">Spil igen</button><button class="go" onclick="rrBack()">Afslut øvelse</button></div></div>`;
+  <div class="fxr act two" style="margin-top:12px"><button class="gr fyld" onclick="rrNy()">Ny runde</button><button class="go" onclick="rrSlut()">Afslut øvelse</button></div></div>${rrHist()}`;
 }
 /* Nulstil træning: sletter sessioner for en øvelse (key) eller alle ('all'). Sletningen sendes som tombstones (S.tdel) og gælder på alle enheder */
 const RSN={fair:'Hit the fairway',len:'Carry me home',avst:'Mine afstande',kald:'Call your shot',rr:'Quick holes',gim:'The gimme zone',typ:'Different shots',lad:'Wedge challenge',five:'Ram 5 i træk',game:'Saving par',hp:'Get in the hole',ps:'Putting ladder',lp:'Lag putting',pr:'9 holes of putting'};
@@ -9061,7 +9080,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 21:15';
+const BUILD_ID='19.12 21:45';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
