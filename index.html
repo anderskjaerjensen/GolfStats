@@ -530,6 +530,11 @@ h1{font-size:20px}
 .rl .rs{display:flex;align-items:baseline;gap:8px;flex:none}
 .rl .em{padding:18px 0;color:var(--mute);font-size:14px}
 .sheet{position:fixed;inset:0;z-index:40}
+@keyframes shUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes bdIn{from{opacity:0}to{opacity:1}}
+.sheet.ani .shp{animation:shUp .34s cubic-bezier(.32,.72,0,1) both}
+.sheet.ani .bd{animation:bdIn .34s ease-out both}
+@media (prefers-reduced-motion:reduce){.sheet.ani .shp,.sheet.ani .bd{animation:none}}
 .sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 .sheet .shp{position:absolute;left:0;right:0;bottom:0;max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .sheet .shp-in{max-width:520px;margin:0 auto}
@@ -2617,7 +2622,6 @@ function trainV(){
   ${DR.map((d,i)=>{const live=LIVE.includes(d[0]);return `<button class="dr${D.dr===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.dr='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[3]}</small></span></button>`}).join('')}
   ${sel&&!LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
-  <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 /* Hitting fairways */
@@ -2799,18 +2803,16 @@ function mbHtml(){
   <div class="card" style="padding-top:2px">${rows}</div>
   ${D.mbErr?`<p class="lmerr" role="alert">Tast carry mellem 20 og 400 m (${esc(mbNm(D.mbErr))})</p>`:''}
   <p class="mbk">Gemmes automatisk</p>
-  <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 function mbPkHtml(){
-  return `<div class="sheet mbsh" data-close="mbPkClose" role="dialog" aria-modal="true" aria-label="Dine k\u00f8ller"><div class="bd" onclick="mbPkClose()"></div><div class="shp"><div class="shp-in">
+  return `<div class="sheet mbsh" data-close="mbPkClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg k\u00f8ller"><div class="bd" onclick="mbPkClose()"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>V\u00e6lg k\u00f8ller</h2></div>
   <p class="hint" style="margin:0">Tryk de k\u00f8ller af, du har i baggen. H\u00f8jst 14 med putteren.</p>
   ${CGROUPS.map(([g,cl])=>`<div class="avg">${g}</div><div class="mbq">${cl.map(c=>`<button type="button" aria-pressed="${BAG.includes(c)}" onclick="mbTog('${c}')">${esc(mbNm(c))}</button>`).join('')}</div>`).join('')}
   <div class="avg">Putter</div><div class="mbq"><button type="button" class="lk" aria-disabled="true">${MBLOCK}Putter</button></div>
   <p class="hint" style="margin:12px 0 0">Putteren er altid med og kan ikke fravælges.</p>
-  <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 function avStart(c){D.av={club:c,res:[]};D.fq=false;D.lerr='';avKeep();render();window.scrollTo(0,0);const e=$('#lni');if(e&&e.focus)e.focus()}
@@ -4026,7 +4028,6 @@ function putV(){
   ${PUT.map((d,i)=>{const live=PUT_LIVE.includes(d[0]);return `<button class="dr${D.pt===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.pt='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!PUT_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
-  <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 function indV(){
@@ -4037,7 +4038,6 @@ function indV(){
   ${IND.map((d,i)=>{const live=IND_LIVE.includes(d[0]);return `<button class="dr${D.ind===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.ind='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!IND_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
-  <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 const LIVE=['fair','len','kald','rr'];
@@ -4727,6 +4727,16 @@ function trFlush(skip){
 }
 function go(v,id){try{if(S.view==='drill')trFlush(v==='drill'?TRK[id]:null)}catch(e){}D.gsi=0;D.mb=false;D.mbPick=false;D.mbErr=null;D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
+let SHSEEN=[];
+function shAni(){
+  try{
+    const ns=[...document.querySelectorAll('.sheet')];
+    const key=el=>el.getAttribute('aria-label')||el.getAttribute('data-close')||el.className;
+    const now=ns.map(key);
+    ns.forEach((el,i)=>{if(!SHSEEN.includes(now[i]))el.classList.add('ani')});
+    SHSEEN=now;
+  }catch(e){}
+}
 function render(){
   if(!S.cur&&GPS.wid!=null)gpsStop();
   renameOld();
@@ -4758,6 +4768,7 @@ function render(){
   $('#app').innerHTML=({home,play,card,stats,show,coach:coachV,'import':imView,train:trainV,drill:drillV,profil:profilV,guide:guideV})[S.view]();
   if(keepW){try{const nw=document.getElementById('m9w'),ns=document.getElementById('m9s');if(nw&&ns&&document.querySelector('.x10')){nw.replaceWith(keepW);if(keepBg)ns.style.background=keepBg}}catch(e){}}
   if(spTop){const n=document.querySelector('.sheet .shp');if(n)n.scrollTop=spTop}
+  shAni();
   m9Init();
   if(S.view==='profil')zcDraw();
   fitHome();
@@ -8442,7 +8453,6 @@ function rvHtml(){
     <div class="cpgr"><i></i></div>
     <div class="sh2 rvh"><div><h2>${esc(r.course||'Uden banenavn')}</h2><p>${dt(r.date)} \u00b7 ${r.pars.length} huller${r.tee?' \u00b7 Tee '+esc(String(r.tee)):''}</p></div></div>
     ${dnBody(r,false)}
-    <p class="rvn">Swipe ned for at lukke</p>
   </div></div></div>`;
 }
 function rvSw(id,v){D.sw=v?id:null;render()}
@@ -8878,7 +8888,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 10:45';
+const BUILD_ID='19.12 11:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
