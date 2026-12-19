@@ -2343,6 +2343,10 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .lnfd input:disabled{color:var(--mute);-webkit-text-fill-color:var(--mute);opacity:1}
 .lnfd i{position:absolute;right:15px;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);pointer-events:none}
 .lnfd span{position:absolute;right:14px;color:var(--mute);font-size:15px;font-weight:700;pointer-events:none}
+.lnfd.tal input{padding-right:94px}
+.lnfd.tal span{right:58px}
+.lnplus{position:absolute;right:6px;top:6px;width:42px;height:42px;border:0;border-radius:12px;background:var(--green);color:#0F1612;display:flex;align-items:center;justify-content:center;padding:0}
+.lnplus:disabled{background:var(--s2);color:var(--mute)}
 .lnfd:focus-within{border-color:var(--green)}
 .lng{display:block;width:100%;height:auto;aspect-ratio:830/622;border-radius:22px;user-select:none;-webkit-user-select:none}
 .lnres{text-align:center}
@@ -4087,12 +4091,26 @@ try{const f=JSON.parse(localStorage.getItem('golfstats-ls')||'null');
   if(f&&Array.isArray(f.res)&&f.res.length&&f.res.length<=LNN&&f.res.every(x=>typeof x==='number'&&x>=20&&x<=400))
     D.ls={club:(typeof f.club==='string'&&CLUBS.includes(ncl(f.club)))?ncl(f.club):'Driver',res:f.res.map(x=>Math.round(x)),tid:(+f.tid||null)};
 }catch(e){}
+let LNT=0;
 function lnAdd(){
   const f=D.ls;if(!f||f.res.length>=LNN)return;
-  const e=$('#lni'),v=e?Math.round(parseFloat(String(e.value).replace(',','.'))):NaN;
+  const e=$('#lni');if(!e)return;
+  const raw=String(e.value).trim();
+  if(raw===''){if(D.lerr){D.lerr='';render()}return}
+  if(Date.now()-LNT<80)return;
+  const v=Math.round(parseFloat(raw.replace(',','.')));
   if(!(v>=20&&v<=400)){D.lerr='Tast carry mellem 20 og 400 m';render();const g=$('#lni');if(g&&g.focus)g.focus();return}
-  D.lerr='';D.lok=null;f.res.push(v);trSave(f,lnRec(f));lnKeep();render();
-  if(f.res.length<LNN){const g=$('#lni');if(g&&g.focus)g.focus()}
+  LNT=Date.now();D.lerr='';D.lok=null;f.res.push(v);trSave(f,lnRec(f));lnKeep();
+  const g=document.querySelector('.lng');
+  if(g&&f.res.length<LNN){
+    const w=document.createElement('div');w.innerHTML=lnGrid(f);
+    if(w.firstElementChild)g.replaceWith(w.firstElementChild);
+    const b=document.querySelectorAll('.fxr.act.tre button');if(b.length>1){b[0].disabled=false;b[1].disabled=false}
+    const h=document.querySelector('.card.fxh');
+    if(h){const q=document.createElement('div');q.innerHTML=lnTabel();if(q.firstElementChild)h.replaceWith(q.firstElementChild)}
+    const d=document.querySelector('.dse');if(d)d.remove();
+    e.value='';e.placeholder='Slag '+(f.res.length+1);if(e.focus)e.focus();
+  }else render();
 }
 function lnSetClub(v){
   const c=CLUBS.includes(ncl(v))?ncl(v):null;if(!c)return;
@@ -4157,7 +4175,7 @@ function lnPage(){
   const head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">V\u00e6lg en k\u00f8lle og sl\u00e5 ${LNN} bolde. Flaget ligger p\u00e5 den l\u00e6ngde, du har tastet i Map my bag.</p>`;
   const top=`<div class="lnrow">
    <div class="lnfd"><select aria-label="K\u00f8lle" onchange="lnSetClub(this.value)">${bag.length?`<optgroup label="I baggen">${opt(bag)}</optgroup>`:''}<optgroup label="Andre k\u00f8ller">${opt(andre)}</optgroup></select><i></i></div>
-   <form class="lnfd" onsubmit="lnAdd();return false"><input id="lni" type="number" inputmode="decimal" step="any" min="20" max="400" autocomplete="off" value="" placeholder="${fuld?'':'Slag '+(n+1)}" aria-label="Carry i meter for slag ${n+1}"${fuld?' disabled':''}><span>m</span></form>
+   <form class="lnfd tal" onsubmit="lnAdd();return false"><input id="lni" type="number" inputmode="decimal" step="any" min="20" max="400" autocomplete="off" enterkeyhint="done" value="" placeholder="${fuld?'':'Slag '+(n+1)}" aria-label="Carry i meter for slag ${n+1}" onchange="lnAdd()"${fuld?' disabled':''}><span>m</span><button type="submit" class="lnplus" aria-label="Tilføj slag"${fuld?' disabled':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg></button></form>
   </div>${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}`;
   const act=`<div class="fxr act tre"><button class="gr" onclick="lnUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="lnNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="lnEnd()">Afslut \u00f8velse</button></div>`;
   const res=fuld?`<div class="card lnres"><div class="run" style="margin:0 0 10px">${esc(f.club)}</div>
@@ -9014,7 +9032,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 17:05';
+const BUILD_ID='19.12 17:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
