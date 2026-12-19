@@ -239,7 +239,7 @@ button.xc{font:inherit}
 .wk b{font-size:18px;color:var(--ink);margin-right:2px}
 .dr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 12px;margin-bottom:10px;font:inherit;color:var(--ink);cursor:pointer}
 .dr.sel{border:2px solid var(--green);padding:13px 11px}
-.dr .no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px}
+.dr .no{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(125,211,160,.16);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:15px}
 .dr .tx{flex:1;min-width:0}
 .dr .tx b{display:block;font-size:16px}
 .dr .tx small{display:block;color:var(--mute);font-size:13px;margin-top:3px;line-height:1.3}
@@ -534,7 +534,7 @@ h1{font-size:20px}
 @keyframes bdIn{from{opacity:0}to{opacity:1}}
 .sheet.ani .shp{animation:shUp .34s cubic-bezier(.32,.72,0,1) both}
 .sheet.ani .bd{animation:bdIn .34s ease-out both}
-@media (prefers-reduced-motion:reduce){.sheet.ani .shp,.sheet.ani .bd{animation:none}}
+@keyframes shFade{from{opacity:0}to{opacity:1}}
 .sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 .sheet .shp{position:absolute;left:0;right:0;bottom:0;max-height:90vh;max-height:90dvh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .sheet .shp-in{max-width:520px;margin:0 auto}
@@ -861,7 +861,11 @@ body.hd main{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
 body:has(.sheet.cpk) #bar{z-index:45}
 body.shlock{overflow:hidden}
 body:has(.sheet.dk) #bar{z-index:45}
-.sheet.dk .shp{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.sheet.dk .shp{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(var(--bh,74px) + 14px + env(safe-area-inset-bottom,0px));border-radius:28px;border-bottom:1px solid var(--line);max-height:calc(100dvh - var(--bh,74px) - 96px);padding:14px 14px 18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.6);will-change:transform}
+.sheet.dk .cpgr{display:none}
+@keyframes dkUp{from{transform:translateY(calc(100% + var(--bh,74px) + 24px))}to{transform:none}}
+.sheet.dk.ani .shp{animation:dkUp .42s cubic-bezier(.32,.72,0,1) both}
+body.shlock #bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
 .cpk .bd{background:rgba(0,0,0,.5)}
 .cpk .shp{left:12px;right:12px;bottom:calc(var(--bh,68px) + 18px);max-width:496px;margin:0 auto;border:1px solid var(--line);border-radius:26px;max-height:min(72dvh,calc(100dvh - var(--bh,68px) - 96px - env(safe-area-inset-top,0px)));padding:0 16px 0;touch-action:pan-y;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
 .cpk .cpgr{flex:none;display:flex;justify-content:center;padding:10px 0 6px;margin:0 -16px;touch-action:none}
@@ -2322,6 +2326,7 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 @keyframes in-app{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes introfs{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){#intro *{animation-duration:1ms!important;animation-delay:0s!important}html.app-in main>header,html.app-in #app{animation:none}}
+@media (prefers-reduced-motion:reduce){.sheet.ani .shp,.sheet.dk.ani .shp,.sheet.ani .bd{animation:shFade .18s ease-out both!important}}
 </style>
 </head>
 <body>
@@ -4737,14 +4742,16 @@ function shDown(el,fn){
   if(!sh){kald();return}
   const p=sh.querySelector('.shp'),bd=sh.querySelector('.bd');
   if(!p){kald();return}
-  p.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';
-  p.style.transform='translateY(100%)';
+  p.style.transition='transform .32s cubic-bezier(.32,.72,0,1)';
+  p.style.transform=sh.classList.contains('dk')?'translateY(calc(100% + var(--bh,74px) + 24px))':'translateY(100%)';
   if(bd){bd.style.transition='opacity .28s ease-out';bd.style.opacity='0'}
-  setTimeout(kald,250);
+  setTimeout(kald,290);
 }
 let SHSEEN=[];
 function shAni(){
   try{
+    const b=document.getElementById('bar');
+    if(b&&b.offsetHeight)document.documentElement.style.setProperty('--bh',b.offsetHeight+'px');
     const ns=[...document.querySelectorAll('.sheet')];
     const key=el=>el.getAttribute('aria-label')||el.getAttribute('data-close')||el.className;
     const now=ns.map(key);
@@ -4758,7 +4765,8 @@ function render(){
   const tab=S.view=='stats'||S.view=='show'?'stats':S.view=='coach'?'coach':S.view=='profil'||S.view=='guide'?'profil':S.view=='home'||S.view=='import'||S.view=='train'||S.view=='drill'?'home':'run';
   {const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   $('#nav').innerHTML=`<button aria-current="${tab=='home'}" onclick="go('home')">${I('<path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h14V9.5"/>')}Forside</button>${S.cur?`<button aria-current="${tab=='run'}" onclick="go('play')">${I('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>')}Runde</button>`:''}<button aria-current="${tab=='stats'}" onclick="go('stats')">${I('<path d="M5 20V10M12 20V4M19 20v-7"/>')}Statistik</button><button aria-current="${tab=='coach'}" onclick="go('coach')">${I('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Coach</button><button aria-current="${tab=='profil'}" onclick="go('profil')">${I('<circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4 3.8-6 7.5-6s6.9 2 7.5 6"/>')}Profil${bkOverdue()?'<i class="nd" aria-label="Sikkerhedskopi mangler"></i>':''}</button>`;}
-  const dockOn=S.view=='home'&&!S.cur;
+  const trSheet=S.view=='train'&&(S.show=='range'||S.show=='indspil'||S.show=='putting');
+  const dockOn=(S.view=='home'||trSheet)&&!S.cur;
   const eh=S.view=='card'&&!!S.cur&&!!S.cur.early;
   $('#dock').innerHTML='';
   document.body.classList.toggle('eh',eh);
@@ -4770,7 +4778,7 @@ function render(){
   document.body.classList.toggle('sp9',S.view=='play'&&!!S.cur);
   if(S.cur){const rk=S.cur.id+':'+S.cur.h;if(D.rk!==rk){D.rk=rk;D.mn=null;D.m9=null;D.stq=false;D.rx=null;D.sel=null;D.delq=false;D.xv=null;D.xm=false;D.bcf=null}}
   document.body.classList.toggle('cdn',S.view=='card'&&!!S.cur&&D.ct!=='sc'&&!S.cur.early);
-  $('#hc').innerHTML=(S.view=='home'&&!S.cur)||(S.view=='play'&&S.cur)?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
+  $('#hc').innerHTML=(S.view=='home'&&!S.cur)||trSheet||(S.view=='play'&&S.cur)?`<button class="chip" onclick="go('profil')" aria-label="Åbn Profil">${HI!=null&&!isNaN(+HI)?'HCP '+String(HI<0?'+'+(-HI):HI).replace('.',','):'Tilføj HCP'}</button>`:'';
   const spOld=document.querySelector('.sheet .shp'),spTop=spOld?spOld.scrollTop:0;
   const sv=S.cur&&S.view=='play'&&S.cur.holes.some(x=>x.s!=null)?rvs(S.cur):null;
   {const lg=$('#lg');if(lg&&lg.style){lg.style.width=lg.style.height=S.view=='home'?'':'34px'}}
@@ -4909,7 +4917,7 @@ const bh=()=>{const b=document.getElementById('bar');if(b)document.documentEleme
 new MutationObserver(()=>{if(document.querySelector('.sheet.cpk'))bh()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.closest('.sheet .cpgr,.sheet .sh2');if(!h)return;const p=h.closest('.shp'),sh=h.closest('.sheet');if(!p||!sh)return;g={y:e.touches[0].clientY,t:Date.now(),p,dy:0,luk:sh.dataset.close||'closeSheet'};p.style.transition='none'},{passive:true});
 document.addEventListener('touchmove',e=>{if(!g)return;g.dy=Math.max(0,e.touches[0].clientY-g.y);g.p.style.transform='translateY('+g.dy+'px)'},{passive:true});
-document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){const bd=q.p.closest('.sheet')&&q.p.closest('.sheet').querySelector('.bd');if(bd){bd.style.transition='opacity .28s ease-out';bd.style.opacity='0'}q.p.style.transform='translateY(100%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},250)}else q.p.style.transform='none'},{passive:true});
+document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .32s cubic-bezier(.32,.72,0,1)';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){const bd=q.p.closest('.sheet')&&q.p.closest('.sheet').querySelector('.bd');if(bd){bd.style.transition='opacity .28s ease-out';bd.style.opacity='0'}q.p.style.transform=q.p.closest('.sheet').classList.contains('dk')?'translateY(calc(100% + var(--bh,74px) + 24px))':'translateY(100%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},290)}else q.p.style.transform='none'},{passive:true});
 })();
 
 
@@ -8904,7 +8912,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 11:35';
+const BUILD_ID='19.12 12:15';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
