@@ -4023,7 +4023,6 @@ function putV(){
   return `${home()}<div class="sheet mbsh" data-close="trClose" role="dialog" aria-modal="true" aria-label="Putting"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Putting</h2></div>
-  <p class="hint" style="margin:0 0 12px">Alle afstande i fod.</p>
   ${PUT.map((d,i)=>{const live=PUT_LIVE.includes(d[0]);return `<button class="dr${D.pt===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.pt='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!PUT_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
@@ -8879,7 +8878,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 10:40';
+const BUILD_ID='19.12 10:45';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
