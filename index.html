@@ -2336,6 +2336,32 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 @keyframes introfs{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){#intro *{animation-duration:1ms!important;animation-delay:0s!important}html.app-in main>header,html.app-in #app{animation:none}}
 @media (prefers-reduced-motion:reduce){.sheet.ani .shp,.sheet.dk.ani .shp,.sheet.ani .bd{animation:shFade .18s ease-out both!important}}
+.lnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.lnfd{position:relative;display:flex;align-items:center;height:54px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.lnfd select,.lnfd input{width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;padding:0 14px;appearance:none;-webkit-appearance:none;border-radius:14px}
+.lnfd input::placeholder{color:var(--mute);font-weight:600}
+.lnfd input:disabled{color:var(--mute);-webkit-text-fill-color:var(--mute);opacity:1}
+.lnfd i{position:absolute;right:15px;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);pointer-events:none}
+.lnfd span{position:absolute;right:14px;color:var(--mute);font-size:15px;font-weight:700;pointer-events:none}
+.lnfd:focus-within{border-color:var(--green)}
+.lng{display:block;width:100%;height:auto;aspect-ratio:830/622;border-radius:22px;user-select:none;-webkit-user-select:none}
+.lnres{text-align:center}
+.lnres .big{font-size:56px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.lnres .big small{font-size:17px;font-weight:700;color:var(--mute);display:block;margin-top:6px}
+.lnres .sub{margin:8px 0 0;color:var(--mute);font-size:13.5px}
+.lnres .diff{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700}
+.lnres .diff.ok{background:rgba(125,211,160,.16);color:var(--green)}
+.lnres .diff.no{background:rgba(226,178,74,.16);color:#E2B24A}
+.lnok{margin:14px 0 0;color:var(--green);font-size:14px;font-weight:700}
+.lnt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.lnt th{text-align:right;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:0 0 8px}
+.lnt th:first-child{text-align:left}
+.lnt td{text-align:right;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-weight:600}
+.lnt td:first-child{text-align:left;font-weight:700}
+.lnt td.mu{color:var(--mute);font-weight:400}
+.lnt td.d{font-weight:800}
+.lnt td.d.ok{color:var(--green)}
+.lnt td.d.no{color:#E2B24A}
 </style>
 </head>
 <body>
@@ -2608,7 +2634,7 @@ ${go?'<g class="abx"><g class="aby"><circle class="ab" cx="64" cy="128.6" r="3.3
 const FMT=[['slag','Slagspil']];
 const FI=(()=>{const f=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{slag:f('<path d="M7 21V4"/><path d="M7 4l9 3.5L7 11"/><path d="M4 21h8"/>'),best:f('<path d="M12 2.5c3.2 2.2 4.6 5.4 4.6 9.2l-2.1 3.3H9.5l-2.1-3.3c0-3.8 1.4-7 4.6-9.2z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M9.5 15l-3 3.5V13.5M14.5 15l3 3.5V13.5"/><path d="M12 17.5v4"/>'),four:f('<path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/>'),b50:f('<path d="M3.5 18.5l-1-10 5.2 4.2L12 5l4.3 7.7 5.2-4.2-1 10z"/><path d="M5 21.5h14"/>')}})();
 function setFmt(k){D.fmt=k;render()}
-const DR=[['fair','Hitting fairways','Driver','Kom sikkert fra tee hver gang. Øvelsen hjælper dig med at træne præcision fra tee og til at kende dine misses.'],['len','Carry me home','Driver','Træn og lær dine carry længder bedre at kende og øg mulighederne for at ramme flere greens. Kræver en launch monitor.'],['kald','Call your shot','Alle jern','Træn forskellige boldflugter som draw, fade, high og low for at udvide dine muligheder i pressede situationer.'],['rr','Quick holes','5 huller','Få mere ud af din træning. Spil fem tilfældige huller fra din hjemmebane på rangen og træn både udslag og approach.']];
+const DR=[['fair','Hit the fairway','Driver','Kom sikkert fra tee hver gang. Øvelsen hjælper dig med at træne præcision fra tee og til at kende dine misses.'],['len','Carry me home','Driver','Træn og lær dine carry længder bedre at kende og øg mulighederne for at ramme flere greens. Kræver en launch monitor.'],['kald','Call your shot','Alle jern','Træn forskellige boldflugter som draw, fade, high og low for at udvide dine muligheder i pressede situationer.'],['rr','Quick holes','5 huller','Få mere ud af din træning. Spil fem tilfældige huller fra din hjemmebane på rangen og træn både udslag og approach.']];
 /* Træning: sessioner gemmes i S.tr og synkroniseres som egne dokumenter (t<id>) */
 let GOALW=2;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2643,38 +2669,16 @@ function trainV(){
   </div></div></div>`;
 }
 /* Hitting fairways */
-/* Længde og hastighed: 10 drives, carry (m) og clubspeed (mph). Sessionen gemmes som S.tr {drill:'len', res:'268/112,271/114,...'} (ældre sessioner kan mangle clubspeed) */
-try{const f=JSON.parse(localStorage.getItem('golfstats-ls')||'null');if(f&&Array.isArray(f.res)&&f.res.length<10){const r=f.res.map(x=>typeof x==='number'?{c:x,s:null}:x);if(r.every(x=>x&&x.c>=50&&x.c<=400))D.ls={res:r}}}catch(e){}
-const lnKeep=()=>{try{if(D.ls&&!D.ls.sid)localStorage.setItem('golfstats-ls',JSON.stringify({res:D.ls.res}));else localStorage.removeItem('golfstats-ls')}catch(e){}};
-const lnPairs=t=>String(t.res).split(',').map(x=>{const [c,sp]=x.split('/');return{c:+c,s:sp!=null&&sp!==''&&+sp>=40&&+sp<=200?+sp:null}}).filter(p=>p.c>=50&&p.c<=400);
-const lnSess=()=>S.tr.filter(t=>t.drill==='len'&&lnPairs(t).length>0);
+/* Carry me home: vælg kølle, slå fem bolde, tast carry fra launch monitor. Sessionen gemmes som S.tr {drill:'len', club:'5-jern', res:'159,164,158'}. Ældre sessioner har ingen club (= Driver) og kan have clubspeed: res:'268/112,...' */
+const lnPairs=t=>String(t.res).split(',').map(x=>{const [c,sp]=x.split('/');return{c:+c,s:sp!=null&&sp!==''&&+sp>=40&&+sp<=200?+sp:null}}).filter(p=>p.c>=20&&p.c<=400);
+const lnClubOf=t=>t.club?ncl(t.club):'Driver';
+const lnSess=c=>S.tr.filter(t=>t.drill==='len'&&lnPairs(t).length>0&&(!c||lnClubOf(t)===c));
 const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function lnStat(ps){const cs=ps.map(p=>p.c),ss=ps.filter(p=>p.s!=null).map(p=>p.s);return{n:cs.length,avg:avgOf(cs),mx:Math.max(...cs),ns:ss.length,avgS:avgOf(ss),mxS:ss.length?Math.max(...ss):0}}
 function lnAll(sess){const ps=[];sess.forEach(t=>lnPairs(t).forEach(p=>ps.push(p)));const q=ps.length?lnStat(ps):{n:0,avg:0,mx:0,ns:0,avgS:0,mxS:0};return{k:sess.length,...q}}
 const mph=v=>v?Math.round(v):'–';
 function lnV(){return lnPage()}
-function lnStart(){D.ls={res:[]};D.fq=false;D.lerr='';lnKeep();render();window.scrollTo(0,0);const e=$('#lni');if(e&&e.focus)e.focus()}
-function lnAdv(el){if(el&&/^\d{3}/.test(el.value)){const n=$('#lns');if(n&&n.focus)n.focus()}}
-function lnAdd(){
-  const f=D.ls;if(!f||f.sid||f.res.length>=10)return;
-  if(Date.now()-LNT<500)return;
-  const ec=$('#lni'),es=$('#lns'),c=ec?Math.round(parseFloat(String(ec.value).replace(',','.'))):NaN,sp=es?Math.round(parseFloat(String(es.value).replace(',','.'))*10)/10:NaN;
-  const bad=!(c>=50&&c<=400)?['Tast carry mellem 50 og 400 m','#lni']:!(sp>=40&&sp<=200)?['Tast clubspeed mellem 40 og 200 mph','#lns']:null;
-  if(bad){D.lerr=bad[0];render();const e=$(bad[1]);if(e&&e.focus)e.focus();return}
-  D.lerr='';LNT=Date.now();f.res.push({c,s:sp});
-  if(f.res.length==10){const t={id:Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1),drill:'len',date:ymd(new Date()),res:f.res.map(x=>x.c+'/'+x.s).join(',')};S.tr.push(t);f.sid=t.id;save()}
-  lnKeep();render();window.scrollTo(0,0);const e=$('#lni');if(e&&e.focus)e.focus()
-}
-function lnUndo(){const f=D.ls;if(!f||f.sid||!f.res.length)return;f.res.pop();D.lerr='';lnKeep();render()}
-function lnCancel(ask){if(ask){D.fq=true;render();return}D.ls=null;D.fq=false;lnKeep();go('train','range')}
-function lnAgain(){D.ls=null;D.fq=false;D.lerr='';lnKeep();render();window.scrollTo(0,0)}
-function lnDel(ask){
-  if(ask){D.fq=true;render();return}
-  const id=String(D.ls&&D.ls.sid);S.tr=S.tr.filter(t=>String(t.id)!==id);if(!S.tdel.includes(id))S.tdel.push(id);
-  D.ls=null;D.fq=false;lnKeep();save();go('train','range')
-}
 const lnDots=n=>`<div class="fsd" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<n?'hit':''}${i===n?' cur':''}"></i>`).join('')}</div>`;
-const lnChips=a=>`<div class="lnc">${a.map((p,i)=>`<span><small>${i+1}</small>${p.c}<em>${p.s!=null?p.s:'–'}</em></span>`).join('')}</div>`;
 
 /* Rangebold: fast tillæg i % til carry-længder (rangebolde flyver kortere). RB=0 slår omregning fra. Gemmes lokalt og i meta (rb, rbt) */
 let RB=5,RBT=0;try{const o=JSON.parse(localStorage.getItem('golfstats-rb')||'null');if(o&&typeof o.p==='number'&&o.p>=0&&o.p<=15){RB=Math.round(o.p);RBT=o.at||0}}catch(e){}
@@ -2740,7 +2744,7 @@ function avHome(){
   ${rsBlock('avst')}`;
 }
 function avTast(){
-  const al=lnAll(lnSess());
+  const al=lnAll(lnSess('Driver'));
   const rows=BAG.map((c,i)=>{
     const a=avClub(c),dr=c==='Driver'&&al.k&&al.avg>0;
     if(a.n||dr)return `<div class="mbr"><b>${esc(c)}<small>Målt \u00B7 ${dr?al.n:a.n} slag</small></b><div class="mbi"><i class="l">${Math.round(dr?cv(al.avg):a.avg)}</i><span>m</span></div></div>`;
@@ -2753,7 +2757,7 @@ function avTast(){
   <button class="btn alt" onclick="D.avTast=false;D.avTv=null;D.lerr='';render();window.scrollTo(0,0)">Annuller</button>`;
 }
 function avTastSave(){
-  const al=lnAll(lnSess()),vals=[],tv={};let bad=null;
+  const al=lnAll(lnSess('Driver')),vals=[],tv={};let bad=null;
   BAG.forEach((c,i)=>{
     const e=document.getElementById('avm'+i);if(!e)return;
     const raw=String(e.value).trim();tv[c]=raw;if(raw===''){vals.push([c,null]);return}
@@ -3196,7 +3200,7 @@ function rrFinal(){
   <div class="fxr act two" style="margin-top:12px"><button class="on" onclick="rrAgain()">Spil igen</button><button class="go" onclick="rrBack()">Afslut øvelse</button></div></div>`;
 }
 /* Nulstil træning: sletter sessioner for en øvelse (key) eller alle ('all'). Sletningen sendes som tombstones (S.tdel) og gælder på alle enheder */
-const RSN={fair:'Hitting fairways',len:'Carry me home',avst:'Mine afstande',kald:'Call your shot',rr:'Quick holes',gim:'The gimme zone',typ:'Different shots',lad:'Wedge challenge',five:'Ram 5 i træk',game:'Saving par',hp:'Get in the hole',ps:'Putting ladder',lp:'Lag putting',pr:'9 holes of putting'};
+const RSN={fair:'Hit the fairway',len:'Carry me home',avst:'Mine afstande',kald:'Call your shot',rr:'Quick holes',gim:'The gimme zone',typ:'Different shots',lad:'Wedge challenge',five:'Ram 5 i træk',game:'Saving par',hp:'Get in the hole',ps:'Putting ladder',lp:'Lag putting',pr:'9 holes of putting'};
 const rsN=k=>S.tr.filter(t=>k==='all'||t.drill===k).length;
 function rsDo(k){const ids=S.tr.filter(t=>k==='all'||t.drill===k).map(t=>String(t.id));S.tr=S.tr.filter(t=>!ids.includes(String(t.id)));ids.forEach(id=>{if(!S.tdel.includes(id))S.tdel.push(id)});D.rq=null;save();render();window.scrollTo(0,0)}
 function rsBlock(k){
@@ -4072,48 +4076,97 @@ function dsGrid(last){
     ln=`<g pointer-events="none"><line x1="${x[0]}" y1="${y}" x2="${x[1]}" y2="${y}" stroke="#7DD3A0" stroke-width="7" opacity=".55" filter="url(#dsgl)"/><line x1="${x[0]}" y1="${y}" x2="${x[1]}" y2="${y}" stroke="#7DD3A0" stroke-width="2.6" stroke-linecap="round"/><rect x="${cx-w/2}" y="${y-18}" width="${w}" height="36" rx="18" fill="#7DD3A0"/><text x="${cx}" y="${y+7}" text-anchor="middle" font-size="21" font-weight="700" fill="#0F1612">Seneste carry · ${Math.round(last)} m</text></g>`}
   return `<svg class="fxg dsg" viewBox="0 0 830 495" role="img" aria-label="Rangegrafik med afstandslinjer${last!=null?', seneste carry '+Math.round(last)+' meter':''}"><defs><clipPath id="dscl"><rect width="830" height="495" rx="32"/></clipPath><filter id="dsgl" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="4"/></filter></defs><g clip-path="url(#dscl)"><image href="${DSBG}" width="830" height="495" preserveAspectRatio="none" pointer-events="none"/>${lines}${ln}</g></svg>`;
 }
-let LNT=0;
-function lnEnd(ask){
-  const f=D.ls;if(!f||f.sid)return;
-  if(!f.res.length){D.ls=null;D.fq=false;lnKeep();go('train','range');return}
-  if(ask){D.fq=true;render();return}
-  D.ls=null;D.fq=false;lnKeep();go('train','range')
+/* Carry me home: kort, felter og historik */
+const LNN=5, LNBG='img/hul.webp';
+const LNY={T:585,S:104,XT:410,XF:428,YF:70};
+function lnDef(){const a=lnSess();for(let i=a.length-1;i>=0;i--){const c=lnClubOf(a[i]);if(CLUBS.includes(c)&&(!BAG.length||BAG.includes(c)))return c}const b=CLUBS.filter(c=>BAG.includes(c));return b[0]||'Driver'}
+function lnNew(c){return{club:c||lnDef(),res:[],tid:null}}
+const lnRec=f=>({drill:'len',club:f.club,res:f.res.join(',')});
+const lnKeep=()=>{try{if(D.ls&&D.ls.res.length)localStorage.setItem('golfstats-ls',JSON.stringify({club:D.ls.club,res:D.ls.res,tid:D.ls.tid}));else localStorage.removeItem('golfstats-ls')}catch(e){}};
+try{const f=JSON.parse(localStorage.getItem('golfstats-ls')||'null');
+  if(f&&Array.isArray(f.res)&&f.res.length&&f.res.length<=LNN&&f.res.every(x=>typeof x==='number'&&x>=20&&x<=400))
+    D.ls={club:(typeof f.club==='string'&&CLUBS.includes(ncl(f.club)))?ncl(f.club):'Driver',res:f.res.map(x=>Math.round(x)),tid:(+f.tid||null)};
+}catch(e){}
+function lnAdd(){
+  const f=D.ls;if(!f||f.res.length>=LNN)return;
+  const e=$('#lni'),v=e?Math.round(parseFloat(String(e.value).replace(',','.'))):NaN;
+  if(!(v>=20&&v<=400)){D.lerr='Tast carry mellem 20 og 400 m';render();const g=$('#lni');if(g&&g.focus)g.focus();return}
+  D.lerr='';D.lok=null;f.res.push(v);trSave(f,lnRec(f));lnKeep();render();
+  if(f.res.length<LNN){const g=$('#lni');if(g&&g.focus)g.focus()}
 }
-function lnRestart(ask){const f=D.ls;if(!f||f.sid||!f.res.length)return;if(ask){D.fq='restart';render();return}D.ls={res:[]};D.fq=false;D.lerr='';lnKeep();render();window.scrollTo(0,0)}
-function lnBack(){D.ls=null;D.fq=false;D.lerr='';lnKeep();go('train','range')}
-function dsHist(){
-  const ss=lnSess().slice().sort((x,y)=>(+x.id||0)-(+y.id||0)),al=lnAll(ss),bars=ss.slice(-6).map(t=>cv(lnStat(lnPairs(t)).avg));
-  return{k:ss.length,al,bars}
+function lnSetClub(v){
+  const c=CLUBS.includes(ncl(v))?ncl(v):null;if(!c)return;
+  const f=D.ls;if(f&&f.res.length)trSave(f,lnRec(f));
+  D.ls=lnNew(c);D.lerr='';D.lok=null;lnKeep();render()
+}
+function lnUndo(){const f=D.ls;if(!f||!f.res.length)return;f.res.pop();if(f.res.length)trSave(f,lnRec(f));else trDrop(f);D.lerr='';D.lok=null;lnKeep();render()}
+function lnNy(){const f=D.ls;if(f&&f.res.length)trSave(f,lnRec(f));D.ls=lnNew(f?f.club:null);D.lerr='';D.lok=null;lnKeep();render();window.scrollTo(0,0)}
+function lnEnd(){const f=D.ls;if(f&&f.res.length)trSave(f,lnRec(f));D.ls=null;D.lerr='';D.lok=null;lnKeep();go('train','range')}
+function lnFix(c,v){mbSet(c,v);D.lok=c;}
+function lnMeas(c){
+  const a=lnSess(c).slice().sort((x,y)=>(+x.id||0)-(+y.id||0));if(!a.length)return null;
+  const q=lnPairs(a[a.length-1]);if(!q.length)return null;
+  return{m:Math.round(avgOf(q.map(x=>Math.round(cv(x.c))))),n:q.length,k:a.length}
+}
+function lnGrid(f){
+  const n=f.res.length,vals=f.res.map(v=>Math.round(cv(v)));
+  const tast=mbVal(f.club),snit=n?Math.round(avgOf(vals)):null;
+  const base=tast!=null?tast:(snit!=null?snit:150);
+  const mn=n?Math.min(...vals):null,mx=n?Math.max(...vals):null;
+  const ned=Math.max(10,(n?Math.max(0,base-mn):0)*1.35+5),ppm=(LNY.T-LNY.S)/ned,loft=LNY.S-58;
+  const yAt=v=>v>=base?LNY.S-loft*(1-Math.exp(-(v-base)*ppm/loft)):Math.min(600,LNY.S+(base-v)*ppm);
+  const xAt=y=>LNY.XT+(LNY.XF-LNY.XT)*(LNY.T-y)/(LNY.T-LNY.YF);
+  const far=v=>tast==null?'#DCE9E1':v>=base?'#8DD9AE':'#F09288';
+  const pil=(v,y,hoj)=>{const w=String(v).length*26+34,x=xAt(y)+(hoj?20:-20-w);
+    return `<rect x="${x}" y="${(y-23).toFixed(1)}" width="${w}" height="46" rx="23" fill="${far(v)}"/><text x="${(x+w/2).toFixed(1)}" y="${(y+11).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="800" fill="#13261C">${v}</text>`};
+  const sdy={1:-99,0:-99};
+  const pkt=vals.map(v=>({v,y:yAt(v)})).sort((x,y)=>x.y-y.y).map((q,i)=>{
+    const h=i%2===0?1:0;let py=q.y;if(py-sdy[h]<52)py=sdy[h]+52;sdy[h]=py;
+    const led=Math.abs(py-q.y)>2?`<line x1="${(xAt(q.y)+(h?14:-14)).toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${(xAt(py)+(h?20:-20)).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>`:'';
+    return `${led}<circle cx="${xAt(q.y).toFixed(1)}" cy="${q.y.toFixed(1)}" r="12" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>${pil(q.v,py,h)}`}).join('');
+  const linje=`<line x1="${LNY.XT}" y1="600" x2="${LNY.XF}" y2="62" stroke="rgba(0,0,0,.35)" stroke-width="8" stroke-linecap="round"/><line x1="${LNY.XT}" y1="600" x2="${LNY.XF}" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  const chip=(x,y,anc,t)=>{const w=t.length*14+30,x0=anc==='end'?x-w:x;
+    return `<rect x="${x0}" y="${y}" width="${w}" height="44" rx="22" fill="rgba(10,20,14,.72)"/><text x="${x0+w/2}" y="${y+29}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${t}</text>`};
+  const spr=n>1&&mx>mn?chip(796,22,'end','Spredning '+(mx-mn)+' m'):'';
+  const rb=RB>0?chip(34,556,'start','Rangebold +'+RB+' %'):'';
+  return `<svg class="lng" viewBox="0 0 830 622" role="img" aria-label="Flaget ligger p\u00e5 din tastede l\u00e6ngde for ${esc(f.club)}${n?'. Dine slag: '+vals.join(', ')+' m':''}"><defs><clipPath id="lncl"><rect width="830" height="622" rx="28"/></clipPath></defs><g clip-path="url(#lncl)" font-family="system-ui,-apple-system,sans-serif"><image href="${LNBG}" width="830" height="622" preserveAspectRatio="none"/>${linje}${pkt}${chip(34,22,'start','Carry i meter')}${spr}${rb}</g></svg>`;
+}
+function lnTabel(){
+  const list=CLUBS.filter(c=>BAG.includes(c)||lnSess(c).length);
+  let vaerst=null,afv=0;
+  const rows=list.map(c=>{
+    const t=mbVal(c),q=lnMeas(c),d=(t!=null&&q)?q.m-t:null;
+    if(d!=null&&Math.abs(d)>3){afv++;if(!vaerst||Math.abs(d)>Math.abs(vaerst.d))vaerst={c,d}}
+    return `<tr><td>${esc(mbNm(c))}</td><td class="${t==null?'mu':''}">${t!=null?t+' m':'\u2013'}</td><td class="${q?'':'mu'}">${q?q.m+' m':'ikke m\u00e5lt'}</td><td class="d ${d==null?'mu':Math.abs(d)<=3?'ok':'no'}">${d==null?'\u2013':(d>0?'+':'')+d}</td></tr>`}).join('');
+  const malt=list.filter(c=>lnMeas(c)).length;
+  const ins=!malt?'Sl\u00e5 fem bolde med en k\u00f8lle, s\u00e5 kan du se, om den l\u00e6ngde, du har tastet i Map my bag, passer.'
+    :afv?`${afv===1?'\u00c9n k\u00f8lle ligger':afv+' k\u00f8ller ligger'} mere end tre meter fra det, du har tastet. <b>${esc(mbNm(vaerst.c))}</b> er den, der lyver mest.`
+    :`Dine m\u00e5lte l\u00e6ngder passer med det, du har tastet. ${malt} af ${list.length} k\u00f8ller er m\u00e5lt.`;
+  return `<div class="card fxh"><h2>Dine k\u00f8ller</h2><p class="fxins">${ins}</p>
+  <table class="lnt"><thead><tr><th>K\u00f8lle</th><th>Tastet</th><th>M\u00e5lt</th><th>Forskel</th></tr></thead><tbody>${rows}</tbody></table>
+  ${RB>0?`<p class="dsn">M\u00e5lt carry omregnet til almindelig bold (+${RB} %)</p>`:''}</div>`;
 }
 function lnPage(){
-  if(!D.ls)D.ls={res:[]};
-  const f=D.ls,n=f.res.length,done=!!f.sid,live=!done;
-  const t=done?S.tr.find(x=>x.id==f.sid):null;
-  if(done&&!t){D.ls={res:[]};return lnPage()}
-  const rs=done?lnPairs(t):f.res,last=rs.length?rs[rs.length-1].c:null;
-  const h=dsHist(),al=h.al;
-  let head;
-  if(done){const st=lnStat(rs);head=`<h2 class="fxtt">Carry me home</h2><div class="fxst"><b>${Math.round(cv(st.avg))} m · Gennemført</b><span>carry i snit · ${mph(st.avgS)} mph clubspeed</span></div>`}
-  else{const sl=lnStat(rs);head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">Slå 10 drives på rangen. Tast carry og clubspeed fra din launch monitor efter hvert slag. Du kan se din udvikling i historikken.</p><div class="fxst"><b>Drive ${n+1} af 10</b><span>${n?'Carry i snit · '+Math.round(cv(sl.avg))+' m':'Ingen slag registreret endnu'}</span></div>`}
-  const form=live?`<form onsubmit="lnAdd();return false" class="dsfm"><div class="dsf"><div><label for="lni">Carry (m)</label><input id="lni" class="dsi" type="number" inputmode="decimal" step="any" min="50" max="400" autocomplete="off" placeholder="265" oninput="lnAdv(this)"></div><div><label for="lns">Clubspeed (mph)</label><input id="lns" class="dsi" type="number" inputmode="decimal" step="any" min="40" max="200" autocomplete="off" placeholder="112"></div></div>
-  ${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}
-  <button class="dsb" type="submit">${n==9?'Gem resultat':'Næste slag'}</button></form>`:'';
-  const act=live?`<div class="fxr act"><button onclick="lnUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="lnRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="lnEnd(true)">Afslut øvelse</button></div>`
-    :`<div class="fxr act two"><button class="on" onclick="lnAgain()">Prøv igen</button><button class="go" onclick="lnBack()">Afslut øvelse</button></div>`;
-  const q=D.fq==='restart'?['Starte forfra?',`De ${n} drives, du har registreret, bliver slettet. Tidligere sessioner bevares.`,'Ja, start forfra','lnRestart(false)']:D.fq?['Afslutte øvelsen?',`Kun sessioner med 10 drives gemmes. Dine ${n} drives bliver ikke gemt.`,'Ja, afslut','lnEnd(false)']:null;
-  const conf=q&&live?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
-  let sess='';
-  if(done){const st=lnStat(rs),pr=lnSess().filter(x=>x.id!=t.id),pa=lnAll(pr),d=pr.length?Math.round(cv(st.avg)-cv(pa.avg)):null;
-    const chip=d==null?'':d>0?`<span class="chip">↑ ${d} m over dit snit</span>`:d<0?`<span class="chip dn">↓ ${-d} m under dit snit</span>`:`<span class="chip eq">→ På niveau med dit snit</span>`;
-    sess=`<div class="card fxh"><div class="hh"><h2>Din session</h2>${chip}</div><div class="fxs"><div><b>${Math.round(cv(st.avg))} m</b><small>Carry i snit</small></div><div><b>${Math.round(cv(st.mx))} m</b><small>Længste drive</small></div><div><b>${mph(st.avgS)} mph</b><small>Clubspeed i snit</small></div></div>${RB>0?`<p class="dsn">Carry omregnet til almindelig bold (+${RB} %)</p>`:''}</div>`}
-  const lo=h.bars.length?Math.min(...h.bars)-15:0,hi=h.bars.length?Math.max(...h.bars)+5:1;
-  const bars=h.bars.map((v,i)=>`<div class="fxbc${i===h.bars.length-1?' now':''}"><span>${Math.round(v)} m</span><i style="height:${Math.round((v-lo)/(hi-lo||1)*62+14)}px" title="${Math.round(v)} m"></i></div>`).join('');
-  const hist=`<div class="card fxh"><h2>Historik</h2>
-  ${h.k?`<div class="fxs"><div><b>${Math.round(cv(al.avg))} m</b><small>Carry i snit</small></div><div><b>${Math.round(cv(al.mx))} m</b><small>Rekord</small></div><div><b>${mph(al.avgS)} mph</b><small>Clubspeed i snit</small></div></div>
-  ${RB>0?`<p class="dsn">Carry omregnet til almindelig bold (+${RB} %)</p>`:''}
-  <h3 class="fxbt">Seneste ${h.bars.length} ${h.bars.length==1?'session':'sessioner'}</h3><div class="fxb dsbr">${bars}</div>`
-  :`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 drives for at se din historik.</p>`}</div>`;
-  return `<div class="card fxc">${head}${dsGrid(last)}${form}${act}${conf}</div>${sess}${hist}${rsBlock('len')}`;
+  if(!D.ls)D.ls=lnNew();
+  const f=D.ls,n=f.res.length,fuld=n>=LNN;
+  const vals=f.res.map(v=>Math.round(cv(v)));
+  const tast=mbVal(f.club),snit=n?Math.round(avgOf(vals)):null;
+  const d=(fuld&&tast!=null)?snit-tast:null;
+  const bag=CLUBS.filter(c=>BAG.includes(c)),andre=CLUBS.filter(c=>!BAG.includes(c));
+  const opt=l=>l.map(c=>`<option value="${esc(c)}"${c===f.club?' selected':''}>${esc(c)}</option>`).join('');
+  const head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">V\u00e6lg en k\u00f8lle og sl\u00e5 ${LNN} bolde. Flaget ligger p\u00e5 den l\u00e6ngde, du har tastet i Map my bag.</p>`;
+  const top=`<div class="lnrow">
+   <div class="lnfd"><select aria-label="K\u00f8lle" onchange="lnSetClub(this.value)">${bag.length?`<optgroup label="I baggen">${opt(bag)}</optgroup>`:''}<optgroup label="Andre k\u00f8ller">${opt(andre)}</optgroup></select><i></i></div>
+   <form class="lnfd" onsubmit="lnAdd();return false"><input id="lni" type="number" inputmode="decimal" step="any" min="20" max="400" autocomplete="off" value="" placeholder="${fuld?'':'Slag '+(n+1)}" aria-label="Carry i meter for slag ${n+1}"${fuld?' disabled':''}><span>m</span></form>
+  </div>${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}`;
+  const act=`<div class="fxr act tre"><button class="gr" onclick="lnUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="lnNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="lnEnd()">Afslut \u00f8velse</button></div>`;
+  const res=fuld?`<div class="card lnres"><div class="run" style="margin:0 0 10px">${esc(f.club)}</div>
+    <div class="big">${snit}<small> m i snit</small></div>
+    <p class="sub">${LNN} bolde \u00b7 ${Math.min(...vals)} til ${Math.max(...vals)} m${tast!=null?' \u00b7 tastet '+tast+' m':''}</p>
+    ${RB>0?`<p class="sub" style="margin-top:2px">Omregnet til almindelig bold (+${RB} %)</p>`:''}
+    ${d!=null?`<span class="diff ${Math.abs(d)<=3?'ok':'no'}">${Math.abs(d)<=3?'Din l\u00e6ngde passer':(d>0?d+' m l\u00e6ngere end tastet':(-d)+' m kortere end tastet')}</span>`:''}
+    ${D.lok===f.club?`<p class="lnok">Gemt i Map my bag</p>`:(tast==null||Math.abs(d||0)>3)?`<button class="btn" style="margin-top:14px" onclick="lnFix('${f.club}',${snit})">${tast==null?'S\u00e6t':'Ret'} ${esc(f.club)} til ${snit} m</button>`:''}</div>`:'';
+  return `<div class="card fxc">${head}${top}${lnGrid(f)}${act}</div>${res}${lnTabel()}`;
 }
 /* Launch monitor: CSV-import. Driver → S.tr {drill:'len', imp:1, res:'carry/speed,...'}, andre køller → S.tr {drill:'avst', club, imp:1, res:'carry,...'}. Selve filen gemmes ikke, kun tallene. Carry gemmes i meter som målt (omregning til almindelig bold sker ved visning). */
 const lmDate=ds=>{const [y,m,d]=String(ds).split('-');return (+d)+'. '+['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][(+m||1)-1]};
@@ -4723,7 +4776,7 @@ const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 /* Al tr\u00e6ning t\u00e6ller med: forlader man en \u00f8velse i utide, gemmes de slag, der blev lavet, som en session med part:1. */
 const TRK={len:'ls',kald:'ks',rr:'rr',gim:'gm',typ:'ty',lad:'ld',hp:'hp',ps:'pg',lp:'lq',pr:'nh',game:'rp',fair:'fs'};
 const TRF=[
- ['ls',f=>f.res&&f.res.length?{drill:'len',res:f.res.map(x=>x.c+'/'+x.s).join(',')}:null,()=>lnKeep()],
+ ['ls',f=>f.res&&f.res.length?{drill:'len',club:f.club,res:f.res.join(',')}:null,()=>lnKeep()],
  ['ks',f=>f.res&&f.res.length?{drill:'kald',res:f.deck.slice(0,f.res.length).map((k,i)=>k.slice(0,2)+f.res[i]+'@'+k.slice(2)).join(',')}:null,()=>ksKeep()],
  ['gm',f=>f.res&&f.res.length?{drill:'gim',dist:f.dist,lie:f.lie,ft:f.ft,res:f.res.join(''),pts:f.pts.map(q=>q.join(',')).join(';')}:null,()=>gmKeep()],
  ['ty',f=>f.res&&f.res.length?{drill:'typ',ty:f.ty,res:f.res.join('')}:null,()=>tyKeep()],
@@ -4857,7 +4910,7 @@ const REMOVED=['avst','five','dist'];
 const seasonOf=ds=>{const y=+String(ds||'').slice(0,4),m=+String(ds||'').slice(5,7);return String(m>=11?y+1:y)};
 const curSeason=()=>seasonOf(ymd(new Date()));
 const trLive=()=>S.tr.filter(t=>t&&t.date&&!t.imp&&!REMOVED.includes(t.drill));
-const TRAREAS=[['Driving range',[['fair','Hitting fairways'],['len','Carry me home'],['kald','Call your shot'],['rr','Quick holes']]],['Indspil',[['gim','The gimme zone'],['typ','Different shots'],['lad','Wedge challenge'],['game','Saving par']]],['Putting',[['hp','Get in the hole'],['ps','Putting ladder'],['lp','Lag putting'],['pr','9 holes of putting']]]];
+const TRAREAS=[['Driving range',[['fair','Hit the fairway'],['len','Carry me home'],['kald','Call your shot'],['rr','Quick holes']]],['Indspil',[['gim','The gimme zone'],['typ','Different shots'],['lad','Wedge challenge'],['game','Saving par']]],['Putting',[['hp','Get in the hole'],['ps','Putting ladder'],['lp','Lag putting'],['pr','9 holes of putting']]]];
 const daysSince=ds=>{const [y,m,d]=ds.split('-').map(Number),n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5)};
 const agoTxt=n=>n<=0?'i dag':n===1?'i går':'for '+n+' dage siden';
 function trSummary(){
@@ -7249,7 +7302,7 @@ function cadUsed(c,M){
 /* Hulplan: køller fra bolden til flaget ud fra dine afstande i Map my bag (carry). Ingen tal fra andre end dig selv. */
 const cadSh=k=>k==='Driver'?'DR':/^\d-jern$/.test(k)?k[0]+'i':k;
 function cadCarries(){
-  const o=[],al=lnAll(lnSess());
+  const o=[],al=lnAll(lnSess('Driver'));
   if(al.k&&al.avg>0)o.push({k:'Driver',c:Math.round(cv(al.avg))});else{const m=avMan('Driver');if(m)o.push({k:'Driver',c:m})}
   CLUBS.forEach(k=>{if(k==='Driver'||(BAG.length&&!BAG.includes(k)))return;const a=avClub(k);if(a.n>0&&a.avg>0)o.push({k,c:Math.round(a.avg)});else if(a.man>0)o.push({k,c:a.man})});
   return o.sort((a,b)=>b.c-a.c);
@@ -8222,7 +8275,7 @@ function trCmp(){
   const pcs=(a,ok)=>{let n=0,k=0;a.forEach(t=>String(t.res||'').split('').forEach(c=>{n++;if(ok(c))k++}));return n?{p:Math.round(k/n*100),n}:{p:null,n:0}};
   const tFw=pcs(F,c=>c==='F'),qh=trQH(Q),pr=trPR(P),tScr=pcs(G,c=>c==='I');
   const rows=[
-   {n:'Fairways',b:bFw,t:tFw.p,u:'%',d:'Hitting fairways',k:tFw.n,e:'slag',hi:1},
+   {n:'Fairways',b:bFw,t:tFw.p,u:'%',d:'Hit the fairway',k:tFw.n,e:'slag',hi:1},
    {n:'Greens i reg.',b:bGir,t:qh.gir,u:'%',d:'Quick holes',k:qh.n,e:'huller',hi:1},
    {n:'Scrambling',b:bScr,t:tScr.p,u:'%',d:'Saving par',k:tScr.n,e:'lejer',hi:1},
    {n:'Putts pr. runde',b:bPut,t:pr.putts,u:'',d:'9 holes of putting',k:pr.h,e:'huller',hi:0},
@@ -8257,7 +8310,7 @@ function trStats(){
   if(!A.length)return `<div class="card"><h2>Ingen træning i denne sæson</h2><p>Når du gemmer en øvelse under Træning, samles tallene her.</p><button class="btn" onclick="go('home')">Til forsiden</button></div>`;
   const pc=(a,ok)=>{let n=0,k=0;a.forEach(t=>String(t.res||'').split('').forEach(c=>{n++;if(ok(c))k++}));return n?Math.round(k/n*100):null};
   const fwp=pc(F,c=>c==='F'),gimp=pc(G,c=>c==='I'),hpp=pc(H,c=>c==='I');
-  const carry=(()=>{let n=0,sum=0;L.forEach(t=>String(t.res||'').split(',').forEach(x=>{const c=+String(x).split('/')[0];if(c)
+  const carry=(()=>{let n=0,sum=0;L.filter(t=>lnClubOf(t)==='Driver').forEach(t=>String(t.res||'').split(',').forEach(x=>{const c=+String(x).split('/')[0];if(c)
 {sum+=c;n++}}));return n?Math.round(sum/n):null})();
   const row=(t,n,v,u)=>`<div class="trst"><span><b>${t}</b><small>${n} ${n==1?'session':'sessioner'}</small></span><i>${v==null?'–':v}<em>${u}</em></i></div>`;
   const sec=(h,rows)=>rows?`<div class="sh"><h2>${h}</h2></div><div class="trl">${rows}</div>`:'';
@@ -8267,7 +8320,7 @@ function trStats(){
    <div class="kpi"><b>${carry==null?'\u2013':carry}</b><span>meter carry med driver</span></div>
    <div class="kpi"><b>${hpp==null?'\u2013':hpp+' %'}</b><span>putts i hul i øvelsen</span></div>
   </div></div>
-  ${sec('Driving range',(F.length?row('Hitting fairways',F.length,fwp,' %'):'')+(L.length?row('Carry me home',L.length,carry,' m'):''))}
+  ${sec('Driving range',(F.length?row('Hit the fairway',F.length,fwp,' %'):'')+(L.length?row('Carry me home',L.length,carry,' m'):''))}
   ${sec('Indspil',G.length?row('The gimme zone',G.length,gimp,' %'):'')}
   ${sec('Putting',H.length?row('Get in the hole',H.length,hpp,' %'):'')}`;
 }
@@ -8961,7 +9014,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 15:25';
+const BUILD_ID='19.12 17:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
