@@ -2610,11 +2610,10 @@ const sideTxt=(l,r)=>{const m=l+r;if(!m)return 'ingen miss';const pl=Math.round(
 function trClose(){go('home')}
 function trainV(){
   if(S.show==='indspil')return indV();if(S.show==='putting')return putV();
-  const sel=DR.find(d=>d[0]===D.dr),w=wkInfo(),any=S.tr.length>0,fa=fAll();
+  const sel=DR.find(d=>d[0]===D.dr),any=S.tr.length>0,fa=fAll();
   return `${home()}<div class="sheet mbsh" data-close="trClose" role="dialog" aria-modal="true" aria-label="Driving range"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Driving range</h2></div>
-  <div class="card"><div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
   ${DR.map((d,i)=>{const live=LIVE.includes(d[0]);return `<button class="dr${D.dr===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.dr='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[3]}</small></span></button>`}).join('')}
   ${sel&&!LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
@@ -8875,7 +8874,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 10:20';
+const BUILD_ID='19.12 10:30';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
