@@ -2413,6 +2413,13 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .rrt td small{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-top:1px}
 .rrt th:first-child,.rrt td:first-child{width:22%}
 .rrt th,.rrt td{width:26%}
+
+.gmls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 0}
+.gmls button{min-height:42px;padding:0 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 12.5px/1.15 inherit}
+.gmls button.on{background:var(--green);border-color:var(--green);color:#0F1612}
+.gmgr{grid-template-columns:72px repeat(3,1fr)}
+.gm .lnhint{margin:10px 0 8px;text-align:center}
+.gmkl{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.85);pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3294,30 +3301,18 @@ function gmAgg(ss){
   a.pc=a.n?Math.round(a.i/a.n*100):0;return a;
 }
 const gmRow=(lab,x)=>`<div class="ksr" style="grid-template-columns:84px 1fr 96px"><span>${lab}</span><span class="ksb"><i style="width:${x[1]?Math.round(x[0]/x[1]*100):0}%"></i></span><span class="ksv">${x[1]?Math.round(x[0]/x[1]*100)+' % · '+x[1]:'–'}</span></div>`;
-function gmCurve(ss){
-  const a=ss.map(t=>{const p=gmP(t);return p.i/p.n*100}).slice(-12);if(a.length<2)return '';
-  const W=300,H=64,x=i=>10+i*(W-20)/(a.length-1),y=v=>8+(100-v)/100*(H-16);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Udvikling i procent inden for gimme" style="width:100%;height:auto;margin:10px 0 0"><polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--green)"/>`).join('')}</svg>`;
-}
-function gmAllBlock(al){
-  return `<div class="fsk" style="margin-top:6px"><span>${al.pc} %<small>inden for gimme</small></span><span>${al.i} af ${al.n}<small>slag</small></span><span>${al.k}<small>${al.k==1?'session':'sessioner'}</small></span></div>
-  ${al.sk+al.sl?`<p class="hint" style="margin:12px 0 0;text-align:left"><b>Typiske miss:</b> ${Math.round(al.sk/(al.sk+al.sl)*100)} % kort · ${Math.round(al.sl/(al.sk+al.sl)*100)} % lang</p>`:''}
-  <div class="avg" style="margin-top:12px">Pr. afstand</div>${GM_BANDS.map((b,i)=>gmRow(b[0],al.b[i])).join('')}
-  <div class="avg" style="margin-top:12px">Pr. leje</div>${Object.keys(GM_L).map(k=>gmRow(GM_L[k],al.l[k])).join('')}`;
-}
 const ftm=f=>dk1(f*0.3048);
-
-/* The gimme zone (kort-version): greenkort med lie-valg, 5 ft-cirkel og bolde markeret på kortet. Session: S.tr {drill:'gim', dist, lie:'F'|'S'|'R'|'B', ft:5, res:'IKLVH…' (I inde, K kort, L lang, V venstre, H højre set fra lie mod flag), pts:'x,y;…' (pixels i 932×694-kortet)} */
 const GMI='img/green.jpg';
+let GMT=0;
+const gmStep=(lab,val,sub,onm,onp,dm,dp)=>`<div class="rbr" style="margin:12px 0 0;align-items:center"><span class="tx"><b>${lab}</b>${sub?`<small style="display:block;color:var(--mute);font-size:13px">${sub}</small>`:''}</span><span class="rbs"><button onclick="${onm}" aria-label="Mindre" ${dm?'disabled':''}>−</button><b>${val}</b><button onclick="${onp}" aria-label="Mere" ${dp?'disabled':''}>+</button></span></div>`;
 const GMW=932,GMH=694,GMF=[467,240],GMRX=133,GMRY=117,GMFT=1.524;
 const GMLP={S:[178,377],F:[259,548],R:[482,646],B:[796,411]};
-let GMT=0;
 function gmCls(lie,x,y){
   const p=GMLP[lie]||GMLP.F,ex=(x-GMF[0])/GMRX,ey=(y-GMF[1])/GMRY;
   if(ex*ex+ey*ey<=1)return 'I';
   const vx=(GMF[0]-p[0])/GMRX,vy=(GMF[1]-p[1])/GMRY,L=Math.hypot(vx,vy)||1,ux=vx/L,uy=vy/L;
-  const a=ex*ux+ey*uy,c=ex*(-uy)+ey*ux;
-  return Math.abs(a)>=Math.abs(c)?(a<0?'K':'L'):(c<0?'V':'H');
+  const a=ex*ux+ey*uy;
+  return a<0?'K':'L';
 }
 function gmMap(f,mode){
   const cw=Math.min(innerWidth,616)-56,u=GMW/cw,lie=mode==='pick'?GMS.lie:f.lie,p=GMLP[lie];
@@ -3334,74 +3329,59 @@ function gmMap(f,mode){
   const pills=mode==='pick'?Object.keys(GM_L).map(k=>`<button class="gmp${k===lie?' on':''}" style="${pc(GMLP[k][0],GMLP[k][1])}" aria-pressed="${k===lie}" onclick="event.stopPropagation();gmSet('lie','${k}')">${GM_L[k]}</button>`).join(''):`<span class="gmp on" style="${pc(p[0],p[1])}">${GM_L[lie]}</span>`;
   const pts=(f&&f.pts)||[];
   const marks=pts.map((q,i)=>`<i class="gmk ${f.res[i]==='I'?'ok':'no'}" style="${pc(q[0],q[1])}">${i+1}</i>`).join('');
-  const lab=`<span class="gmt" style="${pc(GMF[0]+GMRX+30*u,GMF[1]+2)}">5 ft · ${ftm(5)} m</span>`;
-  return `<div class="gmw${mode==='play'?' tap':''}" ${mode==='play'?'onclick="gmMark(event)" role="application" aria-label="Tryk på kortet, hvor bolden endte"':''}><img src="${GMI}" alt="Green med flag">${svg}${mode==='pick'?lab:''}${pills}${marks}</div>`;
+  const rr=1/Math.hypot(ux/GMRX,uy/GMRY);
+  const kx=GMF[0]-ux*(rr+30*u),ky=GMF[1]-uy*(rr+30*u),lx=GMF[0]+ux*(rr+30*u),ly=GMF[1]+uy*(rr+30*u);
+  const lab=`<span class="gmt" style="${pc(GMF[0]+GMRX+30*u,GMF[1]+2)}">5 ft · ${ftm(5)} m</span>
+   <span class="gmkl" style="${pc(kx,ky)}">Kort</span><span class="gmkl" style="${pc(lx,ly)}">Lang</span>`;
+  return `<div class="gmw${mode==='play'?' tap':''}" ${mode==='play'?'onclick="gmMark(event)" role="application" aria-label="Tryk på kortet, hvor bolden endte"':''}><img src="${GMI}" alt="Green med flag">${svg}${lab}${pills}${marks}</div>`;
 }
-function gmMissLine(a){
+function gmMissTxt(a){
   const n=a.sk+a.sl+a.sv+a.sh;if(!n)return '';
-  const it=[['kort',a.sk],['lang',a.sl],['venstre',a.sv],['højre',a.sh]].filter(x=>x[1]).map(x=>Math.round(x[1]/n*100)+' % '+x[0]);
-  return `<p class="hint" style="margin:12px 0 0;text-align:left"><b>Typiske miss:</b> ${it.join(' · ')}</p>`;
+  const it=[['kort',a.sk+a.sv],['lang',a.sl+a.sh]].sort((x,y)=>y[1]-x[1])[0];
+  return it[1]?`. Oftest misser du <b>${it[0]}</b>.`:'';
+}
+function gmMatrix(){
+  const g={};Object.keys(GM_L).forEach(l=>GM_BANDS.forEach((b,i)=>g[l+i]=[0,0]));
+  gmSess().forEach(t=>{const q=gmP(t);if(!q)return;const bi=gmBand(q.d);if(bi<0)return;const k=q.lie+bi;g[k][0]+=q.n;g[k][1]+=q.i});
+  const cel=k=>{const q=g[k];if(!q[0])return `<div class="kc tom">\u2013</div>`;
+    const p=Math.round(q[1]/q[0]*100);
+    return `<div class="kc" style="background:rgba(125,211,160,${(0.06+p/100*0.3).toFixed(3)})"><b>${p} %</b><small>${q[0]} slag</small></div>`};
+  const row=l=>`<div class="kl">${l==='S'?'Semi':GM_L[l]}</div>${GM_BANDS.map((b,i)=>cel(l+i)).join('')}`;
+  return `<div class="kgr gmgr"><div class="kl"></div>${GM_BANDS.map(b=>`<div class="kh">${b[0]}</div>`).join('')}
+   ${Object.keys(GM_L).map(row).join('')}</div>`;
 }
 function gmHistCard(al){
-  return `<div class="card fxh"><h2>Historik</h2>${al.n?`<div class="fxs gmfx"><div><b>${al.pc} %</b><small>i zonen</small></div><div><b>${al.i} af ${al.n}</b><small>slag</small></div><div><b>${al.k}</b><small>${al.k==1?'session':'sessioner'}</small></div></div>${gmMissLine(al)}`:`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 bolde for at se din historik.</p>`}</div>`;
+  return `<div class="card fxh"><h2>Historik</h2>${al.n?`<p class="fxins">${al.pc} % i zonen af ${al.n} slag${gmMissTxt(al)}</p>${gmMatrix()}`:`<p class="hint" style="margin:6px 0 0">Sl\u00e5 din f\u00f8rste runde for at se, hvor du er st\u00e6rk.</p>`}</div>`;
 }
-function gmStart(){GMS.ft=5;gmSaveS();D.gm={dist:GMS.dist,lie:GMS.lie,ft:5,res:[],pts:[]};D.fq=false;gmKeep();render();window.scrollTo(0,0)}
+const GMN=5;
+const gmRec=f=>({drill:'gim',dist:f.dist,lie:f.lie,ft:f.ft,res:f.res.join(''),pts:f.pts.map(q=>q.join(',')).join(';')});
+function gmNew(){return{dist:GMS.dist,lie:GMS.lie,ft:5,res:[],pts:[],tid:null}}
+function gmNy(){const f=D.gm;if(f&&f.res.length)trSave(f,gmRec(f));D.gm=gmNew();gmKeep();render();window.scrollTo(0,0)}
+function gmSlut(){const f=D.gm;if(f&&f.res.length)trSave(f,gmRec(f));D.gm=null;gmKeep();go('train','indspil')}
+function gmSkift(k,v){const f=D.gm;if(f&&f.res.length)trSave(f,gmRec(f));gmSet(k,v);D.gm=gmNew();gmKeep();render()}
 function gmMark(e){
-  const f=D.gm;if(!f||f.sid||f.res.length>=10)return;
+  const f=D.gm;if(!f||f.res.length>=GMN)return;
   if(Date.now()-GMT<250)return;GMT=Date.now();
   const r=e.currentTarget.getBoundingClientRect();
   const x=Math.max(0,Math.min(GMW,(e.clientX-r.left)/r.width*GMW)),y=Math.max(0,Math.min(GMH,(e.clientY-r.top)/r.height*GMH));
-  f.pts.push([Math.round(x),Math.round(y)]);f.res.push(gmCls(f.lie,x,y));gmKeep();render()
+  f.pts.push([Math.round(x),Math.round(y)]);f.res.push(gmCls(f.lie,x,y));trSave(f,gmRec(f));gmKeep();render()
 }
-function gmUndo(){const f=D.gm;if(!f||f.sid||!f.res.length)return;f.res.pop();f.pts.pop();gmKeep();render()}
-function gmSave(){
-  const f=D.gm;if(!f||f.sid||f.res.length!==10)return;
-  if(Date.now()-GMT<400)return;GMT=Date.now();
-  const t={id:Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1),drill:'gim',dist:f.dist,lie:f.lie,ft:f.ft,date:ymd(new Date()),res:f.res.join(''),pts:f.pts.map(q=>q.join(',')).join(';')};
-  S.tr.push(t);f.sid=t.id;save();gmKeep();render();window.scrollTo(0,0)
-}
-function gmSetup(){
-  const ss=gmSess(),al=gmAgg(ss);
+function gmUndo(){const f=D.gm;if(!f||!f.res.length)return;f.res.pop();f.pts.pop();if(f.res.length)trSave(f,gmRec(f));else trDrop(f);gmKeep();render()}
+function gmSide(){
+  const f=D.gm,n=f.res.length,ok=f.res.filter(c=>c==='I').length,fuld=n>=GMN;
+  const al=gmAgg(gmSess());
+  const lies=Object.keys(GM_L).map(k=>`<button class="gml${k===f.lie?' on':''}" aria-pressed="${k===f.lie}" onclick="gmSkift('lie','${k}')">${k==='S'?'Semi':GM_L[k]}</button>`).join('');
   return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2>
-  <p class="fxex">Slå ti bolde fra den valgte afstand og lie. Marker resultatet på kortet.</p>
-  <div class="fxr gmd"><button onclick="gmSet('dist',-1)" aria-label="Mindre" ${GMS.dist<=5?'disabled':''}>−</button><div class="gmv"><b>${GMS.dist} m</b><small>Afstand til flaget</small></div><button onclick="gmSet('dist',1)" aria-label="Mere" ${GMS.dist>=40?'disabled':''}>+</button></div>
-  <div class="gmq">Vælg lie på kortet</div>${gmMap(null,'pick')}
-  <div class="ksa one"><button class="ok" onclick="gmStart()">Start 10 bolde</button></div>
-  <div class="fxr act" style="grid-template-columns:1fr"><button class="go" onclick="gmCancel(false)">Afslut øvelse</button></div></div>
-  ${gmHistCard(al)}
-  ${rsBlock('gim')}`;
-}
-function gmPlay(){
-  const f=D.gm,n=f.res.length,ok=f.res.filter(c=>c==='I').length;
-  return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2><p class="fxex">Slå ti bolde og marker på kortet, hvor hver bold endte.</p><div class="fxst"><b>${n} af 10 markeret</b><span>${n?ok+' i zonen · ':''}${f.dist} m · ${GM_L[f.lie]} · 5 ft</span></div>
+  <p class="fxex">Sl\u00e5 ${GMN} bolde fra samme sted. Tryk p\u00e5 kortet, hvor hver bold endte.</p>
+  <div class="fxr gmd"><button onclick="gmSkift('dist',-1)" aria-label="Mindre" ${f.dist<=5?'disabled':''}>\u2212</button><div class="gmv"><b>${f.dist} m</b><small>Afstand til flaget</small></div><button onclick="gmSkift('dist',1)" aria-label="Mere" ${f.dist>=40?'disabled':''}>+</button></div>
+  <div class="gmls">${lies}</div>
+  <p class="lnhint">${fuld?`Runden er f\u00e6rdig \u00b7 ${ok} af ${GMN} i zonen. Tryk Ny runde.`:`Bold ${n+1} af ${GMN} \u00b7 ${f.dist} m fra ${GM_L[f.lie].toLowerCase()}`}</p>
   ${gmMap(f,'play')}
-  <div class="ksa one"><button class="ok" onclick="gmSave()" ${n===10?'':'disabled'}>Gem 10 bolde</button></div>
-  <div class="fxr act two"><button onclick="gmUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button class="go" onclick="gmCancel(false)">Afslut øvelse</button></div></div>`;
+  <div class="fxr act tre" style="margin-top:12px"><button class="gr" onclick="gmUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="gmNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="gmSlut()">Afslut \u00f8velse</button></div></div>
+  ${gmHistCard(al)}`;
 }
-function gmResult(){
-  const f=D.gm,t=S.tr.find(x=>x.id==f.sid),p=t&&gmP(t);
-  if(!p){D.gm=null;return gmSetup()}
-  const all=gmSess(),prior=all.filter(x=>x.id!=t.id),al=gmAgg(all);
-  const grp=prior.filter(x=>{const q=gmP(x);return q.lie===p.lie&&gmBand(q.d)===gmBand(p.d)});
-  const tag=!prior.length?'Første session':grp.length&&p.i>Math.max(...grp.map(x=>gmP(x).i))?'Ny rekord!':'';
-  const miss=[['kort',p.sk],['lang',p.sl],['venstre',p.sv],['højre',p.sh]].filter(x=>x[1]).map(x=>x[1]+' '+x[0]).join(' · ');
-  return `<div class="card fxc gm"><h2 class="fxtt">The gimme zone</h2><div class="fxst"><b>${p.i} af 10 · Gennemført</b><span>${p.i*10} % inden for ${p.ft} ft · ${p.d} m · ${GM_L[p.lie]}${miss?`<br>Miss: ${miss}`:''}${tag?` · <b class="${tag==='Ny rekord!'?'gld':''}">${tag}</b>`:''}</span></div>
-  ${p.pts.length===10?gmMap({lie:p.lie,pts:p.pts,res:p.s.split('')},'view'):''}
-  <div class="fxr act two"><button class="on" onclick="gmAgain()">Prøv igen</button><button class="go" onclick="gmAgain();go('train','indspil')">Afslut øvelse</button></div></div>
-  ${gmHistCard(al)}
-  ${rsBlock('gim')}`;
-}
-
-function gmV(){const f=D.gm;if(!f)return gmSetup();if(f.sid)return gmResult();return gmPlay()}
+function gmV(){if(!D.gm)D.gm=gmNew();return gmSide()}
 function gmSet(k,v){if(k==='dist')GMS.dist=Math.max(5,Math.min(40,GMS.dist+v));else if(k==='dset')GMS.dist=v;else if(k==='lie')GMS.lie=v;else if(k==='ft')GMS.ft=Math.max(1,Math.min(10,GMS.ft+v));gmSaveS();render()}
-function gmCancel(ask){if(ask){D.fq=true;render();return}D.gm=null;D.fq=false;gmKeep();go('train','indspil')}
-function gmAgain(){D.gm=null;D.fq=false;gmKeep();render();window.scrollTo(0,0)}
-function gmDel(ask){
-  if(ask){D.fq=true;render();return}
-  const id=String(D.gm&&D.gm.sid);S.tr=S.tr.filter(t=>String(t.id)!==id);if(!S.tdel.includes(id))S.tdel.push(id);
-  D.gm=null;D.fq=false;gmKeep();save();go('train','indspil')
-}
-const gmStep=(lab,val,sub,onm,onp,dm,dp)=>`<div class="rbr" style="margin:12px 0 0;align-items:center"><span class="tx"><b>${lab}</b>${sub?`<small style="display:block;color:var(--mute);font-size:13px">${sub}</small>`:''}</span><span class="rbs"><button onclick="${onm}" aria-label="Mindre" ${dm?'disabled':''}>−</button><b>${val}</b><button onclick="${onp}" aria-label="Mere" ${dp?'disabled':''}>+</button></span></div>`;
 /* Indspil, øvelse 2 Slagtyper: vælg én slagtype, 10 slag, Succes/Miss (kort)/Miss (lang). Session: S.tr {drill:'typ', ty:'F', res:'IKLIIIILII'} */
 const TY=[['B','Bump and run','Lav bold, der ruller det meste af vejen.'],['R','Release','Lander kort på green og ruller ud mod flaget.'],['S','Spin','Lander og stopper hurtigt.'],['F','Flop','Højt slag, der lander blødt og stopper næsten på stedet.'],['L','Lavt pitch','Lav bane, der lander længere væk og checker.']];
 const tyN=k=>(TY.find(t=>t[0]===k)||['','?'])[1];
@@ -9080,7 +9060,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 21:45';
+const BUILD_ID='19.12 22:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
