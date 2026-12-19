@@ -4142,7 +4142,8 @@ function lnGrid(f){
     const h=i%2===0?1:0;let py=q.y;if(py-sdy[h]<52)py=sdy[h]+52;sdy[h]=py;
     const led=Math.abs(py-q.y)>2?`<line x1="${(xAt(q.y)+(h?14:-14)).toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${(xAt(py)+(h?20:-20)).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>`:'';
     return `${led}<circle cx="${xAt(q.y).toFixed(1)}" cy="${q.y.toFixed(1)}" r="12" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>${pil(q.v,py,h)}`}).join('');
-  const linje=`<line x1="${LNY.XT}" y1="600" x2="${LNY.XF}" y2="62" stroke="rgba(0,0,0,.35)" stroke-width="8" stroke-linecap="round"/><line x1="${LNY.XT}" y1="600" x2="${LNY.XF}" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  const lx=xAt(LNY.S).toFixed(1);
+  const linje=`<line x1="${LNY.XT}" y1="600" x2="${lx}" y2="${LNY.S}" stroke="rgba(0,0,0,.4)" stroke-width="6" stroke-linecap="round" stroke-dasharray="15 11"/><line x1="${LNY.XT}" y1="600" x2="${lx}" y2="${LNY.S}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="15 11"/>`;
   const chip=(x,y,anc,t)=>{const w=t.length*14+30,x0=anc==='end'?x-w:x;
     return `<rect x="${x0}" y="${y}" width="${w}" height="44" rx="22" fill="rgba(10,20,14,.72)"/><text x="${x0+w/2}" y="${y+29}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${t}</text>`};
   const spr=n>1&&mx>mn?chip(796,22,'end','Spredning '+(mx-mn)+' m'):'';
@@ -9032,7 +9033,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 17:40';
+const BUILD_ID='19.12 17:52';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
