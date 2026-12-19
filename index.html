@@ -863,6 +863,7 @@ body.shlock{overflow:hidden}
 body:has(.sheet.dk) #bar{z-index:45}
 .sheet.dk .shp{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(var(--bh,74px) + 14px + env(safe-area-inset-bottom,0px));border-radius:28px;border-bottom:1px solid var(--line);max-height:calc(100dvh - var(--bh,74px) - 96px);padding:14px 14px 18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.6);will-change:transform}
 .sheet.dk .cpgr{display:none}
+.mnin{margin:-2px 2px 14px;font-size:13.5px;line-height:1.45;color:var(--mute)}
 @keyframes dkUp{from{transform:translateY(calc(100% + var(--bh,74px) + 24px))}to{transform:none}}
 .sheet.dk.ani .shp{animation:dkUp .42s cubic-bezier(.32,.72,0,1) both}
 body.shlock #bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
@@ -2599,7 +2600,7 @@ ${go?'<g class="abx"><g class="aby"><circle class="ab" cx="64" cy="128.6" r="3.3
 const FMT=[['slag','Slagspil']];
 const FI=(()=>{const f=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{slag:f('<path d="M7 21V4"/><path d="M7 4l9 3.5L7 11"/><path d="M4 21h8"/>'),best:f('<path d="M12 2.5c3.2 2.2 4.6 5.4 4.6 9.2l-2.1 3.3H9.5l-2.1-3.3c0-3.8 1.4-7 4.6-9.2z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M9.5 15l-3 3.5V13.5M14.5 15l3 3.5V13.5"/><path d="M12 17.5v4"/>'),four:f('<path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/>'),b50:f('<path d="M3.5 18.5l-1-10 5.2 4.2L12 5l4.3 7.7 5.2-4.2-1 10z"/><path d="M5 21.5h14"/>')}})();
 function setFmt(k){D.fmt=k;render()}
-const DR=[['fair','Hitting fairways','Driver','Drives mod fairway i serier af fem. Kend din typiske miss side og få flere fairway træf.'],['len','Distance & speed','Driver','10 drives med launch monitor. Træn længdekontrol og bliv mere konsistent med driveren.'],['kald','Call your shot','Alle jern','10 slag med jern men kald kurven først. Træn din evne til at slå draw, fade, højt og lavt kontrolleret.'],['rr','Quick holes','5 huller','Spil 5 tilfældige huller med udslag og approach. Træn banespil på driving range.']];
+const DR=[['fair','Hitting fairways','Driver','Kom sikkert fra tee hver gang. Øvelsen hjælper dig med at træne præcision fra tee og til at kende dine misses.'],['len','Carry me home','Driver','Træn og lær dine carry længder bedre at kende og øg mulighederne for at ramme flere greens. Kræver en launch monitor.'],['kald','Call your shot','Alle jern','Træn forskellige boldflugter som draw, fade, high og low for at udvide dine muligheder i pressede situationer.'],['rr','Quick holes','5 huller','Få mere ud af din træning. Spil fem tilfældige huller fra din hjemmebane på rangen og træn både udslag og approach.']];
 /* Træning: sessioner gemmes i S.tr og synkroniseres som egne dokumenter (t<id>) */
 let GOALW=2;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2627,6 +2628,7 @@ function trainV(){
   return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Driving range"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Driving range</h2></div>
+  <p class="mnin">Giv din tr\u00e6ning et form\u00e5l, hver gang. V\u00e6lg en \u00f8velse og f\u00f8lg din udvikling fra tr\u00e6ning til tr\u00e6ning.</p>
   ${DR.map((d,i)=>{const live=LIVE.includes(d[0]);return `<button class="dr${D.dr===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.dr='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[3]}</small></span></button>`}).join('')}
   ${sel&&!LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
@@ -3186,7 +3188,7 @@ function rrFinal(){
   <div class="fxr act two" style="margin-top:12px"><button class="on" onclick="rrAgain()">Spil igen</button><button class="go" onclick="rrBack()">Afslut øvelse</button></div></div>`;
 }
 /* Nulstil træning: sletter sessioner for en øvelse (key) eller alle ('all'). Sletningen sendes som tombstones (S.tdel) og gælder på alle enheder */
-const RSN={fair:'Hitting fairways',len:'Distance & speed',avst:'Mine afstande',kald:'Call your shot',rr:'Quick holes',gim:'The gimme zone',typ:'Different shots',lad:'Wedge challenge',five:'Ram 5 i træk',game:'Saving par',hp:'Get in the hole',ps:'Putting ladder',lp:'Lag putting',pr:'9 holes of putting'};
+const RSN={fair:'Hitting fairways',len:'Carry me home',avst:'Mine afstande',kald:'Call your shot',rr:'Quick holes',gim:'The gimme zone',typ:'Different shots',lad:'Wedge challenge',five:'Ram 5 i træk',game:'Saving par',hp:'Get in the hole',ps:'Putting ladder',lp:'Lag putting',pr:'9 holes of putting'};
 const rsN=k=>S.tr.filter(t=>k==='all'||t.drill===k).length;
 function rsDo(k){const ids=S.tr.filter(t=>k==='all'||t.drill===k).map(t=>String(t.id));S.tr=S.tr.filter(t=>!ids.includes(String(t.id)));ids.forEach(id=>{if(!S.tdel.includes(id))S.tdel.push(id)});D.rq=null;save();render();window.scrollTo(0,0)}
 function rsBlock(k){
@@ -4033,6 +4035,7 @@ function putV(){
   return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Putting"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Putting</h2></div>
+  <p class="mnin">Giv din tr\u00e6ning et form\u00e5l, hver gang. V\u00e6lg en \u00f8velse og f\u00f8lg din udvikling fra tr\u00e6ning til tr\u00e6ning.</p>
   ${PUT.map((d,i)=>{const live=PUT_LIVE.includes(d[0]);return `<button class="dr${D.pt===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.pt='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!PUT_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
@@ -4043,13 +4046,14 @@ function indV(){
   return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Indspil"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Indspil</h2></div>
+  <p class="mnin">Giv din tr\u00e6ning et form\u00e5l, hver gang. V\u00e6lg en \u00f8velse og f\u00f8lg din udvikling fra tr\u00e6ning til tr\u00e6ning.</p>
   ${IND.map((d,i)=>{const live=IND_LIVE.includes(d[0]);return `<button class="dr${D.ind===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.ind='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!IND_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
   ${rsBlock('all')}
   </div></div></div>`;
 }
 const LIVE=['fair','len','kald','rr'];
-/* Distance & speed: én scrollbar side med rangegrafik, indtastning og historik. Rå carry (m) og clubspeed (mph) gemmes; rangegrafikken viser rå carry, historikken bruger rangeboldtillægget via cv(). */
+/* Carry me home: én scrollbar side med rangegrafik, indtastning og historik. Rå carry (m) og clubspeed (mph) gemmes; rangegrafikken viser rå carry, historikken bruger rangeboldtillægget via cv(). */
 const DSBG='img/range.webp';
 function dsY(c){const A=[[200,320],[230,243],[260,167],[290,93.7]];let y;if(c<=200)y=320+(200-c)*2.55;else if(c>=290)y=93.7-(c-290)*2.55;else{for(let i=0;i<3;i++){if(c<=A[i+1][0]){y=A[i][1]+(A[i+1][1]-A[i][1])*(c-A[i][0])/30;break}}}return Math.max(36,Math.min(468,y))}
 function dsX(y){const L=[[320,86],[243,105],[167,125],[93.7,159]],Rr=[[320,750],[243,725],[167,704],[93.7,677]];const f=A=>{if(y>=A[0][0])return A[0][1];for(let i=0;i<3;i++){if(y>=A[i+1][0]){const t=(A[i][0]-y)/(A[i][0]-A[i+1][0]);return A[i][1]+(A[i+1][1]-A[i][1])*t}}return A[3][1]};return[f(L),f(Rr)]}
@@ -4081,8 +4085,8 @@ function lnPage(){
   const rs=done?lnPairs(t):f.res,last=rs.length?rs[rs.length-1].c:null;
   const h=dsHist(),al=h.al;
   let head;
-  if(done){const st=lnStat(rs);head=`<h2 class="fxtt">Distance & speed</h2><div class="fxst"><b>${Math.round(cv(st.avg))} m · Gennemført</b><span>carry i snit · ${mph(st.avgS)} mph clubspeed</span></div>`}
-  else{const sl=lnStat(rs);head=`<h2 class="fxtt">Distance & speed</h2><p class="fxex">Slå 10 drives på rangen. Tast carry og clubspeed fra din launch monitor efter hvert slag. Du kan se din udvikling i historikken.</p><div class="fxst"><b>Drive ${n+1} af 10</b><span>${n?'Carry i snit · '+Math.round(cv(sl.avg))+' m':'Ingen slag registreret endnu'}</span></div>`}
+  if(done){const st=lnStat(rs);head=`<h2 class="fxtt">Carry me home</h2><div class="fxst"><b>${Math.round(cv(st.avg))} m · Gennemført</b><span>carry i snit · ${mph(st.avgS)} mph clubspeed</span></div>`}
+  else{const sl=lnStat(rs);head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">Slå 10 drives på rangen. Tast carry og clubspeed fra din launch monitor efter hvert slag. Du kan se din udvikling i historikken.</p><div class="fxst"><b>Drive ${n+1} af 10</b><span>${n?'Carry i snit · '+Math.round(cv(sl.avg))+' m':'Ingen slag registreret endnu'}</span></div>`}
   const form=live?`<form onsubmit="lnAdd();return false" class="dsfm"><div class="dsf"><div><label for="lni">Carry (m)</label><input id="lni" class="dsi" type="number" inputmode="decimal" step="any" min="50" max="400" autocomplete="off" placeholder="265" oninput="lnAdv(this)"></div><div><label for="lns">Clubspeed (mph)</label><input id="lns" class="dsi" type="number" inputmode="decimal" step="any" min="40" max="200" autocomplete="off" placeholder="112"></div></div>
   ${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}
   <button class="dsb" type="submit">${n==9?'Gem resultat':'Næste slag'}</button></form>`:'';
@@ -4831,7 +4835,7 @@ const REMOVED=['avst','five','dist'];
 const seasonOf=ds=>{const y=+String(ds||'').slice(0,4),m=+String(ds||'').slice(5,7);return String(m>=11?y+1:y)};
 const curSeason=()=>seasonOf(ymd(new Date()));
 const trLive=()=>S.tr.filter(t=>t&&t.date&&!t.imp&&!REMOVED.includes(t.drill));
-const TRAREAS=[['Driving range',[['fair','Hitting fairways'],['len','Distance & speed'],['kald','Call your shot'],['rr','Quick holes']]],['Indspil',[['gim','The gimme zone'],['typ','Different shots'],['lad','Wedge challenge'],['game','Saving par']]],['Putting',[['hp','Get in the hole'],['ps','Putting ladder'],['lp','Lag putting'],['pr','9 holes of putting']]]];
+const TRAREAS=[['Driving range',[['fair','Hitting fairways'],['len','Carry me home'],['kald','Call your shot'],['rr','Quick holes']]],['Indspil',[['gim','The gimme zone'],['typ','Different shots'],['lad','Wedge challenge'],['game','Saving par']]],['Putting',[['hp','Get in the hole'],['ps','Putting ladder'],['lp','Lag putting'],['pr','9 holes of putting']]]];
 const daysSince=ds=>{const [y,m,d]=ds.split('-').map(Number),n=new Date();return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5)};
 const agoTxt=n=>n<=0?'i dag':n===1?'i går':'for '+n+' dage siden';
 function trSummary(){
@@ -8223,7 +8227,7 @@ function trStats(){
    <div class="kpi"><b>${carry==null?'\u2013':carry}</b><span>meter carry med driver</span></div>
    <div class="kpi"><b>${hpp==null?'\u2013':hpp+' %'}</b><span>putts i hul i øvelsen</span></div>
   </div></div>
-  ${sec('Driving range',(F.length?row('Hitting fairways',F.length,fwp,' %'):'')+(L.length?row('Distance & speed',L.length,carry,' m'):''))}
+  ${sec('Driving range',(F.length?row('Hitting fairways',F.length,fwp,' %'):'')+(L.length?row('Carry me home',L.length,carry,' m'):''))}
   ${sec('Indspil',G.length?row('The gimme zone',G.length,gimp,' %'):'')}
   ${sec('Putting',H.length?row('Get in the hole',H.length,hpp,' %'):'')}`;
 }
@@ -8917,7 +8921,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 12:25';
+const BUILD_ID='19.12 13:10';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
