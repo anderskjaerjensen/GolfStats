@@ -4019,22 +4019,27 @@ function nhResult(){
   ${D.nq?`<div class="card" role="alert"><p style="margin:0 0 6px"><b>Slet denne session?</b></p><p class="hint" style="margin:0">Den tæller så ikke med i dine tal eller ugens mål.</p><button class="btn red" onclick="nhDel(false)">Ja, slet</button><button class="btn alt" onclick="D.nq=false;render()">Behold</button></div>`:`<button class="linkb" onclick="nhDel(true)">Slet denne session</button>`}`;
 }
 function putV(){
-  const w=wkInfo(),sel=PUT.find(d=>d[0]===D.pt);
-  return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Putting</h2><p class="hint" style="margin:0">Alle afstande i fod.</p></span></div>
-  <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
+  const sel=PUT.find(d=>d[0]===D.pt);
+  return `${home()}<div class="sheet mbsh" data-close="trClose" role="dialog" aria-modal="true" aria-label="Putting"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
+  <div class="cpgr"><i></i></div>
+  <div class="sh2"><h2>Putting</h2></div>
+  <p class="hint" style="margin:0 0 12px">Alle afstande i fod.</p>
   ${PUT.map((d,i)=>{const live=PUT_LIVE.includes(d[0]);return `<button class="dr${D.pt===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.pt='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!PUT_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
-  <button class="btn alt" onclick="go('home')">Tilbage til forsiden</button>
-  ${rsBlock('all')}`;
+  ${rsBlock('all')}
+  <p class="rvn">Swipe ned for at lukke</p>
+  </div></div></div>`;
 }
 function indV(){
-  const w=wkInfo(),sel=IND.find(d=>d[0]===D.ind),any=S.tr.some(t=>t.drill==='gim');
-  return `<div class="card"><div class="rbr" style="align-items:flex-start"><span class="tx"><h2 style="margin-bottom:4px">Indspil</h2><p class="hint" style="margin:0">10 bolde pr. øvelse.</p></span></div>
-  <div class="wk"><span><b>${w.n}/${GOALW}</b> sessioner denne uge</span><span><b>${w.st}</b> ${w.st==1?'uge':'uger'} i træk</span></div></div>
+  const sel=IND.find(d=>d[0]===D.ind),any=S.tr.some(t=>t.drill==='gim');
+  return `${home()}<div class="sheet mbsh" data-close="trClose" role="dialog" aria-modal="true" aria-label="Indspil"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
+  <div class="cpgr"><i></i></div>
+  <div class="sh2"><h2>Indspil</h2></div>
   ${IND.map((d,i)=>{const live=IND_LIVE.includes(d[0]);return `<button class="dr${D.ind===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.ind='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
   ${sel&&!IND_LIVE.includes(sel[0])?`<p class="hint">${sel[1]} er ikke klar endnu.</p>`:''}
-  <button class="btn alt" onclick="go('home')">Tilbage til forsiden</button>
-  ${rsBlock('all')}`;
+  ${rsBlock('all')}
+  <p class="rvn">Swipe ned for at lukke</p>
+  </div></div></div>`;
 }
 const LIVE=['fair','len','kald','rr'];
 /* Distance & speed: én scrollbar side med rangegrafik, indtastning og historik. Rå carry (m) og clubspeed (mph) gemmes; rangegrafikken viser rå carry, historikken bruger rangeboldtillægget via cv(). */
@@ -8874,7 +8879,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 10:30';
+const BUILD_ID='19.12 10:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
