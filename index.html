@@ -2381,6 +2381,33 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .lnt td.mu{color:var(--mute);font-weight:400}
 .lnt td.ok{color:var(--green)}
 .lnt td.no{color:#E2B24A}
+
+.kso{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:14px 14px 14px 16px;margin:0 0 12px}
+.ksx{min-width:0;flex:1}
+.ksx small{display:block;font-size:12.5px;color:var(--mute);font-weight:700;margin-bottom:3px}
+.ksx b{display:block;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.ksx em{display:block;font-style:normal;font-size:14px;color:var(--mute);font-weight:700;margin-top:4px}
+.kkv{width:76px;height:95px;flex:none}
+.ksq{margin:0 0 8px;font-size:13.5px;color:var(--mute);text-align:center}
+.ksn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.ksn button{height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:800 20px/1 inherit}
+.ksn button:active{transform:scale(.97)}
+.ksl{display:flex;flex-direction:column;gap:2px}
+.ksl>div{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:11px;font-size:14px;color:var(--mute)}
+.ksl>div.nu{background:rgba(125,211,160,.08);color:var(--ink)}
+.ksl>div.ok{color:var(--ink)}
+.ksl span{width:18px;font-weight:700;color:var(--mute);font-size:12.5px}
+.ksl b{font-weight:700}
+.ksl em{font-style:normal;color:var(--mute);font-size:13px}
+.ksl i{margin-left:auto;font-style:normal;font-weight:700;font-size:13.5px}
+.ksl>div.ok i{color:var(--green)}
+.kgr{display:grid;grid-template-columns:58px repeat(3,1fr);gap:6px;margin-top:8px}
+.kh{font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);font-weight:700;text-align:center;align-self:end;padding-bottom:2px}
+.kl{display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--ink)}
+.kc{border-radius:12px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.04)}
+.kc b{font-size:17px;font-weight:800}
+.kc small{font-size:10.5px;color:var(--mute);font-weight:600}
+.kc.tom{color:var(--mute);font-size:15px}
 </style>
 </head>
 <body>
@@ -2907,74 +2934,82 @@ function avResult(){
 const KS_S={D:'Draw',F:'Fade',S:'Lige'},KS_H={H:'Høj',N:'Normal',L:'Lav'};
 const ksName=(s,h)=>s==='S'&&h==='L'?'Stinger':h==='N'?KS_S[s]:KS_H[h]+' '+KS_S[s].toLowerCase();
 const ksCall=k=>ksName(k[0],k[1]);
+const KSN=3,KSF=3;
 function ksDeck(){
   const all=[];for(const a of 'DFS')for(const b of 'HNL')all.push(a+b);
   const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const d=sh(all.slice());let x;do{x=all[Math.floor(Math.random()*all.length)]}while(x===d[d.length-1]);d.push(x);
-  return d.map(k=>k+ksRd());
+  let pick=[];
+  for(let t=0;t<40&&pick.length<KSN;t++){
+    pick=[];const rc={D:0,F:0,S:0},hc={H:0,N:0,L:0};
+    for(const k of sh(all.slice())){if(pick.length>=KSN)break;if(!rc[k[0]]&&!hc[k[1]]){pick.push(k);rc[k[0]]++;hc[k[1]]++}}
+  }
+  if(pick.length<KSN)pick=sh(all.slice()).slice(0,KSN);
+  return sh(pick).map(k=>k+ksRd());
 }
 const ksRd=()=>50+5*Math.floor(Math.random()*31);
-try{const f=JSON.parse(localStorage.getItem('golfstats-ks')||'null');if(f&&Array.isArray(f.deck)&&f.deck.length===10&&f.deck.every(k=>/^[DFS][HNL](\d{2,3})?$/.test(k)&&(k.length===2||(+k.slice(2)>=50&&+k.slice(2)<=200)))&&Array.isArray(f.res)&&f.res.length<10&&f.res.every(x=>x===0||x===1))D.ks={deck:f.deck.map(k=>k.length===2?k+ksRd():k),res:f.res}}catch(e){}
+try{const f=JSON.parse(localStorage.getItem('golfstats-ks')||'null');if(f&&Array.isArray(f.deck)&&f.deck.length===KSN&&f.deck.every(k=>/^[DFS][HNL](\d{2,3})?$/.test(k)&&(k.length===2||(+k.slice(2)>=50&&+k.slice(2)<=200)))&&Array.isArray(f.res)&&f.res.length<KSN&&f.res.every(x=>x>=0&&x<=KSF))D.ks={deck:f.deck.map(k=>k.length===2?k+ksRd():k),res:f.res}}catch(e){}
 const ksKeep=()=>{try{if(D.ks&&!D.ks.sid)localStorage.setItem('golfstats-ks',JSON.stringify({deck:D.ks.deck,res:D.ks.res}));else localStorage.removeItem('golfstats-ks')}catch(e){}};
-const ksParse=t=>String(t.res).split(',').map(x=>{const m=/^([DFS])([HNL])([01])(?:@(\d{2,3}))?$/.exec(x);return m?{s:m[1],h:m[2],ok:m[3]==='1',d:m[4]?+m[4]:null}:null}).filter(Boolean);
+const ksParse=t=>String(t.res).split(',').map(x=>{
+  let m=/^([DFS])([HNL])(\d)\/(\d)(?:@(\d{2,3}))?$/.exec(x);
+  if(m)return{s:m[1],h:m[2],ok:+m[3],n:+m[4],d:m[5]?+m[5]:null};
+  m=/^([DFS])([HNL])([01])(?:@(\d{2,3}))?$/.exec(x);
+  return m?{s:m[1],h:m[2],ok:+m[3],n:1,d:m[4]?+m[4]:null}:null}).filter(Boolean);
 const ksSess=()=>S.tr.filter(t=>t.drill==='kald'&&ksParse(t).length>0);
 function ksAgg(ss){
   const a={n:0,ok:0,S:{D:[0,0],F:[0,0],S:[0,0]},H:{H:[0,0],N:[0,0],L:[0,0]},k:ss.length};
-  ss.forEach(t=>ksParse(t).forEach(p=>{a.n++;if(p.ok)a.ok++;a.S[p.s][0]++;a.H[p.h][0]++;if(p.ok){a.S[p.s][1]++;a.H[p.h][1]++}}));return a;
+  ss.forEach(t=>ksParse(t).forEach(p=>{a.n+=p.n;a.ok+=p.ok;a.S[p.s][0]+=p.n;a.H[p.h][0]+=p.n;a.S[p.s][1]+=p.ok;a.H[p.h][1]+=p.ok}));return a;
 }
 const ksPct=(n,ok)=>n?Math.round(ok/n*100):0;
-function ksRows(a,withN){
-  const rows=[...Object.entries(KS_S).map(([k,l])=>[l,a.S[k]]),...Object.entries(KS_H).map(([k,l])=>[l,a.H[k]])];
-  const el=rows.filter(r=>r[1][0]>=5),lo=el.length>1?Math.min(...el.map(r=>ksPct(r[1][0],r[1][1]))):-1,hi=el.length>1?Math.max(...el.map(r=>ksPct(r[1][0],r[1][1]))):-1;
-  const one=r=>{const n=r[1][0],ok=r[1][1],pc=ksPct(n,ok),weak=withN&&lo>=0&&lo<hi&&n>=5&&pc===lo;
-    return `<div class="ksr${weak?' weak':''}"><span>${r[0]}</span><span class="ksb"><i style="width:${n?pc:0}%"></i></span><span class="ksv">${n?(withN?pc+' % · '+n:ok+'/'+n):'–'}</span></div>`};
-  return `<div class="avg" style="margin-top:12px">Slagform</div>${rows.slice(0,3).map(one).join('')}<div class="avg">Højde</div>${rows.slice(3).map(one).join('')}`;
-}
 let KST=0;
 function ksV(){return ksPage()}
-function ksStart(){D.ks={deck:ksDeck(),res:[]};D.fq=false;ksKeep();render();window.scrollTo(0,0)}
-function ksTap(ok){
-  const f=D.ks;if(!f||f.sid||f.res.length>=10)return;
-  if(Date.now()-KST<500)return;KST=Date.now();
-  f.res.push(ok?1:0);
-  if(f.res.length==10){const t={id:Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1),drill:'kald',date:ymd(new Date()),res:f.deck.map((k,i)=>k.slice(0,2)+f.res[i]+'@'+k.slice(2)).join(',')};S.tr.push(t);f.sid=t.id;save()}
-  ksKeep();render();window.scrollTo(0,0)
+const ksRec=f=>({drill:'kald',res:f.res.map((r,i)=>f.deck[i].slice(0,2)+r+'/'+KSF+'@'+f.deck[i].slice(2)).join(',')});
+function ksTap(v){
+  const f=D.ks;if(!f||f.res.length>=KSN)return;
+  if(Date.now()-KST<250)return;KST=Date.now();
+  f.res.push(v);trSave(f,ksRec(f));ksKeep();render();window.scrollTo(0,0)
 }
-function ksUndo(){const f=D.ks;if(!f||f.sid||!f.res.length)return;f.res.pop();ksKeep();render()}
-function ksCancel(ask){if(ask){D.fq=true;render();return}D.ks=null;D.fq=false;ksKeep();go('train','range')}
-function ksAgain(){D.ks=null;D.fq=false;ksKeep();render();window.scrollTo(0,0)}
-function ksDel(ask){
-  if(ask){D.fq=true;render();return}
-  const id=String(D.ks&&D.ks.sid);S.tr=S.tr.filter(t=>String(t.id)!==id);if(!S.tdel.includes(id))S.tdel.push(id);
-  D.ks=null;D.fq=false;ksKeep();save();go('train','range')
+function ksUndo(){const f=D.ks;if(!f||!f.res.length)return;f.res.pop();if(f.res.length)trSave(f,ksRec(f));else trDrop(f);ksKeep();render()}
+function ksEnd(){const f=D.ks;if(f&&f.res.length)trSave(f,ksRec(f));D.ks=null;ksKeep();go('train','range')}
+function ksCross(){
+  const g={};for(const a of 'DFS')for(const b of 'HNL')g[a+b]=[0,0];
+  ksSess().forEach(t=>ksParse(t).forEach(p=>{g[p.s+p.h][0]+=p.n;g[p.s+p.h][1]+=p.ok}));
+  return g;
 }
-function ksY(d){return 440-1.72*(d-50)}
-function ksHw(y){return 345-(440-y)*0.55}
-function ksGrid(k,hand){
-  const T=[415,466];
-  const lines=[50,100,150,200].map(m=>{const y=ksY(m),hw=ksHw(y),xl=415-hw;return `<line x1="${xl}" y1="${y}" x2="${415+hw}" y2="${y}" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/><text x="${xl+4}" y="${y-8}" font-size="19" font-weight="600" fill="#f4f8f5" style="paint-order:stroke;stroke:rgba(4,20,10,.55);stroke-width:3px">${m} m</text>`}).join('');
-  let tg='';
-  if(k){
-    const d=+k.slice(2),yt=ksY(d),dpx=T[1]-yt,sh=k[0],ht=k[1];
-    const side=sh==='S'?0:((sh==='F')===(hand!=='L')?1:-1);  // 1: starter til venstre (fade for højrehåndet), -1: starter til højre
-    const off=18+0.16*dpx,e=({H:.52,N:.3,L:.1})[ht]*dpx+10;
-    const c1=[T[0]-side*off,T[1]-dpx*.33-e*1.3],c2=[415-side*off*.55,yt-e*1.3];
-    const path=`M${T[0]} ${T[1]}C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} 415 ${yt.toFixed(1)}`;
-    const rx=24+(yt-110)*.04,ry=rx*.38,pl=34-(yt-110)*.01;
-    tg=`<g pointer-events="none"><path d="${path}" fill="none" stroke="rgba(4,20,10,.5)" stroke-width="6" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="2.6" stroke-dasharray="9 8" stroke-linecap="round"/>
-    <ellipse cx="415" cy="${yt+2}" rx="${rx+3}" ry="${ry+2}" fill="rgba(4,20,10,.45)"/><ellipse cx="415" cy="${yt}" rx="${rx}" ry="${ry}" fill="#8fe3a4" stroke="#d6f7dd" stroke-width="2"/><ellipse cx="415" cy="${yt}" rx="${rx*.62}" ry="${ry*.62}" fill="#7DD3A0"/>
-    <line x1="415" y1="${yt}" x2="415" y2="${yt-pl}" stroke="#f4f8f5" stroke-width="2.4"/><path d="M415 ${yt-pl}l${pl*.5} ${pl*.2}l-${pl*.5} ${pl*.2}z" fill="#E0786B"/>
-    <g><rect x="${415+rx+8}" y="${yt-15}" width="${String(d).length*12+34}" height="30" rx="15" fill="rgba(8,22,12,.78)" stroke="rgba(125,211,160,.6)"/><text x="${415+rx+8+(String(d).length*12+34)/2}" y="${yt+7}" text-anchor="middle" font-size="19" font-weight="700" fill="#f4f8f5">${d} m</text></g></g>`}
-  return `<svg class="fxg dsg" viewBox="0 0 830 495" role="img" aria-label="Rangegrafik med målgreen${k?' '+(+k.slice(2))+' meter':''}"><defs><clipPath id="kscl"><rect width="830" height="495" rx="32"/></clipPath></defs><g clip-path="url(#kscl)"><image href="${DSBG}" width="830" height="495" preserveAspectRatio="none" pointer-events="none"/>${lines}${tg}</g></svg>`;
+function ksRaad(h){
+  const g=ksCross(),el=[];
+  for(const k in g){const q=g[k];if(q[0]>=3)el.push({k,n:q[0],p:Math.round(q[1]/q[0]*100)})}
+  if(el.length<2)return 'Sl\u00e5 flere runder, s\u00e5 kan vi se, hvilke slag du b\u00f8r tr\u00e6ne mere.';
+  el.sort((a,b)=>a.p-b.p);
+  const nm=x=>ksName(x.k[0],x.k[1]).toLowerCase();
+  return `Du rammer <b>${h.avg} %</b> i alt. Svagest er <b>${nm(el[0])}</b> og <b>${nm(el[1])}</b> \u2013 tr\u00e6n dem n\u00e6ste gang.`;
 }
-function ksRestart(ask){const f=D.ks;if(!f||f.sid||!f.res.length)return;if(ask){D.fq='restart';render();return}D.ks={deck:ksDeck(),res:[]};D.fq=false;ksKeep();render()}
-function ksEnd(ask){
-  const f=D.ks;if(!f||f.sid)return;
-  if(!f.res.length){D.ks=null;D.fq=false;ksKeep();go('train','range');return}
-  if(ask){D.fq='end';render();return}
-  D.ks=null;D.fq=false;ksKeep();go('train','range')
+function ksGridCard(){
+  const g=ksCross();
+  const cel=k=>{const q=g[k];
+    if(!q[0])return `<div class="kc tom">\u2013</div>`;
+    const p=Math.round(q[1]/q[0]*100);
+    return `<div class="kc" style="background:rgba(125,211,160,${(0.06+p/100*0.3).toFixed(3)})"><b>${p} %</b><small>${q[0]} slag</small></div>`};
+  const row=sx=>`<div class="kl">${KS_S[sx]}</div>${['H','N','L'].map(h=>cel(sx+h)).join('')}`;
+  return `<div class="kgr"><div class="kl"></div><div class="kh">H\u00f8j</div><div class="kh">Normal</div><div class="kh">Lav</div>
+   ${['D','S','F'].map(row).join('')}</div>`;
 }
-function ksBack(){D.ks=null;D.fq=false;ksKeep();go('train','range')}
+function ksRing(p){
+  const r=34,c=2*Math.PI*r;
+  return `<svg class="kkv" viewBox="0 0 120 150" aria-hidden="true">
+   <g transform="translate(60,75)"><circle r="${r}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="9"/>
+   <circle r="${r}" fill="none" stroke="#7DD3A0" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c*p/100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90)"/>
+   <text y="8" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${p} %</text></g></svg>`;
+}
+function ksKurve(k){
+  const sh=k[0],ht=k[1],hand=fsHand();
+  const side=sh==='S'?0:((sh==='F')===(hand!=='L')?1:-1);
+  const top=({H:26,N:46,L:66})[ht];
+  const c1x=60-side*40,c2x=60-side*22;
+  return `<svg class="kkv" viewBox="0 0 120 150" aria-hidden="true">
+   <line x1="18" y1="138" x2="102" y2="138" stroke="#fff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round"/>
+   <path d="M60 138C${c1x} ${110-top*0.5} ${c2x} ${top+16} 60 ${top}" fill="none" stroke="#7DD3A0" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 7"/>
+   <circle cx="60" cy="${top}" r="7" fill="#7DD3A0"/></svg>`;
+}
 function ksHist(){
   const ss=ksSess().slice().sort((x,y)=>(+x.id||0)-(+y.id||0)),al=ksAgg(ss);
   const pc=t=>{const a=ksAgg([t]);return ksPct(a.n,a.ok)};
@@ -2990,37 +3025,28 @@ function ksHist(){
   return{k:ss.length,avg:al.n?ksPct(al.n,al.ok):null,last:ps.length?ps[ps.length-1]:null,best:ps.length?Math.max(...ps):null,bars:ps.slice(-6),bt:best,wk:weak,iv,ib,iw}
 }
 function ksPage(){
-  if(!D.ks)D.ks={deck:ksDeck(),res:[]};
-  const f=D.ks,n=f.res.length,done=!!f.sid,live=!done,hand=fsHand();
-  const t=done?S.tr.find(x=>x.id==f.sid):null;
-  if(done&&!t){D.ks={deck:ksDeck(),res:[]};return ksPage()}
-  const ok=done?ksAgg([t]).ok:f.res.reduce((a,b)=>a+b,0),k=live?f.deck[n]:null;
-  const h=ksHist();
-  let head;
-  if(done)head=`<h2 class="fxtt">Call your shot</h2><div class="fxst"><b>${ok} af 10 · Gennemført</b><span>${ksPct(10,ok)} % lykkedes</span></div>`;
-  else head=`<h2 class="fxtt">Call your shot</h2><p class="fxex">Slå 10 bolde på rangen. Hver bold har en opgave med kurve, højde og længde. Marker bagefter, om du lykkedes.</p><div class="fxst"><b>Bold ${n+1} af 10</b><span>${ok} lykkedes</span></div>`;
-  const task=live?`<div class="ksT" aria-live="polite"><small>Dit næste slag</small><b>${ksCall(k)} · ${+k.slice(2)} m</b></div>`:'';
-  const btns=live?`<div class="ksa"><button class="ok" onclick="ksTap(true)">Succes</button><button onclick="ksTap(false)">Miss</button></div>`:'';
-  const act=live?`<div class="fxr act"><button onclick="ksUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="ksRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="ksEnd(true)">Afslut øvelse</button></div>`
-    :`<div class="fxr act two"><button class="on" onclick="ksAgain()">Prøv igen</button><button class="go" onclick="ksBack()">Afslut øvelse</button></div>`;
-  const q=D.fq==='restart'?['Starte forfra?',`De ${n} resultater, du har registreret, bliver slettet. Tidligere sessioner bevares.`,'Ja, start forfra','ksRestart(false)']
-    :D.fq==='end'||D.fq===true?['Afslutte øvelsen?',`Kun sessioner med 10 slag gemmes. Dine ${n} slag bliver ikke gemt.`,'Ja, afslut','ksEnd(false)']:null;
-  const conf=q&&live?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
-  let sess='';
-  if(done){const pr=ksSess().filter(x=>x.id!=t.id),pa=ksAgg(pr),avgP=pa.n?ksPct(pa.n,pa.ok):null,pcS=ksPct(10,ok),d=avgP==null?null:pcS-avgP;
-    const chip=d==null?'':d>0?`<span class="chip">↑ ${d} point over dit snit</span>`:d<0?`<span class="chip dn">↓ ${-d} point under dit snit</span>`:`<span class="chip eq">→ På niveau med dit snit</span>`;
-    sess=`<div class="card fxh"><div class="hh"><h2>Din session</h2>${chip}</div><div class="fxs"><div><b>${pcS} %</b><small>Lykkedes</small></div><div><b>${avgP!=null?avgP+' %':'–'}</b><small>Dit snit</small></div><div><b>${h.best} %</b><small>Rekord</small></div></div></div>`}
-  const bars=h.bars.map((p,i)=>`<div class="fxbc${i===h.bars.length-1?' now':''}"><span>${p} %</span><i style="height:${Math.max(6,p*.9)}px"></i></div>`).join('');
-  const ty=(l,x)=>`<div><small>${l}</small><b>${ksName(x.k[0],x.k[1])}</b><em>${x.p} % · ${x.n} slag</em></div>`;
+  if(!D.ks)D.ks={deck:ksDeck(),res:[],tid:null};
+  const f=D.ks,n=f.res.length,fuld=n>=KSN;
+  const k=fuld?null:f.deck[n],h=ksHist();
+  const ok=f.res.reduce((a,b)=>a+b,0);
+  const head=`<h2 class="fxtt">Call your shot</h2><p class="fxex">Appen kalder tre slag. Du har tre bolde til hvert og taster, hvor mange der lykkedes.</p>`;
+  const pct=Math.round(ok/(KSN*KSF)*100);
+  const kort=`<div class="kso">
+    <div class="ksx"><small>${fuld?'Runden er f\u00e6rdig':`Opgave ${n+1} af ${KSN}`}</small>
+    <b>${fuld?`${ok} af ${KSN*KSF} bolde`:ksCall(k)}</b>
+    <em>${fuld?'Tryk Ny runde for tre nye opgaver':`${+k.slice(2)} m \u00b7 ${KSF} bolde`}</em></div>
+    ${fuld?ksRing(pct):ksKurve(k)}</div>`;
+  const svar=fuld?'':`<p class="ksq">Hvor mange af de ${KSF} lykkedes?</p><div class="ksn">${[0,1,2,3].map(i=>`<button onclick="ksTap(${i})">${i}</button>`).join('')}</div>`;
+  const liste=`<div class="ksl">${f.deck.map((d,i)=>{
+    const g=i<n,navn=ksName(d[0],d[1]);
+    return `<div class="${g?'ok':i===n?'nu':''}"><span>${i+1}</span><b>${navn}</b><em>${+d.slice(2)} m</em><i>${g?f.res[i]+' af '+KSF:i===n?'I gang':'\u2013'}</i></div>`}).join('')}</div>`;
+  const act=`<div class="fxr act tre"><button class="gr" onclick="ksUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="ksNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="ksEnd()">Afslut \u00f8velse</button></div>`;
   const hist=`<div class="card fxh"><h2>Historik</h2>
-  ${h.k?`<div class="fxs"><div><b>${h.avg} %</b><small>I snit</small></div><div><b>${h.last} %</b><small>Senest</small></div><div><b>${h.best} %</b><small>Rekord</small></div></div>
-${h.bt?`<div class="ksty">${ty('Stærkeste slag',h.bt)}${ty('Træningsfokus',h.wk)}</div>`:''}
-  <h3 class="fxbt">Succes pr. afstand</h3>
-  <div class="ksiv">${h.iv.map(x=>`<div class="${x.l===h.ib?'best':x.l===h.iw?'weak':''}"><span>${x.l}</span><i><u style="width:${x.p==null?0:Math.max(4,x.p)}%"></u></i><b>${x.p==null?'–':x.p+' %'}</b></div>`).join('')}</div>
-  <p class="ksnote">${h.ib?`Stærkest på ${h.ib}. Træn især ${h.iw}.`:'Afstandene vises, når du har mindst 4 slag i hver.'}</p>`
-  :`<p class="hint" style="margin:6px 0 0">Gennemfør din første session på 10 slag for at se din historik.</p>`}</div>`;
-  return `<div class="card fxc">${head}<div class="ksw">${ksGrid(k,hand)}${task}</div>${btns}${act}${conf}</div>${sess}${hist}${rsBlock('kald')}`;
+  ${h.k?`<p class="fxins">${ksRaad(h)}</p>${ksGridCard()}`
+  :`<p class="hint" style="margin:6px 0 0">Sl\u00e5 din f\u00f8rste runde for at se, hvilke slag du rammer.</p>`}</div>`;
+  return `<div class="card fxc">${head}${kort}${svar}${liste}${act}</div>${hist}`;
 }
+function ksNy(){const f=D.ks;if(f&&f.res.length)trSave(f,ksRec(f));D.ks={deck:ksDeck(),res:[],tid:null};ksKeep();render();window.scrollTo(0,0)}
 /* Quick holes: 5 forskellige par 3/4-huller fra en bane med baneguide. Par 4: fairwaymål fra tee + indspil til green. Par 3: ét slag til green. Hulscoren simuleres (se rrDraw), gemmes straks og vises ved flaget. Session: S.tr {drill:'rr', course, tee, res:'hul-par-meter-tee-indspil-score,...'} (indspil x = par 3). */
 const rrEl=(b,L)=>{const g=GBUN[gk(b.name)];if(!g||!g.z)return[];const ix=[];b.pars.forEach((p,i)=>{if((p===3||p===4)&&g.h.includes(i+1)&&g.z[i+1]&&g.z[i+1].cl&&g.z[i+1].cl.length>1&&L[i]>0)ix.push(i)});return ix};
 const rrOk=b=>{if(!b||!b.tees||!b.order||!b.pars)return false;const t=backTee(b);return !!(t&&b.tees[t]&&rrEl(b,b.tees[t]).length>=5)};
@@ -4085,16 +4111,6 @@ function indV(){
 }
 const LIVE=['fair','len','kald','rr'];
 /* Carry me home: én scrollbar side med rangegrafik, indtastning og historik. Rå carry (m) og clubspeed (mph) gemmes; rangegrafikken viser rå carry, historikken bruger rangeboldtillægget via cv(). */
-const DSBG='img/range.webp';
-function dsY(c){const A=[[200,320],[230,243],[260,167],[290,93.7]];let y;if(c<=200)y=320+(200-c)*2.55;else if(c>=290)y=93.7-(c-290)*2.55;else{for(let i=0;i<3;i++){if(c<=A[i+1][0]){y=A[i][1]+(A[i+1][1]-A[i][1])*(c-A[i][0])/30;break}}}return Math.max(36,Math.min(468,y))}
-function dsX(y){const L=[[320,86],[243,105],[167,125],[93.7,159]],Rr=[[320,750],[243,725],[167,704],[93.7,677]];const f=A=>{if(y>=A[0][0])return A[0][1];for(let i=0;i<3;i++){if(y>=A[i+1][0]){const t=(A[i][0]-y)/(A[i][0]-A[i+1][0]);return A[i][1]+(A[i+1][1]-A[i][1])*t}}return A[3][1]};return[f(L),f(Rr)]}
-function dsGrid(last){
-  const lines=[[290,'290+ m'],[260,'260 m'],[230,'230 m'],[200,'200 m']].map(([m,t])=>{const y=dsY(m),x=dsX(y);return `<line x1="${x[0]}" y1="${y}" x2="${x[1]}" y2="${y}" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/><text x="${x[0]+2}" y="${y-9}" font-size="19" font-weight="600" fill="#f4f8f5" style="paint-order:stroke;stroke:rgba(4,20,10,.55);stroke-width:3px">${t}</text>`}).join('');
-  let ln='';
-  if(last!=null){const y=dsY(last),x=dsX(y),cx=415,w=262;
-    ln=`<g pointer-events="none"><line x1="${x[0]}" y1="${y}" x2="${x[1]}" y2="${y}" stroke="#7DD3A0" stroke-width="7" opacity=".55" filter="url(#dsgl)"/><line x1="${x[0]}" y1="${y}" x2="${x[1]}" y2="${y}" stroke="#7DD3A0" stroke-width="2.6" stroke-linecap="round"/><rect x="${cx-w/2}" y="${y-18}" width="${w}" height="36" rx="18" fill="#7DD3A0"/><text x="${cx}" y="${y+7}" text-anchor="middle" font-size="21" font-weight="700" fill="#0F1612">Seneste carry · ${Math.round(last)} m</text></g>`}
-  return `<svg class="fxg dsg" viewBox="0 0 830 495" role="img" aria-label="Rangegrafik med afstandslinjer${last!=null?', seneste carry '+Math.round(last)+' meter':''}"><defs><clipPath id="dscl"><rect width="830" height="495" rx="32"/></clipPath><filter id="dsgl" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="4"/></filter></defs><g clip-path="url(#dscl)"><image href="${DSBG}" width="830" height="495" preserveAspectRatio="none" pointer-events="none"/>${lines}${ln}</g></svg>`;
-}
 /* Carry me home: kort, felter og historik */
 const LNN=5;
 function lnDef(){const a=lnSess();for(let i=a.length-1;i>=0;i--){const c=lnClubOf(a[i]);if(CLUBS.includes(c)&&(!BAG.length||BAG.includes(c)))return c}const b=CLUBS.filter(c=>BAG.includes(c));return b[0]||'Driver'}
@@ -9045,7 +9061,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 20:48';
+const BUILD_ID='19.12 21:15';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
