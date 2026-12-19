@@ -864,6 +864,11 @@ body:has(.sheet.dk) #bar{z-index:45}
 .sheet.dk .shp{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(var(--bh,74px) + 14px + env(safe-area-inset-bottom,0px));border-radius:28px;border-bottom:1px solid var(--line);max-height:calc(100dvh - var(--bh,74px) - 96px);padding:14px 14px 18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.6);will-change:transform}
 .sheet.dk .cpgr{display:none}
 .fxr.act.tre{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fxh .fxbt{margin-top:20px}
+.fxh .fxb{margin-top:16px;position:relative}
+.fxgl{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.8);pointer-events:none}
+.fxins{margin:6px 0 14px;font-size:13px;line-height:1.45;color:var(--mute)}
+.fxins b{color:var(--ink);font-weight:700}
 .fxr.act .gr{color:var(--green);border-color:rgba(125,211,160,.55);background:rgba(125,211,160,.10)}
 .fxr.act .gr.fyld{background:var(--green);color:#0F1612;border-color:var(--green)}
 .mnin{margin:-2px 2px 14px;font-size:13.5px;line-height:1.45;color:var(--mute)}
@@ -4609,22 +4614,44 @@ function fsHist(){
   a.forEach(t=>{h+=fHits(t);n+=t.res.length;l+=cnt(t,'L');r+=cnt(t,'R');(t.cv||'').split('').forEach(c=>{if(cc[c]!=null)cc[c]++})});
   const sp=t=>pct(fHits(t),t.res.length),last=a[a.length-1];
   const mx=Math.max(cc.F,cc.S,cc.D),nm={F:'Fade',S:'Straight',D:'Draw'},tops=mx?['F','S','D'].filter(k=>cc[k]===mx):[];
-  const ct=cc.F+cc.S+cc.D;return{cp:ct&&mx?Math.round(mx/ct*100):null,ml:n?Math.round(l/n*100):null,mr:n?Math.round(r/n*100):null,k:a.length,avg:n?pct(h,n):null,last:last?sp(last):null,best:a.length?Math.max(...a.map(sp)):null,tops,topTxt:tops.map(k=>nm[k]).join(' / '),miss:(l+r)?[Math.round(l/(l+r)*100),100-Math.round(l/(l+r)*100)]:null,bars:a.slice(-10).map(sp),streak:(()=>{let m=0,c=0;a.forEach(t=>String(t.res||'').split('').forEach(x=>{if(x==='F'){c++;if(c>m)m=c}else c=0}));return m})()}
+  const ct=cc.F+cc.S+cc.D;return{cp:ct&&mx?Math.round(mx/ct*100):null,ml:n?Math.round(l/n*100):null,mr:n?Math.round(r/n*100):null,k:a.length,avg:n?pct(h,n):null,last:last?sp(last):null,best:a.length?Math.max(...a.map(sp)):null,tops,topTxt:tops.map(k=>nm[k]).join(' / '),miss:(l+r)?[Math.round(l/(l+r)*100),100-Math.round(l/(l+r)*100)]:null,bars:a.slice(-6).map(sp),streak:(()=>{let m=0,c=0;a.forEach(t=>String(t.res||'').split('').forEach(x=>{if(x==='F'){c++;if(c>m)m=c}else c=0}));return m})()}
 }
 function fsPage(){
   if(!D.fs)D.fs=fsNew();
   const f=D.fs,n=f.res.length,fuld=n>=FSN;
   const fa=fsHist();
+  const maal=(typeof GL!=='undefined'&&GL.fw)?GL.fw:55;
+  const ins=fsIns(fa);
   const head=`<h2 class="fxtt">Hit the fairway</h2><p class="fxex">V\u00e6lg to m\u00e5l p\u00e5 rangen, der viser fairwayens bredde. Sl\u00e5 ${FSN} bolde, og marker p\u00e5 kortet, hvor de endte.</p>`;
   const act=`<div class="fxr act tre"><button class="gr" onclick="fsUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="fsNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="fsEnd()">Afslut \u00f8velse</button></div>`;
   const kort=fa.bars.length>6;
   const bars=fa.bars.map((p,i)=>`<div class="fxbc${i===fa.bars.length-1?' now':''}"><span>${p}${kort?'':' %'}</span><i style="height:${Math.max(6,p*.9)}px"></i></div>`).join('');
-  const hist=`<div class="card fxh"><h2>Historik</h2>
+  const hist=`<div class="card fxh"><h2>Historik</h2>${ins?`<p class="fxins">${ins}</p>`:''}
   ${fa.k?`<div class="fxs"><div><b>${fa.avg} %</b><small>Fairway i snit</small></div><div><b>${fa.last} %</b><small>Seneste</small></div><div><b>${fa.best} %</b><small>Rekord</small></div></div>
   <div class="fxs fx2"><div><b>${fa.streak}</b><small>FW streak</small></div><div><b>${fa.ml!=null?fa.ml+' %':'\u2013'}</b><small>Miss venstre</small></div><div><b>${fa.mr!=null?fa.mr+' %':'\u2013'}</b><small>Miss h\u00f8jre</small></div></div>
-  <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'runde':'runder'}</h3><div class="fxb">${bars}</div>`
+  <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'runde':'runder'} <button class="gsml" onclick="mlOpen()">(m\u00e5l ${maal} %)</button></h3><div class="fxb"><div class="fxgl" style="bottom:${Math.round(maal*.9)}px"></div>${bars}</div>`
   :`<p class="hint" style="margin:6px 0 0">Sl\u00e5 din f\u00f8rste runde for at se din historik.</p>`}</div>`;
-  return `<div class="card fxc">${head}${fsGrid(f,!fuld)}${act}</div>${hist}`;
+  return `<div class="card fxc">${head}${fsGrid(f,!fuld)}${act}</div>${hist}${D.mlp?mlHtml():''}`;
+}
+function fsIns(fa){
+  if(fa.avg==null)return '';
+  const R=(typeof fr==='function')?fr():[];
+  const hs=[];R.forEach(r=>r.holes&&r.holes.forEach((x,i)=>hs.push(Object.assign({},x,{par:r.pars[i]}))));
+  const fw=hs.filter(x=>x.par>3&&x.f!=null);
+  const bane=fw.length?Math.round(fw.filter(x=>x.f===true||x.f==='F').length/fw.length*100):null;
+  const side=(fa.ml!=null&&fa.mr!=null)?(fa.ml>fa.mr+4?'venstre':fa.mr>fa.ml+4?'h\u00f8jre':null):null;
+  if(bane==null)return `Du misser oftest til <b>${side||'begge sider'}</b> i tr\u00e6ning. Spil en runde, s\u00e5 kan vi se, om det samme sker p\u00e5 banen.`;
+  const bl=fw.filter(x=>x.f==='L').length,br=fw.filter(x=>x.f==='R').length;
+  const bside=(bl||br)?(bl>br*1.15?'venstre':br>bl*1.15?'h\u00f8jre':null):null;
+  const d=fa.avg-bane;
+  const niv=Math.abs(d)<4?'Du rammer lige s\u00e5 mange fairways i tr\u00e6ning som p\u00e5 banen':d>0?'Du rammer flere fairways i tr\u00e6ning end p\u00e5 banen':'Du rammer f\u00e6rre fairways i tr\u00e6ning end p\u00e5 banen';
+  let miss;
+  if(!side&&!bside)miss='og dine miss fordeler sig j\u00e6vnt til begge sider';
+  else if(side&&bside&&side===bside)miss=`og du misser til <b>${side}</b> begge steder`;
+  else if(side&&bside)miss=`men i tr\u00e6ning misser du til <b>${side}</b> og p\u00e5 banen til <b>${bside}</b>`;
+  else if(side)miss=`og i tr\u00e6ning misser du oftest til <b>${side}</b>`;
+  else miss=`og p\u00e5 banen misser du oftest til <b>${bside}</b>`;
+  return `${niv}, ${miss}.`;
 }
 function fsPills(f){
   const valgt=f.res?f.res.slice(-1):'';
@@ -8901,7 +8928,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 14:05';
+const BUILD_ID='19.12 14:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
