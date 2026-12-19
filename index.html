@@ -2344,7 +2344,7 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .lnfd i{position:absolute;right:15px;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);pointer-events:none}
 .lnfd span{position:absolute;right:14px;color:var(--mute);font-size:15px;font-weight:700;pointer-events:none}
 .lnrow.one{grid-template-columns:1fr}
-.lnhint{margin:0 0 9px;font-size:13px;color:var(--mute)}
+.lnhint{margin:0 0 9px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ln5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0}
 .ln5 label{position:relative;display:block;height:60px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);overflow:hidden}
 .ln5 label.ok{border-color:rgba(125,211,160,.55)}
@@ -4104,7 +4104,7 @@ let LNTM=0;
 function lnPik(e){try{setTimeout(()=>{if(document.activeElement===e&&e.value)e.select()},0)}catch(x){}}
 const lnVals=f=>f.res.filter(x=>x!=null);
 function lnHint(f){const n=lnVals(f).length;
-  return n>=LNN?'Fem l\u00e6ngder tastet. Tryk Ny runde for at sl\u00e5 fem mere.':'Sl\u00e5 fem bolde med '+f.club+', og tast carry-l\u00e6ngderne her bagefter.'}
+  return n>=LNN?'5 l\u00e6ngder tastet. Tryk Ny runde for at sl\u00e5 flere.':'Sl\u00e5 5 bolde med '+f.club+', og tast carry l\u00e6ngde.'}
 function lnCell(i,e){
   const f=D.ls;if(!f)return;
   const raw=String(e.value).trim();
@@ -9059,7 +9059,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 18:55';
+const BUILD_ID='19.12 19:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
