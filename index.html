@@ -4755,7 +4755,12 @@ function shAni(){
     const ns=[...document.querySelectorAll('.sheet')];
     const key=el=>el.getAttribute('aria-label')||el.getAttribute('data-close')||el.className;
     const now=ns.map(key);
-    ns.forEach((el,i)=>{if(!SHSEEN.includes(now[i]))el.classList.add('ani')});
+    ns.forEach((el,i)=>{if(SHSEEN.includes(now[i]))return;
+      el.classList.add('ani');
+      const q=el.querySelector('.shp'),off=()=>el.classList.remove('ani');
+      if(q)q.addEventListener('animationend',off,{once:true});
+      setTimeout(off,700);
+    });
     SHSEEN=now;
   }catch(e){}
 }
@@ -8912,7 +8917,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 12:15';
+const BUILD_ID='19.12 12:25';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
