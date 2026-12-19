@@ -2369,7 +2369,9 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .lnrb .stp b{min-width:48px;font-size:15px}
 .lnt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;table-layout:fixed}
 .lnt th{text-align:right;font-size:10px;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:0 0 8px 4px}
-.lnt th,.lnt td{width:25%}
+.lnt th,.lnt td{width:27%}
+.lnt th:first-child,.lnt td:first-child{width:19%}
+.lnt th:last-child,.lnt td:last-child{padding-right:6px}
 .lnt tr.nu td{background:rgba(125,211,160,.06)}
 .lnt tr.nu td:first-child{border-radius:8px 0 0 8px}
 .lnt tr.nu td:last-child{border-radius:0 8px 8px 0}
@@ -9043,7 +9045,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 20:40';
+const BUILD_ID='19.12 20:48';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
