@@ -2354,7 +2354,19 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .ln5 label:focus-within{border-color:var(--green)}
 
 .lnfd:focus-within{border-color:var(--green)}
-.lng{display:block;width:100%;height:auto;aspect-ratio:830/622;border-radius:22px;user-select:none;-webkit-user-select:none}
+.lnp{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:12px 12px 6px}
+.lnp.tom{display:flex;align-items:center;justify-content:center;min-height:74px;padding:14px;text-align:center}
+.lnp.tom span{color:var(--mute);font-size:13.5px}
+.lnpr{display:flex;align-items:baseline;gap:7px;padding:0 2px}
+.lnpr b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.lnpr span{font-size:13.5px;font-weight:700;color:var(--mute)}
+.lnpr i{margin-left:auto;font-style:normal;font-size:13.5px;font-weight:700;color:var(--mute)}
+.lnpg{display:block;width:100%;height:auto;aspect-ratio:830/130;margin-top:2px}
+.lnrb{min-height:52px;padding:4px 0 10px}
+.lnrb span.l{font-size:15px}
+.lnrb small{font-size:12.5px}
+.lnrb .stp button{width:40px;height:40px;border-radius:12px;font-size:20px}
+.lnrb .stp b{min-width:48px;font-size:15px}
 .lnt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;table-layout:fixed}
 .lnt th{text-align:right;font-size:10px;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:0 0 8px 4px}
 .lnt th,.lnt td{width:25%}
@@ -4082,8 +4094,7 @@ function dsGrid(last){
   return `<svg class="fxg dsg" viewBox="0 0 830 495" role="img" aria-label="Rangegrafik med afstandslinjer${last!=null?', seneste carry '+Math.round(last)+' meter':''}"><defs><clipPath id="dscl"><rect width="830" height="495" rx="32"/></clipPath><filter id="dsgl" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="4"/></filter></defs><g clip-path="url(#dscl)"><image href="${DSBG}" width="830" height="495" preserveAspectRatio="none" pointer-events="none"/>${lines}${ln}</g></svg>`;
 }
 /* Carry me home: kort, felter og historik */
-const LNN=5, LNBG='img/hul.webp';
-const LNY={T:585,S:104,XT:410,XF:428,YF:70};
+const LNN=5;
 function lnDef(){const a=lnSess();for(let i=a.length-1;i>=0;i--){const c=lnClubOf(a[i]);if(CLUBS.includes(c)&&(!BAG.length||BAG.includes(c)))return c}const b=CLUBS.filter(c=>BAG.includes(c));return b[0]||'Driver'}
 function lnNew(c){return{club:c||lnDef(),res:[null,null,null,null,null],tid:null}}
 const lnRec=f=>({drill:'len',club:f.club,res:lnVals(f).join(',')});
@@ -4112,9 +4123,9 @@ function lnCell(i,e){
 }
 function lnLive(){
   const f=D.ls;if(!f)return;
-  const n=lnVals(f).length,g=document.querySelector('.lng');
+  const n=lnVals(f).length,g=document.querySelector('.lnp');
   if(!g){render();return}
-  const w=document.createElement('div');w.innerHTML=lnGrid(f);
+  const w=document.createElement('div');w.innerHTML=lnPanel(f);
   if(w.firstElementChild)g.replaceWith(w.firstElementChild);
   const h=document.querySelector('.card.fxh');
   if(h){const q=document.createElement('div');q.innerHTML=lnTabel();if(q.firstElementChild)h.replaceWith(q.firstElementChild)}
@@ -4134,30 +4145,6 @@ function lnMeas(c){
   const v=q.map(x=>Math.round(cv(x.c)));
   return{m:Math.round(avgOf(v)),lo:Math.min(...v),hi:Math.max(...v),n:v.length,k:a.length}
 }
-function lnGrid(f){
-  const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length;
-  const tast=mbVal(f.club),snit=n?Math.round(avgOf(vals)):null;
-  const base=tast!=null?tast:(snit!=null?snit:150);
-  const mn=n?Math.min(...vals):null,mx=n?Math.max(...vals):null;
-  const ned=Math.max(10,(n?Math.max(0,base-mn):0)*1.35+5),ppm=(LNY.T-LNY.S)/ned,loft=LNY.S-58;
-  const yAt=v=>v>=base?LNY.S-loft*(1-Math.exp(-(v-base)*ppm/loft)):Math.min(600,LNY.S+(base-v)*ppm);
-  const xAt=y=>LNY.XT+(LNY.XF-LNY.XT)*(LNY.T-y)/(LNY.T-LNY.YF);
-  const far=v=>tast==null?'#DCE9E1':v>=base?'#8DD9AE':'#F09288';
-  const pil=(v,y,hoj)=>{const w=String(v).length*26+34,x=xAt(y)+(hoj?20:-20-w);
-    return `<rect x="${x}" y="${(y-23).toFixed(1)}" width="${w}" height="46" rx="23" fill="${far(v)}"/><text x="${(x+w/2).toFixed(1)}" y="${(y+11).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="800" fill="#13261C">${v}</text>`};
-  const sdy={1:-99,0:-99};
-  const pkt=vals.map(v=>({v,y:yAt(v)})).sort((x,y)=>x.y-y.y).map((q,i)=>{
-    const h=i%2===0?1:0;let py=q.y;if(py-sdy[h]<52)py=sdy[h]+52;sdy[h]=py;
-    const led=Math.abs(py-q.y)>2?`<line x1="${(xAt(q.y)+(h?14:-14)).toFixed(1)}" y1="${q.y.toFixed(1)}" x2="${(xAt(py)+(h?20:-20)).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>`:'';
-    return `${led}<circle cx="${xAt(q.y).toFixed(1)}" cy="${q.y.toFixed(1)}" r="12" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="2.5"/>${pil(q.v,py,h)}`}).join('');
-  const lx=xAt(LNY.S).toFixed(1);
-  const linje=`<line x1="${LNY.XT}" y1="600" x2="${lx}" y2="${LNY.S}" stroke="rgba(0,0,0,.4)" stroke-width="6" stroke-linecap="round" stroke-dasharray="15 11"/><line x1="${LNY.XT}" y1="600" x2="${lx}" y2="${LNY.S}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="15 11"/>`;
-  const chip=(x,y,anc,t)=>{const w=t.length*14+30,x0=anc==='end'?x-w:x;
-    return `<rect x="${x0}" y="${y}" width="${w}" height="44" rx="22" fill="rgba(10,20,14,.72)"/><text x="${x0+w/2}" y="${y+29}" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${t}</text>`};
-  const spr=n>1&&mx>mn?chip(796,22,'end','Spredning '+(mx-mn)+' m'):'';
-  const rb=RB>0?chip(34,556,'start','Rangebold +'+RB+' %'):'';
-  return `<svg class="lng" viewBox="0 0 830 622" role="img" aria-label="Flaget ligger p\u00e5 din tastede l\u00e6ngde for ${esc(f.club)}${n?'. Dine slag: '+vals.join(', ')+' m':''}"><defs><clipPath id="lncl"><rect width="830" height="622" rx="28"/></clipPath></defs><g clip-path="url(#lncl)" font-family="system-ui,-apple-system,sans-serif"><image href="${LNBG}" width="830" height="622" preserveAspectRatio="none"/>${linje}${pkt}${chip(34,22,'start','Carry i meter')}${spr}${rb}</g></svg>`;
-}
 function lnTabel(){
   const list=CLUBS.filter(c=>BAG.includes(c)||lnSess(c).length);
   const akt=D.ls?D.ls.club:null;
@@ -4169,6 +4156,27 @@ function lnTabel(){
   return `<div class="card fxh"><h2>Dine k\u00f8ller</h2>
   <table class="lnt"><thead><tr><th>K\u00f8lle</th><th>Tastet</th><th>Gennemsnit</th><th>Range</th></tr></thead><tbody>${rows}</tbody></table>
   ${RB>0?`<p class="dsn">M\u00e5lt carry omregnet til almindelig bold (+${RB} %)</p>`:''}</div>`;
+}
+function lnPanel(f){
+  const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length,tast=mbVal(f.club);
+  if(!n)return `<div class="lnp tom"><span>Dine fem l\u00e6ngder vises her${tast!=null?' \u2013 du har tastet '+tast+' m for '+esc(f.club):''}</span></div>`;
+  const mn=Math.min(...vals),mx=Math.max(...vals),snit=Math.round(avgOf(vals));
+  const lo0=Math.min(mn,tast!=null?tast:mn),hi0=Math.max(mx,tast!=null?tast:mx);
+  const pad=Math.max(3,(hi0-lo0)*0.22),lo=lo0-pad,hi=hi0+pad;
+  const X=v=>70+(v-lo)/(hi-lo)*690;
+  const dots=vals.map(v=>`<circle cx="${X(v).toFixed(1)}" cy="62" r="13" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2"/>`).join('');
+  const band=mx>mn?`<rect x="${X(mn).toFixed(1)}" y="52" width="${(X(mx)-X(mn)).toFixed(1)}" height="20" rx="10" fill="#fff" opacity=".16"/>`:'';
+  const tst=tast!=null?`<line x1="${X(tast).toFixed(1)}" y1="26" x2="${X(tast).toFixed(1)}" y2="98" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="9 8"/>
+    <text x="${X(tast).toFixed(1)}" y="118" text-anchor="middle" font-size="20" font-weight="700" fill="#9BA8A1">${tast} tastet</text>`:'';
+  return `<div class="lnp">
+   <div class="lnpr"><b>${snit}</b><span>m i snit</span><i>Range ${mx-mn} m</i></div>
+   <svg class="lnpg" viewBox="0 0 830 130" role="img" aria-label="Fem slag fra ${mn} til ${mx} meter, ${snit} i snit">
+    <line x1="70" y1="62" x2="760" y2="62" stroke="#fff" stroke-opacity=".18" stroke-width="3"/>
+    ${band}${tst}${dots}
+    <line x1="${X(snit).toFixed(1)}" y1="34" x2="${X(snit).toFixed(1)}" y2="90" stroke="#7DD3A0" stroke-width="5" stroke-linecap="round"/>
+    <text x="${X(mn).toFixed(1)}" y="26" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">${mn}</text>
+    <text x="${X(mx).toFixed(1)}" y="26" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">${mx}</text>
+   </svg></div>`;
 }
 function lnPage(){
   if(!D.ls)D.ls=lnNew();
@@ -4184,9 +4192,10 @@ function lnPage(){
    <div class="lnfd"><select aria-label="K\u00f8lle" onchange="lnSetClub(this.value)">${bag.length?`<optgroup label="I baggen">${opt(bag)}</optgroup>`:''}<optgroup label="Andre k\u00f8ller">${opt(andre)}</optgroup></select><i></i></div>
   </div>
   <p class="lnhint">${esc(lnHint(f))}</p>
-  <div class="ln5">${felter}</div>`;
+  <div class="ln5">${felter}</div>
+  <div class="pfs lnrb"><div><span class="l">Rangebolde</span><small>Till\u00e6g til l\u00e6ngde</small></div><div class="stp"><button onclick="svRB(-1)" aria-label="Till\u00e6g lavere"${RB<=0?' disabled':''}>\u2212</button><b>${RB>0?'+'+RB+' %':'Fra'}</b><button onclick="svRB(1)" aria-label="Till\u00e6g h\u00f8jere"${RB>=15?' disabled':''}>+</button></div></div>`;
   const act=`<div class="fxr act two" style="margin-top:12px"><button class="gr${fuld?' fyld':''}" onclick="lnNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="lnEnd()">Afslut \u00f8velse</button></div>`;
-  return `<div class="card fxc">${head}${top}${lnGrid(f)}${act}</div>${lnTabel()}`;
+  return `<div class="card fxc">${head}${top}${lnPanel(f)}${act}</div>${lnTabel()}`;
 }
 /* Launch monitor: CSV-import. Driver → S.tr {drill:'len', imp:1, res:'carry/speed,...'}, andre køller → S.tr {drill:'avst', club, imp:1, res:'carry,...'}. Selve filen gemmes ikke, kun tallene. Carry gemmes i meter som målt (omregning til almindelig bold sker ved visning). */
 const lmDate=ds=>{const [y,m,d]=String(ds).split('-');return (+d)+'. '+['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][(+m||1)-1]};
@@ -9034,7 +9043,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 20:05';
+const BUILD_ID='19.12 20:40';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
