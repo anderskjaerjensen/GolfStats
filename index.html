@@ -863,6 +863,9 @@ body.shlock{overflow:hidden}
 body:has(.sheet.dk) #bar{z-index:45}
 .sheet.dk .shp{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:496px;margin:0 auto;bottom:calc(var(--bh,74px) + 14px + env(safe-area-inset-bottom,0px));border-radius:28px;border-bottom:1px solid var(--line);max-height:calc(100dvh - var(--bh,74px) - 96px);padding:14px 14px 18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.6);will-change:transform}
 .sheet.dk .cpgr{display:none}
+.fxr.act.tre{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fxr.act .gr{color:var(--green);border-color:rgba(125,211,160,.55);background:rgba(125,211,160,.10)}
+.fxr.act .gr.fyld{background:var(--green);color:#0F1612;border-color:var(--green)}
 .mnin{margin:-2px 2px 14px;font-size:13.5px;line-height:1.45;color:var(--mute)}
 @keyframes dkUp{from{transform:translateY(calc(100% + var(--bh,74px) + 24px))}to{transform:none}}
 .sheet.dk.ani .shp{animation:dkUp .42s cubic-bezier(.32,.72,0,1) both}
@@ -4530,36 +4533,41 @@ function mapClear(){const P=D.mp,c=S.cur;if(!P||!c)return;const h=c.holes[P.i];i
 function drillV(){if(S.show==='len')return lnV();if(S.show==='avst')return avV();if(S.show==='kald')return ksV();if(S.show==='rr')return rrV();if(S.show==='gim')return gmV();if(S.show==='typ')return tyV();if(S.show==='lad')return ldV();if(S.show==='hp')return hpV();if(S.show==='ps')return pgV();if(S.show==='lp')return lqV();if(S.show==='pr')return nhV();if(S.show==='game')return rpV();if(S.show==='five')return fvV();return fsPage()}
 /* Hitting fairways: én side med range-grid, boldkurve og historik. Session: S.tr {drill:'fair', res:'LFRF…', cv:'F-SD…'} (cv: F=fade, S=straight, D=draw, -=ingen; kan mangle på ældre sessioner) */
 const FSW=830,FSH=607,FSTEE=[416,577];
-const fsOL=y=>105-(Math.max(50,Math.min(535,y))-50)/485*53,fsOR=y=>725+(Math.max(50,Math.min(535,y))-50)/485*53;
-const fsFL=y=>322-(Math.max(50,Math.min(535,y))-50)/485*52,fsFR=y=>508+(Math.max(50,Math.min(535,y))-50)/485*52;
+/* Fairwayens kant, aflaest paa baggrundsbilledet: [y,x] nedefra og op. */
+const FSLE=[[40,335],[120,292],[170,298],[230,302],[300,292],[380,284],[470,288],[520,296],[560,306],[607,322]];
+const FSRE=[[40,455],[120,432],[170,478],[230,538],[300,572],[380,585],[470,578],[520,558],[560,535],[607,500]];
+const fsAt=(a,y)=>{y=Math.max(a[0][0],Math.min(a[a.length-1][0],y));for(let i=0;i<a.length-1;i++){const y1=a[i][0],x1=a[i][1],y2=a[i+1][0],x2=a[i+1][1];if(y>=y1&&y<=y2)return x1+(x2-x1)*(y-y1)/(y2-y1)}return a[a.length-1][1]};
+const fsFL=y=>fsAt(FSLE,y),fsFR=y=>fsAt(FSRE,y);
+const fsOL=y=>34,fsOR=y=>796;
+const fsPoly=()=>{const l=FSLE.map(q=>q[1]+','+q[0]).join(' '),r=FSRE.map(q=>q[1]+','+q[0]).join(' '),rr=FSRE.slice().reverse().map(q=>q[1]+','+q[0]).join(' ');
+  return{F:l+' '+rr,L:'0,0 '+l+' 0,607',R:'830,0 '+r+' 830,607'}};
 const fsHand=()=>{try{return localStorage.getItem('golfstats-hand')==='L'?'L':'R'}catch(e){return 'R'}};
 function fsDefPt(c,i){const y=150+((i*83)%300),l=c==='L'?(fsOL(y)+fsFL(y))/2:c==='R'?(fsFR(y)+fsOR(y))/2:(fsFL(y)+fsFR(y))/2;return[Math.round(l),Math.round(y)]}
-function fsNew(){return{res:'',cv:'',pt:[],cur:'',sel:null,ser:0,pause:false,tid:null}}
+const FSN=5;
+function fsNew(){return{res:'',cv:'',pt:[],cur:'',sel:null,tid:null}}
 const fsRec=f=>({drill:'fair',res:f.res,cv:f.cv});
 const fsStreak=r=>{let m=0,c=0;String(r||'').split('').forEach(x=>{if(x==='F'){c++;if(c>m)m=c}else c=0});return{now:(String(r||'').match(/F*$/)||[''])[0].length,max:m}};
 const fsSeries=r=>{const o=[];for(let i=0;i+5<=String(r||'').length;i+=5)o.push((String(r).slice(i,i+5).match(/F/g)||[]).length);return o};
-try{const f=JSON.parse(localStorage.getItem('golfstats-fs')||'null');if(f&&typeof f.res==='string'&&f.res.length&&/^[LFR]*$/.test(f.res)){const n=f.res.length;D.fs={tid:(+f.tid||null),ser:Math.floor(n/5),res:f.res,cv:(typeof f.cv==='string'&&f.cv.length===n&&/^[FSD-]*$/.test(f.cv))?f.cv:'-'.repeat(n),pt:(Array.isArray(f.pt)&&f.pt.length===n&&f.pt.every(p=>Array.isArray(p)&&p.length===2&&isFinite(p[0])&&isFinite(p[1])))?f.pt:f.res.split('').map((c,i)=>fsDefPt(c,i)),cur:'',sel:null,pause:false}}}catch(e){}
-const fsKeep=()=>{try{if(D.fs&&!D.fs.sid&&!D.fs.ended&&D.fs.res.length)localStorage.setItem('golfstats-fs',JSON.stringify({res:D.fs.res,cv:D.fs.cv,pt:D.fs.pt,tid:D.fs.tid}));else localStorage.removeItem('golfstats-fs')}catch(e){}};
+try{const f=JSON.parse(localStorage.getItem('golfstats-fs')||'null');if(f&&typeof f.res==='string'&&f.res.length&&f.res.length<=5&&/^[LFR]*$/.test(f.res)){const n=f.res.length;D.fs={tid:(+f.tid||null),res:f.res,cv:(typeof f.cv==='string'&&f.cv.length===n&&/^[FSD-]*$/.test(f.cv))?f.cv:'-'.repeat(n),pt:(Array.isArray(f.pt)&&f.pt.length===n&&f.pt.every(p=>Array.isArray(p)&&p.length===2&&isFinite(p[0])&&isFinite(p[1])))?f.pt:f.res.split('').map((c,i)=>fsDefPt(c,i)),cur:'',sel:null}}}catch(e){}
+const fsKeep=()=>{try{if(D.fs&&D.fs.res.length)localStorage.setItem('golfstats-fs',JSON.stringify({res:D.fs.res,cv:D.fs.cv,pt:D.fs.pt,tid:D.fs.tid}));else localStorage.removeItem('golfstats-fs')}catch(e){}};
 function fsPt(e){const s=e.currentTarget.ownerSVGElement||e.currentTarget,r=s.getBoundingClientRect();return[Math.max(0,Math.min(FSW,(e.clientX-r.left)/r.width*FSW)),Math.max(0,Math.min(FSH,(e.clientY-r.top)/r.height*FSH))]}
 function fsZone(c,e){
-  const f=D.fs;if(!f||f.sid||f.ended||f.pause)return;
+  const f=D.fs;if(!f||f.res.length>=FSN)return;
   let p=e&&e.clientX?fsPt(e):fsDefPt(c,f.res.length);
   p=[Math.round(p[0]),Math.round(Math.max(80,Math.min(535,p[1])))];
   f.res+=c;f.cv+=(f.cur||'-');f.pt.push(p);f.cur='';f.sel=null;D.fq=false;
   trSave(f,fsRec(f));
-  if(f.res.length%5===0){f.ser=f.res.length/5;f.pause=true}
-  fsKeep();render();if(f.pause)window.scrollTo(0,0)
+  fsKeep();render()
 }
 function fsCurve(k){const f=D.fs;if(!f||f.sid||f.ended)return;f.cur=f.cur===k?'':k;render()}
 function fsSel(i){const f=D.fs;if(!f)return;f.sel=f.sel===i?null:i;render()}
-function fsUndo(){const f=D.fs;if(!f||f.sid||f.ended||!f.res)return;f.res=f.res.slice(0,-1);f.cv=f.cv.slice(0,-1);f.pt.pop();f.sel=null;f.cur='';f.pause=false;f.ser=Math.floor(f.res.length/5);D.fq=false;if(f.res.length)trSave(f,fsRec(f));else trDrop(f);fsKeep();render()}
-function fsMore(){const f=D.fs;if(!f)return;f.pause=false;render();window.scrollTo(0,0)}
+function fsUndo(){const f=D.fs;if(!f||!f.res)return;f.res=f.res.slice(0,-1);f.cv=f.cv.slice(0,-1);f.pt.pop();f.sel=null;f.cur='';if(f.res.length)trSave(f,fsRec(f));else trDrop(f);fsKeep();render()}
+function fsNy(){const f=D.fs;if(f&&f.res.length)trSave(f,fsRec(f));D.fs=fsNew();fsKeep();render();window.scrollTo(0,0)}
 function fsRestart(ask){const f=D.fs;if(!f||f.sid||f.ended||!f.res)return;if(ask){D.fq='restart';render();return}trDrop(f);D.fs=fsNew();D.fq=false;fsKeep();render()}
-function fsEnd(ask){
-  const f=D.fs;if(!f||f.sid||f.ended)return;
-  if(!f.res.length){D.fs=null;D.fq=false;fsKeep();go('train','range');return}
-  if(ask){D.fq='end';render();return}
-  trSave(f,fsRec(f));f.sid=f.tid;f.ended=true;f.sel=null;f.cur='';f.pause=false;D.fq=false;fsKeep();render();window.scrollTo(0,0)
+function fsEnd(){
+  const f=D.fs;
+  if(f&&f.res.length)trSave(f,fsRec(f));
+  D.fs=null;D.fq=false;fsKeep();go('train','range');
 }
 function fsAgain(){D.fs=fsNew();D.fq=false;fsKeep();render();window.scrollTo(0,0)}
 function fsBack(){D.fs=null;D.fq=false;fsKeep();go('train','range')}
@@ -4580,7 +4588,7 @@ const FSBG='img/fairway.webp';
 function fsRd(p,r){let d='';const n=p.length;for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n],v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]],l1=Math.hypot(v1[0],v1[1]),l2=Math.hypot(v2[0],v2[1]),rr=Math.min(r,l1/2,l2/2),p1=[b[0]+v1[0]/l1*rr,b[1]+v1[1]/l1*rr],p2=[b[0]+v2[0]/l2*rr,b[1]+v2[1]/l2*rr];d+=(i?'L':'M')+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'Q'+b[0]+' '+b[1]+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)}return d+'Z'}
 function fsGrid(f,live){
   const h=fsHand(),fy=[[315,'200 m'],[237,'230 m'],[162,'260 m'],[99,'290+ m']];
-  const poly={L:'105,50 322,50 270,535 52,535',F:'322,50 508,50 560,535 270,535',R:'508,50 725,50 778,535 560,535'};
+  const poly=fsPoly();
   const vis={L:[[105,50],[310,50],[258,535],[52,535]],R:[[520,50],[725,50],[778,535],[572,535]]},fwv=[[322,50],[508,50],[560,535],[270,535]];
   const zn={L:'Venstre',F:'Fairway',R:'Højre'};
   const zones=['L','F','R'].map(c=>`<polygon points="${poly[c]}" fill="transparent" pointer-events="all"${live?` role="button" tabindex="0" aria-label="${zn[c]}" onclick="fsZone('${c}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsZone('${c}',null)}" style="cursor:pointer;outline:none"`:''}/>`).join('');
@@ -4593,7 +4601,7 @@ function fsGrid(f,live){
   <g clip-path="url(#fxcl)"><image href="${FSBG}" width="${FSW}" height="${FSH}" preserveAspectRatio="none" pointer-events="none"/>
   ${zones}
   <circle cx="${FSTEE[0]}" cy="${FSTEE[1]}" r="7" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)" pointer-events="none"/>
-  ${curve}${pins}</g></svg>`
+  ${pins}${fsPills(f)}</g></svg>`
 }
 function fsHist(){
   const a=fSess().slice().sort((x,y)=>(+x.id||0)-(+y.id||0));
@@ -4601,55 +4609,27 @@ function fsHist(){
   a.forEach(t=>{h+=fHits(t);n+=t.res.length;l+=cnt(t,'L');r+=cnt(t,'R');(t.cv||'').split('').forEach(c=>{if(cc[c]!=null)cc[c]++})});
   const sp=t=>pct(fHits(t),t.res.length),last=a[a.length-1];
   const mx=Math.max(cc.F,cc.S,cc.D),nm={F:'Fade',S:'Straight',D:'Draw'},tops=mx?['F','S','D'].filter(k=>cc[k]===mx):[];
-  const ct=cc.F+cc.S+cc.D;return{cp:ct&&mx?Math.round(mx/ct*100):null,ml:n?Math.round(l/n*100):null,mr:n?Math.round(r/n*100):null,k:a.length,avg:n?pct(h,n):null,last:last?sp(last):null,best:a.length?Math.max(...a.map(sp)):null,tops,topTxt:tops.map(k=>nm[k]).join(' / '),miss:(l+r)?[Math.round(l/(l+r)*100),100-Math.round(l/(l+r)*100)]:null,bars:a.slice(-6).map(sp)}
+  const ct=cc.F+cc.S+cc.D;return{cp:ct&&mx?Math.round(mx/ct*100):null,ml:n?Math.round(l/n*100):null,mr:n?Math.round(r/n*100):null,k:a.length,avg:n?pct(h,n):null,last:last?sp(last):null,best:a.length?Math.max(...a.map(sp)):null,tops,topTxt:tops.map(k=>nm[k]).join(' / '),miss:(l+r)?[Math.round(l/(l+r)*100),100-Math.round(l/(l+r)*100)]:null,bars:a.slice(-10).map(sp),streak:(()=>{let m=0,c=0;a.forEach(t=>String(t.res||'').split('').forEach(x=>{if(x==='F'){c++;if(c>m)m=c}else c=0}));return m})()}
 }
 function fsPage(){
   if(!D.fs)D.fs=fsNew();
-  const f=D.fs,n=f.res.length,hits=(f.res.match(/F/g)||[]).length,h=fsHand(),done=!!f.sid,part=!!f.ended,live=!done&&!part;
+  const f=D.fs,n=f.res.length,fuld=n>=FSN;
   const fa=fsHist();
-  const st=fsStreak(f.res),ser=fsSeries(f.res),bs=ser.length?Math.max(...ser):null;
-  const allBest=(()=>{let b=null;fSess().forEach(t=>fsSeries(t.res).forEach(v=>{if(b==null||v>b)b=v}));return b})();
-  let sess='';
-  if(done){const t=S.tr.find(x=>x.id==f.sid)||{res:f.res,cv:f.cv},hs=fHits(t),pcS=pct(hs,(t.res||'').length),pr=fSess().filter(x=>x.id!=f.sid),ph=pr.reduce((a,x)=>a+fHits(x),0),pn=pr.reduce((a,x)=>a+x.res.length,0),avgP=pn?pct(ph,pn):null;
-    const cc={F:0,S:0,D:0};(t.cv||'').split('').forEach(c=>{if(cc[c]!=null)cc[c]++});const ct=cc.F+cc.S+cc.D,mx=Math.max(cc.F,cc.S,cc.D),tops=mx?['F','S','D'].filter(k=>cc[k]===mx):[],nm={F:'Fade',S:'Straight',D:'Draw'};
-    const ml=pct(cnt(t,'L'),t.res.length),mr=pct(cnt(t,'R'),t.res.length),d=avgP==null?null:pcS-avgP;
-    const chip=d==null?'':d>0?`<span class="chip">↑ ${d} point over dit snit</span>`:d<0?`<span class="chip dn">↓ ${-d} point under dit snit</span>`:`<span class="chip eq">→ På niveau med dit snit</span>`;
-    sess=`<div class="card fxh"><div class="hh"><h2>Din session</h2>${chip}</div><div class="fxs"><div><b>${pcS} %</b><small>Fairway</small></div><div><b>${avgP!=null?avgP+' %':'–'}</b><small>Dit snit</small></div><div><b>${fa.best} %</b><small>Rekord</small></div></div><div class="fxs fx2"><div><b>${ct&&mx?Math.round(mx/ct*100)+' %':'–'}</b><small>${tops.length===1?fsIco(tops[0],h):''}Kurve${tops.length?' · '+tops.map(k=>nm[k]).join(' / '):''}</small></div><div><b>${ml} %</b><small>Miss venstre</small></div><div><b>${mr} %</b><small>Miss højre</small></div></div></div>`}
-  const cur=f.cur;
-  let head;
-  if(done){const t=S.tr.find(x=>x.id==f.sid);const pr=fSess().filter(x=>x.id!=f.sid);const pb=pr.length?Math.max(...pr.map(x=>fHits(x))):null;const tag=pb==null?'Første session':hits>pb?'Ny rekord!':hits==pb?'Lige med din rekord':'';
-    head=`<h2 class="fxtt">Hitting fairways</h2><div class="fxst"><b>${hits} af ${n} · Gemt</b><span>${pct(hits,n)} % fairway${tag?` · <b class="${hits>pb&&pb!=null?'gld':''}">${tag}</b>`:''}</span></div>`}
-  else if(part){head=`<h2 class="fxtt">Hitting fairways</h2><div class="fxst"><b>${hits} af ${n} · Gemt</b><span>${pct(hits,n)} % fairway · ${bs!=null?'bedste serie '+bs+' af 5':'serien blev ikke færdig'}</span></div>`}
-  else head=`<h2 class="fxtt">Hitting fairways</h2>${n?'':`<p class="fxex">Slå drives på rangen og udvælg to mål, der definerer bredden. Marker på kortet, hvor du ramte. Du slår fem ad gangen og kan stoppe, når du vil. Boldkurve er valgfri.</p>`}<div class="fxst"><b>${f.pause?`Serie ${f.ser} færdig`:`Drive ${n+1} · serie ${Math.floor(n/5)+1}`}</b><span>${hits} af ${n} ramt${n?' · '+pct(hits,n)+' %':''}</span></div>${fsDots(f.res.slice(f.pause?(f.ser-1)*5:f.ser*5,f.pause?f.ser*5:n).split('').map(c=>c==='F'?'F':'M'),f.pause?-1:n-f.ser*5,5)}${!f.pause&&st.now>=2?`<div class="srk"><i></i>${st.now} i træk</div>`:''}`;
-  const curveRow=live?`<div class="fxr" role="group" aria-label="Boldkurve, valgfri">${[['F','Fade'],['S','Straight'],['D','Draw']].map(([k,t])=>`<button class="${cur===k?'on':''}" ${cur===k?'aria-current="true"':''} onclick="fsCurve('${k}')">${fsIco(k,h)}<span>${t}</span></button>`).join('')}</div>`:'';
-  const act=live?`<div class="fxr act"><button onclick="fsUndo()" ${n?'':'disabled'}>Fortryd sidste</button><button onclick="fsRestart(true)" ${n?'':'disabled'}>Start forfra</button><button class="go" onclick="fsEnd(false)">Stop og gem</button></div>`
-    :`<div class="fxr act two"><button class="on" onclick="fsAgain()">Slå fem mere</button><button onclick="fsBack()">Tilbage til træning</button></div>`;
-  const q=D.fq==='restart'?['Starte forfra?',`De ${n} drives i denne session bliver slettet, også fra statistikken. Tidligere sessioner bevares.`,'Ja, start forfra','fsRestart(false)']
-    :D.fq==='del'?['Slet denne session?','Den tæller så ikke med i historikken.','Ja, slet','fsDel(false)']:null;
-  const conf=q?`<div class="card" role="alert" style="margin-top:10px;margin-bottom:0"><p style="margin:0 0 6px"><b>${q[0]}</b></p><p class="hint" style="margin:0">${q[1]}</p><button class="btn red" onclick="${q[3]}">${q[2]}</button><button class="btn alt" onclick="D.fq=false;render()">Fortsæt</button></div>`:'';
-  const serCard=(live&&f.pause)?(()=>{
-    const v=ser[ser.length-1],pre=ser.slice(0,-1),rek=v!=null&&(!pre.length||v>Math.max(...pre))&&(allBest==null||v>=allBest);
-    const l5=f.res.slice(-5),ml=(l5.match(/L/g)||[]).length,mr=(l5.match(/R/g)||[]).length;
-    const txt=v===5?'Alle fem på fairway.':ml>mr?`${ml} til venstre.`:mr>ml?`${mr} til højre.`:ml?`${ml} til hver side.`:'';
-    return `<div class="card srcard"><div class="run" style="margin:0 0 10px">Serie ${f.ser}</div>
-    <div class="big">${v}<small> af 5</small></div>
-    <p class="sub">${txt} ${hits} af ${n} i alt · ${pct(hits,n)} %</p>
-    ${rek?'<span class="rek">Ny bedste serie</span>':''}
-    <div class="srsum"><div><b>${allBest==null?'–':allBest+' af 5'}</b><small>bedste serie</small></div><div><b>${st.max}</b><small>længste stime</small></div><div><b>${n}</b><small>drives i alt</small></div></div>
-    <button class="btn" style="margin-top:14px" onclick="fsMore()">Slå fem mere</button>
-    <button class="btn alt" onclick="fsEnd(false)">Stop og gem</button></div>`})():'';
-  const sel=f.sel!=null&&f.pt[f.sel]?f.sel:null,sk=sel!=null?f.cv[sel]:null;
-  const note=sel!=null?`<p class="fxn">Drive ${sel+1} · ${f.res[sel]==='F'?'Fairway':f.res[sel]==='L'?'Venstre':'Højre'} · ${sk&&sk!=='-'?({F:'Fade',S:'Straight',D:'Draw'})[sk]:'ingen boldkurve registreret'}</p>`:'';
-  const bars=fa.bars.map((p,i)=>`<div class="fxbc${i===fa.bars.length-1?' now':''}"><span>${p} %</span><i style="height:${Math.max(6,p*.9)}px"></i></div>`).join('');
+  const head=`<h2 class="fxtt">Hit the fairway</h2><p class="fxex">V\u00e6lg to m\u00e5l p\u00e5 rangen, der viser fairwayens bredde. Sl\u00e5 ${FSN} bolde, og marker p\u00e5 kortet, hvor de endte.</p>`;
+  const act=`<div class="fxr act tre"><button class="gr" onclick="fsUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="fsNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="fsEnd()">Afslut \u00f8velse</button></div>`;
+  const kort=fa.bars.length>6;
+  const bars=fa.bars.map((p,i)=>`<div class="fxbc${i===fa.bars.length-1?' now':''}"><span>${p}${kort?'':' %'}</span><i style="height:${Math.max(6,p*.9)}px"></i></div>`).join('');
   const hist=`<div class="card fxh"><h2>Historik</h2>
   ${fa.k?`<div class="fxs"><div><b>${fa.avg} %</b><small>Fairway i snit</small></div><div><b>${fa.last} %</b><small>Seneste</small></div><div><b>${fa.best} %</b><small>Rekord</small></div></div>
-  <div class="fxs fx2"><div><b>${fa.cp!=null?fa.cp+' %':'–'}</b><small>${fa.tops.length===1?fsIco(fa.tops[0],h):''}Kurve${fa.tops.length?' · '+fa.topTxt:''}</small></div><div><b>${fa.ml!=null?fa.ml+' %':'–'}</b><small>Miss venstre</small></div><div><b>${fa.mr!=null?fa.mr+' %':'–'}</b><small>Miss højre</small></div></div>
-  <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'session':'sessioner'}</h3><div class="fxb">${bars}</div>`
-  :`<p class="hint" style="margin:6px 0 0">Slå din første serie for at se din historik.</p>`}</div>`;
-  const gfr=live?(f.pause?[(f.ser-1)*5,f.ser*5]:[f.ser*5,f.res.length]):null;
-  const gf=live?Object.assign({},f,{res:f.res.slice(gfr[0],gfr[1]),cv:f.cv.slice(gfr[0],gfr[1]),pt:f.pt.slice(gfr[0],gfr[1]),sel:null}):f;
-  if(serCard)return `<div class="card fxc">${head}${fsGrid(gf,false)}</div>${serCard}${hist}${rsBlock('fair')}`;
-  return `<div class="card fxc">${head}${fsGrid(gf,live)}${note}${curveRow}${act}${conf}</div>${sess}${hist}${rsBlock('fair')}`;
+  <div class="fxs fx2"><div><b>${fa.streak}</b><small>FW streak</small></div><div><b>${fa.ml!=null?fa.ml+' %':'\u2013'}</b><small>Miss venstre</small></div><div><b>${fa.mr!=null?fa.mr+' %':'\u2013'}</b><small>Miss h\u00f8jre</small></div></div>
+  <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'runde':'runder'}</h3><div class="fxb">${bars}</div>`
+  :`<p class="hint" style="margin:6px 0 0">Sl\u00e5 din f\u00f8rste runde for at se din historik.</p>`}</div>`;
+  return `<div class="card fxc">${head}${fsGrid(f,!fuld)}${act}</div>${hist}`;
+}
+function fsPills(f){
+  const valgt=f.res?f.res.slice(-1):'';
+  const p=(cx,t,k)=>{const on=valgt===k;return `<g pointer-events="none"><rect x="${cx-80}" y="470" width="160" height="44" rx="22" fill="${on?'#7DD3A0':'rgba(8,22,12,.72)'}" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/><text x="${cx}" y="499" text-anchor="middle" fill="${on?'#0F1612':'#fff'}" font-size="21" font-weight="800" font-family="system-ui,-apple-system,sans-serif">${t}</text></g>`};
+  return p(140,'Venstre','L')+p(415,'Fairway','F')+p(690,'H\u00f8jre','R');
 }
 function fsDots(res,cur,len){return `<div class="fsd" aria-hidden="true">${Array.from({length:len||10},(_,i)=>{const c=res[i];return `<i class="${c?(c==='F'?'hit':'miss'):''}${i===cur?' cur':''}"></i>`}).join('')}</div>`}
 /* PGA Tour: driving accuracy, sæson 2026, 173 spillere (kilde: CBS Sports). Fast kopi, opdateres manuelt. */
@@ -8921,7 +8901,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 13:10';
+const BUILD_ID='19.12 14:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
