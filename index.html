@@ -4562,7 +4562,15 @@ function fsZone(c,e){
   p=[Math.round(p[0]),Math.round(Math.max(80,Math.min(535,p[1])))];
   f.res+=c;f.cv+=(f.cur||'-');f.pt.push(p);f.cur='';f.sel=null;D.fq=false;
   trSave(f,fsRec(f));
-  fsKeep();render()
+  fsKeep();
+  const ov=document.getElementById('fxov');
+  if(ov&&f.res.length<FSN){
+    ov.outerHTML=fsOv(f,true);
+    const b=document.querySelectorAll('.fxr.act.tre button');
+    if(b.length>1){b[0].disabled=false;b[1].disabled=false}
+    const h=document.querySelector('.card.fxh');
+    if(h){const t=document.createElement('div');t.innerHTML=fsHistCard();if(t.firstElementChild)h.replaceWith(t.firstElementChild)}
+  }else render()
 }
 function fsCurve(k){const f=D.fs;if(!f||f.sid||f.ended)return;f.cur=f.cur===k?'':k;render()}
 function fsSel(i){const f=D.fs;if(!f)return;f.sel=f.sel===i?null:i;render()}
@@ -4601,12 +4609,12 @@ function fsGrid(f,live){
   const sel=f.sel!=null&&f.pt[f.sel]?f.sel:null;
   let curve='';
   if(sel!=null){const k=f.cv[sel];curve=`<path d="${fsCurvePath(f.pt[sel],k,h)}" fill="none" stroke="rgba(4,20,10,.45)" stroke-width="6" stroke-linecap="round" pointer-events="none"/><path d="${fsCurvePath(f.pt[sel],k,h)}" fill="none" stroke="#fff" stroke-opacity=".95" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round" pointer-events="none"/>`}
-  const pins=f.pt.map((p,i)=>{const hit=f.res[i]==='F',on=sel===i;return `<g transform="translate(${p[0]} ${p[1]})"${live||f.sid||f.ended?` role="button" tabindex="0" aria-label="Drive ${i+1}: ${zn[f.res[i]]}" onclick="fsSel(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsSel(${i})}" style="cursor:pointer;outline:none"`:''}><circle cx="0" cy="-30" r="23" fill="transparent"/><ellipse cx="2" cy="2" rx="9" ry="3.5" fill="rgba(0,0,0,.35)" pointer-events="none"/><path pointer-events="none" d="M0 0 L-12 -25 A21 21 0 1 1 12 -25 Z" fill="${hit?'#7DD3A0':'#E5584F'}" stroke="${on?'#fff':'rgba(255,255,255,.9)'}" stroke-width="${on?4.5:2.5}" stroke-linejoin="round"/><circle cx="0" cy="-35" r="14.5" fill="rgba(255,255,255,${hit?'.55':'.14'})" pointer-events="none"/><text x="0" y="-34" text-anchor="middle" dominant-baseline="central" font-size="21" font-weight="800" fill="${hit?'#08150c':'#fff'}" pointer-events="none">${i+1}</text></g>`}).join('');
+  const pins=fsPinsHtml(f,live,sel);
   return `<svg class="fxg" viewBox="0 0 ${FSW} ${FSH}" role="group" aria-label="Range-grid: tryk i Venstre, Fairway eller Højre"><defs><clipPath id="fxcl"><rect width="${FSW}" height="${FSH}" rx="32"/></clipPath></defs>
   <g clip-path="url(#fxcl)"><image href="${FSBG}" width="${FSW}" height="${FSH}" preserveAspectRatio="none" pointer-events="none"/>
   ${zones}
   <circle cx="${FSTEE[0]}" cy="${FSTEE[1]}" r="7" fill="#fff" style="filter:drop-shadow(0 0 6px #fff)" pointer-events="none"/>
-  ${pins}${fsPills(f)}</g></svg>`
+  <g id="fxov">${pins}${fsPills(f)}</g></g></svg>`
 }
 function fsHist(){
   const a=fSess().slice().sort((x,y)=>(+x.id||0)-(+y.id||0));
@@ -4619,19 +4627,22 @@ function fsHist(){
 function fsPage(){
   if(!D.fs)D.fs=fsNew();
   const f=D.fs,n=f.res.length,fuld=n>=FSN;
+  const head=`<h2 class="fxtt">Hit the fairway</h2><p class="fxex">V\u00e6lg to m\u00e5l p\u00e5 rangen, der viser fairwayens bredde. Sl\u00e5 ${FSN} bolde, og marker p\u00e5 kortet, hvor de endte.</p>`;
+  const act=`<div class="fxr act tre"><button class="gr" onclick="fsUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="fsNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="fsEnd()">Afslut \u00f8velse</button></div>`;
+  return `<div class="card fxc">${head}${fsGrid(f,!fuld)}${act}</div>${fsHistCard()}${D.mlp?mlHtml():''}`;
+}
+function fsHistCard(){
   const fa=fsHist();
   const maal=(typeof GL!=='undefined'&&GL.fw)?GL.fw:55;
   const ins=fsIns(fa);
-  const head=`<h2 class="fxtt">Hit the fairway</h2><p class="fxex">V\u00e6lg to m\u00e5l p\u00e5 rangen, der viser fairwayens bredde. Sl\u00e5 ${FSN} bolde, og marker p\u00e5 kortet, hvor de endte.</p>`;
-  const act=`<div class="fxr act tre"><button class="gr" onclick="fsUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="fsNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="fsEnd()">Afslut \u00f8velse</button></div>`;
   const kort=fa.bars.length>6;
   const bars=fa.bars.map((p,i)=>`<div class="fxbc${i===fa.bars.length-1?' now':''}"><span>${p}${kort?'':' %'}</span><i style="height:${Math.max(6,p*.9)}px"></i></div>`).join('');
-  const hist=`<div class="card fxh"><h2>Historik</h2>${ins?`<p class="fxins">${ins}</p>`:''}
+  return `<div class="card fxh"><h2>Historik</h2>${ins?`<p class="fxins">${ins}</p>`:''}
   ${fa.k?`<div class="fxs"><div><b>${fa.avg} %</b><small>Fairway i snit</small></div><div><b>${fa.last} %</b><small>Seneste</small></div><div><b>${fa.best} %</b><small>Rekord</small></div></div>
   <div class="fxs fx2"><div><b>${fa.streak}</b><small>FW streak</small></div><div><b>${fa.ml!=null?fa.ml+' %':'\u2013'}</b><small>Miss venstre</small></div><div><b>${fa.mr!=null?fa.mr+' %':'\u2013'}</b><small>Miss h\u00f8jre</small></div></div>
   <h3 class="fxbt">Seneste ${fa.bars.length} ${fa.bars.length==1?'runde':'runder'} <button class="gsml" onclick="mlOpen()">(m\u00e5l ${maal} %)</button></h3><div class="fxb"><div class="fxgl" style="bottom:${Math.round(maal*.9)}px"></div>${bars}</div>`
   :`<p class="hint" style="margin:6px 0 0">Sl\u00e5 din f\u00f8rste runde for at se din historik.</p>`}</div>`;
-  return `<div class="card fxc">${head}${fsGrid(f,!fuld)}${act}</div>${hist}${D.mlp?mlHtml():''}`;
+
 }
 function fsIns(fa){
   if(fa.avg==null)return '';
@@ -4652,6 +4663,11 @@ function fsIns(fa){
   else miss=`og p\u00e5 banen misser du oftest til <b>${bside}</b>`;
   return `${niv}, ${miss}.`;
 }
+function fsPinsHtml(f,live,sel){
+  const zn={L:'Venstre',F:'Fairway',R:'H\u00f8jre'};
+  return f.pt.map((p,i)=>{const hit=f.res[i]==='F',on=sel===i;return `<g transform="translate(${p[0]} ${p[1]})"${live||f.sid||f.ended?` role="button" tabindex="0" aria-label="Drive ${i+1}: ${zn[f.res[i]]}" onclick="fsSel(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsSel(${i})}" style="cursor:pointer;outline:none"`:''}><circle cx="0" cy="-30" r="23" fill="transparent"/><ellipse cx="2" cy="2" rx="9" ry="3.5" fill="rgba(0,0,0,.35)" pointer-events="none"/><path pointer-events="none" d="M0 0 L-12 -25 A21 21 0 1 1 12 -25 Z" fill="${hit?'#7DD3A0':'#E5584F'}" stroke="${on?'#fff':'rgba(255,255,255,.9)'}" stroke-width="${on?4.5:2.5}" stroke-linejoin="round"/><circle cx="0" cy="-35" r="14.5" fill="rgba(255,255,255,${hit?'.55':'.14'})" pointer-events="none"/><text x="0" y="-34" text-anchor="middle" dominant-baseline="central" font-size="21" font-weight="800" fill="${hit?'#08150c':'#fff'}" pointer-events="none">${i+1}</text></g>`}).join('');
+}
+function fsOv(f,live){return `<g id="fxov">${fsPinsHtml(f,live,null)}${fsPills(f)}</g>`}
 function fsPills(f){
   const valgt=f.res?f.res.slice(-1):'';
   const p=(cx,t,k)=>{const on=valgt===k;return `<g pointer-events="none"><rect x="${cx-80}" y="470" width="160" height="44" rx="22" fill="${on?'#7DD3A0':'rgba(8,22,12,.72)'}" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/><text x="${cx}" y="499" text-anchor="middle" fill="${on?'#0F1612':'#fff'}" font-size="21" font-weight="800" font-family="system-ui,-apple-system,sans-serif">${t}</text></g>`};
@@ -8927,7 +8943,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 14:50';
+const BUILD_ID='19.12 15:10';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
