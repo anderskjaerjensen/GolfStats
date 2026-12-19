@@ -2355,25 +2355,18 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 
 .lnfd:focus-within{border-color:var(--green)}
 .lng{display:block;width:100%;height:auto;aspect-ratio:830/622;border-radius:22px;user-select:none;-webkit-user-select:none}
-.lnres{text-align:center;padding:16px 14px}
-.lnl{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0;flex-wrap:wrap}
-.lnl b{font-size:15px;font-weight:700;color:var(--mute)}
-.lnl em{font-style:normal;font-size:15px;font-weight:700;color:var(--mute)}
-.lnres .big{font-size:50px;font-weight:800;line-height:1.02;letter-spacing:-.02em}
-.lnres .sub{margin:7px 0 0;color:var(--mute);font-size:13px}
-.lnres .diff{display:inline-block;margin-top:10px;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700}
-.lnres .diff.ok{background:rgba(125,211,160,.16);color:var(--green)}
-.lnres .diff.no{background:rgba(226,178,74,.16);color:#E2B24A}
-.lnok{margin:14px 0 0;color:var(--green);font-size:14px;font-weight:700}
-.lnt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
-.lnt th{text-align:right;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:0 0 8px}
+.lnt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;table-layout:fixed}
+.lnt th{text-align:right;font-size:10px;letter-spacing:.03em;text-transform:uppercase;color:var(--mute);font-weight:700;padding:0 0 8px 4px}
+.lnt th,.lnt td{width:25%}
+.lnt tr.nu td{background:rgba(125,211,160,.06)}
+.lnt tr.nu td:first-child{border-radius:8px 0 0 8px}
+.lnt tr.nu td:last-child{border-radius:0 8px 8px 0}
 .lnt th:first-child{text-align:left}
 .lnt td{text-align:right;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-weight:600}
 .lnt td:first-child{text-align:left;font-weight:700}
 .lnt td.mu{color:var(--mute);font-weight:400}
-.lnt td.d{font-weight:800}
-.lnt td.d.ok{color:var(--green)}
-.lnt td.d.no{color:#E2B24A}
+.lnt td.ok{color:var(--green)}
+.lnt td.no{color:#E2B24A}
 </style>
 </head>
 <body>
@@ -4110,7 +4103,6 @@ function lnCell(i,e){
   const raw=String(e.value).trim();
   const v=raw===''?null:Math.round(parseFloat(raw.replace(',','.')));
   f.res[i]=(v!=null&&isFinite(v)&&v>=20&&v<=400)?v:null;
-  D.lok=null;
   if(e.parentElement)e.parentElement.classList.toggle('ok',f.res[i]!=null);
   if(lnVals(f).length)trSave(f,lnRec(f));else trDrop(f);
   lnKeep();
@@ -4128,23 +4120,19 @@ function lnLive(){
   if(h){const q=document.createElement('div');q.innerHTML=lnTabel();if(q.firstElementChild)h.replaceWith(q.firstElementChild)}
   const hi=document.querySelector('.lnhint');if(hi)hi.textContent=lnHint(f);
   const ny=document.querySelector('.fxr.act.two button');if(ny){ny.disabled=!n;ny.classList.toggle('fyld',n>=LNN)}
-  const html=lnResCard(f),el=document.querySelector('.lnres'),fx=document.querySelector('.card.fxh');
-  if(html){const w=document.createElement('div');w.innerHTML=html;const node=w.firstElementChild;
-    if(el)el.replaceWith(node);else if(fx&&fx.parentElement)fx.parentElement.insertBefore(node,fx);}
-  else if(el)el.remove();
 }
 function lnSetClub(v){
   const c=CLUBS.includes(ncl(v))?ncl(v):null;if(!c)return;
   const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));
-  D.ls=lnNew(c);D.lerr='';D.lok=null;lnKeep();render()
+  D.ls=lnNew(c);D.lerr='';lnKeep();render()
 }
-function lnNy(){const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));D.ls=lnNew(f?f.club:null);D.lerr='';D.lok=null;lnKeep();render();window.scrollTo(0,0)}
-function lnEnd(){const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));D.ls=null;D.lerr='';D.lok=null;lnKeep();go('train','range')}
-function lnFix(c,v){mbSet(c,v);D.lok=c;}
+function lnNy(){const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));D.ls=lnNew(f?f.club:null);D.lerr='';lnKeep();render();window.scrollTo(0,0)}
+function lnEnd(){const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));D.ls=null;D.lerr='';lnKeep();go('train','range')}
 function lnMeas(c){
   const a=lnSess(c).slice().sort((x,y)=>(+x.id||0)-(+y.id||0));if(!a.length)return null;
   const q=lnPairs(a[a.length-1]);if(!q.length)return null;
-  return{m:Math.round(avgOf(q.map(x=>Math.round(cv(x.c))))),n:q.length,k:a.length}
+  const v=q.map(x=>Math.round(cv(x.c)));
+  return{m:Math.round(avgOf(v)),lo:Math.min(...v),hi:Math.max(...v),n:v.length,k:a.length}
 }
 function lnGrid(f){
   const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length;
@@ -4172,27 +4160,15 @@ function lnGrid(f){
 }
 function lnTabel(){
   const list=CLUBS.filter(c=>BAG.includes(c)||lnSess(c).length);
-  let vaerst=null,afv=0;
+  const akt=D.ls?D.ls.club:null;
   const rows=list.map(c=>{
     const t=mbVal(c),q=lnMeas(c),d=(t!=null&&q)?q.m-t:null;
-    if(d!=null){if(Math.abs(d)>3)afv++;if(!vaerst||Math.abs(d)>Math.abs(vaerst.d))vaerst={c,d}}
-    return `<tr><td>${esc(mbNm(c))}</td><td class="${t==null?'mu':''}">${t!=null?t+' m':'\u2013'}</td><td class="${q?'':'mu'}">${q?q.m+' m':'ikke m\u00e5lt'}</td><td class="d ${d==null?'mu':Math.abs(d)<=3?'ok':'no'}">${d==null?'\u2013':(d>0?'+':'')+d}</td></tr>`}).join('');
-  const malt=list.filter(c=>lnMeas(c)).length;
-  const ins=!malt?'Sl\u00e5 fem bolde med en k\u00f8lle, s\u00e5 st\u00e5r forskellen mellem m\u00e5lt og oplyst afstand her.'
-    :`${malt} af ${list.length} k\u00f8ller er m\u00e5lt.${vaerst?` St\u00f8rste forskel er <b>${esc(mbNm(vaerst.c))}</b> med ${vaerst.d>0?'+':''}${vaerst.d} m.`:' Ingen k\u00f8ller afviger mere end 3 m.'}`;
-  return `<div class="card fxh"><h2>Dine k\u00f8ller</h2><p class="fxins">${ins}</p>
-  <table class="lnt"><thead><tr><th>K\u00f8lle</th><th>Tastet</th><th>M\u00e5lt</th><th>Forskel</th></tr></thead><tbody>${rows}</tbody></table>
+    return `<tr${c===akt?' class="nu"':''}><td>${esc(mbNm(c))}</td><td class="${t==null?'mu':''}">${t!=null?t+' m':'\u2013'}</td>`+
+      `<td class="${q?(d!=null&&Math.abs(d)>3?'no':'ok'):'mu'}">${q?q.m+' m':'\u2013'}</td>`+
+      `<td class="${q?'':'mu'}">${q?q.lo+'\u2013'+q.hi:'\u2013'}</td></tr>`}).join('');
+  return `<div class="card fxh"><h2>Dine k\u00f8ller</h2>
+  <table class="lnt"><thead><tr><th>K\u00f8lle</th><th>Tastet</th><th>Gennemsnit</th><th>Range</th></tr></thead><tbody>${rows}</tbody></table>
   ${RB>0?`<p class="dsn">M\u00e5lt carry omregnet til almindelig bold (+${RB} %)</p>`:''}</div>`;
-}
-function lnResCard(f){
-  const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length;
-  if(n<LNN)return '';
-  const tast=mbVal(f.club),snit=Math.round(avgOf(vals)),d=tast!=null?snit-tast:null;
-  return `<div class="card lnres">
-    <p class="lnl"><b>${esc(f.club)}</b><span class="big">${snit}</span><em>m i snit</em></p>
-    <p class="sub">${n} ${n===1?'bold':'bolde'} \u00b7 ${Math.min(...vals)} til ${Math.max(...vals)} m${tast!=null?' \u00b7 oplyst '+tast+' m':''}</p>
-    ${d!=null?`<span class="diff ${Math.abs(d)<=3?'ok':'no'}">${d===0?'Ingen forskel til oplyst afstand':Math.abs(d)+' m forskel til oplyst afstand'}</span>`:''}
-    ${D.lok===f.club?`<p class="lnok">Opdateret i Map my bag</p>`:(tast==null||Math.abs(d||0)>3)?`<button class="btn" style="margin-top:12px" onclick="lnFix('${f.club}',${snit})">Opdater ${esc(f.club)} til ${snit} m i Map my bag</button>`:''}</div>`;
 }
 function lnPage(){
   if(!D.ls)D.ls=lnNew();
@@ -4201,7 +4177,7 @@ function lnPage(){
   const d=(fuld&&tast!=null)?snit-tast:null;
   const bag=CLUBS.filter(c=>BAG.includes(c)),andre=CLUBS.filter(c=>!BAG.includes(c));
   const opt=l=>l.map(c=>`<option value="${esc(c)}"${c===f.club?' selected':''}>${esc(c)}</option>`).join('');
-  const head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">V\u00e6lg en k\u00f8lle og sl\u00e5 ${LNN} bolde. Flaget ligger p\u00e5 den l\u00e6ngde, du har tastet i Map my bag.</p>`;
+  const head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">V\u00e6lg en k\u00f8lle og sl\u00e5 ${LNN} bolde. Tast din carry l\u00e6ngde fra launch monitor.</p>`;
   const felter=Array.from({length:LNN},(_,i)=>{const v=f.res[i];
     return `<label class="${v!=null?'ok':''}"><i>${i+1}</i><input id="lnc${i}" type="number" inputmode="numeric" step="any" min="20" max="400" autocomplete="off" value="${v!=null?v:''}" placeholder="\u2013" aria-label="Carry i meter for slag ${i+1}" onfocus="lnPik(this)" oninput="lnCell(${i},this)" onchange="lnCell(${i},this)"></label>`}).join('');
   const top=`<div class="lnrow one">
@@ -4210,8 +4186,7 @@ function lnPage(){
   <p class="lnhint">${esc(lnHint(f))}</p>
   <div class="ln5">${felter}</div>`;
   const act=`<div class="fxr act two" style="margin-top:12px"><button class="gr${fuld?' fyld':''}" onclick="lnNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="lnEnd()">Afslut \u00f8velse</button></div>`;
-  const res=lnResCard(f);
-  return `<div class="card fxc">${head}${top}${lnGrid(f)}${act}</div>${res}${lnTabel()}`;
+  return `<div class="card fxc">${head}${top}${lnGrid(f)}${act}</div>${lnTabel()}`;
 }
 /* Launch monitor: CSV-import. Driver → S.tr {drill:'len', imp:1, res:'carry/speed,...'}, andre køller → S.tr {drill:'avst', club, imp:1, res:'carry,...'}. Selve filen gemmes ikke, kun tallene. Carry gemmes i meter som målt (omregning til almindelig bold sker ved visning). */
 const lmDate=ds=>{const [y,m,d]=String(ds).split('-');return (+d)+'. '+['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'][(+m||1)-1]};
@@ -9059,7 +9034,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 19:12';
+const BUILD_ID='19.12 20:05';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
