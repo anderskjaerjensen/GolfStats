@@ -2355,11 +2355,13 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 
 .lnfd:focus-within{border-color:var(--green)}
 .lng{display:block;width:100%;height:auto;aspect-ratio:830/622;border-radius:22px;user-select:none;-webkit-user-select:none}
-.lnres{text-align:center}
-.lnres .big{font-size:56px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
-.lnres .big small{font-size:17px;font-weight:700;color:var(--mute);display:block;margin-top:6px}
-.lnres .sub{margin:8px 0 0;color:var(--mute);font-size:13.5px}
-.lnres .diff{display:inline-block;margin-top:12px;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700}
+.lnres{text-align:center;padding:16px 14px}
+.lnl{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:0;flex-wrap:wrap}
+.lnl b{font-size:15px;font-weight:700;color:var(--mute)}
+.lnl em{font-style:normal;font-size:15px;font-weight:700;color:var(--mute)}
+.lnres .big{font-size:50px;font-weight:800;line-height:1.02;letter-spacing:-.02em}
+.lnres .sub{margin:7px 0 0;color:var(--mute);font-size:13px}
+.lnres .diff{display:inline-block;margin-top:10px;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700}
 .lnres .diff.ok{background:rgba(125,211,160,.16);color:var(--green)}
 .lnres .diff.no{background:rgba(226,178,74,.16);color:#E2B24A}
 .lnok{margin:14px 0 0;color:var(--green);font-size:14px;font-weight:700}
@@ -4173,12 +4175,11 @@ function lnTabel(){
   let vaerst=null,afv=0;
   const rows=list.map(c=>{
     const t=mbVal(c),q=lnMeas(c),d=(t!=null&&q)?q.m-t:null;
-    if(d!=null&&Math.abs(d)>3){afv++;if(!vaerst||Math.abs(d)>Math.abs(vaerst.d))vaerst={c,d}}
+    if(d!=null){if(Math.abs(d)>3)afv++;if(!vaerst||Math.abs(d)>Math.abs(vaerst.d))vaerst={c,d}}
     return `<tr><td>${esc(mbNm(c))}</td><td class="${t==null?'mu':''}">${t!=null?t+' m':'\u2013'}</td><td class="${q?'':'mu'}">${q?q.m+' m':'ikke m\u00e5lt'}</td><td class="d ${d==null?'mu':Math.abs(d)<=3?'ok':'no'}">${d==null?'\u2013':(d>0?'+':'')+d}</td></tr>`}).join('');
   const malt=list.filter(c=>lnMeas(c)).length;
-  const ins=!malt?'Sl\u00e5 fem bolde med en k\u00f8lle, s\u00e5 kan du se, om den l\u00e6ngde, du har tastet i Map my bag, passer.'
-    :afv?`${afv===1?'\u00c9n k\u00f8lle ligger':afv+' k\u00f8ller ligger'} mere end tre meter fra det, du har tastet. <b>${esc(mbNm(vaerst.c))}</b> er den, der lyver mest.`
-    :`Dine m\u00e5lte l\u00e6ngder passer med det, du har tastet. ${malt} af ${list.length} k\u00f8ller er m\u00e5lt.`;
+  const ins=!malt?'Sl\u00e5 fem bolde med en k\u00f8lle, s\u00e5 st\u00e5r forskellen mellem m\u00e5lt og oplyst afstand her.'
+    :`${malt} af ${list.length} k\u00f8ller er m\u00e5lt.${vaerst?` St\u00f8rste forskel er <b>${esc(mbNm(vaerst.c))}</b> med ${vaerst.d>0?'+':''}${vaerst.d} m.`:' Ingen k\u00f8ller afviger mere end 3 m.'}`;
   return `<div class="card fxh"><h2>Dine k\u00f8ller</h2><p class="fxins">${ins}</p>
   <table class="lnt"><thead><tr><th>K\u00f8lle</th><th>Tastet</th><th>M\u00e5lt</th><th>Forskel</th></tr></thead><tbody>${rows}</tbody></table>
   ${RB>0?`<p class="dsn">M\u00e5lt carry omregnet til almindelig bold (+${RB} %)</p>`:''}</div>`;
@@ -4187,12 +4188,11 @@ function lnResCard(f){
   const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length;
   if(n<LNN)return '';
   const tast=mbVal(f.club),snit=Math.round(avgOf(vals)),d=tast!=null?snit-tast:null;
-  return `<div class="card lnres"><div class="run" style="margin:0 0 10px">${esc(f.club)}</div>
-    <div class="big">${snit}<small> m i snit</small></div>
-    <p class="sub">${n} ${n===1?'bold':'bolde'} \u00b7 ${Math.min(...vals)} til ${Math.max(...vals)} m${tast!=null?' \u00b7 tastet '+tast+' m':''}</p>
-    ${RB>0?`<p class="sub" style="margin-top:2px">Omregnet til almindelig bold (+${RB} %)</p>`:''}
-    ${d!=null?`<span class="diff ${Math.abs(d)<=3?'ok':'no'}">${Math.abs(d)<=3?'Din l\u00e6ngde passer':(d>0?d+' m l\u00e6ngere end tastet':(-d)+' m kortere end tastet')}</span>`:''}
-    ${D.lok===f.club?`<p class="lnok">Gemt i Map my bag</p>`:(tast==null||Math.abs(d||0)>3)?`<button class="btn" style="margin-top:14px" onclick="lnFix('${f.club}',${snit})">${tast==null?'S\u00e6t':'Ret'} ${esc(f.club)} til ${snit} m</button>`:''}</div>`;
+  return `<div class="card lnres">
+    <p class="lnl"><b>${esc(f.club)}</b><span class="big">${snit}</span><em>m i snit</em></p>
+    <p class="sub">${n} ${n===1?'bold':'bolde'} \u00b7 ${Math.min(...vals)} til ${Math.max(...vals)} m${tast!=null?' \u00b7 oplyst '+tast+' m':''}</p>
+    ${d!=null?`<span class="diff ${Math.abs(d)<=3?'ok':'no'}">${d===0?'Ingen forskel til oplyst afstand':Math.abs(d)+' m forskel til oplyst afstand'}</span>`:''}
+    ${D.lok===f.club?`<p class="lnok">Opdateret i Map my bag</p>`:(tast==null||Math.abs(d||0)>3)?`<button class="btn" style="margin-top:12px" onclick="lnFix('${f.club}',${snit})">Opdater ${esc(f.club)} til ${snit} m i Map my bag</button>`:''}</div>`;
 }
 function lnPage(){
   if(!D.ls)D.ls=lnNew();
@@ -9059,7 +9059,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 18:35';
+const BUILD_ID='19.12 18:55';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
