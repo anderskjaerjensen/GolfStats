@@ -3662,15 +3662,15 @@ try{const r=parseInt(localStorage.getItem('golfstats-hps'));if(r>=2&&r<=40)HPS=r
 try{const f=JSON.parse(localStorage.getItem('golfstats-hp')||'null');if(f&&/^[IKL]{0,9}$/.test(f.res||'')&&f.ft>=2&&f.ft<=40)D.hp={ft:f.ft,res:f.res.split('')}}catch(e){}
 const hpKeep=()=>{try{if(D.hp&&!D.hp.sid)localStorage.setItem('golfstats-hp',JSON.stringify({ft:D.hp.ft,res:D.hp.res.join('')}));else localStorage.removeItem('golfstats-hp')}catch(e){}};
 const hpBand=d=>HP_BANDS.findIndex(b=>d>=b[1]&&d<=b[2]);
-const hpP=t=>{if(t.drill!=='hp'||!/^[IKL]{10}$/.test(String(t.res))||!(t.ft>=2&&t.ft<=40))return null;const q=String(t.res);return{s:q,ft:+t.ft,i:(q.match(/I/g)||[]).length,sk:(q.match(/K/g)||[]).length,sl:(q.match(/L/g)||[]).length}};
+const hpP=t=>{if(t.drill!=='hp'||!/^[IKL]{1,10}$/.test(String(t.res))||!(t.ft>=2&&t.ft<=40))return null;const q=String(t.res);return{s:q,ft:+t.ft,i:(q.match(/I/g)||[]).length,sk:(q.match(/K/g)||[]).length,sl:(q.match(/L/g)||[]).length}};
 const hpSess=()=>S.tr.filter(t=>hpP(t));
 function hpAgg(ss){
   const a={k:ss.length,i:0,n:0,sk:0,sl:0,b:HP_BANDS.map(()=>[0,0])};
-  ss.forEach(t=>{const p=hpP(t);a.i+=p.i;a.n+=10;a.sk+=p.sk;a.sl+=p.sl;const bi=hpBand(p.ft);if(bi>=0){a.b[bi][0]+=p.i;a.b[bi][1]+=10}});
+  ss.forEach(t=>{const p=hpP(t),m=p.s.length;a.i+=p.i;a.n+=m;a.sk+=p.sk;a.sl+=p.sl;const bi=hpBand(p.ft);if(bi>=0){a.b[bi][0]+=p.i;a.b[bi][1]+=m}});
   a.pc=a.n?Math.round(a.i/a.n*100):0;return a;
 }
 function hpCurve(ss){
-  const a=ss.map(t=>hpP(t).i*10).slice(-12);if(a.length<2)return '';
+  const a=ss.map(t=>{const p=hpP(t);return p.s.length?p.i/p.s.length*100:0}).slice(-12);if(a.length<2)return '';
   const W=300,H=64,x=i=>10+i*(W-20)/(a.length-1),y=v=>8+(100-v)/100*(H-16);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Udvikling i procent hul i" style="width:100%;height:auto;margin:10px 0 0"><polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--green)"/>`).join('')}</svg>`;
 }
@@ -3839,15 +3839,15 @@ try{const r=parseInt(localStorage.getItem('golfstats-lqs'));if(r>=30&&r<=60)LQS=
 try{const f=JSON.parse(localStorage.getItem('golfstats-lq')||'null');if(f&&/^[IKL]{0,9}$/.test(f.res||'')&&f.ft>=30&&f.ft<=60&&f.r>=1&&f.r<=10)D.lq={ft:f.ft,r:f.r,res:f.res.split('')}}catch(e){}
 const lqKeep=()=>{try{if(D.lq&&!D.lq.sid)localStorage.setItem('golfstats-lq',JSON.stringify({ft:D.lq.ft,r:D.lq.r,res:D.lq.res.join('')}));else localStorage.removeItem('golfstats-lq')}catch(e){}};
 const lqBand=d=>LQ_BANDS.findIndex(b=>d>=b[1]&&d<=b[2]);
-const lqP=t=>{if(t.drill!=='lp'||!/^[IKL]{10}$/.test(String(t.res))||!(t.ft>=30&&t.ft<=60)||!(t.r>=1&&t.r<=10))return null;const q=String(t.res);return{s:q,ft:+t.ft,r:+t.r,i:(q.match(/I/g)||[]).length,sk:(q.match(/K/g)||[]).length,sl:(q.match(/L/g)||[]).length}};
+const lqP=t=>{if(t.drill!=='lp'||!/^[IKL]{1,10}$/.test(String(t.res))||!(t.ft>=30&&t.ft<=60)||!(t.r>=1&&t.r<=10))return null;const q=String(t.res);return{s:q,ft:+t.ft,r:+t.r,i:(q.match(/I/g)||[]).length,sk:(q.match(/K/g)||[]).length,sl:(q.match(/L/g)||[]).length}};
 const lqSess=()=>S.tr.filter(t=>lqP(t));
 function lqAgg(ss){
   const a={k:ss.length,i:0,n:0,sk:0,sl:0,b:LQ_BANDS.map(()=>[0,0])};
-  ss.forEach(t=>{const p=lqP(t);a.i+=p.i;a.n+=10;a.sk+=p.sk;a.sl+=p.sl;const bi=lqBand(p.ft);if(bi>=0){a.b[bi][0]+=p.i;a.b[bi][1]+=10}});
+  ss.forEach(t=>{const p=lqP(t),m=p.s.length;a.i+=p.i;a.n+=m;a.sk+=p.sk;a.sl+=p.sl;const bi=lqBand(p.ft);if(bi>=0){a.b[bi][0]+=p.i;a.b[bi][1]+=m}});
   a.pc=a.n?Math.round(a.i/a.n*100):0;return a;
 }
 function lqCurve(ss){
-  const a=ss.map(t=>lqP(t).i*10).slice(-12);if(a.length<2)return '';
+  const a=ss.map(t=>{const p=lqP(t);return p.s.length?p.i/p.s.length*100:0}).slice(-12);if(a.length<2)return '';
   const W=300,H=64,x=i=>10+i*(W-20)/(a.length-1),y=v=>8+(100-v)/100*(H-16);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Udvikling i procent inden for gimme" style="width:100%;height:auto;margin:10px 0 0"><polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>${a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="var(--green)"/>`).join('')}</svg>`;
 }
@@ -4633,7 +4633,37 @@ const dt=d=>new Date(d).toLocaleDateString('da-DK',{day:'numeric',month:'short',
 const tot=r=>r.holes.reduce((a,x)=>a+(x.s||0),0);
 const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 
-function go(v,id){D.gsi=0;D.mb=false;D.mbPick=false;D.mbErr=null;D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
+/* Al tr\u00e6ning t\u00e6ller med: forlader man en \u00f8velse i utide, gemmes de slag, der blev lavet, som en session med part:1. */
+const TRK={len:'ls',kald:'ks',rr:'rr',gim:'gm',typ:'ty',lad:'ld',hp:'hp',ps:'pg',lp:'lq',pr:'nh',game:'rp',fair:'fs'};
+const TRF=[
+ ['ls',f=>f.res&&f.res.length?{drill:'len',res:f.res.map(x=>x.c+'/'+x.s).join(',')}:null,()=>lnKeep()],
+ ['ks',f=>f.res&&f.res.length?{drill:'kald',res:f.deck.slice(0,f.res.length).map((k,i)=>k.slice(0,2)+f.res[i]+'@'+k.slice(2)).join(',')}:null,()=>ksKeep()],
+ ['gm',f=>f.res&&f.res.length?{drill:'gim',dist:f.dist,lie:f.lie,ft:f.ft,res:f.res.join(''),pts:f.pts.map(q=>q.join(',')).join(';')}:null,()=>gmKeep()],
+ ['ty',f=>f.res&&f.res.length?{drill:'typ',ty:f.ty,res:f.res.join('')}:null,()=>tyKeep()],
+ ['ld',f=>f.res&&f.res.length?{drill:'lad',ft:f.ft,res:f.res.join('')}:null,()=>ldKeep()],
+ ['rp',f=>f.res&&f.res.length?{drill:'game',ft:f.ft,hl:f.hl.join(','),res:f.res.join('')}:null,()=>rpKeep()],
+ ['hp',f=>f.res&&f.res.length?{drill:'hp',ft:f.ft,res:f.res.join('')}:null,()=>hpKeep()],
+ ['pg',f=>f.res&&f.res.length?{drill:'ps',res:f.res.join('')}:null,()=>pgKeep()],
+ ['lq',f=>f.res&&f.res.length?{drill:'lp',ft:f.ft,r:f.r,res:f.res.join('')}:null,()=>lqKeep()],
+ ['fs',f=>f.res&&f.res.length?{drill:'fair',res:f.res,cv:f.cv}:null,()=>fsKeep()],
+ ['nh',f=>f.i>0?{drill:'pr',res:f.s.slice(0,f.i).join('')}:null,()=>nhKeep()],
+ ['rr',f=>{const hs=rrBuild(f);return hs.length?{drill:'rr',course:f.course,tee:f.tee,res:hs.map(h=>[h.n,h.par,h.len,h.t,h.a==null?'x':h.a,h.o].join('-')).join(',')}:null},()=>rrKeep()]
+];
+function trFlush(skip){
+  let ch=false;
+  TRF.forEach(([k,mk,kp])=>{
+    if(k===skip)return;
+    const f=D[k];if(!f||f.sid)return;
+    let t=null;try{t=mk(f)}catch(e){t=null}
+    if(!t)return;
+    const id=Math.max(Date.now(),S.tr.reduce((m,x)=>Math.max(m,+x.id||0),0)+1);
+    S.tr.push(Object.assign({id,date:ymd(new Date()),part:1},t));
+    f.sid=id;D[k]=null;try{kp()}catch(e){}
+    ch=true;
+  });
+  if(ch)save();
+}
+function go(v,id){try{trFlush(v==='drill'?TRK[id]:null)}catch(e){}D.gsi=0;D.mb=false;D.mbPick=false;D.mbErr=null;D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
 function render(){
   if(!S.cur&&GPS.wid!=null)gpsStop();
@@ -4792,6 +4822,9 @@ document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.cl
 document.addEventListener('touchmove',e=>{if(!g)return;g.dy=Math.max(0,e.touches[0].clientY-g.y);g.p.style.transform='translateY('+g.dy+'px)'},{passive:true});
 document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .2s ease';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){q.p.style.transform='translateY(130%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},190)}else q.p.style.transform=''},{passive:true});
 })();
+
+addEventListener('pagehide',()=>{try{trFlush()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{trFlush()}catch(e){}}});
 
 /* tastaturhøjde: flyt Vælg bane op over tastaturet */
 (function(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement;
@@ -8723,7 +8756,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 00:32';
+const BUILD_ID='19.12 01:25';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
