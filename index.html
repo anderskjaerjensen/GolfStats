@@ -2343,10 +2343,17 @@ html.app-in main>header,html.app-in #app{animation:in-app .8s cubic-bezier(.2,.7
 .lnfd input:disabled{color:var(--mute);-webkit-text-fill-color:var(--mute);opacity:1}
 .lnfd i{position:absolute;right:15px;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);pointer-events:none}
 .lnfd span{position:absolute;right:14px;color:var(--mute);font-size:15px;font-weight:700;pointer-events:none}
-.lnfd.tal input{padding-right:94px}
-.lnfd.tal span{right:58px}
-.lnplus{position:absolute;right:6px;top:6px;width:42px;height:42px;border:0;border-radius:12px;background:var(--green);color:#0F1612;display:flex;align-items:center;justify-content:center;padding:0}
-.lnplus:disabled{background:var(--s2);color:var(--mute)}
+.lnrow.one{grid-template-columns:1fr}
+.lnhint{margin:0 0 9px;font-size:13px;color:var(--mute)}
+.ln5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0}
+.ln5 label{position:relative;display:block;height:60px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);overflow:hidden}
+.ln5 label.ok{border-color:rgba(125,211,160,.55)}
+.ln5 i{position:absolute;top:5px;left:0;right:0;text-align:center;font-style:normal;font-size:10.5px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.ln5 input{width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:19px;font-weight:800;text-align:center;padding:14px 0 0;appearance:none;-webkit-appearance:none}
+.ln5 input::placeholder{color:rgba(255,255,255,.18);font-weight:700}
+.ln5 label:focus-within{border-color:var(--green)}
+.lngem{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--green);color:#0F1612;font:inherit;font-size:16px;font-weight:800;margin:12px 0}
+.lngem:disabled{background:var(--s2);color:var(--mute)}
 .lnfd:focus-within{border-color:var(--green)}
 .lng{display:block;width:100%;height:auto;aspect-ratio:830/622;border-radius:22px;user-select:none;-webkit-user-select:none}
 .lnres{text-align:center}
@@ -4084,42 +4091,61 @@ function dsGrid(last){
 const LNN=5, LNBG='img/hul.webp';
 const LNY={T:585,S:104,XT:410,XF:428,YF:70};
 function lnDef(){const a=lnSess();for(let i=a.length-1;i>=0;i--){const c=lnClubOf(a[i]);if(CLUBS.includes(c)&&(!BAG.length||BAG.includes(c)))return c}const b=CLUBS.filter(c=>BAG.includes(c));return b[0]||'Driver'}
-function lnNew(c){return{club:c||lnDef(),res:[],tid:null}}
-const lnRec=f=>({drill:'len',club:f.club,res:f.res.join(',')});
-const lnKeep=()=>{try{if(D.ls&&D.ls.res.length)localStorage.setItem('golfstats-ls',JSON.stringify({club:D.ls.club,res:D.ls.res,tid:D.ls.tid}));else localStorage.removeItem('golfstats-ls')}catch(e){}};
+function lnNew(c){return{club:c||lnDef(),res:[null,null,null,null,null],tid:null,gem:false}}
+const lnRec=f=>({drill:'len',club:f.club,res:lnVals(f).join(',')});
+const lnKeep=()=>{try{if(D.ls&&lnVals(D.ls).length)localStorage.setItem('golfstats-ls',JSON.stringify({club:D.ls.club,res:D.ls.res,tid:D.ls.tid,gem:!!D.ls.gem}));else localStorage.removeItem('golfstats-ls')}catch(e){}};
 try{const f=JSON.parse(localStorage.getItem('golfstats-ls')||'null');
-  if(f&&Array.isArray(f.res)&&f.res.length&&f.res.length<=LNN&&f.res.every(x=>typeof x==='number'&&x>=20&&x<=400))
-    D.ls={club:(typeof f.club==='string'&&CLUBS.includes(ncl(f.club)))?ncl(f.club):'Driver',res:f.res.map(x=>Math.round(x)),tid:(+f.tid||null)};
+  if(f&&Array.isArray(f.res)&&f.res.length&&f.res.length<=LNN&&f.res.every(x=>x==null||(typeof x==='number'&&x>=20&&x<=400))&&f.res.some(x=>x!=null)){
+    const r=[null,null,null,null,null];f.res.forEach((x,i)=>{if(x!=null)r[i]=Math.round(x)});
+    D.ls={club:(typeof f.club==='string'&&CLUBS.includes(ncl(f.club)))?ncl(f.club):'Driver',res:r,tid:(+f.tid||null),gem:!!f.gem};}
 }catch(e){}
-let LNT=0;
-function lnAdd(){
-  const f=D.ls;if(!f||f.res.length>=LNN)return;
-  const e=$('#lni');if(!e)return;
+let LNTM=0;
+function lnPik(e){try{setTimeout(()=>{if(document.activeElement===e&&e.value)e.select()},0)}catch(x){}}
+const lnVals=f=>f.res.filter(x=>x!=null);
+function lnHint(f){const n=lnVals(f).length;
+  return n>=LNN?'Fem l\u00e6ngder tastet. Tryk Ny runde for at sl\u00e5 fem mere.':'Sl\u00e5 fem bolde med '+f.club+', og tast carry-l\u00e6ngderne her bagefter.'}
+function lnCell(i,e){
+  const f=D.ls;if(!f)return;
   const raw=String(e.value).trim();
-  if(raw===''){if(D.lerr){D.lerr='';render()}return}
-  if(Date.now()-LNT<80)return;
-  const v=Math.round(parseFloat(raw.replace(',','.')));
-  if(!(v>=20&&v<=400)){D.lerr='Tast carry mellem 20 og 400 m';render();const g=$('#lni');if(g&&g.focus)g.focus();return}
-  LNT=Date.now();D.lerr='';D.lok=null;f.res.push(v);trSave(f,lnRec(f));lnKeep();
-  const g=document.querySelector('.lng');
-  if(g&&f.res.length<LNN){
-    const w=document.createElement('div');w.innerHTML=lnGrid(f);
-    if(w.firstElementChild)g.replaceWith(w.firstElementChild);
-    const b=document.querySelectorAll('.fxr.act.tre button');if(b.length>1){b[0].disabled=false;b[1].disabled=false}
-    const h=document.querySelector('.card.fxh');
-    if(h){const q=document.createElement('div');q.innerHTML=lnTabel();if(q.firstElementChild)h.replaceWith(q.firstElementChild)}
-    const d=document.querySelector('.dse');if(d)d.remove();
-    e.value='';e.placeholder='Slag '+(f.res.length+1);if(e.focus)e.focus();
-  }else render();
+  const v=raw===''?null:Math.round(parseFloat(raw.replace(',','.')));
+  f.res[i]=(v!=null&&isFinite(v)&&v>=20&&v<=400)?v:null;
+  f.gem=false;D.lok=null;
+  if(e.parentElement)e.parentElement.classList.toggle('ok',f.res[i]!=null);
+  if(lnVals(f).length)trSave(f,lnRec(f));else trDrop(f);
+  lnKeep();
+  clearTimeout(LNTM);LNTM=setTimeout(lnLive,150);
+  let slut=true;try{slut=e.selectionStart==null||e.selectionStart>=String(e.value).length}catch(x){}
+  if(f.res[i]!=null&&raw.replace(/\D/g,'').length>=3&&slut&&i<LNN-1){const nx=document.getElementById('lnc'+(i+1));if(nx&&!nx.value&&nx.focus)nx.focus()}
+}
+function lnLive(){
+  const f=D.ls;if(!f)return;
+  const n=lnVals(f).length,g=document.querySelector('.lng');
+  if(!g){render();return}
+  const w=document.createElement('div');w.innerHTML=lnGrid(f);
+  if(w.firstElementChild)g.replaceWith(w.firstElementChild);
+  const h=document.querySelector('.card.fxh');
+  if(h){const q=document.createElement('div');q.innerHTML=lnTabel();if(q.firstElementChild)h.replaceWith(q.firstElementChild)}
+  const bt=document.querySelector('.lngem');if(bt){bt.disabled=!n||f.gem;bt.textContent=f.gem?'Runden er gemt':'Gem runden'}
+  const hi=document.querySelector('.lnhint');if(hi)hi.textContent=lnHint(f);
+  const ny=document.querySelector('.fxr.act.two button');if(ny){ny.disabled=!n;ny.classList.toggle('fyld',n>=LNN)}
+  const html=lnResCard(f),el=document.querySelector('.lnres'),fx=document.querySelector('.card.fxh');
+  if(html){const w=document.createElement('div');w.innerHTML=html;const node=w.firstElementChild;
+    if(el)el.replaceWith(node);else if(fx&&fx.parentElement)fx.parentElement.insertBefore(node,fx);}
+  else if(el)el.remove();
+}
+function lnGem(){
+  const f=D.ls;if(!f||!lnVals(f).length)return;
+  trSave(f,lnRec(f));f.gem=true;lnKeep();
+  const a=document.activeElement;if(a&&a.blur)a.blur();
+  render();
 }
 function lnSetClub(v){
   const c=CLUBS.includes(ncl(v))?ncl(v):null;if(!c)return;
-  const f=D.ls;if(f&&f.res.length)trSave(f,lnRec(f));
+  const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));
   D.ls=lnNew(c);D.lerr='';D.lok=null;lnKeep();render()
 }
-function lnUndo(){const f=D.ls;if(!f||!f.res.length)return;f.res.pop();if(f.res.length)trSave(f,lnRec(f));else trDrop(f);D.lerr='';D.lok=null;lnKeep();render()}
-function lnNy(){const f=D.ls;if(f&&f.res.length)trSave(f,lnRec(f));D.ls=lnNew(f?f.club:null);D.lerr='';D.lok=null;lnKeep();render();window.scrollTo(0,0)}
-function lnEnd(){const f=D.ls;if(f&&f.res.length)trSave(f,lnRec(f));D.ls=null;D.lerr='';D.lok=null;lnKeep();go('train','range')}
+function lnNy(){const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));D.ls=lnNew(f?f.club:null);D.lerr='';D.lok=null;lnKeep();render();window.scrollTo(0,0)}
+function lnEnd(){const f=D.ls;if(f&&lnVals(f).length)trSave(f,lnRec(f));D.ls=null;D.lerr='';D.lok=null;lnKeep();go('train','range')}
 function lnFix(c,v){mbSet(c,v);D.lok=c;}
 function lnMeas(c){
   const a=lnSess(c).slice().sort((x,y)=>(+x.id||0)-(+y.id||0));if(!a.length)return null;
@@ -4127,7 +4153,7 @@ function lnMeas(c){
   return{m:Math.round(avgOf(q.map(x=>Math.round(cv(x.c))))),n:q.length,k:a.length}
 }
 function lnGrid(f){
-  const n=f.res.length,vals=f.res.map(v=>Math.round(cv(v)));
+  const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length;
   const tast=mbVal(f.club),snit=n?Math.round(avgOf(vals)):null;
   const base=tast!=null?tast:(snit!=null?snit:150);
   const mn=n?Math.min(...vals):null,mx=n?Math.max(...vals):null;
@@ -4165,26 +4191,35 @@ function lnTabel(){
   <table class="lnt"><thead><tr><th>K\u00f8lle</th><th>Tastet</th><th>M\u00e5lt</th><th>Forskel</th></tr></thead><tbody>${rows}</tbody></table>
   ${RB>0?`<p class="dsn">M\u00e5lt carry omregnet til almindelig bold (+${RB} %)</p>`:''}</div>`;
 }
+function lnResCard(f){
+  const vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length;
+  if(!(n>=LNN||f.gem)||!n)return '';
+  const tast=mbVal(f.club),snit=Math.round(avgOf(vals)),d=tast!=null?snit-tast:null;
+  return `<div class="card lnres"><div class="run" style="margin:0 0 10px">${esc(f.club)}</div>
+    <div class="big">${snit}<small> m i snit</small></div>
+    <p class="sub">${n} ${n===1?'bold':'bolde'} \u00b7 ${Math.min(...vals)} til ${Math.max(...vals)} m${tast!=null?' \u00b7 tastet '+tast+' m':''}</p>
+    ${RB>0?`<p class="sub" style="margin-top:2px">Omregnet til almindelig bold (+${RB} %)</p>`:''}
+    ${d!=null?`<span class="diff ${Math.abs(d)<=3?'ok':'no'}">${Math.abs(d)<=3?'Din l\u00e6ngde passer':(d>0?d+' m l\u00e6ngere end tastet':(-d)+' m kortere end tastet')}</span>`:''}
+    ${D.lok===f.club?`<p class="lnok">Gemt i Map my bag</p>`:(tast==null||Math.abs(d||0)>3)?`<button class="btn" style="margin-top:14px" onclick="lnFix('${f.club}',${snit})">${tast==null?'S\u00e6t':'Ret'} ${esc(f.club)} til ${snit} m</button>`:''}</div>`;
+}
 function lnPage(){
   if(!D.ls)D.ls=lnNew();
-  const f=D.ls,n=f.res.length,fuld=n>=LNN;
-  const vals=f.res.map(v=>Math.round(cv(v)));
+  const f=D.ls,vals=lnVals(f).map(v=>Math.round(cv(v))),n=vals.length,fuld=n>=LNN,vis=fuld||f.gem;
   const tast=mbVal(f.club),snit=n?Math.round(avgOf(vals)):null;
-  const d=(fuld&&tast!=null)?snit-tast:null;
+  const d=(vis&&tast!=null)?snit-tast:null;
   const bag=CLUBS.filter(c=>BAG.includes(c)),andre=CLUBS.filter(c=>!BAG.includes(c));
   const opt=l=>l.map(c=>`<option value="${esc(c)}"${c===f.club?' selected':''}>${esc(c)}</option>`).join('');
   const head=`<h2 class="fxtt">Carry me home</h2><p class="fxex">V\u00e6lg en k\u00f8lle og sl\u00e5 ${LNN} bolde. Flaget ligger p\u00e5 den l\u00e6ngde, du har tastet i Map my bag.</p>`;
-  const top=`<div class="lnrow">
+  const felter=Array.from({length:LNN},(_,i)=>{const v=f.res[i];
+    return `<label class="${v!=null?'ok':''}"><i>${i+1}</i><input id="lnc${i}" type="number" inputmode="numeric" step="any" min="20" max="400" autocomplete="off" value="${v!=null?v:''}" placeholder="\u2013" aria-label="Carry i meter for slag ${i+1}" onfocus="lnPik(this)" oninput="lnCell(${i},this)" onchange="lnCell(${i},this)"></label>`}).join('');
+  const top=`<div class="lnrow one">
    <div class="lnfd"><select aria-label="K\u00f8lle" onchange="lnSetClub(this.value)">${bag.length?`<optgroup label="I baggen">${opt(bag)}</optgroup>`:''}<optgroup label="Andre k\u00f8ller">${opt(andre)}</optgroup></select><i></i></div>
-   <form class="lnfd tal" onsubmit="lnAdd();return false"><input id="lni" type="number" inputmode="decimal" step="any" min="20" max="400" autocomplete="off" enterkeyhint="done" value="" placeholder="${fuld?'':'Slag '+(n+1)}" aria-label="Carry i meter for slag ${n+1}" onchange="lnAdd()"${fuld?' disabled':''}><span>m</span><button type="submit" class="lnplus" aria-label="Tilføj slag"${fuld?' disabled':''}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg></button></form>
-  </div>${D.lerr?`<p role="alert" class="dse">${esc(D.lerr)}</p>`:''}`;
-  const act=`<div class="fxr act tre"><button class="gr" onclick="lnUndo()" ${n?'':'disabled'}>Slet</button><button class="gr${fuld?' fyld':''}" onclick="lnNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="lnEnd()">Afslut \u00f8velse</button></div>`;
-  const res=fuld?`<div class="card lnres"><div class="run" style="margin:0 0 10px">${esc(f.club)}</div>
-    <div class="big">${snit}<small> m i snit</small></div>
-    <p class="sub">${LNN} bolde \u00b7 ${Math.min(...vals)} til ${Math.max(...vals)} m${tast!=null?' \u00b7 tastet '+tast+' m':''}</p>
-    ${RB>0?`<p class="sub" style="margin-top:2px">Omregnet til almindelig bold (+${RB} %)</p>`:''}
-    ${d!=null?`<span class="diff ${Math.abs(d)<=3?'ok':'no'}">${Math.abs(d)<=3?'Din l\u00e6ngde passer':(d>0?d+' m l\u00e6ngere end tastet':(-d)+' m kortere end tastet')}</span>`:''}
-    ${D.lok===f.club?`<p class="lnok">Gemt i Map my bag</p>`:(tast==null||Math.abs(d||0)>3)?`<button class="btn" style="margin-top:14px" onclick="lnFix('${f.club}',${snit})">${tast==null?'S\u00e6t':'Ret'} ${esc(f.club)} til ${snit} m</button>`:''}</div>`:'';
+  </div>
+  <p class="lnhint">${esc(lnHint(f))}</p>
+  <div class="ln5">${felter}</div>
+  <button class="lngem" onclick="lnGem()" ${!n||f.gem?'disabled':''}>${f.gem?'Runden er gemt':'Gem runden'}</button>`;
+  const act=`<div class="fxr act two" style="margin-top:12px"><button class="gr${fuld?' fyld':''}" onclick="lnNy()" ${n?'':'disabled'}>Ny runde</button><button class="go" onclick="lnEnd()">Afslut \u00f8velse</button></div>`;
+  const res=lnResCard(f);
   return `<div class="card fxc">${head}${top}${lnGrid(f)}${act}</div>${res}${lnTabel()}`;
 }
 /* Launch monitor: CSV-import. Driver → S.tr {drill:'len', imp:1, res:'carry/speed,...'}, andre køller → S.tr {drill:'avst', club, imp:1, res:'carry,...'}. Selve filen gemmes ikke, kun tallene. Carry gemmes i meter som målt (omregning til almindelig bold sker ved visning). */
@@ -4795,7 +4830,7 @@ const rvs=r=>r.holes.reduce((a,x,i)=>a+(x.s!=null?x.s-r.pars[i]:0),0);
 /* Al tr\u00e6ning t\u00e6ller med: forlader man en \u00f8velse i utide, gemmes de slag, der blev lavet, som en session med part:1. */
 const TRK={len:'ls',kald:'ks',rr:'rr',gim:'gm',typ:'ty',lad:'ld',hp:'hp',ps:'pg',lp:'lq',pr:'nh',game:'rp',fair:'fs'};
 const TRF=[
- ['ls',f=>f.res&&f.res.length?{drill:'len',club:f.club,res:f.res.join(',')}:null,()=>lnKeep()],
+ ['ls',f=>f.res&&lnVals(f).length?{drill:'len',club:f.club,res:lnVals(f).join(',')}:null,()=>lnKeep()],
  ['ks',f=>f.res&&f.res.length?{drill:'kald',res:f.deck.slice(0,f.res.length).map((k,i)=>k.slice(0,2)+f.res[i]+'@'+k.slice(2)).join(',')}:null,()=>ksKeep()],
  ['gm',f=>f.res&&f.res.length?{drill:'gim',dist:f.dist,lie:f.lie,ft:f.ft,res:f.res.join(''),pts:f.pts.map(q=>q.join(',')).join(';')}:null,()=>gmKeep()],
  ['ty',f=>f.res&&f.res.length?{drill:'typ',ty:f.ty,res:f.res.join('')}:null,()=>tyKeep()],
@@ -9033,7 +9068,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 17:52';
+const BUILD_ID='19.12 18:20';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
