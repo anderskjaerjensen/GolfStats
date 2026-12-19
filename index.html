@@ -2619,7 +2619,7 @@ function trClose(){go('home')}
 function trainV(){
   if(S.show==='indspil')return indV();if(S.show==='putting')return putV();
   const sel=DR.find(d=>d[0]===D.dr),any=S.tr.length>0,fa=fAll();
-  return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Driving range"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
+  return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Driving range"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Driving range</h2></div>
   ${DR.map((d,i)=>{const live=LIVE.includes(d[0]);return `<button class="dr${D.dr===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.dr='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[3]}</small></span></button>`}).join('')}
@@ -2795,7 +2795,7 @@ function mbHtml(){
     if(g!=null&&g>=18&&c!=='Driver')rows+=`<div class="mbg">\u2193 ${mbTo(g)} ${MBU} \u00b7 stort spring<i></i></div>`;
   });
   if(!bag.length)rows=`<p class="hint" style="margin:10px 0">V\u00e6lg f\u00f8rst dine k\u00f8ller.</p>`;
-  return `<div class="sheet mbsh dk" data-close="mbClose" role="dialog" aria-modal="true" aria-label="Map my bag"><div class="bd" onclick="mbClose()"></div><div class="shp"><div class="shp-in">
+  return `<div class="sheet mbsh dk" data-close="mbClose" role="dialog" aria-modal="true" aria-label="Map my bag"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Map my bag</h2></div>
   <p class="hint" style="margin:0 0 14px">V\u00e6lg de k\u00f8ller, du har med, og skriv hvor langt du sl\u00e5r dem. Det er de tal, hulplanen bruger. Du kan v\u00e6lge op til 14 k\u00f8ller i baggen.</p>
@@ -2809,7 +2809,7 @@ function mbHtml(){
   </div></div></div>`;
 }
 function mbPkHtml(){
-  return `<div class="sheet mbsh" data-close="mbPkClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg k\u00f8ller"><div class="bd" onclick="mbPkClose()"></div><div class="shp"><div class="shp-in">
+  return `<div class="sheet mbsh" data-close="mbPkClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg k\u00f8ller"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>V\u00e6lg k\u00f8ller</h2></div>
   <p class="hint" style="margin:0">Tryk de k\u00f8ller af, du har i baggen. H\u00f8jst 14 med putteren.</p>
@@ -4025,7 +4025,7 @@ function nhResult(){
 }
 function putV(){
   const sel=PUT.find(d=>d[0]===D.pt);
-  return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Putting"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
+  return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Putting"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Putting</h2></div>
   ${PUT.map((d,i)=>{const live=PUT_LIVE.includes(d[0]);return `<button class="dr${D.pt===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.pt='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
@@ -4035,7 +4035,7 @@ function putV(){
 }
 function indV(){
   const sel=IND.find(d=>d[0]===D.ind),any=S.tr.some(t=>t.drill==='gim');
-  return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Indspil"><div class="bd" onclick="trClose()"></div><div class="shp"><div class="shp-in">
+  return `${home()}<div class="sheet mbsh dk" data-close="trClose" role="dialog" aria-modal="true" aria-label="Indspil"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
   <div class="cpgr"><i></i></div>
   <div class="sh2"><h2>Indspil</h2></div>
   ${IND.map((d,i)=>{const live=IND_LIVE.includes(d[0]);return `<button class="dr${D.ind===d[0]?' sel':''}" onclick="${live?`go('drill','${d[0]}')`:`D.ind='${d[0]}';render()`}"><span class="no">${i+1}</span><span class="tx"><b>${d[1]}</b><small>${d[2]}</small></span></button>`}).join('')}
@@ -4730,6 +4730,18 @@ function trFlush(skip){
 }
 function go(v,id){try{if(S.view==='drill')trFlush(v==='drill'?TRK[id]:null)}catch(e){}D.gsi=0;D.mb=false;D.mbPick=false;D.mbErr=null;D.hend=false;D.stq=false;D.cad=false;D.sk=false;D.rmn=null;D.rmErr=null;if(v==='play'&&S.cur&&S.cur.early)delete S.cur.early;D.demoQ=false;D.demoMsg='';D.rm=null;D.rq=null;D.sheet=false;D.nrErr=false;S.view=v;S.show=id||null;S.confirm=false;S.msg='';render();window.scrollTo(0,0)}
 function renameOld(){if(!D.dpDone){D.dpDone=1;try{demoFix()}catch(e){}}let ch=false;const f=o=>{if(o&&OLDN[o.course]){o.course=OLDN[o.course];ch=true}};S.rounds.forEach(f);f(S.cur);S.tr.forEach(f);if(OLDN[D.course])D.course=OLDN[D.course];if(D.rr&&OLDN[D.rr.course])D.rr.course=OLDN[D.rr.course];if(ch)save()}
+function shDown(el,fn){
+  const sh=el&&el.closest?el.closest('.sheet'):null;
+  const luk=fn||(sh&&sh.dataset?sh.dataset.close:null);
+  const kald=()=>{try{if(typeof luk==='function')luk();else if(luk)window[luk]()}catch(e){}};
+  if(!sh){kald();return}
+  const p=sh.querySelector('.shp'),bd=sh.querySelector('.bd');
+  if(!p){kald();return}
+  p.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';
+  p.style.transform='translateY(100%)';
+  if(bd){bd.style.transition='opacity .28s ease-out';bd.style.opacity='0'}
+  setTimeout(kald,250);
+}
 let SHSEEN=[];
 function shAni(){
   try{
@@ -4897,7 +4909,7 @@ const bh=()=>{const b=document.getElementById('bar');if(b)document.documentEleme
 new MutationObserver(()=>{if(document.querySelector('.sheet.cpk'))bh()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.closest('.sheet .cpgr,.sheet .sh2');if(!h)return;const p=h.closest('.shp'),sh=h.closest('.sheet');if(!p||!sh)return;g={y:e.touches[0].clientY,t:Date.now(),p,dy:0,luk:sh.dataset.close||'closeSheet'};p.style.transition='none'},{passive:true});
 document.addEventListener('touchmove',e=>{if(!g)return;g.dy=Math.max(0,e.touches[0].clientY-g.y);g.p.style.transform='translateY('+g.dy+'px)'},{passive:true});
-document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .2s ease';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){q.p.style.transform='translateY(130%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},190)}else q.p.style.transform=''},{passive:true});
+document.addEventListener('touchend',()=>{if(!g)return;const q=g;g=null;q.p.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';if(q.dy>90||(q.dy>35&&Date.now()-q.t<260)){const bd=q.p.closest('.sheet')&&q.p.closest('.sheet').querySelector('.bd');if(bd){bd.style.transition='opacity .28s ease-out';bd.style.opacity='0'}q.p.style.transform='translateY(100%)';setTimeout(()=>{try{window[q.luk]()}catch(e){}},250)}else q.p.style.transform='none'},{passive:true});
 })();
 
 
@@ -4943,7 +4955,7 @@ function cpickHtml(){
     :NEAR.st==='wait'?['Finder din placering','Vent et \u00f8jeblik','Henter\u2026']
     :['Find baner i n\u00e6rheden','Appen bruger din placering','Sl\u00e5 til'];
   const askHtml=(hmode||NEAR.pos||gpsOff()||NEAR.st==='na')?'':`<button type="button" class="cpask" onclick="nearAsk()"${NEAR.st==='wait'?' disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/></svg><span>${askT[0]}<small>${askT[1]}</small></span><i>${askT[2]}</i></button>`;
-  return `<div class="sheet cpk" data-close="cpClose" role="dialog" aria-modal="true" aria-label="${hmode?'Vælg hjemmebane':'Vælg bane'}"><div class="bd" onclick="cpClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${hmode?'Vælg hjemmebane':'Vælg bane'}</h2></div><input class="cpq" type="search" placeholder="Søg bane" aria-label="Søg bane" autocomplete="off" oninput="cpFind(this.value)">${chips}<div class="cpl" role="listbox">${hmode?`<div class="cpsec"><div class="cpr${HC?'':' cpsl'}" role="option" aria-selected="${!HC}" onclick="cpSel('')"><span class="cpn">Ingen hjemmebane</span>${HC?'':chk}</div></div>`:''}${sec('Fastgjort',pinned.map(x=>rowK(x.v,x.n,x.on)).join(''))}${askHtml}${sec('I nærheden',nearHtml)}${sec('Baner med baneguide',rest.map(x=>rowK(x.v,x.n,x.on)).join(''))}${soon.length?`<div class="cpsec cpmore${D.cpall?' open':''}"><div class="cpt">Flere baner i Danmark · ${soon.length}</div><div class="cpsoon">${soon.map(n=>`<div class="cpr cpsn" aria-disabled="true" data-n="${esc(n.toLowerCase())}"><span class="cpn">${esc(n)}</span><em class="cpg">Kommer</em></div>`).join('')}</div></div>`:''}<p class="cpem" hidden>Ingen baner matcher.</p>${NEAR.pos&&!hmode?'<p class="cpsrc">Afstande: \u00a9 OpenStreetMap-bidragydere</p>':''}${CANIMP&&!hmode?`<div class="cpr cpn2" onclick="cpSel('__new')"><span class="cpn">+ Ny bane</span></div>`:''}</div></div></div></div>`;
+  return `<div class="sheet cpk" data-close="cpClose" role="dialog" aria-modal="true" aria-label="${hmode?'Vælg hjemmebane':'Vælg bane'}"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${hmode?'Vælg hjemmebane':'Vælg bane'}</h2></div><input class="cpq" type="search" placeholder="Søg bane" aria-label="Søg bane" autocomplete="off" oninput="cpFind(this.value)">${chips}<div class="cpl" role="listbox">${hmode?`<div class="cpsec"><div class="cpr${HC?'':' cpsl'}" role="option" aria-selected="${!HC}" onclick="cpSel('')"><span class="cpn">Ingen hjemmebane</span>${HC?'':chk}</div></div>`:''}${sec('Fastgjort',pinned.map(x=>rowK(x.v,x.n,x.on)).join(''))}${askHtml}${sec('I nærheden',nearHtml)}${sec('Baner med baneguide',rest.map(x=>rowK(x.v,x.n,x.on)).join(''))}${soon.length?`<div class="cpsec cpmore${D.cpall?' open':''}"><div class="cpt">Flere baner i Danmark · ${soon.length}</div><div class="cpsoon">${soon.map(n=>`<div class="cpr cpsn" aria-disabled="true" data-n="${esc(n.toLowerCase())}"><span class="cpn">${esc(n)}</span><em class="cpg">Kommer</em></div>`).join('')}</div></div>`:''}<p class="cpem" hidden>Ingen baner matcher.</p>${NEAR.pos&&!hmode?'<p class="cpsrc">Afstande: \u00a9 OpenStreetMap-bidragydere</p>':''}${CANIMP&&!hmode?`<div class="cpr cpn2" onclick="cpSel('__new')"><span class="cpn">+ Ny bane</span></div>`:''}</div></div></div></div>`;
 }
 function selBane(v){if(v==='__new'){go('import');return}D.nrErr=false;favPick(v)}
 /* Gameplan, trin 1: dagens mål (låses op efter 10 afsluttede slagspilsrunder) */
@@ -5096,7 +5108,7 @@ function teeSel(t){D.teep=false;D.tee=t;D.err=false;D.nrErr=false;render()}
 function teeHtml(){
   const b=builtOf(D.course);if(!b)return '';
   const tot=t=>b.tees[t]?b.tees[t].reduce((a,x)=>a+x,0):null;
-  return `<div class="sheet cpk" data-close="teeClose" role="dialog" aria-modal="true" aria-label="Vælg tee"><div class="bd" onclick="teeClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg tee</h2></div><div class="cpl" role="listbox">${b.order.map(t=>{const m=tot(t),ph=(HI!=null)?calcPH(b,HI,SX,t):null;return `<div class="cpr${D.tee===t?' cpsl':''}" role="option" aria-selected="${D.tee===t}" onclick="teeSel('${t}')"><span class="cpn">${esc(String(t))}</span><span class="tmeta">${m?m+' m':''}${ph!=null?`<em>${ph>=0?'+'+ph:'\u2212'+Math.abs(ph)} ekstra slag</em>`:''}</span></div>`}).join('')}</div></div></div></div>`;
+  return `<div class="sheet cpk" data-close="teeClose" role="dialog" aria-modal="true" aria-label="Vælg tee"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg tee</h2></div><div class="cpl" role="listbox">${b.order.map(t=>{const m=tot(t),ph=(HI!=null)?calcPH(b,HI,SX,t):null;return `<div class="cpr${D.tee===t?' cpsl':''}" role="option" aria-selected="${D.tee===t}" onclick="teeSel('${t}')"><span class="cpn">${esc(String(t))}</span><span class="tmeta">${m?m+' m':''}${ph!=null?`<em>${ph>=0?'+'+ph:'\u2212'+Math.abs(ph)} ekstra slag</em>`:''}</span></div>`}).join('')}</div></div></div></div>`;
 }
 function dockGo(){
   const b=builtOf(D.course);
@@ -5116,7 +5128,7 @@ function sheetHtml(){
     ${S.courses.some(c=>c.name===D.course.trim())&&!b?`<button class="link" onclick="rmc()">Fjern ${esc(D.course.trim())} fra gemte baner</button>`:''}${b&&S.cus.some(c=>c.key===b.key)?`<button class="link" onclick="rmcus('${b.key}')">Fjern ${esc(b.name)} fra baner</button>`:''}
     <button class="btn" onclick="closeSheet()">Færdig</button>`;
   }
-  return `<div class="sheet" data-close="closeSheet" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="bd" onclick="closeSheet()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${ttl}</h2></div><div class="card home">${body}</div></div></div></div>`;
+  return `<div class="sheet" data-close="closeSheet" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>${ttl}</h2></div><div class="card home">${body}</div></div></div></div>`;
 }
 function heroSeasons(){const c=curSeason();return Array.from(new Set(seasonsAll().concat([c]))).sort()}
 function heroY(){const L=heroSeasons();return D.hy&&L.includes(D.hy)?D.hy:curSeason()}
@@ -8111,13 +8123,13 @@ function syHtml(){const Y=seasonsAll().slice().reverse(),y=sy(),tr=D.stab==='tr'
   const n=v=>tr?(S.tr||[]).filter(t=>v==='all'||seasonOf(t.date)===v).length:CR().filter(r=>v==='all'||seasonOf(r.date)===v).length;
   const txt=k=>k+' '+(tr?(k==1?'session':'sessioner'):(k==1?'runde':'runder'));
   const row=(v,t)=>`<div class="cpr${y===v?' cpsl':''}" role="option" aria-selected="${y===v}" onclick="sySel('${v}')"><span class="cpn">${t}</span><span class="cpkm">${txt(n(v))}</span></div>`;
-  return `<div class="sheet cpk" data-close="syClose" role="dialog" aria-modal="true" aria-label="Vælg sæson"><div class="bd" onclick="syClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg sæson</h2></div><div class="cpl" role="listbox">${Y.map(a=>row(a,'Sæson '+a)).join('')}${row('all','Alle sæsoner')}</div></div></div></div>`;}
+  return `<div class="sheet cpk" data-close="syClose" role="dialog" aria-modal="true" aria-label="Vælg sæson"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg sæson</h2></div><div class="cpl" role="listbox">${Y.map(a=>row(a,'Sæson '+a)).join('')}${row('all','Alle sæsoner')}</div></div></div></div>`;}
 function flOpen(){if(D.stab==='tr')return;D.flp=true;render()}
 function flClose(){D.flp=false;render()}
 function flSel(v){D.flp=false;setFlt(v)}
 function flHtml(){const L=courseList(),C=crS();
   const row=(v,t,n,on)=>`<div class="cpr${on?' cpsl':''}" role="option" aria-selected="${on}" onclick="flSel('${v}')"><span class="cpn">${esc(t)}</span><span class="cpkm">${n} ${n==1?'runde':'runder'}</span></div>`;
-  return `<div class="sheet cpk" data-close="flClose" role="dialog" aria-modal="true" aria-label="Vælg bane"><div class="bd" onclick="flClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg bane</h2></div><div class="cpl" role="listbox">${row('','Alle baner',C.length,S.flt==null)}${L.map((o,i)=>row(i,o.n,o.c,S.flt===o.n)).join('')}</div></div></div></div>`;}
+  return `<div class="sheet cpk" data-close="flClose" role="dialog" aria-modal="true" aria-label="Vælg bane"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Vælg bane</h2></div><div class="cpl" role="listbox">${row('','Alle baner',C.length,S.flt==null)}${L.map((o,i)=>row(i,o.n,o.c,S.flt===o.n)).join('')}</div></div></div></div>`;}
 function fltRow(){const tr=D.stab==='tr',bn=S.flt==null?'Alle baner':S.flt;
   return `<div class="fl2r"><button type="button" class="flb" aria-haspopup="dialog" onclick="syOpen()"><span>${syTxt(sy())}</span>${CH8}</button><button type="button" class="flb${tr?' em':''}" aria-haspopup="dialog" aria-label="Vælg bane"${tr?' disabled':''} onclick="flOpen()"><span>${tr?'Alle baner':esc(bn)}</span>${CH8}</button></div>`;}
 function trS(){const y=sy();return (S.tr||[]).filter(t=>y==='all'||seasonOf(t.date)===y)}
@@ -8240,7 +8252,7 @@ function gvTog(k){const a=gsVal().slice(),i=a.indexOf(k);
 function gvHtml(){const v=gsVal(),fuldt=v.length>=GSMAX;
   const row=k=>{const on=v.includes(k);
     return `<div class="cpr gvr${on?' cpsl':''}${!on&&fuldt?' gvof':''}" role="option" aria-selected="${on}" onclick="gvTog('${k}')"><span class="gvn"><b>${GSM[k].n}</b><small>${GSM[k].l}</small></span><span class="gvs">${on?'\u2713':(fuldt?'':'+')}</span></div>`};
-  return `<div class="sheet cpk" data-close="gvClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg m\u00e5letal"><div class="bd" onclick="gvClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>V\u00e6lg m\u00e5letal</h2></div><p class="gvh">${v.length} af ${GSMAX} valgt${fuldt?'. Fjern et, f\u00f8r du kan tilf\u00f8je et nyt.':'.'}</p><div class="cpl" role="listbox">${Object.keys(GSM).map(row).join('')}</div></div></div></div>`}
+  return `<div class="sheet cpk" data-close="gvClose" role="dialog" aria-modal="true" aria-label="V\u00e6lg m\u00e5letal"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>V\u00e6lg m\u00e5letal</h2></div><p class="gvh">${v.length} af ${GSMAX} valgt${fuldt?'. Fjern et, f\u00f8r du kan tilf\u00f8je et nyt.':'.'}</p><div class="cpl" role="listbox">${Object.keys(GSM).map(row).join('')}</div></div></div></div>`}
 
 /* Dine maal: samme vaerdier i Profil og i arket fra Overblik */
 const mlStp=(l,sub,val,dn,up,dd,ud,bold)=>`<div class="pfs"><div>${bold?`<b class="t">${l}</b>`:`<span class="l">${l}</span>`}${sub?`<small>${sub}</small>`:''}</div><div class="stp"><button onclick="${dn}" aria-label="${l} lavere"${dd?' disabled':''}>\u2212</button><b>${val}</b><button onclick="${up}" aria-label="${l} h\u00f8jere"${ud?' disabled':''}>+</button></div></div>`;
@@ -8249,7 +8261,7 @@ function mlRows(){return mlG('fw','Fairways ramt',' %')+mlG('gir','Greens i regu
 function mlOpen(){D.mlp=true;render()}
 function mlClose(){D.mlp=false;render()}
 function mlHtml(){
-  return `<div class="sheet cpk" data-close="mlClose" role="dialog" aria-modal="true" aria-label="Dine m\u00e5l"><div class="bd" onclick="mlClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Dine m\u00e5l</h2></div><p class="gvh">M\u00e5lene vises p\u00e5 Overblik og bruges af Potentiale, Tr\u00e6ning og Coach.</p>${mlRows()}</div></div></div>`;
+  return `<div class="sheet cpk" data-close="mlClose" role="dialog" aria-modal="true" aria-label="Dine m\u00e5l"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Dine m\u00e5l</h2></div><p class="gvh">M\u00e5lene vises p\u00e5 Overblik og bruges af Potentiale, Tr\u00e6ning og Coach.</p>${mlRows()}</div></div></div>`;
 }
 
 /* Beregnet handicapindeks efter WHS. PCC er altid 0, og kun runderne i appen taeller. */
@@ -8453,7 +8465,7 @@ function rvOpen(id){D.rvY=Math.round(window.scrollY||0);D.rv=id;D.sw=null;render
 function rvClose(){const y=D.rvY||0;D.rv=null;render();window.scrollTo(0,y)}
 function rvHtml(){
   const r=S.rounds.find(x=>x.id==D.rv);if(!r)return '';
-  return `<div class="sheet rvsh" data-close="rvClose" role="dialog" aria-modal="true" aria-label="Runde"><div class="bd" onclick="rvClose()"></div><div class="shp"><div class="shp-in">
+  return `<div class="sheet rvsh" data-close="rvClose" role="dialog" aria-modal="true" aria-label="Runde"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in">
     <div class="cpgr"><i></i></div>
     <div class="sh2 rvh"><div><h2>${esc(r.course||'Uden banenavn')}</h2><p>${dt(r.date)} \u00b7 ${r.pars.length} huller${r.tee?' \u00b7 Tee '+esc(String(r.tee)):''}</p></div></div>
     ${dnBody(r,false)}
@@ -8892,7 +8904,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 11:20';
+const BUILD_ID='19.12 11:35';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
@@ -9002,17 +9014,17 @@ function kaOpen(){D.kap=true;render()}
 function kaClose(){D.kap=false;render()}
 function kaSel(v){D.kap=false;setSX(v)}
 function kaHtml(){const row=(v,t)=>`<div class="cpr${SX===v?' cpsl':''}" role="option" aria-selected="${SX===v}" onclick="kaSel('${v}')"><span class="cpn">${t}</span></div>`;
-  return `<div class="sheet cpk" data-close="kaClose" role="dialog" aria-modal="true" aria-label="Kategori"><div class="bd" onclick="kaClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Kategori</h2></div><p class="gvh">Bruges til Course Rating og Slope, alts\u00e5 dit spillehandicap.</p><div class="cpl" role="listbox">${row('H','Herre')}${row('D','Dame')}</div></div></div></div>`}
+  return `<div class="sheet cpk" data-close="kaClose" role="dialog" aria-modal="true" aria-label="Kategori"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Kategori</h2></div><p class="gvh">Bruges til Course Rating og Slope, alts\u00e5 dit spillehandicap.</p><div class="cpl" role="listbox">${row('H','Herre')}${row('D','Dame')}</div></div></div></div>`}
 function shaOpen(){D.shap=true;render()}
 function shaClose(){D.shap=false;render()}
 function shaSel(v){D.shap=false;setHand(v)}
 function shaHtml(){const h=fsHand()==='L'?'L':'R';const row=(v,t)=>`<div class="cpr${h===v?' cpsl':''}" role="option" aria-selected="${h===v}" onclick="shaSel('${v}')"><span class="cpn">${t}</span></div>`;
-  return `<div class="sheet cpk" data-close="shaClose" role="dialog" aria-modal="true" aria-label="Spilleh\u00e5nd"><div class="bd" onclick="shaClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Spilleh\u00e5nd</h2></div><div class="cpl" role="listbox">${row('R','H\u00f8jreh\u00e5ndet')}${row('L','Venstreh\u00e5ndet')}</div></div></div></div>`}
+  return `<div class="sheet cpk" data-close="shaClose" role="dialog" aria-modal="true" aria-label="Spilleh\u00e5nd"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Spilleh\u00e5nd</h2></div><div class="cpl" role="listbox">${row('R','H\u00f8jreh\u00e5ndet')}${row('L','Venstreh\u00e5ndet')}</div></div></div></div>`}
 function hiOpen(){D.hip=true;render();setTimeout(()=>{const e=document.getElementById('pfhi');if(e){e.focus();e.select()}},80)}
 function hiClose(){D.hip=false;render()}
 function hiSave(v){setHI(v);D.hip=false}
 function hiHtml(){
-  return `<div class="sheet cpk" data-close="hiClose" role="dialog" aria-modal="true" aria-label="Handicap"><div class="bd" onclick="hiClose()"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Handicap</h2></div><p class="gvh">Dit handicapindeks. Skriv plus foran, hvis du er plusspiller, fx +1,2.</p><input id="pfhi" class="hinb" inputmode="decimal" aria-label="Handicapindeks" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="fx 18,4" onchange="hiSave(this.value)" autocomplete="off"><button class="btn" style="margin-top:12px" onclick="hiSave(document.getElementById('pfhi').value)">Gem</button></div></div></div>`}
+  return `<div class="sheet cpk" data-close="hiClose" role="dialog" aria-modal="true" aria-label="Handicap"><div class="bd" onclick="shDown(this)"></div><div class="shp"><div class="shp-in"><div class="cpgr"><i></i></div><div class="sh2"><h2>Handicap</h2></div><p class="gvh">Dit handicapindeks. Skriv plus foran, hvis du er plusspiller, fx +1,2.</p><input id="pfhi" class="hinb" inputmode="decimal" aria-label="Handicapindeks" value="${HI==null?'':String(HI<0?'+'+(-HI):HI).replace('.',',')}" placeholder="fx 18,4" onchange="hiSave(this.value)" autocomplete="off"><button class="btn" style="margin-top:12px" onclick="hiSave(document.getElementById('pfhi').value)">Gem</button></div></div></div>`}
 
 /* Saesonmaal: handicap man vil naa. Tegnes som hvid streg i Udvikling */
 let HG=null;try{const v=localStorage.getItem('golfstats-hgoal');HG=v==null||v===''?null:+v}catch(e){}
