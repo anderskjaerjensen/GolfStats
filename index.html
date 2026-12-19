@@ -563,6 +563,22 @@ h1{font-size:20px}
 .sheet.mbsh .cpgr{position:sticky;top:0;z-index:2;background:var(--card)}
 .mbk{font-size:12.5px;color:var(--mute);margin:12px 2px 2px;text-align:center}
 .mbk button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.trb2{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.trb2 i{display:block;height:100%;border-radius:3px;background:var(--green)}
+.trb2.b i{background:var(--blue)}
+.trr3{padding:11px 0;border-top:1px solid var(--line)}
+.trr3:first-child{border-top:0}
+.trhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.trhd b{font-size:15px;font-weight:700}
+.trhd span{font-size:12px;color:var(--mute)}
+.trvs{display:flex;align-items:flex-start;gap:10px;margin-top:7px}
+.trvs .c{flex:1;min-width:0}
+.trvs .c i{font-style:normal;display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.trvs .c b{font-size:19px;font-weight:800;display:block;line-height:1}
+.trnt{font-size:12px;color:var(--mute);margin:7px 0 0}
+.trnt.w{color:var(--gold)}
+.trcta{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 12px;border-radius:14px;background:var(--s2);font-size:13px}
+.trcta b{color:var(--green)}
 .mbt{display:inline-block;font-size:11px;font-weight:700;color:#7DD3A0;background:rgba(125,211,160,.14);border-radius:8px;padding:2px 7px}
 .x10 .x1p.gqp{padding:12px 14px 14px!important;background:rgba(10,18,13,.84)!important}
 .gqx{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);border:0;color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0;margin:0;cursor:pointer}
@@ -3580,14 +3596,14 @@ const rpHole=h=>({l:h[0],d:+h.slice(1),n:RP_L[h[0]][0]});
 try{const f=JSON.parse(localStorage.getItem('golfstats-rp')||'null');if(f&&Array.isArray(f.hl)&&f.hl.length===5&&f.hl.every(h=>/^[FSRB]\d{1,2}$/.test(h))&&/^[IKL]{0,4}$/.test(f.res||'')&&f.ft>=1&&f.ft<=10)D.rp={ft:f.ft,hl:f.hl,res:f.res.split('')}}catch(e){}
 const rpKeep=()=>{try{if(D.rp&&!D.rp.sid)localStorage.setItem('golfstats-rp',JSON.stringify({ft:D.rp.ft,hl:D.rp.hl,res:D.rp.res.join('')}));else localStorage.removeItem('golfstats-rp')}catch(e){}};
 const rpP=t=>{
-  if(t.drill!=='game'||!/^[IKL]{5}$/.test(String(t.res))||!/^[FSRB]\d{1,2}(,[FSRB]\d{1,2}){4}$/.test(String(t.hl))||!(t.ft>=1&&t.ft<=10))return null;
-  const q=String(t.res),h=String(t.hl).split(',');
+  if(t.drill!=='game'||!/^[IKL]{1,5}$/.test(String(t.res))||!/^[FSRB]\d{1,2}(,[FSRB]\d{1,2}){0,4}$/.test(String(t.hl))||!(t.ft>=1&&t.ft<=10))return null;
+  const q=String(t.res),h=String(t.hl).split(',');if(h.length<q.length)return null;
   return{ft:+t.ft,s:q,h,w:(q.match(/I/g)||[]).length,sk:(q.match(/K/g)||[]).length,sl:(q.match(/L/g)||[]).length};
 };
 const rpSess=()=>S.tr.filter(t=>rpP(t));
 function rpAgg(ss){
   const a={k:ss.length,w:0,best:0,sk:0,sl:0,l:{F:[0,0],S:[0,0],R:[0,0],B:[0,0]}};
-  ss.forEach(t=>{const p=rpP(t);a.w+=p.w;a.best=Math.max(a.best,p.w);a.sk+=p.sk;a.sl+=p.sl;p.h.forEach((h,i)=>{const l=a.l[h[0]];l[1]++;if(p.s[i]==='I')l[0]++})});
+  ss.forEach(t=>{const p=rpP(t);a.w+=p.w;a.best=Math.max(a.best,p.w);a.sk+=p.sk;a.sl+=p.sl;p.h.slice(0,p.s.length).forEach((h,i)=>{const l=a.l[h[0]];l[1]++;if(p.s[i]==='I')l[0]++})});
   return a;
 }
 function rpAllBlock(al){
@@ -4641,7 +4657,7 @@ const TRF=[
  ['gm',f=>f.res&&f.res.length?{drill:'gim',dist:f.dist,lie:f.lie,ft:f.ft,res:f.res.join(''),pts:f.pts.map(q=>q.join(',')).join(';')}:null,()=>gmKeep()],
  ['ty',f=>f.res&&f.res.length?{drill:'typ',ty:f.ty,res:f.res.join('')}:null,()=>tyKeep()],
  ['ld',f=>f.res&&f.res.length?{drill:'lad',ft:f.ft,res:f.res.join('')}:null,()=>ldKeep()],
- ['rp',f=>f.res&&f.res.length?{drill:'game',ft:f.ft,hl:f.hl.join(','),res:f.res.join('')}:null,()=>rpKeep()],
+ ['rp',f=>f.res&&f.res.length?{drill:'game',ft:f.ft,hl:f.hl.slice(0,f.res.length).join(','),res:f.res.join('')}:null,()=>rpKeep()],
  ['hp',f=>f.res&&f.res.length?{drill:'hp',ft:f.ft,res:f.res.join('')}:null,()=>hpKeep()],
  ['pg',f=>f.res&&f.res.length?{drill:'ps',res:f.res.join('')}:null,()=>pgKeep()],
  ['lq',f=>f.res&&f.res.length?{drill:'lp',ft:f.ft,r:f.r,res:f.res.join('')}:null,()=>lqKeep()],
@@ -8046,6 +8062,68 @@ function flHtml(){const L=courseList(),C=crS();
 function fltRow(){const tr=D.stab==='tr',bn=S.flt==null?'Alle baner':S.flt;
   return `<div class="fl2r"><button type="button" class="flb" aria-haspopup="dialog" onclick="syOpen()"><span>${syTxt(sy())}</span>${CH8}</button><button type="button" class="flb${tr?' em':''}" aria-haspopup="dialog" aria-label="Vælg bane"${tr?' disabled':''} onclick="flOpen()"><span>${tr?'Alle baner':esc(bn)}</span>${CH8}</button></div>`;}
 function trS(){const y=sy();return (S.tr||[]).filter(t=>y==='all'||seasonOf(t.date)===y)}
+/* Bane mod traening: samme stoerrelser regnet paa begge sider, saesonfiltreret. */
+function trQH(ss){ /* Quick holes: huller som 'nr-par-laengde-tee-indspil-udfald' */
+  let gir=0,n=0,fw=0,fwn=0;
+  ss.forEach(t=>String(t.res||'').split(',').forEach(x=>{
+    const q=String(x).split('-');if(q.length<6)return;
+    const par=+q[1],tee=q[3]==='1',ap=q[4]==='1';
+    n++;if(par===3?tee:ap)gir++;
+    if(par===4){fwn++;if(tee)fw++}
+  }));
+  return{n,gir:n?Math.round(gir/n*100):null,fwn,fw:fwn?Math.round(fw/fwn*100):null};
+}
+function trPR(ss){ /* 9 holes of putting: et ciffer pr. hul */
+  let h=0,sum=0,tre=0;
+  ss.forEach(t=>String(t.res||'').split('').forEach(c=>{const v=+c;if(!(v>=1&&v<=9))return;h++;sum+=v;if(v>=3)tre++}));
+  return{h,putts:h?+(sum/h*18).toFixed(1):null,tre:h?+(tre/h*18).toFixed(1):null};
+}
+function trCmp(){
+  const R=fr().filter(r=>r.holes&&r.holes.some(x=>x.s!=null));
+  const full=R.filter(r=>r.holes.every(x=>x.s!=null));
+  const hs=[];R.forEach(r=>r.holes.forEach((x,i)=>hs.push({...x,par:r.pars[i]})));
+  const fw=hs.filter(x=>x.par>3&&x.f!=null),gr=hs.filter(x=>x.g!=null),pt=hs.filter(x=>x.p!=null);
+  const bFw=fw.length?Math.round(fw.filter(x=>x.f===true||x.f==='F').length/fw.length*100):null;
+  const bGir=gr.length?Math.round(gr.filter(x=>x.g===true).length/gr.length*100):null;
+  let miss=0,save=0;hs.forEach(x=>{if(x.g===false&&x.s!=null){miss++;if(x.s<=x.par)save++}});
+  const bScr=miss?Math.round(save/miss*100):null;
+  const bPut=pt.length&&full.length?+(pt.reduce((a,x)=>a+x.p,0)/full.length).toFixed(1):null;
+  const bTre=pt.length&&full.length?+(pt.filter(x=>x.p>=3).length/full.length).toFixed(1):null;
+  const A=trS();
+  const F=A.filter(t=>t.drill==='fair'),Q=A.filter(t=>t.drill==='rr'),P=A.filter(t=>t.drill==='pr'),G=A.filter(t=>rpP(t));
+  const pcs=(a,ok)=>{let n=0,k=0;a.forEach(t=>String(t.res||'').split('').forEach(c=>{n++;if(ok(c))k++}));return n?{p:Math.round(k/n*100),n}:{p:null,n:0}};
+  const tFw=pcs(F,c=>c==='F'),qh=trQH(Q),pr=trPR(P),tScr=pcs(G,c=>c==='I');
+  const rows=[
+   {n:'Fairways',b:bFw,t:tFw.p,u:'%',d:'Hitting fairways',k:tFw.n,e:'slag',hi:1},
+   {n:'Greens i reg.',b:bGir,t:qh.gir,u:'%',d:'Quick holes',k:qh.n,e:'huller',hi:1},
+   {n:'Scrambling',b:bScr,t:tScr.p,u:'%',d:'Saving par',k:tScr.n,e:'lejer',hi:1},
+   {n:'Putts pr. runde',b:bPut,t:pr.putts,u:'',d:'9 holes of putting',k:pr.h,e:'huller',hi:0},
+   {n:'3-putts pr. runde',b:bTre,t:pr.tre,u:'',d:'9 holes of putting',k:pr.h,e:'huller',hi:0}
+  ];
+  const f=(v,u)=>v==null?'\u2013':(u==='%'?Math.round(v)+' %':String(v).replace('.',','));
+  let worst=null;
+  rows.forEach(r=>{if(r.b==null||r.t==null)return;const d=r.hi?r.b-r.t:r.t-r.b;if(d>0&&(!worst||d>worst.d))worst={r,d:+d.toFixed(1)}});
+  const row=r=>{
+    const mx=Math.max(r.b||0,r.t||0)||1;
+    let note;
+    if(r.t==null)note=`Ingen tal fra ${r.d} i denne s\u00e6son.`;
+    else if(r.b==null)note='Ingen runder at m\u00e5le mod endnu.';
+    else{
+      const d=+(r.hi?r.b-r.t:r.t-r.b).toFixed(1),a=Math.abs(d),en=r.u==='%'?' point':'';
+      note=a<(r.u==='%'?4:0.5)?'T\u00e6t p\u00e5 hinanden. Tr\u00e6ningen ligner banen her.'
+        :d>0?`Du er ${String(a).replace('.',',')}${en} d\u00e5rligere i tr\u00e6ning end p\u00e5 banen.`
+        :`Du er ${String(a).replace('.',',')}${en} bedre i tr\u00e6ning end p\u00e5 banen. Tr\u00e6n sv\u00e6rere.`;
+    }
+    const w=r.b!=null&&r.t!=null&&Math.abs(r.hi?r.b-r.t:r.t-r.b)>=(r.u==='%'?10:1.5);
+    return `<div class="trr3"><div class="trhd"><b>${r.n}</b><span>${r.d}${r.k?' \u00b7 '+r.k+' '+r.e:''}</span></div>
+    <div class="trvs"><span class="c"><i>Bane</i><b>${f(r.b,r.u)}</b><span class="trb2"><i style="width:${r.b==null?0:Math.round(r.b/mx*100)}%"></i></span></span>
+    <span class="c"><i>Tr\u00e6ning</i><b>${f(r.t,r.u)}</b><span class="trb2 b"><i style="width:${r.t==null?0:Math.round(r.t/mx*100)}%"></i></span></span></div>
+    <p class="trnt${w?' w':''}">${note}</p></div>`;
+  };
+  return `<div class="sh"><h2>Bane mod tr\u00e6ning</h2></div>
+  <div class="card">${rows.map(row).join('')}
+  ${worst?`<div class="trcta">\u2192 <span>St\u00f8rste forskel er <b>${worst.r.n.toLowerCase()}</b>. Tr\u00e6n ${worst.r.d}.</span></div>`:''}</div>`;
+}
 function trStats(){
   const A=trS(),F=A.filter(t=>t.drill==='fair'),L=A.filter(t=>t.drill==='len'),G=A.filter(t=>t.drill==='gim'),H=A.filter(t=>t.drill==='hp');
   if(!A.length)return `<div class="card"><h2>Ingen træning i denne sæson</h2><p>Når du gemmer en øvelse under Træning, samles tallene her.</p><button class="btn" onclick="go('home')">Til forsiden</button></div>`;
@@ -8055,7 +8133,7 @@ function trStats(){
 {sum+=c;n++}}));return n?Math.round(sum/n):null})();
   const row=(t,n,v,u)=>`<div class="trst"><span><b>${t}</b><small>${n} ${n==1?'session':'sessioner'}</small></span><i>${v==null?'–':v}<em>${u}</em></i></div>`;
   const sec=(h,rows)=>rows?`<div class="sh"><h2>${h}</h2></div><div class="trl">${rows}</div>`:'';
-  return `<div class="card"><div class="kpis">
+  return `${trCmp()}<div class="card" style="margin-top:14px"><div class="kpis">
    <div class="kpi"><b>${A.length}</b><span>${A.length==1?'session':'sessioner'} gemt</span></div>
    <div class="kpi"><b>${fwp==null?'\u2013':fwp+' %'}</b><span>fairway træf på rangen</span></div>
    <div class="kpi"><b>${carry==null?'\u2013':carry}</b><span>meter carry med driver</span></div>
@@ -8756,7 +8834,7 @@ function sbCard(){
   const body=`<input type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Din e-mail" placeholder="Din e-mail" value="${esc(SB.em||'')}" oninput="SB.em=this.value" style="margin-top:12px"><input type="password" autocomplete="current-password" aria-label="Adgangskode" placeholder="Adgangskode" value="${esc(SB.pw||'')}" oninput="SB.pw=this.value" onkeydown="if(event.key==='Enter')sbLogin()" style="margin-top:8px"><button class="btn" onclick="sbLogin()"${dis}>Log ind</button>`;
   return `<div class="card"><h2>Administrator</h2><p class="hint" style="margin:0">Kun til dig, der vedligeholder baneguides.</p>${body}${m}</div>`;
 }
-const BUILD_ID='19.12 01:25';
+const BUILD_ID='19.12 01:45';
 try{const _iv=document.querySelector('#intro .in-v');if(_iv)_iv.textContent='Version '+BUILD_ID}catch(e){}
 
 /* Gendannelseskode: tilfældig kode på telefonen. Serveren får kun en hash af koden (aldrig koden selv) og ét samlet snapshot af historikken. */
